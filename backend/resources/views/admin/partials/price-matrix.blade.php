@@ -25,7 +25,7 @@
 
         <x-admin.card title="Base price per nationality group" subtitle="Applies outside every season. Leave a cell empty to use the product base price (shown as placeholder).">
             <div class="overflow-x-auto">
-                <table class="admin-table min-w-[640px]">
+                <table class="admin-table price-table sm:min-w-[640px] overflow-hidden rounded-card border border-ink-100">
                     <thead>
                         <tr>
                             <th scope="col">Nationality group</th>
@@ -45,7 +45,7 @@
                                         $value = old($key, $matrix['base'][$group->id][$field] ?? null);
                                         $fallback = $matrix['product_base'][$field] ?? null;
                                     @endphp
-                                    <td>
+                                    <td data-label="{{ $label }}">
                                         <div class="relative min-w-28">
                                             <input type="number" step="0.01" min="0" name="{{ $inputName("base[{$group->id}]", $field) }}"
                                                    aria-label="{{ $group->name }} {{ $label }} (EUR)"
@@ -65,27 +65,39 @@
                 <div role="alert" class="mt-3 rounded-control bg-error/10 px-4 py-3 text-sm text-error">{{ $baseErrors->first() }}</div>
             @endif
             <p class="mt-4 flex items-start gap-2 rounded-control bg-primary-100/60 px-4 py-3 text-sm text-ink-700">
-                <x-admin.icon name="alert" size="18" class="mt-0.5 shrink-0" />
+                <x-admin.icon name="info" size="18" class="mt-0.5 shrink-0 text-primary-700" />
                 No partner-price fields: partner prices are always the customer price minus the partner commission (Settings → Commissions).
             </p>
         </x-admin.card>
 
         <x-admin.card title="Seasons" subtitle="A season can apply to all groups or to one group. Seasons of the same group cannot overlap; a group's own season wins over an all-groups season.">
             <div data-repeater data-placeholder="__SEASON__">
-                <div data-repeater-list class="space-y-3">
+                <div class="season-table relative lg:overflow-x-auto lg:rounded-card lg:border lg:border-ink-100">
+                <div @class(['season-head season-grid hidden bg-sand-50 px-4 py-3 text-xs font-semibold tracking-wide text-ink-700 uppercase lg:grid', 'is-wide' => count($columns) > 4]) style="--season-price-cols: {{ count($columns) }}" aria-hidden="true">
+                    <span>Name</span><span>Nationality group</span><span>From</span><span>To</span>
+                    @if (count($columns) <= 4)
+                        @foreach ($columns as $column)<span>{{ $column['label'] }}</span>@endforeach
+                    @endif
+                    <span class="flex gap-4"><span class="w-11">Yearly</span><span class="w-11">Active</span></span><span></span>
+                </div>
+                <div data-repeater-list class="space-y-3 lg:space-y-0">
                     @foreach ($rows as $index => $row)
                         @include('admin.partials.season-row', ['index' => (string) $index, 'row' => $row, 'saved' => in_array((int) ($row['id'] ?? 0), $savedIds, true), 'columns' => $columns, 'groupOptions' => $groupOptions])
                     @endforeach
+                </div>
                 </div>
                 <p data-repeater-empty class="rounded-control border border-dashed border-ink-300 p-6 text-center text-sm text-ink-500" @if ($rows !== []) hidden @endif>
                     No seasons yet: the base price of each group applies all year.
                 </p>
 
                 @if ($seasonErrors->isNotEmpty())
-                    <div role="alert" class="mt-4 space-y-1 rounded-control border border-error/40 bg-error/10 px-4 py-3 text-sm text-error">
+                    <div role="alert" class="mt-4 flex items-start gap-2 rounded-control border border-error bg-white px-4 py-3 text-sm text-error">
+                        <x-admin.icon name="alert" size="18" class="mt-0.5 shrink-0" />
+                        <div class="space-y-1">
                         @foreach ($seasonErrors as $message)
                             <p>{{ $message }} @if (str_contains($message, 'overlaps'))Change the dates or apply one of them to a different group.@endif</p>
                         @endforeach
+                        </div>
                     </div>
                 @endif
 
@@ -94,7 +106,7 @@
                 </template>
 
                 <div class="mt-5 flex flex-wrap items-center gap-3">
-                    <button type="button" class="btn-primary" data-repeater-add><x-admin.icon name="plus" size="18" /> Add season</button>
+                    <button type="button" class="btn-ghost border-primary-700 text-primary-700" data-repeater-add><x-admin.icon name="plus" size="18" /> Add season</button>
                     <button type="submit" class="btn-cta">Save price matrix</button>
                 </div>
             </div>
@@ -110,7 +122,7 @@
             <div data-season-timeline></div>
         </x-admin.card>
         <x-admin.card title="Which price applies?">
-            <ol class="list-decimal space-y-1 pl-5 text-sm text-ink-700">
+            <ol class="list-decimal space-y-1.5 pl-5 text-sm text-ink-700">
                 <li>Season for the customer's group on the travel date (each night for rooms)</li>
                 <li>Season for all groups</li>
                 <li>Base price of the group (table above)</li>

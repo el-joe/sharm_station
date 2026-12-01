@@ -3,7 +3,7 @@
     @include('admin.notifications._tabs', ['active' => 'templates'])
 
     <p class="mb-4 flex items-start gap-2 rounded-control bg-primary-100/60 px-4 py-3 text-sm text-ink-700">
-        <x-admin.icon name="alert" size="18" class="mt-0.5 shrink-0" />
+        <x-admin.icon name="info" size="18" class="mt-0.5 shrink-0 text-primary-700" />
         <span>Admin emails go to: <strong>{{ $adminRecipients === [] ? 'nobody yet' : implode(', ', $adminRecipients) }}</strong>. Change the recipients in <a href="{{ route('admin.settings.edit') }}" class="btn-link">Settings → General</a>.</span>
     </p>
 

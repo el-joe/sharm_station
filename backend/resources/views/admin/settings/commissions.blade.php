@@ -23,13 +23,13 @@
                 <ul class="divide-y divide-ink-100 border-t border-ink-100">
                     @foreach ($categories as $category)
                         @php($key = "commissions.{$category->value}")
-                        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
-                            <div>
+                        <li class="flex items-center justify-between gap-3 py-3">
+                            <div class="min-w-0 flex-1">
                                 <label for="commission-{{ $category->value }}" class="text-sm font-semibold text-ink-900">{{ $category->label() }}</label>
                                 <p class="text-xs text-ink-500">{{ $category->description() }}</p>
                                 @error($key)<p class="form-error">{{ $message }}</p>@enderror
                             </div>
-                            <div class="relative w-32">
+                            <div class="relative w-28 shrink-0 sm:w-36">
                                 <input id="commission-{{ $category->value }}" type="number" step="0.01" min="0" max="100" required
                                        name="commissions[{{ $category->value }}]" value="{{ old($key, isset($percents[$category->value]) ? (float) $percents[$category->value] : 0) }}"
                                        @class(['form-control pr-8 font-semibold tabular-nums', 'is-invalid' => $errors->has($key)])>
@@ -46,11 +46,11 @@
                     </li>
                 </ul>
                 <p class="mt-3 flex items-start gap-2 rounded-control bg-primary-100/60 px-4 py-3 text-sm text-ink-700">
-                    <x-admin.icon name="alert" size="18" class="mt-0.5 shrink-0" />
+                    <x-admin.icon name="info" size="18" class="mt-0.5 shrink-0 text-primary-700" />
                     Accommodation has no partner commission: partners pay the customer price (nationality + season).
                 </p>
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <p class="text-xs text-ink-500">Values 0–100. Changes apply to new bookings only; existing bookings keep their stored commission.</p>
+                    <p class="min-w-0 flex-1 text-xs text-ink-500">Values 0–100. Changes apply to new bookings only; existing bookings keep their stored commission.</p>
                     <button type="submit" class="btn-cta">Save</button>
                 </div>
             </x-admin.card>

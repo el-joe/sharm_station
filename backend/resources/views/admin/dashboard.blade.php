@@ -4,7 +4,7 @@
         @if ($finance)
             <x-slot:actions>
                 <a href="{{ route('admin.bookings.export') }}" class="btn-primary"><x-admin.icon name="download" size="18" /> Export report</a>
-                <a href="{{ route('admin.bookings.index') }}" class="btn-cta">View bookings</a>
+                <a href="{{ route('admin.bookings.create') }}" class="btn-cta">New booking</a>
             </x-slot:actions>
         @endif
     </x-admin.page-header>
@@ -20,7 +20,7 @@
     @endif
 
     <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <x-admin.card title="Bookings" subtitle="Bookings created and deposits collected per day, last 30 days">
+        <x-admin.card title="Bookings" subtitle="Bookings created and deposits collected per day, last 30 days" class="hidden sm:block">
             <div class="h-64 sm:h-72">
                 @php
                     $chartConfig = [
@@ -66,7 +66,7 @@
     </div>
 
     @if ($finance)
-        <x-admin.card title="Recent bookings" class="mt-4" :padding="false">
+        <x-admin.card title="Recent bookings" class="mt-4 hidden sm:block" :padding="false">
             <x-slot:actions><a href="{{ route('admin.bookings.index') }}" class="btn-link">All bookings <x-admin.icon name="chevron-right" size="16" /></a></x-slot:actions>
             <div class="overflow-x-auto">
                 <table class="admin-table min-w-[720px]">

@@ -66,7 +66,7 @@
                     </table>
                 </div>
                 <p class="mt-4 flex items-start gap-2 rounded-control bg-primary-100/60 px-4 py-3 text-sm text-ink-700">
-                    <x-admin.icon name="alert" size="18" class="mt-0.5 shrink-0" />
+                    <x-admin.icon name="info" size="18" class="mt-0.5 shrink-0 text-primary-700" />
                     Rate limit: 60 requests per minute per token. Read tools never return customer, booking, payment or partner data; write tools only create suggestions for review.
                 </p>
             </x-admin.card>
@@ -74,7 +74,7 @@
             <x-admin.card title="Available tools" :subtitle="'Server “'.$serverName.'” · HTTP transport'">
                 <ul class="flex flex-wrap gap-2">
                     @foreach ($tools as $tool)
-                        <li @class(['chip font-mono', 'bg-warning/10 text-[#8a5f00]' => str_contains($tool, 'suggest'), 'bg-ink-100 text-ink-700' => ! str_contains($tool, 'suggest')])>{{ $tool }}</li>
+                        <li @class(['chip', 'bg-brand-100 text-brand-700' => str_contains($tool, 'suggest'), 'bg-ink-100 text-ink-700' => ! str_contains($tool, 'suggest')])>{{ $tool }}</li>
                     @endforeach
                 </ul>
             </x-admin.card>
@@ -94,7 +94,7 @@
                 <h3 class="text-sm font-semibold text-ink-900" style="font-family: var(--font-sans)">Claude Desktop / JSON config</h3>
                 <button type="button" class="btn-link text-sm" data-copy="#mcp-json">Copy</button>
             </div>
-            <pre id="mcp-json" class="mt-2 overflow-x-auto rounded-control bg-brand-navy-900 p-3 text-xs leading-relaxed text-white">{{ $json }}</pre>
+            <pre id="mcp-json" class="mt-2 overflow-x-auto rounded-control bg-brand-navy-900 p-3 text-xs leading-relaxed break-all whitespace-pre-wrap text-white">{{ $json }}</pre>
             <p class="mt-3 text-xs text-ink-500">Replace &lt;your-token&gt; with a token from this page. Then ask Claude, for example: “Suggest SEO for the trip Giftun Island snorkelling in EN and IT”. Suggestions appear in Content → AI suggestions.</p>
         </x-admin.card>
     </div>

@@ -127,15 +127,15 @@
     }
 
     .chip {
-        @apply inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+        @apply inline-flex items-center gap-1.5 rounded-pill border border-transparent px-2.5 py-1 text-xs font-medium whitespace-nowrap;
     }
 
     .tab-link {
-        @apply -mb-px border-b-2 border-transparent px-3 py-3 text-sm font-medium whitespace-nowrap text-ink-500 hover:text-ink-900;
+        @apply -mb-px border-b-2 border-transparent px-3.5 py-3 text-[15px] whitespace-nowrap text-ink-700 hover:text-ink-900;
     }
 
     .tab-link[aria-selected='true'] {
-        @apply border-cta-600 font-semibold text-ink-900;
+        @apply border-primary-700 font-semibold text-ink-900;
     }
 
     .admin-table {
@@ -146,7 +146,8 @@
         @apply bg-sand-50 px-4 py-3 text-xs font-semibold text-ink-700;
     }
 
-    .admin-table tbody td {
+    .admin-table tbody td,
+    .admin-table tbody th {
         @apply border-t border-ink-100 px-4 py-3 align-middle;
     }
 }
@@ -211,9 +212,46 @@ div.dt-container .dt-layout-row {
     margin: 0;
 }
 
-div.dt-container .dt-layout-row:first-child,
-div.dt-container .dt-layout-row:last-child {
-    padding: 12px 16px;
+/* The table scrolls inside its card; search, info and pager stay put. */
+div.dt-container .dt-layout-row.dt-layout-table > .dt-layout-cell {
+    overflow-x: auto;
+}
+
+div.dt-container .dt-layout-row:first-child:not(.dt-layout-table):has(> .dt-layout-cell:empty:only-child) {
+    display: none;
+}
+
+div.dt-container .dt-search input[type='search'] {
+    min-width: 240px;
+    min-height: 44px;
+    margin-left: 0;
+    padding-left: 38px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236a6f8f' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;
+}
+
+div.dt-container .dt-info {
+    color: var(--color-ink-700);
+}
+
+div.dt-container .dt-layout-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+div.dt-container .dt-length {
+    color: var(--color-ink-700);
+}
+
+table.dataTable > tbody > tr > td.dt-nowrap,
+table.dataTable > thead > tr > th.dt-nowrap {
+    white-space: nowrap;
+}
+
+div.dt-container .dt-layout-row:not(.dt-layout-table) {
+    padding: 14px 16px;
 }
 
 div.dt-container .dt-search input,
@@ -232,14 +270,19 @@ table.dataTable thead > tr > td {
     color: var(--color-ink-700);
     font-size: 0.75rem;
     font-weight: 600;
-    padding: 12px 16px !important;
+    padding: 12px 14px !important;
     white-space: nowrap;
 }
 
 table.dataTable > tbody > tr > td {
     border-top: 1px solid var(--color-ink-100);
-    padding: 12px 16px !important;
+    padding: 14px 14px !important;
     vertical-align: middle;
+}
+
+div.dt-container.dt-empty-footer tbody > tr:last-child > *,
+table.dataTable > tbody > tr:last-child > td {
+    border-bottom: 1px solid var(--color-ink-100);
 }
 
 table.dataTable.no-footer {
@@ -266,6 +309,16 @@ div.dt-container .dt-processing > div:last-child > div {
 
 /* Stacked cards on small screens (Figma Admin/Bookings/List/Mobile). */
 @media (max-width: 767px) {
+    div.dt-container .dt-search,
+    div.dt-container .dt-search input[type='search'] {
+        width: 100%;
+        min-width: 0;
+    }
+
+    div.dt-container .dt-layout-end {
+        justify-content: center;
+    }
+
     table.dataTable.dt-stack thead {
         display: none;
     }
@@ -312,12 +365,219 @@ div.dt-container .dt-processing > div:last-child > div {
     }
 }
 
+/* Mobile filter forms: secondary fields fold behind a "More filters" button. */
+@media (max-width: 639px) {
+    .filter-more:not(.is-open) {
+        display: none !important;
+    }
+
+    #booking-more-filters.is-open {
+        display: contents !important;
+    }
+
+    #booking-filters:has(#booking-more-filters:not(.is-open)) .filter-more.mt-3 {
+        display: none !important;
+    }
+
+    #booking-filters:has(#booking-more-filters.is-open) .filter-more.mt-3 {
+        display: flex !important;
+    }
+}
+
+/* Compact booking cards on phones (Figma Admin/Bookings/List/Mobile). */
+@media (max-width: 767px) {
+    .card:has(table.dt-cards) {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    .card:has(table.dt-cards) div.dt-container .dt-layout-row:not(.dt-layout-table) {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    table.dataTable.dt-cards-bookings > tbody > tr:not(:has(> td.dt-empty)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+        row-gap: 4px;
+        padding: 16px;
+    }
+
+    table.dataTable.dt-cards-bookings > tbody > tr > td {
+        display: block;
+        padding: 0 !important;
+        text-align: left !important;
+    }
+
+    table.dataTable.dt-cards-bookings > tbody > tr > td::before {
+        content: none;
+    }
+
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(1) { grid-column: 1; grid-row: 1; font-size: 1rem; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(9) { grid-column: 2; grid-row: 1; text-align: right !important; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; color: var(--color-ink-700); }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(2) > div { display: inline; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(2) > div::before { content: ' · '; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(3) { grid-column: 1 / -1; grid-row: 3; color: var(--color-ink-700); }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(3) .font-semibold { font-weight: 500; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(3) div div { display: inline; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(3) div div::before { content: ' · '; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(4) { grid-column: 1; grid-row: 4; color: var(--color-ink-500); font-size: 0.8125rem; align-self: center; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(5) { grid-column: 2; grid-row: 4; text-align: right !important; font-size: 1rem; font-weight: 700; color: var(--color-ink-900); }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(8) { grid-column: 1; grid-row: 5; margin-top: 4px; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(10) { grid-column: 2; grid-row: 5; margin-top: 4px; align-self: center; }
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(6),
+    table.dataTable.dt-cards-bookings > tbody > tr > td:nth-child(7) { display: none; }
+}
+
 /* ---------- Flatpickr ---------- */
 .flatpickr-day.selected,
 .flatpickr-day.startRange,
 .flatpickr-day.endRange {
     background: var(--color-primary-700);
     border-color: var(--color-primary-700);
+}
+
+/* ---------- Switch-styled checkbox (Figma Toggle) ---------- */
+.switch-input {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--color-ink-300);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.switch-input::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(11, 16, 56, 0.25);
+    transition: transform 0.15s;
+}
+
+.switch-input:checked {
+    background: var(--color-primary-700);
+}
+
+.switch-input:checked::after {
+    transform: translateX(20px);
+}
+
+.switch-input:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+/* ---------- Price matrix ---------- */
+[data-season-editor] input[type='number'] {
+    -moz-appearance: textfield;
+}
+
+[data-season-editor] input[type='number']::-webkit-inner-spin-button,
+[data-season-editor] input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.price-table thead th {
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* Phones: one block per nationality group, two price fields per line (Figma Price matrix/Mobile). */
+@media (max-width: 639px) {
+    .price-table,
+    .price-table tbody,
+    .price-table tr {
+        display: block;
+        border: 0;
+    }
+
+    .price-table thead {
+        display: none;
+    }
+
+    .price-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 8px;
+        padding: 14px 0;
+        border-top: 1px solid var(--color-ink-100);
+    }
+
+    .price-table tbody tr:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .admin-table.price-table tbody th,
+    .admin-table.price-table tbody td {
+        grid-column: auto;
+        border: 0;
+        padding: 0;
+    }
+
+    .admin-table.price-table tbody th {
+        grid-column: 1 / -1;
+    }
+
+    .admin-table.price-table tbody td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--color-ink-700);
+    }
+
+    .price-table .min-w-28 {
+        min-width: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .season-grid {
+        grid-template-columns:
+            minmax(140px, 1.6fr) minmax(120px, 1.2fr) minmax(112px, 1fr) minmax(112px, 1fr)
+            repeat(var(--season-price-cols, 2), minmax(100px, 1fr)) 104px 72px;
+        gap: 12px;
+        min-width: calc(700px + var(--season-price-cols, 2) * 104px);
+    }
+
+    .season-grid:not(.is-wide) .season-prices {
+        display: contents;
+    }
+
+    .season-grid.is-wide {
+        grid-template-columns: minmax(140px, 1.6fr) minmax(120px, 1.2fr) minmax(112px, 1fr) minmax(112px, 1fr) 104px 72px;
+        min-width: 0;
+    }
+
+    .season-grid.is-wide .season-prices {
+        grid-column: 1 / -1;
+        order: 10;
+        grid-template-columns: repeat(var(--season-price-cols), minmax(0, 1fr));
+    }
+
+    .season-row:first-child {
+        border-top: 0;
+    }
+}
+
+/* ---------- Sidebar ---------- */
+[data-nav-group][aria-expanded='true'] .nav-chevron {
+    transform: rotate(180deg);
 }
 
 /* ---------- Sidebar collapse ---------- */

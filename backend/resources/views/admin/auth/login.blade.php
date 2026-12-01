@@ -13,11 +13,11 @@
     <div class="grid min-h-screen lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div class="flex flex-col justify-center bg-brand-navy-900 px-6 py-10 text-white sm:px-12 lg:px-14">
             <p class="font-display text-3xl sm:text-4xl">Sharm Station Viaggi</p>
-            <p class="mt-3 max-w-md text-sm text-white/75 sm:text-base">Back office · trips, Nile cruises, packages, transfers and accommodation</p>
+            <p class="mt-3 max-w-xl text-sm text-white/75 sm:text-base">Back office · trips, Nile cruises, packages, transfers and accommodation</p>
         </div>
 
         <main class="flex items-center justify-center px-4 py-10 sm:px-8">
-            <div class="card w-full max-w-[330px] p-7 shadow-[0_12px_40px_rgba(11,16,56,0.10)]">
+            <div class="card w-full max-w-[418px] p-7 sm:p-9 shadow-[0_12px_40px_rgba(11,16,56,0.10)]">
                 <h1 class="text-2xl text-ink-900">Sign in</h1>
                 <p class="mt-2 text-sm text-ink-500">Use your staff account.</p>
 

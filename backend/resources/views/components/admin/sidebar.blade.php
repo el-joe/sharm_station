@@ -4,6 +4,8 @@
     $settings = $user?->role?->canManageSettings() ?? false;
     $reports = $user?->role?->canViewReports() ?? false;
     $manageUsers = $user?->role?->canManageUsers() ?? false;
+    $pendingReceipts = $finance ? \App\Models\PaymentProof::query()->where('status', \App\Enums\ProofStatus::Pending)->count() : 0;
+    $pendingSuggestions = \App\Models\AiSuggestion::query()->where('status', \App\Enums\SuggestionStatus::Pending)->count();
     $isNile = request()->routeIs('admin.trips.*') && (request('type') === 'nile' || request()->route('trip')?->type?->value === 'nile');
 
     $groups = [
@@ -26,7 +28,7 @@
         ]],
         ['label' => 'Sales', 'icon' => 'sales', 'items' => array_values(array_filter([
             $finance ? ['label' => 'Bookings', 'url' => route('admin.bookings.index'), 'active' => request()->routeIs('admin.bookings.*')] : null,
-            $finance ? ['label' => 'Receipts review', 'url' => route('admin.receipts.index'), 'active' => request()->routeIs('admin.receipts.*')] : null,
+            $finance ? ['label' => 'Receipts review', 'url' => route('admin.receipts.index'), 'active' => request()->routeIs('admin.receipts.*'), 'badge' => $pendingReceipts] : null,
             $finance ? ['label' => 'Payments', 'url' => route('admin.payments.index'), 'active' => request()->routeIs('admin.payments.*')] : null,
             $finance ? ['label' => 'Customers', 'url' => route('admin.customers.index'), 'active' => request()->routeIs('admin.customers.*')] : null,
             $finance ? ['label' => 'Partners', 'url' => route('admin.partners.index'), 'active' => request()->routeIs('admin.partners.*')] : null,
@@ -43,7 +45,7 @@
         ] : []],
         ['label' => 'Content', 'icon' => 'pen', 'items' => [
             ['label' => 'Pages, blog and FAQ', 'url' => route('admin.content.index'), 'active' => request()->routeIs('admin.content.*')],
-            ['label' => 'AI suggestions', 'url' => route('admin.ai-suggestions.index'), 'active' => request()->routeIs('admin.ai-suggestions.*')],
+            ['label' => 'AI suggestions', 'url' => route('admin.ai-suggestions.index'), 'active' => request()->routeIs('admin.ai-suggestions.*'), 'badge' => $pendingSuggestions],
         ]],
         ['label' => 'Settings', 'icon' => 'settings', 'items' => array_values(array_filter([
             $settings ? ['label' => 'General', 'url' => route('admin.settings.edit'), 'active' => request()->routeIs('admin.settings.*')] : null,
@@ -58,13 +60,19 @@
         ]))],
     ];
 @endphp
-<aside id="admin-sidebar" class="admin-sidebar fixed inset-y-0 left-0 z-40 flex w-66 -translate-x-full flex-col bg-brand-navy-900 text-white transition-[width,transform] duration-200 lg:translate-x-0" aria-label="Main navigation">
-    <div class="flex h-16 shrink-0 items-center justify-between gap-2 px-4">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-            <span class="grid size-9 place-items-center rounded-full bg-gold-500 font-display text-lg text-brand-navy-900">S</span>
-            <span class="nav-text leading-tight">
-                <span class="block font-display text-base">Sharm Station</span>
-                <span class="block text-[11px] tracking-wide text-gold-500 uppercase">Back office</span>
+<aside id="admin-sidebar" class="admin-sidebar fixed inset-y-0 left-0 z-40 flex w-60 -translate-x-full flex-col bg-brand-navy-900 text-white transition-[width,transform] duration-200 lg:translate-x-0" aria-label="Main navigation">
+    <div class="flex h-16 shrink-0 items-center justify-between gap-2 pr-3 pl-3">
+        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2" aria-label="Sharm Station Viaggi back office">
+            {{-- Wordmark: sun over waves (same mark as the public site Logo). --}}
+            <svg viewBox="0 0 40 40" class="size-9 shrink-0" aria-hidden="true">
+                <circle cx="20" cy="20" r="18" fill="none" stroke="#ee8431" stroke-width="2.5" />
+                <path d="M8 19a12 12 0 0 1 24 0z" fill="#ee8431" />
+                <path d="M6 24c4-2 8 2 14 0s10-2 14 0M8 29c4-2 8 2 12 0s8-2 12 0" fill="none" stroke="#ee8431" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span class="nav-text flex flex-col leading-none">
+                <span class="text-[17px] font-bold tracking-tight text-white">Sharm</span>
+                <span class="text-[17px] font-medium tracking-tight text-gold-500">Station</span>
+                <span class="font-display text-[10px] text-white/80 italic">Viaggi</span>
             </span>
         </a>
         <button type="button" class="sidebar-toggle hidden rounded-control p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:inline-flex" data-sidebar-collapse aria-expanded="true" aria-label="Collapse sidebar">
@@ -76,25 +84,28 @@
     </div>
 
     <nav class="flex-1 overflow-y-auto px-3 pb-6">
-        <ul class="space-y-1">
+        <ul class="space-y-0.5">
             @foreach ($groups as $index => $group)
                 @if (isset($group['items']))
                     @continue(count($group['items']) === 0)
                     @php($open = collect($group['items'])->contains('active', true))
                     <li>
                         <button type="button" data-nav-group aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="nav-group-{{ $index }}"
-                                class="flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-[15px] font-medium text-white/85 hover:bg-white/10 hover:text-white"
+                                class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-base text-white hover:bg-white/10"
                                 title="{{ $group['label'] }}">
                             <x-admin.icon :name="$group['icon']" />
                             <span class="nav-text flex-1 text-left">{{ $group['label'] }}</span>
-                            <x-admin.icon name="chevron-down" size="16" class="nav-chevron text-white/60" />
+                            <x-admin.icon name="chevron-down" size="16" class="nav-chevron text-white/80 transition-transform" />
                         </button>
-                        <ul id="nav-group-{{ $index }}" class="nav-group-items mt-1 space-y-0.5 pl-8 {{ $open ? '' : 'hidden' }}">
+                        <ul id="nav-group-{{ $index }}" class="nav-group-items space-y-0.5 {{ $open ? '' : 'hidden' }}">
                             @foreach ($group['items'] as $item)
                                 <li>
                                     <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
-                                       class="block rounded-control px-3 py-2 text-sm {{ $item['active'] ? 'bg-primary-700 font-semibold text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
-                                        {{ $item['label'] }}
+                                       class="flex min-h-10 items-center gap-2 rounded-control pr-3 pl-12 text-sm {{ $item['active'] ? 'bg-primary-700 font-medium text-white' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
+                                        <span class="flex-1">{{ $item['label'] }}</span>
+                                        @if (($item['badge'] ?? 0) > 0)
+                                            <span class="grid h-5 min-w-5 place-items-center rounded-pill bg-cta-600 px-1.5 text-[11px] font-semibold text-white" aria-label="{{ $item['badge'] }} pending">{{ $item['badge'] }}</span>
+                                        @endif
                                     </a>
                                 </li>
                             @endforeach
@@ -103,7 +114,7 @@
                 @else
                     <li>
                         <a href="{{ route($group['route'], $group['params'] ?? []) }}" @if ($group['active']) aria-current="page" @endif title="{{ $group['label'] }}"
-                           class="flex items-center gap-3 rounded-control px-3 py-2.5 text-[15px] font-medium {{ $group['active'] ? 'bg-primary-700 text-white' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
+                           class="flex min-h-11 items-center gap-3 rounded-control px-3 text-base {{ $group['active'] ? 'bg-primary-700 text-white' : 'text-white hover:bg-white/10' }}">
                             <x-admin.icon :name="$group['icon']" />
                             <span class="nav-text">{{ $group['label'] }}</span>
                         </a>
