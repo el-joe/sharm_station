@@ -147,8 +147,10 @@ test("new booking: EG client, buggy units, live quote arithmetic, confirmation, 
 test("statements page", async ({ page }) => {
   await page.goto("/en/partner/statements");
   await expect(page.getByRole("heading", { name: "Statements", level: 1 })).toBeVisible();
-  await expect(page.getByText("Commission earned").first()).toBeVisible();
-  await expect(page.getByText("Outstanding").first()).toBeVisible();
+  // Figma 255:35614: KPIs Bookings / Partner total / Paid / Outstanding, commission per month in the table.
+  await expect(page.getByText("Paid", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Commission", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Outstanding").filter({ visible: true }).first()).toBeVisible();
 });
 
 test("price list: base row plus one row per season; switching the client nationality changes prices", async ({ page }) => {

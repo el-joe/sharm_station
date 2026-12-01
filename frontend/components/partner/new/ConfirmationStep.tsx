@@ -85,10 +85,10 @@ export function ConfirmationStep({
         </dl>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={voucherHref(true)} target="_blank" className={buttonClasses(voucher === "with_prices" ? "partner" : "outline", "md")}>
+          <Link href={voucherHref(true)} target="_blank" className={buttonClasses(voucher === "with_prices" ? "partner" : "outline", "lg")}>
             {t("voucherWith")}
           </Link>
-          <Link href={voucherHref(false)} target="_blank" className={buttonClasses(voucher === "without_prices" ? "partner" : "outline", "md")}>
+          <Link href={voucherHref(false)} target="_blank" className={buttonClasses(voucher === "without_prices" ? "partner" : "outline", "lg")}>
             {t("voucherWithout")}
           </Link>
         </div>

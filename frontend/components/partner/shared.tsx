@@ -18,15 +18,15 @@ export function PartnerPageHeader({ crumbs, title, subtitle, actions }: { crumbs
   const tc = useTranslations("common");
   return (
     <div className="flex flex-col gap-3">
-      <Breadcrumbs className="text-ink-700" label={tc("breadcrumbs")} items={[{ label: t("crumb"), href: "/partner" }, ...(crumbs ?? [])]} />
+      <Breadcrumbs className="text-[13px] text-ink-700" separator="slash" label={tc("breadcrumbs")} items={[{ label: t("crumb"), href: "/partner" }, ...(crumbs ?? [])]} />
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-80">
           <h1 className="text-h2 text-ink-900" tabIndex={-1}>
             {title}
           </h1>
           {subtitle && <p className="mt-1 text-ink-700">{subtitle}</p>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
       </div>
     </div>
   );

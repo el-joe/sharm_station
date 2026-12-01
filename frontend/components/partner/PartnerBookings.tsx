@@ -1,14 +1,15 @@
 "use client";
 
 import { Flag } from "@/components/nationality/NationalityCombobox";
-import { Field, Select } from "@/components/ui/Field";
+import { buttonClasses } from "@/components/ui/Button";
+import { Input, Select } from "@/components/ui/Field";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api/client";
 import type { BookingStatus, PartnerBooking, PaymentStatus } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
 import { parseISODate } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { PartnerData } from "./PartnerStates";
@@ -25,7 +26,7 @@ export function useServiceLabel() {
 }
 
 /** Bookings table (desktop) / card list (mobile), Figma 254:35395. Rows open the booking detail. */
-export function PartnerBookingsTable({ rows }: { rows: PartnerBooking[] }) {
+export function PartnerBookingsTable({ rows, showCustomer = false }: { rows: PartnerBooking[]; showCustomer?: boolean }) {
   const t = useTranslations("partnerPanel.bookings.columns");
   const format = useFormatter();
   const { format: money } = useCurrency();
@@ -37,10 +38,10 @@ export function PartnerBookingsTable({ rows }: { rows: PartnerBooking[] }) {
       <div className="hidden overflow-x-auto rounded-image border border-ink-100 md:block">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="bg-sand-50 text-xs uppercase tracking-wide text-ink-500">
-              {(["reference", "client", "service", "date", "total", "status"] as const).map((k) => (
-                <th key={k} scope="col" className={`px-3 py-2.5 font-semibold ${k === "total" ? "text-end" : "text-start"}`}>
-                  {t(k)}
+            <tr className="bg-ink-100 text-xs uppercase tracking-wide text-ink-500">
+              {(["reference", "client", "service", "date", ...(showCustomer ? (["customer"] as const) : []), "total", "status"] as const).map((k) => (
+                <th key={k} scope="col" className={`px-3 py-2.5 font-semibold ${k === "total" || k === "customer" ? "text-end" : "text-start"}`}>
+                  {k === "total" && showCustomer ? t("partner") : t(k)}
                 </th>
               ))}
             </tr>
@@ -48,7 +49,7 @@ export function PartnerBookingsTable({ rows }: { rows: PartnerBooking[] }) {
           <tbody className="divide-y divide-ink-100">
             {rows.map((r) => (
               <tr key={r.reference} className="hover:bg-sand-50">
-                <th scope="row" className="px-3 py-3 text-start font-semibold text-ink-900">
+                <th scope="row" className="px-3 py-3 text-start font-semibold whitespace-nowrap text-ink-900">
                   <Link href={href(r)} className="hover:underline">
                     {r.reference}
                   </Link>
@@ -66,6 +67,7 @@ export function PartnerBookingsTable({ rows }: { rows: PartnerBooking[] }) {
                   <span className="text-xs text-ink-500">{service(r.service_type)}</span>
                 </td>
                 <td className="px-3 py-3 whitespace-nowrap">{date(r.travel_date)}</td>
+                {showCustomer && <td className="px-3 py-3 text-end whitespace-nowrap text-ink-500">{money(r.retail_total, { decimals: true })}</td>}
                 <td className="px-3 py-3 text-end font-semibold whitespace-nowrap text-ink-900">{money(r.partner_total, { decimals: true })}</td>
                 <td className="px-3 py-3">
                   <StatusBadge status={r.payment_status ?? r.status} />
@@ -102,56 +104,132 @@ export function PartnerBookingsTable({ rows }: { rows: PartnerBooking[] }) {
   );
 }
 
-/** /partner/bookings: GET /partner/bookings with filters (SRS 9.3). */
+const PER_PAGE = 10;
+
+/** CSV (opens in Excel) of the bookings currently listed. */
+function downloadCsv(rows: PartnerBooking[], headers: string[], cells: (r: PartnerBooking) => (string | number)[]) {
+  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = [headers, ...rows.map(cells)].map((line) => line.map(esc).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `partner-bookings-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/** /partner/bookings (Figma 254:35395): GET /partner/bookings with filters (SRS 9.3), search, export and pages. */
 export function PartnerBookings() {
   const t = useTranslations("partnerPanel.bookings");
+  const tcol = useTranslations("partnerPanel.bookings.columns");
   const tst = useTranslations("status");
   const service = useServiceLabel();
   const [filters, setFilters] = useState<{ service?: string; status?: string; payment_status?: string }>({});
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const query = usePartnerQuery(["bookings", filters], (o) => api.partnerBookings(filters, o));
-  const set = (k: keyof typeof filters) => (e: React.ChangeEvent<HTMLSelectElement>) => setFilters((f) => ({ ...f, [k]: e.target.value || undefined }));
+  const set = (k: keyof typeof filters) => (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setFilters((f) => ({ ...f, [k]: e.target.value || undefined }));
+    setPage(1);
+  };
+  const q = search.trim().toLowerCase();
+  const rows = (query.data ?? []).filter((r) => !q || r.reference.toLowerCase().includes(q) || r.lead_name.toLowerCase().includes(q));
+  const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+  const current = Math.min(page, pages);
+  const shown = rows.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const dirty = Boolean(q || filters.service || filters.status || filters.payment_status);
+  const exportRows = () =>
+    downloadCsv(rows, [tcol("reference"), tcol("client"), tcol("service"), tcol("date"), tcol("customer"), tcol("total"), tcol("status")], (r) => [
+      r.reference, r.lead_name, r.product_title, r.travel_date ?? "", r.retail_total.toFixed(2), r.partner_total.toFixed(2), tst(r.payment_status ?? r.status),
+    ]);
 
   return (
     <div className="flex flex-col gap-6">
-      <PartnerPageHeader crumbs={[{ label: t("crumb") }]} title={t("title")} subtitle={t("subtitle")} />
-      <fieldset className="grid gap-4 sm:grid-cols-3">
+      <PartnerPageHeader
+        crumbs={[{ label: t("crumb") }]}
+        title={t("title")}
+        subtitle={query.data ? t("subtitleCount", { count: query.data.length }) : t("subtitle")}
+        actions={
+          <>
+            <button type="button" onClick={exportRows} disabled={!rows.length} className={buttonClasses("outline", "md")}>
+              <Download className="size-4" aria-hidden /> {t("export")}
+            </button>
+            <Link href="/partner/new" className={buttonClasses("partner", "md")}>{t("newBooking")}</Link>
+          </>
+        }
+      />
+      <fieldset className="grid gap-4 rounded-card border border-ink-100 bg-white p-4 shadow-card sm:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-center">
         <legend className="sr-only">{t("filtersLabel")}</legend>
-        <Field label={t("service")} htmlFor="f-service">
+        <div className="relative sm:col-span-3 lg:col-span-4">
+          <label htmlFor="f-search" className="sr-only">{t("searchLabel")}</label>
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-500" aria-hidden />
+          <Input id="f-search" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t("searchPlaceholder")} className="bg-white pl-11" autoComplete="off" />
+        </div>
+        <div>
+          <label htmlFor="f-service" className="sr-only">{t("service")}</label>
           <Select id="f-service" value={filters.service ?? ""} onChange={set("service")}>
-            <option value="">{t("all")}</option>
+            <option value="">{t("allServices")}</option>
             {SERVICES.map((s) => (
               <option key={s} value={s}>
                 {service(s)}
               </option>
             ))}
           </Select>
-        </Field>
-        <Field label={t("status")} htmlFor="f-status">
+        </div>
+        <div>
+          <label htmlFor="f-status" className="sr-only">{t("status")}</label>
           <Select id="f-status" value={filters.status ?? ""} onChange={set("status")}>
-            <option value="">{t("all")}</option>
+            <option value="">{t("allStatuses")}</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {tst(s)}
               </option>
             ))}
           </Select>
-        </Field>
-        <Field label={t("payment")} htmlFor="f-payment">
+        </div>
+        <div>
+          <label htmlFor="f-payment" className="sr-only">{t("payment")}</label>
           <Select id="f-payment" value={filters.payment_status ?? ""} onChange={set("payment_status")}>
-            <option value="">{t("all")}</option>
+            <option value="">{t("allPayments")}</option>
             {PAYMENTS.map((s) => (
               <option key={s} value={s}>
                 {tst(s)}
               </option>
             ))}
           </Select>
-        </Field>
+        </div>
+        <button type="button" disabled={!dirty} onClick={() => { setFilters({}); setSearch(""); setPage(1); }} className={buttonClasses("ghost", "md", "justify-self-start")}>
+          {t("reset")}
+        </button>
       </fieldset>
       <PartnerData query={query}>
-        {(rows) =>
+        {() =>
           rows.length ? (
             <div className="rounded-card border border-ink-100 bg-white p-3 shadow-card md:p-5">
-              <PartnerBookingsTable rows={rows} />
+              <PartnerBookingsTable rows={shown} showCustomer />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-700">
+                <p>{t("showing", { from: (current - 1) * PER_PAGE + 1, to: (current - 1) * PER_PAGE + shown.length, total: rows.length })}</p>
+                {pages > 1 && (
+                  <nav aria-label={t("pagesLabel")} className="flex flex-wrap gap-1.5">
+                    <button type="button" aria-label={t("prev")} disabled={current === 1} onClick={() => setPage(current - 1)} className="grid size-8 place-items-center rounded-control border border-ink-300 bg-white disabled:opacity-40">
+                      <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
+                    </button>
+                    {Array.from({ length: pages }, (_, i) => i + 1)
+                      .filter((n) => n === 1 || n === pages || Math.abs(n - current) <= 1)
+                      .map((n, i, arr) => (
+                        <span key={n} className="flex gap-1.5">
+                          {i > 0 && n - arr[i - 1] > 1 && <span className="grid size-8 place-items-center" aria-hidden>…</span>}
+                          <button type="button" aria-current={n === current ? "page" : undefined} onClick={() => setPage(n)} className={n === current ? "grid size-8 place-items-center rounded-control bg-partner-600 font-semibold text-white" : "grid size-8 place-items-center rounded-control border border-ink-300 bg-white hover:bg-partner-100"}>
+                            {n}
+                          </button>
+                        </span>
+                      ))}
+                    <button type="button" aria-label={t("next")} disabled={current === pages} onClick={() => setPage(current + 1)} className="grid size-8 place-items-center rounded-control border border-ink-300 bg-white disabled:opacity-40">
+                      <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+                    </button>
+                  </nav>
+                )}
+              </div>
             </div>
           ) : (
             <p className="rounded-card bg-white p-6 text-center text-ink-700">{t("empty")}</p>

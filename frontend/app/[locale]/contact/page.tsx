@@ -1,12 +1,13 @@
 import { ContactForm } from "@/components/content/ContactForm";
 import { MapEmbed } from "@/components/map/MapEmbed";
 import { hasCoords } from "@/components/map/types";
+import { buttonClasses } from "@/components/ui/Button";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { getMeta } from "@/lib/api/server";
 import type { Locale } from "@/lib/api/types";
 import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_NUMBER } from "@/lib/site";
-import { Clock, Mail, MapPin, MessageCircle, Phone, Timer } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
@@ -32,51 +33,50 @@ export default async function Page() {
   const ADDRESS = c?.address || DEFAULT_ADDRESS;
   const office: [number, number] = c && hasCoords(c.lat, c.lng) ? [c.lat!, c.lng!] : DEFAULT_OFFICE;
   const whatsappDigits = whatsappDisplay.replace(/\D/g, "") || WHATSAPP_NUMBER;
+  const whatsappHref = `https://wa.me/${whatsappDigits}`;
   const rows = [
-    { Icon: MessageCircle, label: t("whatsapp"), value: whatsappDisplay, href: `https://wa.me/${whatsappDigits}`, external: true },
-    { Icon: Mail, label: t("emailUs"), value: email, href: `mailto:${email}` },
-    { Icon: Phone, label: t("call"), value: phone, href: `tel:${phone.replace(/[^\d+]/g, "")}` },
-    { Icon: MapPin, label: t("address"), value: ADDRESS },
+    { label: t("phoneWhatsapp"), value: whatsappDisplay === phone ? phone : `${phone} · ${whatsappDisplay}` },
+    { label: t("emailUs"), value: email },
+    { label: t("address"), value: ADDRESS },
+    { label: t("hoursLabel"), value: t("hoursText") },
   ];
   return (
     <div className="container-page pb-16">
       <PageIntro crumbs={[{ label: t("crumb") }]} title={t("title")} subtitle={t("subtitle")} />
-      <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section className="rounded-card border border-ink-100 bg-white p-5 shadow-card md:p-8" aria-labelledby="form-h">
-          <h2 id="form-h" className="text-h4 mb-5 text-ink-900">{t("formTitle")}</h2>
-          <ContactForm email={email} whatsapp={whatsappDisplay} />
-        </section>
-        <aside className="flex flex-col gap-6">
-          <section className="rounded-card bg-sand-50 p-6" aria-labelledby="direct-h">
-            <h2 id="direct-h" className="font-display text-xl font-semibold text-ink-900">{t("directTitle")}</h2>
-            <ul className="mt-4 flex flex-col gap-4">
-              {rows.map(({ Icon, label, value, href, external }) => (
-                <li key={label} className="flex items-start gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-primary-700"><Icon className="size-5" aria-hidden /></span>
-                  <span className="min-w-0">
-                    <span className="block text-xs text-ink-500">{label}</span>
-                    {href ? (
-                      <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="break-words font-semibold text-primary-700 hover:underline">
-                        {value}
-                      </a>
-                    ) : (
-                      <span className="font-semibold text-ink-900">{value}</span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,712fr)_minmax(0,440fr)] lg:gap-12">
+        <div>
+          <section className="rounded-card border border-ink-300 bg-white p-5 md:p-6" aria-labelledby="form-h">
+            <h2 id="form-h" className="mb-4 font-display text-2xl font-semibold text-ink-900 lg:text-[28px] lg:leading-9">{t("formTitle")}</h2>
+            <ContactForm email={email} whatsapp={whatsappDisplay} />
           </section>
-          <section className="rounded-card border border-ink-100 bg-white p-6 shadow-card">
-            <h2 className="flex items-center gap-2 font-semibold text-ink-900"><Clock className="size-5 text-primary-700" aria-hidden />{t("hoursTitle")}</h2>
-            <p className="mt-1 text-sm text-ink-700">{t("hoursText")}</p>
-            <h2 className="mt-4 flex items-center gap-2 font-semibold text-ink-900"><Timer className="size-5 text-primary-700" aria-hidden />{t("responseTitle")}</h2>
-            <p className="mt-1 text-sm text-ink-700">{t("responseText")}</p>
+          <p className="mt-6 text-sm text-ink-700">{t("urgentNote")}</p>
+        </div>
+        <aside>
+          <section className="rounded-card border border-ink-300 bg-white p-6" aria-labelledby="direct-h">
+            <h2 id="direct-h" className="font-display text-2xl font-semibold text-ink-900 lg:text-[28px] lg:leading-9">{t("directTitle")}</h2>
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={buttonClasses("cta", "lg", "mt-4 w-full")}>
+              <MessageCircle className="size-5" aria-hidden /> {t("whatsapp")}
+            </a>
+            <dl className="mt-4 flex flex-col gap-4 text-sm">
+              {rows.map((r) => (
+                <div key={r.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4">
+                  <dt className="text-ink-700">{r.label}</dt>
+                  <dd className="text-end text-ink-900 [overflow-wrap:anywhere]">{r.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-sm text-ink-700">{t("responseText")}</p>
+            <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className={buttonClasses("outline", "lg", "mt-4 w-full")}>
+              <Phone className="size-5" aria-hidden /> {t("call")}
+            </a>
+            <a href={`mailto:${email}`} className={buttonClasses("outline", "lg", "mt-4 w-full")}>
+              <Mail className="size-5" aria-hidden /> {t("emailUs")}
+            </a>
           </section>
         </aside>
       </div>
-      <section className="mt-12" aria-labelledby="find-h">
-        <h2 id="find-h" className="text-h3 mb-4 text-ink-900">{t("findUs")}</h2>
+      <section className="mt-8" aria-labelledby="find-h">
+        <h2 id="find-h" className="text-h3 mb-8 text-ink-900">{t("findUs")}</h2>
         <MapEmbed lat={office[0]} lng={office[1]} name="Sharm Station Viaggi" label={t("mapLabel")} mapClassName="h-[320px] md:h-[420px]">
           <p className="flex items-center gap-2 font-semibold text-ink-900"><MapPin className="size-5 shrink-0 text-cta-600" aria-hidden />{ADDRESS}</p>
         </MapEmbed>

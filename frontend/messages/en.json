@@ -805,10 +805,37 @@
     "terms": "Please accept to continue"
   },
   "notFound": {
-    "title": "This page took a wrong turn",
-    "text": "The page you are looking for does not exist or has moved. Let us take you back on track.",
+    "title": "This path leads nowhere",
+    "text": "But your next Egyptian adventure is still out there. The page may have moved, or the address may be incomplete.",
     "home": "Back to home",
-    "trips": "Browse trips"
+    "trips": "Browse trips",
+    "crumb": "404 · Page not found",
+    "searchLabel": "Where would you like to go?",
+    "searchPlaceholder": "Choose a destination",
+    "search": "Search Egypt",
+    "startTitle": "A few good places to start",
+    "starts": {
+      "trips": {
+        "title": "Day trips",
+        "tag": "Tours & excursions",
+        "text": "Private and group tours with hotel pick-up, from the Red Sea to the Pyramids.",
+        "cta": "Explore the tours"
+      },
+      "nile": {
+        "title": "Nile journeys",
+        "tag": "Luxor → Aswan",
+        "text": "Cruises with river views, full board and guided temple visits.",
+        "cta": "Explore Nile trips"
+      },
+      "packages": {
+        "title": "Egypt packages",
+        "tag": "Transfers included",
+        "text": "Multi-stop journeys with stays, guides and connections planned for you.",
+        "cta": "Explore packages"
+      }
+    },
+    "existing": "Looking for an existing booking? Sign in to My bookings, or contact us with your reference.",
+    "support": "Contact customer support"
   },
   "guard": {
     "checking": "Checking your session…",
@@ -986,11 +1013,12 @@
         "proofs": "{count, plural, one {# payment proof in review} other {# payment proofs in review}}",
         "none": "Nothing to do right now.",
         "open": "Open bookings"
-      }
+      },
+      "downloadStatement": "Download statement"
     },
     "bookings": {
       "metaTitle": "Partner bookings",
-      "title": "Bookings",
+      "title": "My bookings",
       "subtitle": "Every booking made with your partner account.",
       "filtersLabel": "Filter bookings",
       "service": "Service",
@@ -1003,15 +1031,30 @@
         "date": "Travel date",
         "total": "Partner total",
         "status": "Status",
-        "client": "Client"
+        "client": "Client",
+        "customer": "Customer",
+        "partner": "Partner"
       },
       "empty": "No bookings match these filters.",
-      "crumb": "Bookings"
+      "crumb": "Bookings",
+      "subtitleCount": "{count, plural, one {# booking} other {# bookings}} · prices shown at partner price with the customer price for reference.",
+      "export": "Export Excel",
+      "newBooking": "New booking",
+      "searchLabel": "Search bookings",
+      "searchPlaceholder": "Search by reference or client name",
+      "allServices": "All services",
+      "allStatuses": "All booking statuses",
+      "allPayments": "All payment statuses",
+      "reset": "Reset",
+      "showing": "Showing {from}–{to} of {total}",
+      "pagesLabel": "Booking pages",
+      "prev": "Previous page",
+      "next": "Next page"
     },
     "statements": {
       "metaTitle": "Statements",
       "title": "Statements",
-      "subtitle": "Monthly summaries of your bookings, payments and outstanding balance.",
+      "subtitle": "Monthly totals at partner price, payments and outstanding balance.",
       "columns": {
         "period": "Period",
         "bookings": "Bookings",
@@ -1019,9 +1062,10 @@
         "paid": "Paid",
         "balance": "Outstanding",
         "status": "Status",
-        "export": "Export",
+        "export": "Download",
         "retail": "Customer total",
-        "commission": "Commission"
+        "commission": "Commission",
+        "month": "Month"
       },
       "status": {
         "open": "Open",
@@ -1036,19 +1080,25 @@
         "retail": "Customer total",
         "commission": "Commission earned",
         "total": "Partner total",
-        "balance": "Outstanding"
+        "balance": "Outstanding",
+        "bookings": "Bookings",
+        "paid": "Paid"
       },
       "bookingsCount": "{count, plural, one {# booking} other {# bookings}}",
       "exportNote": "Download any month as a PDF statement or an Excel sheet with every booking.",
       "downloadLabel": "Download the {period} statement as {format}",
       "downloading": "Preparing the download…",
       "downloadError": "The file could not be downloaded. Please try again.",
-      "downloadMissing": "There is no statement file for this month."
+      "downloadMissing": "There is no statement file for this month.",
+      "year": "Year",
+      "allYears": "All years",
+      "total": "Total",
+      "commissionNote": "Commission is the difference between the customer price and your partner price. Accommodation is sold at the customer price (no commission)."
     },
     "priceList": {
       "metaTitle": "Partner price list",
       "title": "Price list",
-      "subtitle": "Customer and partner prices for a chosen client nationality, per service and season.",
+      "subtitle": "Customer and partner prices for your client’s nationality. Read-only.",
       "search": "Search products",
       "columns": {
         "product": "Product",
@@ -1067,19 +1117,23 @@
       "disabled": "The price list has not been enabled for your account yet.",
       "caption": "Prices for nationality group {group}",
       "basePrice": "Base price",
-      "from": "From"
+      "from": "From",
+      "all": "All",
+      "groupLabel": "Nationality group",
+      "recalcNote": "Prices recalculate when you change the nationality (season prices are listed below).",
+      "formulaNote": "Partner price = customer price − your commission for the service type. Accommodation is sold at the customer price."
     },
     "profile": {
       "metaTitle": "Company profile",
       "title": "Company profile",
-      "subtitle": "Company data, contacts and notification settings.",
+      "subtitle": "Your company details, login and notifications.",
       "statusLabel": "Account status",
       "status": {
         "pending": "Pending approval",
         "active": "Active",
         "suspended": "Suspended"
       },
-      "companyTitle": "Company",
+      "companyTitle": "Company details",
       "company": "Company name",
       "taxNumber": "Tax or trade number",
       "website": "Website",
@@ -1088,17 +1142,19 @@
       "contactName": "Contact person",
       "email": "Email",
       "phone": "Phone",
-      "notificationsTitle": "Notifications",
+      "notificationsTitle": "Login & notifications",
       "notifyBookings": "Email me when a booking changes status",
       "notifyStatements": "Email me when a new statement is ready",
-      "save": "Save company profile",
+      "save": "Save changes",
       "saved": "Company profile saved.",
       "passwordNote": "To change your password, use Profile and settings.",
       "crumb": "Company profile",
       "companyHint": "To change the company name, contact us.",
-      "commissionsTitle": "Commissions",
+      "commissionsTitle": "Your commissions",
       "commissionsText": "Read-only. Set by Sharm Station Viaggi per service type; accommodation has no commission.",
-      "standardWas": "standard {percent}%"
+      "standardWas": "standard {percent}%",
+      "changePassword": "Change password",
+      "ratesNote": "“Your rate” is agreed for your company; “Standard rate” is the general partner rate. Contact us to discuss your rates."
     },
     "forbidden": "This page is not available for your account.",
     "loadError": "We could not load this data.",
@@ -1382,11 +1438,35 @@
     "questionsTitle": "Questions about this page?",
     "questionsText": "Write to us and a member of the team will reply within one working day.",
     "contactCta": "Contact us",
-    "related": "Related pages"
+    "related": "Related pages",
+    "crumb": "Legal",
+    "policyQuestionsTitle": "Questions about this policy?",
+    "policyQuestionsText": "Use Contact or the customer-support details on your confirmed voucher. Include your booking reference where relevant, but never send card security codes or passwords.",
+    "supportCta": "Contact customer support"
   },
   "about": {
     "metaTitle": "About us",
-    "crumb": "About us"
+    "crumb": "About us",
+    "tag": "Sharm Station Viaggi",
+    "partnerCta": "Become a partner",
+    "roles": {
+      "planning": {
+        "title": "Travel planning",
+        "text": "Helping you choose a sensible route, compare experiences and leave enough time to enjoy the journey."
+      },
+      "care": {
+        "title": "Guest care",
+        "text": "Keeping booking information clear and helping with questions before, during and after your trip."
+      },
+      "ground": {
+        "title": "On-the-ground coordination",
+        "text": "Bringing guides, stays and transfers together so every connection has a plan."
+      }
+    },
+    "ctaTitle": "Let’s plan something memorable",
+    "ctaText": "Start with a destination or a date. We’ll help you understand the options, without the rush.",
+    "ctaPackages": "Explore Egypt packages",
+    "ctaContact": "Talk to us"
   },
   "contact": {
     "metaTitle": "Contact us",
@@ -1428,7 +1508,11 @@
     "openMaps": "Open in Google Maps",
     "sendError": "Something went wrong. Please try again.",
     "mapLabel": "Map of our office in Naama Bay",
-    "directions": "Get directions"
+    "directions": "Get directions",
+    "sensitiveNote": "Please don’t include payment card numbers, passwords or sensitive travel documents.",
+    "urgentNote": "For urgent travel questions, use the contact details in your confirmed voucher. Replies will be sent to the email you enter above.",
+    "phoneWhatsapp": "Phone / WhatsApp",
+    "hoursLabel": "Hours"
   },
   "faqPage": {
     "metaTitle": "Frequently asked questions",
@@ -1437,8 +1521,12 @@
     "subtitle": "Practical answers on booking, payments, rooms, transfers and cancellations.",
     "categoriesLabel": "FAQ categories",
     "stillTitle": "Still have a question?",
-    "stillText": "Tell us what you are planning and we will help you put it together.",
-    "contactCta": "Contact the team"
+    "stillText": "If it’s about an existing booking, include your reference so we can find the right details.",
+    "contactCta": "Contact customer support",
+    "searchLabel": "Search help",
+    "searchPlaceholder": "Try “deposit”, “child age” or “pick-up”",
+    "results": "{count, plural, =0 {No matching questions} one {# matching question} other {# matching questions}}",
+    "noResults": "No questions match your search. Try another word or contact the team."
   },
   "blog": {
     "metaTitle": "Travel journal",
@@ -1452,7 +1540,11 @@
     "related": "Bring the story to life",
     "back": "All stories",
     "by": "By {author}",
-    "empty": "No stories have been published yet."
+    "empty": "No stories have been published yet.",
+    "readGuide": "Read the guide",
+    "allStories": "All stories",
+    "filterLabel": "Filter stories by topic",
+    "loadMore": "Load more stories"
   },
   "payment": {
     "title": "Pay now",
