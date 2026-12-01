@@ -543,8 +543,8 @@
     "search": "Cerca",
     "results": "{count, plural, =0 {Nessuna struttura trovata} one {# struttura trovata} other {# strutture trovate}}",
     "freeCancellationHelper": "Cancellazione gratuita entro la scadenza dell'hotel",
-    "emptyTitle": "Nessuna struttura corrisponde alla ricerca",
-    "emptyText": "Prova altre date, meno filtri o un'altra destinazione.",
+    "emptyTitle": "Nessun risultato per la tua ricerca",
+    "emptyText": "Prova date diverse o meno filtri. Potresti anche provare:",
     "viewLabel": "Mostra i risultati come",
     "viewList": "Elenco",
     "viewMap": "Mappa",
@@ -566,7 +566,22 @@
     "starsAndAbove": "{count} stelle e oltre",
     "sortStars": "Stelle: dalla più alta",
     "seeProperty": "Vedi {name}",
-    "priceNote": "I prezzi sono per camera per le tue date, non a persona. Scegli una camera dal listino di una struttura, oppure apri la struttura per prenotare più camere insieme."
+    "priceNote": "I prezzi sono per camera privata per le tue date, non a persona. Scegli le camere nella pagina di ogni struttura.",
+    "stayDates": "Check-in → check-out",
+    "chooseDates": "Scegli le date",
+    "guests": "Ospiti",
+    "guestsSummary": "{adults, plural, one {# adulto} other {# adulti}}{children, plural, =0 {} one { · # bambino} other { · # bambini}}",
+    "searchRooms": "Cerca camere",
+    "applyFilters": "Applica filtri",
+    "showingMap": "vista mappa",
+    "finding": "Ricerca delle strutture…",
+    "emptyNote": "Prova altre date, rimuovi un filtro o cerca un'altra destinazione. Le strutture compaiono qui quando almeno una delle loro camere è adatta al tuo soggiorno.",
+    "clearFilters": "Cancella filtri",
+    "suggest": {
+      "nile": "Crociere sul Nilo",
+      "trips": "Escursioni giornaliere",
+      "transfers": "Transfer"
+    }
   },
   "roomPage": {
     "taxIncluded": "Tasse incluse",
@@ -576,7 +591,31 @@
     "pricesNoteTax": "Prezzi in EUR, tasse incluse.",
     "building": "La struttura",
     "otherRooms": "Altre camere in questa struttura",
-    "bookingAria": "Prenota questa camera"
+    "bookingAria": "Prenota questa camera",
+    "night": "notte",
+    "nav": {
+      "overview": "Panoramica",
+      "gallery": "Galleria",
+      "building": "Struttura",
+      "reviews": "Recensioni",
+      "other": "Altre camere",
+      "book": "Prenota"
+    },
+    "eyebrows": {
+      "room": "La camera",
+      "gallery": "In foto",
+      "other": "Altre scelte"
+    },
+    "gallery": "Galleria",
+    "photos": "{count, plural, one {# foto} other {# foto}}",
+    "amenities": "Tutto ciò che serve",
+    "facts": "Caratteristiche della camera",
+    "goodToKnow": "Buono a sapersi",
+    "deposit": "Un acconto del {percent}% conferma il soggiorno; il saldo si paga come indicato nella prenotazione.",
+    "save": "Salva",
+    "saved": "Salvata",
+    "share": "Condividi",
+    "linkCopied": "Link copiato"
   },
   "roomBooking": {
     "title": "Scegli le date",
@@ -598,7 +637,13 @@
     "cotsHint": "{price} a notte ciascuna",
     "cotsFree": "Gratis",
     "severalRooms": "Viaggiate in tanti? Prenota più camere in questa struttura.",
-    "severalRoomsLink": "Prenota più camere"
+    "severalRoomsLink": "Prenota più camere",
+    "perNightRoom": "/ notte a camera",
+    "perNightPerson": "/ notte a persona",
+    "reserve": "Prenota questa camera",
+    "privateTitle": "Solo per il tuo gruppo",
+    "privateText": "Le camere sono riservate alla tua prenotazione, mai condivise.",
+    "childAgeAt": "Età del bambino {n} al check-in"
   },
   "building": {
     "stars": "{count} stelle",
@@ -646,9 +691,10 @@
     "title": "Checkout",
     "stepsLabel": "Passaggi del checkout",
     "steps": {
-      "details": "Dati dei viaggiatori",
+      "details": "I tuoi dati",
       "payment": "Pagamento",
-      "confirmation": "Conferma"
+      "confirmation": "Conferma",
+      "options": "Viaggiatori e opzioni"
     },
     "leadTitle": "Viaggiatore di riferimento",
     "leadText": "Inviamo la conferma e il voucher a questo contatto.",
@@ -697,7 +743,19 @@
     "emptyText": "Scegli un'escursione o una camera e premi Prenota per iniziare.",
     "browse": "Sfoglia le escursioni",
     "nationalityMissing": "Scegli la tua nazionalità in alto nella pagina prima di prenotare: i prezzi dipendono da essa.",
-    "couponRejected": "Non è stato possibile applicare il codice promo. Rimuovilo o prova un altro codice."
+    "couponRejected": "Non è stato possibile applicare il codice promo. Rimuovilo o prova un altro codice.",
+    "crumb": "Prenotazione sicura",
+    "heading": "I tuoi dati",
+    "intro": "Qualche dato ora, un arrivo più semplice dopo. I campi con * sono obbligatori.",
+    "stepDone": "completato",
+    "signInTitle": "Hai già un account? <link>Accedi</link>",
+    "signInText": "Puoi anche continuare come ospite. Ti invieremo i dettagli della prenotazione via email.",
+    "namesNote": "I nomi devono corrispondere ai documenti di viaggio.",
+    "requestsTitle": "Pick-up e richieste speciali",
+    "requestsTitleStay": "Richieste speciali",
+    "requestsNote": "Le richieste vengono inoltrate al team e non sono garantite fino alla conferma.",
+    "reviewTitle": "Controlla e continua",
+    "privacyNote": "I tuoi dati vengono usati per organizzare questa prenotazione."
   },
   "confirmation": {
     "metaTitle": "Prenotazione ricevuta",
@@ -721,7 +779,43 @@
     "metaTitleReceived": "Prenotazione ricevuta {reference}",
     "metaTitleConfirmed": "Prenotazione confermata {reference}",
     "metaTitleCancelled": "Prenotazione annullata {reference}",
-    "metaTitleNeutral": "La tua prenotazione {reference}"
+    "metaTitleNeutral": "La tua prenotazione {reference}",
+    "titlePay": "Paga in sicurezza, poi pensa al viaggio",
+    "introPay": "La prenotazione {reference} è riservata. Scegli come pagare l'acconto; il totale della prenotazione resta in EUR.",
+    "titleReview": "Abbiamo ricevuto la tua prova di pagamento",
+    "introReview": "{reference} · In verifica — la prenotazione non è ancora confermata.",
+    "introConfirmed": "Prenotazione confermata. Abbiamo inviato i dettagli a {email}.",
+    "yourBooking": "La tua prenotazione · {reference}",
+    "rowDate": "Data e tipo di prenotazione",
+    "rowTravellers": "Viaggiatori",
+    "rowTotal": "Totale prenotazione",
+    "rowPaid": "Acconto pagato",
+    "rowDue": "Saldo da pagare",
+    "nextStepTitle": "Prossimo passo: paga il saldo entro il {date}",
+    "nextStepText": "Paga i restanti {amount} in sicurezza qui sotto o da Le mie prenotazioni. Il voucher contiene le istruzioni per l'incontro e le condizioni di cancellazione.",
+    "goToBookings": "Vai a Le mie prenotazioni",
+    "nextTitle": "Cosa succede ora",
+    "next1": "Controlla l'email di conferma e i nomi dei viaggiatori.",
+    "next2": "Paga il saldo entro la scadenza, se rimane qualcosa da pagare.",
+    "next3": "Ti confermeremo gli orari esatti di pick-up o check-in prima del viaggio. Tieni il voucher pronto sul telefono.",
+    "askWhatsapp": "Fai una domanda su WhatsApp",
+    "releasedTitle": "La prenotazione delle camere è scaduta",
+    "releasedIntro": "Le camere sono state rilasciate. La tua richiesta di alloggio non è confermata.",
+    "releasedNoticeTitle": "Nessuna camera è riservata per questa richiesta",
+    "releasedNoticeText": "Il tempo per il pagamento è terminato prima della conferma. Disponibilità e prezzi potrebbero essere cambiati. Cerca di nuovo per fare una nuova scelta.",
+    "againTitle": "Cerca di nuovo le camere",
+    "againCta": "Cerca di nuovo",
+    "againNote": "I dati degli ospiti si possono riutilizzare, ma dovrai scegliere camere disponibili e confermare il nuovo totale.",
+    "paidTitle": "Hai già inviato un pagamento?",
+    "paidText": "Non fare un altro bonifico. Contattaci con il codice della richiesta e la ricevuta. Verificheremo quanto ricevuto e valuteremo una nuova prenotazione o un rimborso; non possiamo garantire le camere originali.",
+    "paidCta": "Contattaci per un pagamento",
+    "releasedRequest": "Richiesta rilasciata · {reference}",
+    "releasedProduct": "Camere scelte",
+    "releasedStay": "Soggiorno",
+    "releasedTotal": "Totale precedente",
+    "notReserved": "{amount} · non riservato",
+    "releasedPayment": "Stato del pagamento",
+    "notConfirmed": "Non confermato"
   },
   "auth": {
     "signInTitle": "Accedi",
@@ -742,7 +836,21 @@
     "error": "Impossibile contattare il server. Riprova.",
     "continueNote": "Accedi per continuare.",
     "forgotPassword": "Password dimenticata?",
-    "resetDone": "La nuova password è stata salvata. Accedi con la nuova password."
+    "resetDone": "La nuova password è stata salvata. Accedi con la nuova password.",
+    "emailAddress": "Indirizzo email",
+    "signInHeading": "Bentornato",
+    "signInIntro": "Il tuo prossimo viaggio inizia qui.",
+    "signInPanel": "Accedi al tuo account",
+    "signInStoryTitle": "Certi luoghi restano con te.",
+    "signInStoryText": "Tieni insieme prenotazioni, camere preferite e piani di viaggio con Sharm Station Viaggi.",
+    "signInNote": "Continuando, prendi atto dell'informativa privacy. Resta connesso solo su un dispositivo di cui ti fidi.",
+    "switchToSignUp": "Sei nuovo? Crea un account per salvare i tuoi piani di viaggio.",
+    "signUpHeading": "Ancora più Egitto da aspettare",
+    "signUpIntro": "Salva i luoghi che ami e tieni vicina ogni prenotazione.",
+    "signUpPanel": "Crea il tuo account cliente",
+    "signUpStoryTitle": "La tua storia, un viaggio alla volta.",
+    "signUpStoryText": "Dal primo giorno al Cairo a una mattina tranquilla sul Nilo, fai spazio ai momenti che contano.",
+    "signUpNote": "Puoi prenotare anche senza un account."
   },
   "partner": {
     "crumb": "Diventa partner",
@@ -933,7 +1041,7 @@
       "metaTitle": "Preferiti",
       "title": "Conserva i luoghi che ti emozionano",
       "subtitle": "Escursioni e camere salvate, pronte quando lo sei tu. Disponibilità e prezzi si verificano al momento della prenotazione.",
-      "count": "{count, plural, =0 {Nessun preferito} one {# salvato} other {# salvati}}",
+      "count": "{count, plural, =0 {Nessun preferito} other {Tutti i salvati · #}}",
       "emptyTitle": "Ancora nessun preferito",
       "emptyText": "Tocca il cuore su un'escursione o una camera per salvarla qui.",
       "explore": "Scopri le destinazioni",
@@ -942,7 +1050,8 @@
       "rooms": "Camere",
       "ctaTitle": "Pronto a unire i puntini?",
       "ctaText": "Salva una camera per un soggiorno tranquillo a Luxor, poi aggiungi una visita ai templi o un viaggio sul Nilo. I preferiti non bloccano la disponibilità.",
-      "deviceNote": "I preferiti sono salvati su questo dispositivo."
+      "deviceNote": "I preferiti sono salvati su questo dispositivo.",
+      "listLabel": "Viaggi e camere salvati"
     }
   },
   "favourite": {
@@ -1486,14 +1595,16 @@
     "senderName": "Nome dell'ordinante",
     "submit": "Invia ricevuta",
     "uploadError": "Non siamo riusciti a caricare la ricevuta. Riprova.",
-    "reviewTitle": "Ricevuta in verifica",
+    "reviewTitle": "Pagamento inviato, non ancora verificato",
     "reviewText": "Grazie. Abbiamo ricevuto la tua ricevuta e confermeremo la prenotazione dopo averla verificata, di solito entro poche ore lavorative. Riceverai un'email con il voucher.",
     "filesRequired": "Aggiungi almeno un file.",
     "loadErrorTitle": "Non siamo riusciti a caricare i metodi di pagamento",
     "loadErrorText": "La tua prenotazione è salvata. Controlla la connessione e riprova, oppure scrivici su WhatsApp con il codice e ti aiutiamo a pagare.",
     "noMethodsTitle": "Nessun metodo di pagamento disponibile per questa prenotazione",
     "noMethodsText": "La tua prenotazione è salvata. Scrivici su WhatsApp con il codice e ti invieremo i dati per il pagamento.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "reviewHeading": "Cosa succede ora",
+    "reviewNext": "Il nostro team confronterà la ricevuta con il pagamento ricevuto. Ti scriveremo quando la verifica sarà completata. Attendi lo stato confermato prima di prendere impegni non rimborsabili."
   },
   "upload": {
     "label": "File della ricevuta",
@@ -1783,11 +1894,11 @@
   },
   "passwordReset": {
     "forgotTitle": "Hai dimenticato la password?",
-    "forgotText": "Inserisci l'e-mail del tuo account: ti invieremo un link per scegliere una nuova password.",
-    "email": "E-mail",
-    "send": "Invia il link",
+    "forgotText": "Inserisci l'email che usi per le prenotazioni. Se esiste un account, ti invieremo un link per scegliere una nuova password.",
+    "email": "Indirizzo email",
+    "send": "Invia il link di reimpostazione",
     "sent": "Se esiste un account con questa e-mail, ti abbiamo inviato un link per scegliere una nuova password.",
-    "sentHint": "Il link è valido per 60 minuti. Controlla anche la cartella spam.",
+    "sentHint": "Apri il link su un dispositivo di cui ti fidi. Se dopo qualche minuto non vedi l'email, controlla lo spam e verifica che l'indirizzo sia corretto. Il link è valido 60 minuti.",
     "backToSignIn": "Torna all'accesso",
     "tooMany": "Troppi tentativi. Attendi un minuto e riprova.",
     "error": "Non riusciamo a contattare il server. Riprova.",
@@ -1803,7 +1914,18 @@
     "save": "Salva la nuova password",
     "expired": "Questo link per la password non è valido o è scaduto. Richiedine uno nuovo con “Password dimenticata”.",
     "incomplete": "Questo link per la password è incompleto. Aprilo di nuovo dall'e-mail o richiedine uno nuovo.",
-    "askNewLink": "Richiedi un nuovo link"
+    "askNewLink": "Richiedi un nuovo link",
+    "crumb": "Reimposta password",
+    "newCrumb": "Nuova password",
+    "heading": "Ti riportiamo dentro",
+    "forgotNote": "Non riesci ad accedere alla tua email? Contatta l'assistenza con il codice della prenotazione. Non condividere mai password o dati della carta in un messaggio.",
+    "sentHeading": "Controlla la posta",
+    "sentPanel": "Il prossimo passo è nella tua email",
+    "sentTitle": "Link di reimpostazione richiesto",
+    "resend": "Invia di nuovo il link",
+    "different": "Usa un'altra email",
+    "sentNote": "Per la tua sicurezza, i link di reimpostazione sono monouso e a tempo. Ignora il messaggio se non l'hai richiesto tu.",
+    "resetHeading": "Un nuovo inizio"
   },
   "property": {
     "review": {
@@ -1844,7 +1966,8 @@
     "chooseRooms": "Scegli le camere in questa struttura",
     "tileReviews": "{word} · {count, plural, one {# recensione} other {# recensioni}}",
     "roomTypesRooms": "{types, plural, one {# tipo di camera} other {# tipi di camera}} · {rooms, plural, one {# camera} other {# camere}}",
-    "seeAvailabilityAt": "Vedi disponibilità di {name}"
+    "seeAvailabilityAt": "Vedi disponibilità di {name}",
+    "tableNote": "Prezzi per le tue date, per camera. Scegli le camere nella pagina della struttura."
   },
   "availability": {
     "title": "Disponibilità",
@@ -1877,7 +2000,9 @@
     "reassure2": "Paghi ora un acconto del {percent}%, il resto in struttura",
     "reassure3": "Nel passo successivo puoi dividere gli ospiti tra le camere",
     "perPersonNight": "a persona a notte",
-    "eyebrow": "Camere"
+    "eyebrow": "Camere",
+    "dates": "Date",
+    "update": "Aggiorna disponibilità"
   },
   "maintenance": {
     "metaTitle": "Manutenzione del sito",
@@ -1900,7 +2025,7 @@
     "nav": {
       "overview": "Panoramica",
       "gallery": "Galleria",
-      "availability": "Disponibilità",
+      "availability": "Camere",
       "location": "Posizione",
       "reviews": "Recensioni",
       "book": "Prenota"

@@ -6,6 +6,7 @@ import { Badge, BadgeIcons } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
+import { SelectMenu } from "@/components/ui/SelectMenu";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api/client";
 import type { Locale, RoomDetail, RoomQuoteRequest } from "@/lib/api/types";
@@ -17,6 +18,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertCircle, Baby, BedDouble, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+
+/** Time the checkout draft is created (called from the Reserve handler, not during render). */
+const timestamp = () => Date.now();
 
 /** Room booking widget (SRS 6.3): dates, guests, live price night by night, tax badge, deposit, Reserve. */
 export function RoomBookingWidget({ room }: { room: RoomDetail }) {
@@ -41,6 +45,10 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
   const adults = adultsState ?? Math.min(Math.max(1, Number(search.get("adults")) || 2), room.max_adults);
   const children = childrenState ?? Math.min(Math.max(0, Number(search.get("children")) || 0), room.max_children);
   const [sheet, setSheet] = useState(false);
+  // Age of each child at check-in (null = not chosen yet): the quote needs every age.
+  const [agesState, setAges] = useState<(number | null)[]>([]);
+  const childAges = Array.from({ length: children }, (_, i) => agesState[i] ?? null);
+  const agesKnown = childAges.every((a) => a != null);
 
   const checkIn = inState ?? isoOrNull(search.get("check_in")) ?? (today ? toISODate(addDays(parseISODate(today), 14)) : "");
   const checkOut = outState ?? isoOrNull(search.get("check_out")) ?? (checkIn ? toISODate(addDays(parseISODate(checkIn), Math.max(3, room.min_nights))) : "");
@@ -53,6 +61,7 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
   }
   // Each extra bed adds one place to max_total (B2.1).
   if (adults + children > room.max_total + extraBeds) errors.push(t("maxGuests", { count: room.max_total + extraBeds }));
+  const knownAges = childAges.filter((a): a is number => a != null);
 
   const request: RoomQuoteRequest = {
     room_id: room.id,
@@ -60,7 +69,7 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
     check_out: checkOut,
     adults,
     children,
-    child_ages: [],
+    child_ages: knownAges,
     ...(extraBeds ? { extra_beds: extraBeds } : {}),
     ...(cots ? { cots } : {}),
   };
@@ -68,13 +77,13 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
   const quote = useQuery({
     queryKey: ["room-quote", debounced, currency, locale, nationality],
     queryFn: ({ signal }) => api.quoteRoom(debounced, { locale, currency, signal, nationality }),
-    enabled: Boolean(debounced.check_in && debounced.check_out) && errors.length === 0 && nights > 0,
+    enabled: Boolean(debounced.check_in && debounced.check_out) && errors.length === 0 && nights > 0 && debounced.child_ages.length === debounced.children,
     placeholderData: keepPreviousData,
   });
   const serverErrors = quote.error instanceof ApiError && quote.error.isValidation ? [...new Set(Object.values(quote.error.errors).flat())] : [];
   // Never reserve on a previous quote (other dates / party) or on a refused one (room not available, min stay…).
   const current = JSON.stringify(debounced) === JSON.stringify(request) && !quote.isPlaceholderData && !quote.isFetching;
-  const quoteOk = Boolean(quote.data) && !quote.isError && current;
+  const quoteOk = Boolean(quote.data) && !quote.isError && current && agesKnown;
 
   const reserve = () => {
     if (!quote.data || !quoteOk || errors.length) return;
@@ -85,14 +94,14 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
       check_out: checkOut,
       adults,
       children,
-      child_ages: [],
+      child_ages: knownAges,
       units: [],
       addons: [],
       extra_beds: extraBeds,
       cots,
       quote: quote.data,
       season_note: quote.data.season?.name ?? null,
-      created_at: Date.now(),
+      created_at: timestamp(),
     });
     router.push("/checkout");
   };
@@ -121,6 +130,26 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
         <div><p className="font-medium text-ink-900">{tb("children")}</p><p className="text-sm text-ink-700">{t("maxChildren", { count: room.max_children })}</p></div>
         <QuantityStepper value={children} min={0} max={room.max_children} onChange={setChildren} label={tb("children")} decreaseLabel={tb("decrease", { item: tb("children") })} increaseLabel={tb("increase", { item: tb("children") })} />
       </div>
+      {children > 0 && (
+        <div className="grid grid-cols-2 gap-3">
+          {childAges.map((age, i) => (
+            <div key={i} className="flex flex-col gap-1">
+              <label htmlFor={`${prefix}-age-${i}`} className="text-sm text-ink-700">{t("childAgeAt", { n: i + 1 })}</label>
+              <SelectMenu
+                id={`${prefix}-age-${i}`}
+                value={age ?? ""}
+                searchable={false}
+                onChange={(e) => setAges(Array.from({ length: children }, (_, j) => (j === i ? (e.target.value === "" ? null : Number(e.target.value)) : childAges[j])))}
+              >
+                <option value="">{tb("selectAge")}</option>
+                {Array.from({ length: 18 }, (_, a) => (
+                  <option key={a} value={a}>{tb("years", { count: a })}</option>
+                ))}
+              </SelectMenu>
+            </div>
+          ))}
+        </div>
+      )}
       {maxExtraBeds > 0 && (
         <div className="flex items-center justify-between gap-3 rounded-image border border-ink-300 px-4 py-3">
           <div><p className="font-medium text-ink-900">{t("extraBeds")}</p><p className="text-sm text-ink-700">{t("extraBedsHint", { price: money(room.extra_beds?.price ?? 0) })}</p></div>
@@ -139,14 +168,18 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
           {[...errors, ...serverErrors].map((e) => (<li key={e} className="flex items-center gap-1"><AlertCircle className="size-4" aria-hidden />{e}</li>))}
         </ul>
       )}
-      <PriceSummary quote={quote.isError ? undefined : quote.data} loading={quote.isFetching} />
+      <PriceSummary quote={quote.isError || !agesKnown ? undefined : quote.data} loading={quote.isFetching} pendingNote={agesKnown ? null : tb("childPending")} />
       {room.tax_included ? (
         <Badge tone="success" icon={BadgeIcons.taxIncluded} className="self-start">{t("taxIncluded")}</Badge>
       ) : (
         <p className="text-xs text-ink-700">{t("taxNotIncluded")}</p>
       )}
-      <Button size="lg" className="w-full" onClick={reserve} disabled={!quoteOk || errors.length > 0 || serverErrors.length > 0}>{tb("reserve")}</Button>
+      <Button size="lg" className="w-full" onClick={reserve} disabled={!quoteOk || errors.length > 0 || serverErrors.length > 0}>{t("reserve")}</Button>
       <p className="inline-flex items-center justify-center gap-1.5 text-xs text-ink-700"><Lock className="size-3.5" aria-hidden /> {tb("secure")}</p>
+      <div className="rounded-image bg-primary-100 p-4">
+        <p className="font-semibold text-ink-900">{t("privateTitle")}</p>
+        <p className="mt-1 text-sm text-ink-700">{t("privateText")}</p>
+      </div>
       <p className="flex items-start gap-2 border-t border-ink-100 pt-4 text-sm text-ink-700">
         <BedDouble className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
@@ -162,10 +195,9 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
   return (
     <>
       <div className="hidden rounded-card border border-ink-100 bg-white p-6 shadow-card lg:block">
-        <p className="mb-5 flex items-baseline gap-2 border-b border-ink-100 pb-5">
-          <Price amount={room.price_per_night} className="text-[32px] font-bold leading-9 text-ink-900" />
-          <span className="text-sm text-ink-500">{t("perNight")}</span>
-        </p>
+        <h2 className="mb-5 font-display text-[28px] font-semibold leading-9 text-ink-900">
+          <Price amount={room.price_per_night} /> {room.pricing_mode === "per_person" ? t("perNightPerson") : t("perNightRoom")}
+        </h2>
         {body("rd")}
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:hidden">

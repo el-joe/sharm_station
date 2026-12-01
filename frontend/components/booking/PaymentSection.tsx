@@ -12,7 +12,7 @@ import { whatsappHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { Banknote, CheckCircle2, Clock, CreditCard, Eye, Lock, MessageCircle } from "lucide-react";
+import { Banknote, Clock, CreditCard, Eye, Lock, MessageCircle } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
@@ -65,18 +65,21 @@ export function PaymentSection(props: PaymentSectionProps) {
 
   if (status === "awaiting_receipt_review" || proofSent || submitted) {
     return (
-      <section className="rounded-card border border-info/30 bg-primary-100 p-6 shadow-card md:p-8" aria-labelledby="review-title" role="status">
-        <span className="grid size-12 place-items-center rounded-full bg-white text-info"><Eye className="size-6" aria-hidden /></span>
-        <h2 id="review-title" className="text-h4 mt-3 text-ink-900">{t("reviewTitle")}</h2>
-        <p className="mt-1 text-ink-700">{t("reviewText")}</p>
+      <section className="rounded-card border border-ink-300 bg-white p-5 md:p-6" aria-labelledby="review-title" role="status">
+        <h2 id="review-title" className="font-display text-[28px] font-semibold leading-9 text-ink-900">{t("reviewHeading")}</h2>
+        <p className="mt-3 text-ink-700">{t("reviewNext")}</p>
+        <div className="mt-4 rounded-image bg-sand-50 p-4">
+          <p className="flex items-center gap-2 font-semibold text-ink-900"><Eye className="size-4 text-info" aria-hidden />{t("reviewTitle")}</p>
+          <p className="mt-1 text-sm text-ink-700">{t("reviewText")}</p>
+        </div>
       </section>
     );
   }
   if (!payable) return null;
 
   const shell = (children: React.ReactNode) => (
-    <section className="rounded-card border border-ink-100 bg-white p-6 shadow-card md:p-8" aria-labelledby="pay-title">
-      <h2 id="pay-title" className="text-h4 text-ink-900">{t("title")}</h2>
+    <section className="rounded-card border border-ink-300 bg-white p-5 md:p-6" aria-labelledby="pay-title">
+      <h2 id="pay-title" className="font-display text-[28px] font-semibold leading-9 text-ink-900">{t("title")}</h2>
       <p className="mt-1 text-ink-700">{t("subtitle", { amount: money(deposit) })}</p>
       <div className="mt-5">{children}</div>
     </section>
@@ -141,7 +144,7 @@ function MethodPicker({ methods, onProofSent, ...p }: PaymentSectionProps & { me
     <div className="flex flex-col gap-6">
       <fieldset>
         <legend className="mb-3 text-sm text-ink-700">{t("methodsLabel")}</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-3">
           {methods.map((m) => {
             const active = m.id === selected.id;
             return (
@@ -149,11 +152,14 @@ function MethodPicker({ methods, onProofSent, ...p }: PaymentSectionProps & { me
                 key={m.id}
                 className={cn(
                   "flex cursor-pointer items-start gap-3 rounded-image border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500",
-                  active ? "border-primary-700 bg-primary-100" : "border-ink-300 bg-white hover:border-primary-500",
+                  active ? "border-2 border-primary-700 bg-primary-100" : "border-ink-300 bg-white hover:border-primary-500",
                 )}
               >
                 <input type="radio" name={groupId} className="sr-only" checked={active} onChange={() => setSelectedId(m.id)} />
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-primary-700">
+                <span className={cn("mt-2.5 grid size-5 shrink-0 place-items-center rounded-full border-2", active ? "border-primary-700" : "border-ink-300")} aria-hidden>
+                  {active && <span className="size-2.5 rounded-full bg-primary-700" />}
+                </span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-image bg-sand-50 text-primary-700">
                   {m.type === "online" ? <CreditCard className="size-5" aria-hidden /> : <Banknote className="size-5" aria-hidden />}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -164,7 +170,6 @@ function MethodPicker({ methods, onProofSent, ...p }: PaymentSectionProps & { me
                   </span>
                   {m.currencies.length > 0 && <span className="block text-xs text-ink-500">{t("currencies", { list: m.currencies.join(", ") })}</span>}
                 </span>
-                {active && <CheckCircle2 className="size-5 shrink-0 text-primary-700" aria-hidden />}
               </label>
             );
           })}

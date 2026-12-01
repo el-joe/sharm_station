@@ -15,18 +15,18 @@ test("forgot password: linked from sign-in, same neutral message for any e-mail"
   await page.goto("/en/sign-in");
   await page.getByRole("main").getByRole("link", { name: "Forgot password?" }).click();
   await expect(page).toHaveURL(/\/en\/forgot-password$/);
-  await expect(page.getByRole("heading", { name: "Forgot your password?", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Forgot your password?" })).toBeVisible();
   // Excluded from the nationality gate, like sign-in.
   await page.waitForTimeout(800);
   await expect(page.getByRole("dialog", { name: "Where are you from?" })).toBeHidden();
 
   const form = page.getByRole("main");
-  await form.getByRole("button", { name: "Send the link" }).click();
+  await form.getByRole("button", { name: "Send reset link" }).click();
   await expect(form.getByText("Enter a valid email address")).toBeVisible();
 
   await form.getByRole("textbox", { name: "Email" }).fill(`e2e.nobody.${Date.now()}@example.test`);
   const answered = page.waitForResponse((r) => r.url().includes("/auth/forgot-password") && r.request().method() === "POST");
-  await form.getByRole("button", { name: "Send the link" }).click();
+  await form.getByRole("button", { name: "Send reset link" }).click();
   expect((await answered).status()).toBe(200);
   await expect(page.getByTestId("forgot-sent")).toHaveText("If an account exists for this e-mail, we have sent a link to choose a new password.");
   await expect(form.getByRole("link", { name: "Back to sign in" })).toBeVisible();
@@ -35,7 +35,7 @@ test("forgot password: linked from sign-in, same neutral message for any e-mail"
 test("reset password: an invalid link shows the expired-link error (EN and IT)", async ({ page }) => {
   const email = `e2e.nobody.${Date.now()}@example.test`;
   await page.goto(`/en/reset-password?token=not-a-real-token&email=${encodeURIComponent(email)}`);
-  await expect(page.getByRole("heading", { name: "Choose a new password", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Where are you from?" })).toBeHidden();
   const form = page.getByRole("main");
 

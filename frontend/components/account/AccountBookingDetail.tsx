@@ -23,6 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FileSearch, MessageCircle } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { use } from "react";
+import { AccountNav } from "./AccountNav";
 import { bookingDate, bookingImage } from "./bookingVisuals";
 
 /** /account/bookings/[reference]: GET /bookings/{reference} with the user's session cookie via /api/proxy (+ access token if this device made the booking). */
@@ -48,11 +49,11 @@ export function AccountBookingDetail({ params }: { params: Promise<{ reference: 
   });
 
   const back = (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <Breadcrumbs
-        className="text-ink-700"
+        className="text-sm text-ink-700"
         label={tc("breadcrumbs")}
-        items={[{ label: tc("home"), href: "/" }, { label: ta("crumb"), href: "/account/bookings" }, { label: ta("nav.bookings"), href: "/account/bookings" }, { label: reference }]}
+        items={[{ label: tc("home"), href: "/" }, { label: ta("nav.bookings"), href: "/account/bookings" }, { label: reference }]}
       />
       <Link href="/account/bookings" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-700 hover:underline">
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden /> {t("back")}
@@ -84,24 +85,25 @@ export function AccountBookingDetail({ params }: { params: Promise<{ reference: 
     <div className="mt-2 flex flex-col gap-6">
       {back}
       <div>
-        <p className="text-sm text-ink-500">
-          {[b.reference, tsv(b.service_type), b.created_at ? t("bookedOn", { date: format.dateTime(new Date(b.created_at), { day: "numeric", month: "short", year: "numeric" }) }) : null]
+        <h1 className="text-h1 text-ink-900">{b.product_title}</h1>
+        <p className="mt-3 text-ink-700 lg:text-lg">
+          {[b.reference, tsv(b.service_type), date ? format.dateTime(parseISODate(date), { day: "numeric", month: "long", year: "numeric" }) : null, b.created_at ? t("bookedOn", { date: format.dateTime(new Date(b.created_at), { day: "numeric", month: "short", year: "numeric" }) }) : null]
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <h1 className="text-h1 mt-1 text-ink-900">{b.product_title}</h1>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <AccountNav />
+        <div className="mt-8 flex flex-wrap gap-2">
           <StatusBadge status={b.status} />
           {b.payment_status && b.payment_status !== b.status && <StatusBadge status={b.payment_status} />}
         </div>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-6">
-          <div className="relative aspect-[16/8] overflow-hidden rounded-card bg-ink-100">
+          <div className="relative h-[220px] overflow-hidden rounded-card bg-ink-100 md:h-[300px]">
             <AppImage src={bookingImage(b)} alt="" fill sizes="(min-width: 1024px) 760px, 100vw" className="object-cover" />
           </div>
-          <section className="rounded-card border border-ink-100 bg-white p-5 shadow-card md:p-6" aria-labelledby="party-title">
-            <h3 id="party-title" className="text-h4 text-ink-900">{t("travellersTitle")}</h3>
+          <section className="rounded-card border border-ink-300 bg-white p-5 md:p-6" aria-labelledby="party-title">
+            <h3 id="party-title" className="font-display text-[28px] font-semibold leading-9 text-ink-900">{t("travellersTitle")}</h3>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               {b.check_in && b.check_out ? (
                 <>
@@ -141,8 +143,8 @@ export function AccountBookingDetail({ params }: { params: Promise<{ reference: 
           />
         </div>
         <aside className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
-          <section className="rounded-card border border-ink-100 bg-white p-5 shadow-card" aria-labelledby="price-title">
-            <h3 id="price-title" className="text-h4 text-ink-900">{t("priceTitle")}</h3>
+          <section className="rounded-card border border-ink-300 bg-white p-5 md:p-6" aria-labelledby="price-title">
+            <h3 id="price-title" className="font-display text-[28px] font-semibold leading-9 text-ink-900">{t("priceTitle")}</h3>
             {b.lines.length > 0 && (
               <QuoteLineList
                 className="mt-3"

@@ -11,7 +11,7 @@ async function reserveBuggy(page: Page) {
   const total = money((await widget.getByText(/^Total\s*€/).first().textContent()) ?? "");
   await widget.getByRole("button", { name: "Reserve now" }).click();
   await expect(page).toHaveURL(/\/en\/checkout/);
-  await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your details", level: 1 })).toBeVisible();
   return total;
 }
 
@@ -61,7 +61,7 @@ test("guest trip checkout stores the visitor's nationality", async ({ page, cont
   expect(accessToken, "guest bookings return an access token").toBeTruthy();
 
   await expect(page).toHaveURL(new RegExp(`/en/booking/${reference}`));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Booking (received|confirmed)/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Pay securely, then look forward|Booking (received|confirmed)/);
   await expect(page.getByText(reference).first()).toBeVisible();
 
   const api = await apiContext();

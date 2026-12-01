@@ -1,15 +1,16 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import { Field, Input, Select } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Field";
+import { GuestsField, StayDatesField } from "./StayFields";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { RoomSummary } from "@/lib/api/types";
 import { Price, useCurrency } from "@/lib/currency";
 import { useToday } from "@/lib/hooks";
 import { addDays, cn, parseISODate, toISODate } from "@/lib/utils";
-import { Baby, BedDouble, Check, CalendarDays, Info, Search, User } from "lucide-react";
+import { Baby, BedDouble, Check, CalendarDays, Info, User } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { MultiRoomBooking } from "./MultiRoomBooking";
 import { freeCancellationUntil, stayPrice } from "./property";
 import { useSleepsText } from "./PropertyRoomsTable";
@@ -249,11 +250,9 @@ export function BuildingAvailability({
 /** Dates and guests of the property page: without dates it prompts for them (prices then show per night only). */
 function StayBar({ slug, stay }: { slug: string; stay: Stay }) {
   const t = useTranslations("availability");
-  const ta = useTranslations("accommodation");
   const router = useRouter();
   const pathname = usePathname();
   const today = useToday();
-  const id = useId();
   const [pending, startTransition] = useTransition();
   const defaultIn = today ? toISODate(addDays(parseISODate(today), 14)) : "";
   const [checkIn, setIn] = useState(stay.check_in ?? "");
@@ -278,28 +277,10 @@ function StayBar({ slug, stay }: { slug: string; stay: Stay }) {
       {!stay.check_in && (
         <p className="mb-3 flex items-center gap-2 font-semibold text-ink-900"><CalendarDays className="size-5 shrink-0 text-brand-700" aria-hidden />{t("datesPrompt")}</p>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.6fr_0.6fr_auto] lg:items-end">
-        <Field label={ta("checkIn")} htmlFor={`${id}-in`}>
-          <Input id={`${id}-in`} type="date" value={inValue} min={today ?? undefined} onChange={(e) => {
-            const v = e.target.value;
-            setIn(v);
-            if (v && outValue <= v) setOut(toISODate(addDays(parseISODate(v), 1)));
-          }} />
-        </Field>
-        <Field label={ta("checkOut")} htmlFor={`${id}-out`}>
-          <Input id={`${id}-out`} type="date" value={outValue} min={inValue || undefined} onChange={(e) => setOut(e.target.value)} />
-        </Field>
-        <Field label={ta("adults")} htmlFor={`${id}-a`}>
-          <Select id={`${id}-a`} value={adults} onChange={(e) => setAdults(Number(e.target.value))}>
-            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (<option key={n} value={n}>{n}</option>))}
-          </Select>
-        </Field>
-        <Field label={ta("children")} htmlFor={`${id}-c`}>
-          <Select id={`${id}-c`} value={children} onChange={(e) => setChildren(Number(e.target.value))}>
-            {Array.from({ length: 7 }, (_, i) => i).map((n) => (<option key={n} value={n}>{n}</option>))}
-          </Select>
-        </Field>
-        <Button type="submit" className="h-12 sm:col-span-2 lg:col-span-1" icon={<Search className="size-5" aria-hidden />}>{t("check")}</Button>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+        <StayDatesField label={t("dates")} checkIn={inValue} checkOut={outValue} min={today ?? undefined} onChange={(i, o) => { setIn(i); setOut(o); }} />
+        <GuestsField adults={adults} childCount={children} maxAdults={10} maxChildren={6} onChange={(a, c) => { setAdults(a); setChildren(c); }} />
+        <Button type="submit" className="h-12 sm:col-span-2 lg:col-span-1">{t("update")}</Button>
       </div>
     </form>
   );

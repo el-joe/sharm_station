@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api/client";
@@ -14,7 +14,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 /** Sign in / sign up (POST /api/auth/login|register: the route handler sets the httpOnly session cookie, see lib/auth.tsx). */
-export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+export function AuthForm({ mode, embedded }: { mode: "sign-in" | "sign-up"; embedded?: boolean }) {
   const t = useTranslations("auth");
   const tv = useTranslations("validation");
   const locale = useLocale() as Locale;
@@ -74,14 +74,14 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           <Input id="name" autoComplete="name" invalid={Boolean(e.name)} {...register("name")} />
         </Field>
       )}
-      <Field label={t("email")} htmlFor="email" error={e.email?.message} required>
+      <Field label={t("emailAddress")} htmlFor="email" error={e.email?.message} required>
         <Input id="email" type="email" autoComplete="email" invalid={Boolean(e.email)} {...register("email")} />
       </Field>
       <Field label={t("password")} htmlFor="password" error={e.password?.message} required hint={mode === "sign-up" ? t("passwordHint") : undefined}>
         <Input id="password" type="password" autoComplete={mode === "sign-in" ? "current-password" : "new-password"} invalid={Boolean(e.password)} {...register("password")} />
       </Field>
       {mode === "sign-in" && (
-        <Link href="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-primary-700 underline">
+        <Link href="/forgot-password" className="inline-flex min-h-11 items-center self-start font-semibold text-primary-700 hover:underline">
           {t("forgotPassword")}
         </Link>
       )}
@@ -94,12 +94,29 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       <Button type="submit" size="lg" className="mt-2 w-full" loading={formState.isSubmitting}>
         {mode === "sign-in" ? t("signIn") : t("createAccount")}
       </Button>
+      {embedded && <p className="text-sm text-ink-700">{mode === "sign-in" ? t("signInNote") : t("signUpNote")}</p>}
+      {!embedded && (
       <p className="text-center text-sm text-ink-700">
         {mode === "sign-in" ? t("noAccount") : t("haveAccount")}{" "}
         <Link href={{ pathname: mode === "sign-in" ? "/sign-up" : "/sign-in", query: returnTo ? { returnTo } : undefined }} className="font-semibold text-primary-700 underline">
           {mode === "sign-in" ? t("signUpLink") : t("signInLink")}
         </Link>
       </p>
+      )}
     </form>
+  );
+}
+
+/** "New here? / Already have an account?" block below the sign-in / sign-up panel; keeps ?returnTo. */
+export function AuthSwitch({ mode }: { mode: "sign-in" | "sign-up" }) {
+  const t = useTranslations("auth");
+  const returnTo = safeReturnTo(new URLSearchParams(useLocationSearch()).get("returnTo"));
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-ink-700">{mode === "sign-in" ? t("switchToSignUp") : t("haveAccount")}</p>
+      <Link href={{ pathname: mode === "sign-in" ? "/sign-up" : "/sign-in", query: returnTo ? { returnTo } : undefined }} className={buttonClasses("outline", "lg", "w-full")}>
+        {mode === "sign-in" ? t("signUpLink") : t("signIn")}
+      </Link>
+    </div>
   );
 }

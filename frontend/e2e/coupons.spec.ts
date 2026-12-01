@@ -87,7 +87,7 @@ test.describe("admin + website", () => {
     await page.waitForLoadState("networkidle");
     await widget.getByRole("button", { name: "Reserve now" }).click();
     await expect(page).toHaveURL(/\/en\/checkout/);
-    await expect(page.getByRole("heading", { name: "Checkout", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your details", level: 1 })).toBeVisible();
     const summary = page.getByRole("complementary", { name: "Your booking" });
     const total = money((await summary.getByText(/^Total\s*€/).first().textContent()) ?? "");
     expect(total).toBeGreaterThan(0);

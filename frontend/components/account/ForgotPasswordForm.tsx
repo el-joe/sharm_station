@@ -1,6 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Link } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api/client";
@@ -9,7 +10,7 @@ import { useLocationSearch } from "@/lib/hooks";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MailCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -20,6 +21,8 @@ import { z } from "zod";
  */
 export function ForgotPasswordForm() {
   const t = useTranslations("passwordReset");
+  const tc = useTranslations("common");
+  const ta = useTranslations("auth");
   const tv = useTranslations("validation");
   const locale = useLocale() as Locale;
   const prefill = new URLSearchParams(useLocationSearch()).get("email") ?? "";
@@ -42,24 +45,46 @@ export function ForgotPasswordForm() {
     }
   });
 
-  if (sent) {
-    return (
-      <div className="flex flex-col gap-4">
-        <p className="flex items-start gap-3 rounded-image border border-success bg-success-100 p-4 text-ink-900" role="status" data-testid="forgot-sent">
-          <MailCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
-          {/* Our own text (not the API's) so the page reads the same for every address and in both languages. */}
-          <span>{t("sent")}</span>
-        </p>
-        <p className="text-sm text-ink-700">{t("sentHint")}</p>
-        <Link href="/sign-in" className="text-center font-semibold text-primary-700 underline">
-          {t("backToSignIn")}
-        </Link>
+  const panel = "rounded-card border border-ink-300 bg-white p-5 md:p-6";
+  const panelTitle = "font-display text-[28px] font-semibold leading-9 text-ink-900";
+  const shell = (title: string, children: ReactNode, note: string) => (
+    <div className="container-page pb-16 pt-8 lg:pb-20 lg:pt-12">
+      <Breadcrumbs className="text-sm text-ink-700" label={tc("breadcrumbs")} items={[{ label: tc("home"), href: "/" }, { label: ta("signInTitle"), href: "/sign-in" }, { label: t("crumb") }]} />
+      <h1 className="text-h1 mt-6 text-ink-900 lg:mt-8">{title}</h1>
+      <div className="mt-8 flex max-w-[520px] flex-col gap-6">
+        <section className={panel}>{children}</section>
+        <p className="text-sm text-ink-700">{note}</p>
       </div>
+    </div>
+  );
+
+  if (sent) {
+    return shell(
+      t("sentHeading"),
+      <div className="flex flex-col gap-4">
+        <h2 className={panelTitle}>{t("sentPanel")}</h2>
+        <div className="flex items-start gap-3 rounded-image bg-primary-100 p-4" role="status">
+          <MailCheck className="mt-0.5 size-5 shrink-0 text-primary-700" aria-hidden />
+          <div>
+            <p className="font-semibold text-ink-900">{t("sentTitle")}</p>
+            {/* Our own text (not the API's) so the page reads the same for every address and in both languages. */}
+            <p className="mt-1 text-sm text-ink-700" data-testid="forgot-sent">{t("sent")}</p>
+          </div>
+        </div>
+        <p className="text-ink-700">{t("sentHint")}</p>
+        <Button variant="outline" size="lg" className="w-full" loading={formState.isSubmitting} onClick={() => void onSubmit()}>{t("resend")}</Button>
+        <button type="button" className="min-h-11 font-semibold text-primary-700 hover:underline" onClick={() => setSent(false)}>{t("different")}</button>
+        <Link href="/sign-in" className={buttonClasses("cta", "lg", "w-full")}>{t("backToSignIn")}</Link>
+      </div>,
+      t("sentNote"),
     );
   }
 
-  return (
+  return shell(
+    t("heading"),
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <h2 className={panelTitle}>{t("forgotTitle")}</h2>
+      <p className="text-ink-700">{t("forgotText")}</p>
       <Field label={t("email")} htmlFor="forgot-email" error={e.email?.message} required>
         <Input id="forgot-email" type="email" autoComplete="email" invalid={Boolean(e.email)} {...register("email")} />
       </Field>
@@ -68,14 +93,13 @@ export function ForgotPasswordForm() {
           {serverError}
         </p>
       )}
-      <Button type="submit" size="lg" className="mt-2 w-full" loading={formState.isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" loading={formState.isSubmitting}>
         {t("send")}
       </Button>
-      <p className="text-center text-sm text-ink-700">
-        <Link href="/sign-in" className="font-semibold text-primary-700 underline">
-          {t("backToSignIn")}
-        </Link>
-      </p>
-    </form>
+      <Link href="/sign-in" className="inline-flex min-h-11 items-center justify-center font-semibold text-primary-700 hover:underline">
+        {t("backToSignIn")}
+      </Link>
+    </form>,
+    t("forgotNote"),
   );
 }
