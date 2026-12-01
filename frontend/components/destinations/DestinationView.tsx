@@ -27,9 +27,10 @@ interface Props {
   tripPlaces: { slug: string; title: string; type: string; lat: number; lng: number; price_from: number }[];
 }
 
-function Section({ id, children, tinted }: { id: string; children: ReactNode; tinted?: boolean }) {
+/** Figma: every section sits on white (the `tinted` flag is kept for callers but no longer paints sand). */
+function Section({ id, children }: { id: string; children: ReactNode; tinted?: boolean }) {
   return (
-    <section id={id} className={`scroll-mt-32 py-12 lg:py-16 ${tinted ? "bg-sand-50" : ""}`} aria-labelledby={`${id}-title`}>
+    <section id={id} className="scroll-mt-40 py-10 lg:py-14" aria-labelledby={`${id}-title`}>
       <div className="container-page">{children}</div>
     </section>
   );
@@ -91,7 +92,7 @@ export function DestinationView({ destination: d, packages, properties, properti
   return (
     <>
       <section className="relative isolate flex min-h-[360px] items-end overflow-hidden text-white md:min-h-[480px]">
-        <AppImage src={d.image} alt="" fill preload sizes="100vw" className="-z-20 object-cover" />
+        <AppImage src={d.image} alt="" fill preload loading="eager" sizes="100vw" className="-z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-navy-900/10 via-brand-navy-900/35 to-brand-navy-900/85" aria-hidden />
         <div className="container-page pb-8 pt-24 md:pb-12">
           <Breadcrumbs label={tc("breadcrumbs")} items={[{ label: tc("home"), href: "/" }, { label: t("crumb"), href: "/destinations" }, { label: d.name }]} />
@@ -100,7 +101,7 @@ export function DestinationView({ destination: d, packages, properties, properti
         </div>
       </section>
 
-      <div className="container-page relative z-10 -mt-6">
+      <div className="container-page relative z-10 mt-5">
         <dl aria-label={t("facts.label")} className="grid grid-cols-2 gap-4 rounded-card border border-ink-100 bg-white p-4 shadow-card md:p-6 lg:grid-cols-4">
           {facts.map(({ Icon, label, value }) => (
             <div key={label} className="flex items-center gap-3">
@@ -114,11 +115,11 @@ export function DestinationView({ destination: d, packages, properties, properti
         </dl>
       </div>
 
-      <nav aria-label={t("sections")} className="sticky top-16 z-20 mt-6 border-b border-ink-100 bg-white lg:top-[116px]">
-        <ul className="container-page no-scrollbar flex gap-1 overflow-x-auto md:gap-4">
-          {tabs.map((s) => (
+      <nav aria-label={t("sections")} className="container-page sticky top-16 z-20 mt-4 lg:top-[124px]">
+        <ul className="no-scrollbar flex gap-1 overflow-x-auto rounded-card border border-ink-100 bg-white px-3 shadow-card md:gap-3">
+          {tabs.map((s, i) => (
             <li key={s.id} className="shrink-0">
-              <a href={`#${s.id}`} className="inline-flex h-12 items-center border-b-2 border-transparent px-3 text-ink-700 hover:border-brand-500 hover:text-ink-900">
+              <a href={`#${s.id}`} className={`inline-flex h-12 items-center border-b-2 px-3 text-sm font-medium hover:border-primary-700 hover:text-ink-900 ${i === 0 ? "border-primary-700 text-ink-900" : "border-transparent text-ink-700"}`}>
                 {t(`tabs.${s.key}`)}
               </a>
             </li>
@@ -158,32 +159,22 @@ export function DestinationView({ destination: d, packages, properties, properti
         <Section id="stay" tinted>
           <div id="stay-title"><SectionHeader title={t("stayTitle", { name: d.name })} subtitle={t("staySubtitle")} link={{ href: { pathname: "/accommodation", query: { destination: d.slug } }, label: t("seeAll") }} /></div>
           <ul className={grid}>{properties.slice(0, 6).map((p) => <li key={p.id}><PropertyTile property={p} className="h-full" /></li>)}</ul>
-          {d.buildings.length > 0 && (
-            <div className="mt-8">
-              <h3 className="text-h4 text-ink-900">{t("buildingsTitle")}</h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {d.buildings.map((b) => (
-                  <li key={b.slug}>
-                    <Link href={`/buildings/${b.slug}`} className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-ink-300 bg-white px-4 text-sm font-semibold text-ink-900 hover:border-primary-700">
-                      <Hotel className="size-4 text-primary-700" aria-hidden /> {b.name}
-                      <span className="text-gold-500" aria-label={`${b.stars}★`}>{"★".repeat(b.stars)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </Section>
       )}
 
       <Section id="why">
-        <p className="text-eyebrow mb-3 text-brand-700">{d.name}</p>
+        <p className="text-eyebrow mb-3 text-brand-700">{t("whyEyebrow")}</p>
         <h2 id="why-title" className="text-h2 text-ink-900">{t("whyTitle", { name: d.name })}</h2>
         <ul className="mt-8 grid gap-6 md:grid-cols-3">
           {guide.why.map((w) => (
-            <li key={w.title} className="rounded-card border border-ink-100 bg-white p-6 shadow-card">
-              <h3 className="font-display text-xl font-semibold text-ink-900">{w.title}</h3>
-              <p className="mt-2 text-ink-700">{w.text}</p>
+            <li key={w.title} className="flex flex-col gap-2 rounded-card border border-ink-100 bg-white p-2 pb-4 shadow-card">
+              {w.image && (
+                <div className="relative aspect-[284/158] overflow-hidden rounded-image bg-ink-100">
+                  <AppImage src={w.image} alt="" fill sizes="(min-width: 768px) 384px, 100vw" className="object-cover" />
+                </div>
+              )}
+              <h3 className="px-2 pt-2 text-lg font-semibold text-ink-900">{w.title}</h3>
+              <p className="px-2 text-sm text-ink-700">{w.text}</p>
             </li>
           ))}
         </ul>
@@ -210,7 +201,7 @@ export function DestinationView({ destination: d, packages, properties, properti
 
       <Section id="faq">
         <h2 id="faq-title" className="text-h2 mb-6 text-ink-900">{t("faqTitle", { name: d.name })}</h2>
-        <div className="max-w-4xl"><Faq items={guide.faq} /></div>
+        <Faq items={guide.faq} />
       </Section>
 
       {related.length > 0 && (
@@ -219,9 +210,9 @@ export function DestinationView({ destination: d, packages, properties, properti
           <ul className="grid gap-6 sm:grid-cols-3">
             {related.map((r) => (
               <li key={r.slug}>
-                <Link href={`/destinations/${r.slug}`} className="group relative flex h-[200px] flex-col justify-end overflow-hidden rounded-image p-5 text-white">
+                <Link href={`/destinations/${r.slug}`} className="group relative flex h-[220px] flex-col justify-start overflow-hidden rounded-image p-5 text-white">
                   <AppImage src={r.image} alt="" fill sizes="(min-width: 640px) 33vw, 100vw" className="-z-0 object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <span className="absolute inset-0 bg-gradient-to-b from-brand-navy-900/10 to-brand-navy-900/70" aria-hidden />
+                  <span className="absolute inset-0 bg-gradient-to-b from-brand-navy-900/60 via-brand-navy-900/10 to-transparent" aria-hidden />
                   <span className="relative font-display text-[28px] font-semibold leading-9">{r.name}</span>
                   <span className="relative text-sm">{t("count", { count: r.trips_count })}</span>
                 </Link>

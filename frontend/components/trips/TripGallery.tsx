@@ -32,7 +32,11 @@ export function TripGallery({ images }: { images: MediaImage[] }) {
             key={img.url + i}
             type="button"
             onClick={() => setIndex(i)}
-            className={cn("relative overflow-hidden rounded-image bg-ink-100", i === 0 ? "col-span-2 aspect-[16/10] md:col-span-1 md:row-span-2 md:aspect-auto" : "aspect-[4/3] md:aspect-auto md:h-[146px]")}
+            className={cn(
+              "relative overflow-hidden rounded-image bg-ink-100",
+              // One photo: no side tiles to give the mosaic its height, so it keeps its own aspect ratio.
+              i === 0 ? (tiles.length === 1 ? "col-span-2 aspect-[16/9] md:row-span-2" : "col-span-2 aspect-[16/10] md:col-span-1 md:row-span-2 md:aspect-auto") : "aspect-[4/3] md:aspect-auto md:h-[146px]",
+            )}
             aria-label={t("open", { n: i + 1, total: images.length })}
           >
             <AppImage src={img.url} alt={img.alt} fill sizes={i === 0 ? "(min-width: 1024px) 480px, 100vw" : "(min-width: 1024px) 300px, 50vw"} className="object-cover transition-transform duration-500 hover:scale-105" />
@@ -61,7 +65,7 @@ export function TripGallery({ images }: { images: MediaImage[] }) {
           })}
         </div>
       )}
-      <ul className="no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
+      <ul className={cn("no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1", images.length < 2 && "hidden")}>
         {images.map((img, i) => (
           <li key={img.url + i} className="shrink-0">
             <button type="button" onClick={() => setIndex(i)} className="relative block h-16 w-24 overflow-hidden rounded-control bg-ink-100" aria-label={t("open", { n: i + 1, total: images.length })}>

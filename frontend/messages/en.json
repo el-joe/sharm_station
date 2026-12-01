@@ -233,7 +233,8 @@
     "depositOnly": "Deposit only",
     "transfersIncluded": "Transfers included",
     "route": "Route",
-    "stageChip": "{name} {days}d"
+    "stageChip": "{name} {days}d",
+    "nile": "Nile"
   },
   "room": {
     "freeCancellation": "Free cancellation",
@@ -282,16 +283,29 @@
       "subtitle": "Private or group, per person or per buggy: choose your experience and pick the date in the booking widget."
     },
     "nile": {
-      "crumb": "Nile",
-      "title": "Nile trips and cruises",
+      "crumb": "Nile trips",
+      "title": "Nile trips",
       "metaTitle": "Nile cruises and felucca trips",
-      "subtitle": "Cruises between Luxor and Aswan, felucca sails and Nile dinners."
+      "subtitle": "Cruises between Luxor and Aswan, felucca sails and Nile dinners.",
+      "tag": "Nile",
+      "intro": "Cruises between Luxor and Aswan, felucca rides at sunset and dinners on the water. Private or group, with add-ons and free cancellation on many dates.",
+      "chips": {
+        "route": "Luxor to Aswan",
+        "felucca": "Felucca rides",
+        "dinners": "Nile dinners"
+      },
+      "showing": "{total, plural, =0 {No Nile trips} other {Showing {from}–{to} of # Nile trips}}"
     },
     "packages": {
       "crumb": "Packages",
-      "title": "Egypt holiday packages",
+      "title": "Egypt, beautifully connected",
       "metaTitle": "Egypt holiday packages with transfers included",
-      "subtitle": "Several destinations, one programme and one price. Transfers are always included."
+      "subtitle": "Temples, river journeys and time to slow down. Find an itinerary with every transfer taken care of.",
+      "results": "{count, plural, =0 {No itineraries} one {# itinerary · prices from, per person} other {# itineraries · prices from, per person}}",
+      "filtersTitle": "Refine your journey",
+      "closingTitle": "One journey. All the connections.",
+      "closingText": "Airport pick-ups and the city-to-city transfers shown in each itinerary are included, with no extra transfer charge. Check the package page for hotel choices and exactly what is covered.",
+      "closingCta": "Ask us about an itinerary"
     }
   },
   "filters": {
@@ -325,7 +339,8 @@
     "price": "Price",
     "upTo": "Up to {price}",
     "emptyTitle": "No trips match these filters",
-    "emptyText": "Try removing a filter or choosing another destination."
+    "emptyText": "Try removing a filter or choosing another destination.",
+    "destinations": "Destinations"
   },
   "pagination": {
     "label": "Pagination",
@@ -416,7 +431,12 @@
     "route": "Route",
     "transfersIncluded": "Transfers included",
     "daysNights": "{days} days, {nights, plural, one {# night} other {# nights}}",
-    "transfersNote": "Airport pick-up and drop-off and every transfer between stages are part of the package price. They are never charged separately."
+    "transfersNote": "Airport pick-up and drop-off and every transfer between stages are part of the package price. They are never charged separately.",
+    "bannerText": "Airport pick-up and drop-off and every transfer between cities are part of the price. Nothing to add, nothing extra to pay.",
+    "transferIncluded": "Transfer included",
+    "noExtraCharge": "Included, no extra charge",
+    "yourRoute": "Your route",
+    "days": "{count, plural, one {# day} other {# days}}"
   },
   "gallery": {
     "open": "Open photo {n} of {total}",
@@ -610,9 +630,9 @@
   },
   "transfers": {
     "crumb": "Transfers",
-    "title": "Airport transfers",
+    "title": "Airport and city transfers",
     "metaTitle": "Airport transfers in Egypt at fixed prices",
-    "subtitle": "Fixed prices from every airport, meet and greet in the arrivals hall and free waiting time.",
+    "subtitle": "Private transfers with a fixed, distance-based price. Enter your route to see a quote.",
     "imageAlt": "A driver welcoming travellers outside the airport",
     "formTitle": "Book an airport transfer",
     "formSubtitle": "Fixed prices, meet and greet, free waiting time.",
@@ -640,7 +660,73 @@
       "fixed": "Fixed price, no surprises"
     },
     "unknownPlace": "We don't have a fixed price for this address yet. Pick a destination from the list, or send us a request on WhatsApp.",
-    "vehicleCapacity": "{name}, up to {count} guests"
+    "vehicleCapacity": "{name}, up to {count} guests",
+    "booking": {
+      "formLabel": "Transfer booking",
+      "quoteTitle": "Your quote",
+      "quoteTitleMobile": "Route and quote",
+      "chooseDestination": "Choose a destination to see your route",
+      "emptyText": "Select a departure point and a destination to get an instant price. Distance and time appear here.",
+      "calculatingRoute": "Calculating route…",
+      "calculatingPrice": "Calculating your price…",
+      "outside": "This route is outside our coverage area, so there is no instant price.",
+      "outsideField": "This place is outside our coverage area. Pick a nearby place or contact us.",
+      "customQuote": "Contact us for a custom quote",
+      "unit": "Distance unit",
+      "minutes": "{minutes} min",
+      "estimatedNote": "Estimated price: our maps service is unavailable. Our team confirms the final price before payment.",
+      "extraLine": "Extras: {label}",
+      "total": "Total",
+      "estimatedTotal": "Estimated total",
+      "currency": "Currency",
+      "held": "Price held for 30 min",
+      "continue": "Continue to payment",
+      "routeTitle": "Route",
+      "routeSubtitle": "Pick a departure point and where you are going",
+      "from": "From (departure point)",
+      "departurePoints": "Departure points: {list}",
+      "to": "To (place search, coverage area only)",
+      "toPlaceholder": "Search a hotel, address or place",
+      "tripType": "Trip type",
+      "oneWay": "One-way",
+      "roundTrip": "Round trip",
+      "time": "Pick-up time",
+      "returnDate": "Return date",
+      "returnTime": "Return pick-up time",
+      "roundTripHint": "Round trip adds a return date and time, each leg is priced separately.",
+      "vehicleTitle": "Vehicle",
+      "vehicleSubtitle": "Prices are for the whole vehicle, not per person",
+      "guests": "Up to {count} guests",
+      "bags": "{count, plural, one {# bag} other {# bags}}",
+      "from_": "from",
+      "selectVehicle": "Select {name}",
+      "select": "Select",
+      "selected": "Selected",
+      "detailsTitle": "Details",
+      "detailsSubtitle": "Passengers, luggage, extras and contact",
+      "passengers": "Passengers",
+      "seatsUpTo": "{name} seats up to {count}",
+      "luggage": "Luggage",
+      "luggageHelper": "Standard bags",
+      "decrease": "Fewer: {label}",
+      "increase": "More: {label}",
+      "extras": "Extras",
+      "free": "Free",
+      "flight": "Flight number",
+      "flightPlaceholder": "e.g. MS 785",
+      "notes": "Notes for the driver",
+      "notesPlaceholder": "Anything we should know about the pick-up",
+      "contactTitle": "Contact details",
+      "name": "Full name",
+      "namePlaceholder": "Your full name",
+      "email": "Email",
+      "phone": "Phone number",
+      "required": "This field is required",
+      "emailInvalid": "Enter a valid email address",
+      "phoneInvalid": "Enter a phone number with country code",
+      "nationalityMissing": "Choose your nationality (top of the page) to book.",
+      "bookingError": "We could not create your booking. Please try again or chat with us on WhatsApp."
+    }
   },
   "checkout": {
     "title": "Checkout",
@@ -1329,14 +1415,14 @@
     "crumb": "Destinations",
     "metaTitle": "Egypt destinations",
     "title": "Find your corner of Egypt",
-    "subtitle": "From the coral reefs of the Red Sea to the temples of the Nile Valley, choose the places that fit the trip you have in mind.",
+    "subtitle": "From the first light on the pyramids to the last sail on the Nile. Get to know the places that make each journey different.",
     "explore": "Explore {name}",
     "count": "{count, plural, =0 {Tailor-made trips} one {# experience} other {# experiences}}",
     "emptyTitle": "Destinations are on their way",
     "emptyText": "We could not load destinations right now. Please try again shortly.",
-    "routeTitle": "A route that feels like Egypt",
-    "routeText": "Combine two or three destinations in one trip. Our packages connect them with included transfers.",
-    "routeCta": "See packages",
+    "routeTitle": "A route that feels like you",
+    "routeText": "Combine two or three destinations in one trip. Our packages connect them over several days, with the transfers included.",
+    "routeCta": "Explore packages",
     "facts": {
       "label": "Quick facts",
       "bestTime": "Best time to visit",
@@ -1374,7 +1460,11 @@
     "mapViewStay": "See the rooms",
     "mapViewTrip": "See the trip",
     "mapMeetingPoint": "Trip meeting point",
-    "mapNoPlaces": "We are adding places in {name} to the map. Open it in Google Maps meanwhile."
+    "mapNoPlaces": "We are adding places in {name} to the map. Open it in Google Maps meanwhile.",
+    "whyEyebrow": "Why visit",
+    "imageAlt": "A felucca sailing on the Nile past palm groves near Aswan",
+    "routeStage": "{name} {days, plural, one {# day} other {# days}}",
+    "routeFrom": "From"
   },
   "legal": {
     "lastUpdated": "Last updated {date}",

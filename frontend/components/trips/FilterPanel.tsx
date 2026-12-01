@@ -15,7 +15,7 @@ function Group({ title, children, defaultOpen = true }: { title: string; childre
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
-    <fieldset className="border-b border-ink-100 py-4 last:border-0">
+    <fieldset className="min-w-0 border-b border-ink-100 py-4 last:border-0">
       <legend className="contents">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between py-1 text-start text-lg font-semibold text-ink-900">
           {title}
@@ -89,17 +89,15 @@ export function FilterPanel({
           </Option>
         ))}
       </Group>
-      {kind !== "packages" && (
-        <Group title={t("destination")}>
-          <DestinationFilter
-            kind={kind}
-            label={t("destination")}
-            destinations={destinations}
-            value={state.destination}
-            onChange={(destination) => set({ destination })}
-          />
-        </Group>
-      )}
+      <Group title={kind === "packages" ? t("destinations") : t("destination")}>
+        <DestinationFilter
+          kind={kind}
+          label={t("destination")}
+          destinations={destinations}
+          value={state.destination}
+          onChange={(destination) => set({ destination })}
+        />
+      </Group>
       {kind === "trips" && (
         <Group title={t("pricingMode")} defaultOpen={false}>
           {(["per_person", "per_unit"] as const).map((pm) => (
@@ -157,7 +155,7 @@ function DestinationFilter({
       onInputChange={setText}
       onSelect={(option) => onChange(option && !option.value.includes(":") ? option.value : undefined)}
       groups={[groups.destinations(destinations)]}
-      loadGroups={async (query, signal) => destinationsOnly(await groups.remote(kind === "nile" ? "nile" : "trips")(query, signal))}
+      loadGroups={async (query, signal) => destinationsOnly(await groups.remote(kind === "nile" ? "nile" : kind === "packages" ? "packages" : "trips")(query, signal))}
       emptyText={groups.labels.noMatches}
       clearLabel={groups.labels.clear}
       loadingText={groups.labels.searching}

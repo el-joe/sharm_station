@@ -789,6 +789,17 @@ export interface TransferHub {
   /** Service radius in km (Places Autocomplete bias). */
   radius_km?: number | null;
   vehicle_type_ids?: number[] | null;
+  /** API only: optional extras (child seat, extra stop...) priced per booking. */
+  extras?: TransferExtra[];
+  /** API only: minimum notice before the pick-up, in hours. */
+  min_notice_hours?: number | null;
+}
+
+export interface TransferExtra {
+  code: string;
+  label: string;
+  /** Price in EUR. */
+  price: number;
 }
 
 export interface TransferVehicle {
@@ -796,6 +807,10 @@ export interface TransferVehicle {
   code: string;
   name: string;
   capacity?: number | null;
+  /** API only: standard bags the vehicle takes. */
+  luggage?: number | null;
+  /** API only: vehicle photo. */
+  image?: string | null;
 }
 
 export interface TransferCatalog {
@@ -830,6 +845,37 @@ export interface SuggestItem {
 export interface SuggestGroup {
   key: "destinations" | "hotels" | "trips" | "nile_trips" | "packages" | "hubs" | "places";
   items: SuggestItem[];
+}
+
+/** Full transfer quote for the booking page (POST /transfers/quote). */
+export interface TransferBookingQuoteRequest {
+  hub: string;
+  vehicle: string;
+  destination: { name: string; lat: number; lng: number };
+  pickup_at: string;
+  round_trip: boolean;
+  return_at?: string;
+  passengers: number;
+  luggage: number;
+  extras: string[];
+  flight_number?: string;
+}
+
+export interface TransferBookingQuote {
+  total: number;
+  deposit: number;
+  distance_km: number;
+  duration_minutes: number;
+  /** true when the distance is a straight-line estimate (no live maps service): the price is an estimate. */
+  estimated: boolean;
+  lines: { label: string; quantity: number; total: number; type: string }[];
+}
+
+export interface TransferBookingRequest {
+  quote: TransferBookingQuoteRequest;
+  lead: { name: string; email: string; phone: string };
+  notes?: string;
+  nationality_code: string;
 }
 
 export interface TransferQuoteResult {

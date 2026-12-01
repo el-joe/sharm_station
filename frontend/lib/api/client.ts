@@ -57,7 +57,7 @@ import {
   type RawTripCard,
   type RawTripDetail,
 } from "./adapters";
-import { roomImage, tripImage } from "./images";
+import { roomImage, tripImage, vehicleImage } from "./images";
 import { mockApi } from "./mock-api";
 import type {
   BookingCancellation,
@@ -112,6 +112,9 @@ import type {
   RoomCombination,
   RoomCombinations,
   RoomGroup,
+  TransferBookingQuote,
+  TransferBookingQuoteRequest,
+  TransferBookingRequest,
   TransferCatalog,
   TransferHub,
   TransferQuoteRequest,
@@ -634,12 +637,12 @@ export const api = {
     try {
       const [hubs, vehicles] = await Promise.all([
         request<Envelope<RawTransferHub[]>>("GET", "/transfers/hubs", o),
-        request<Envelope<{ id: number; name: string; capacity: number | null }[]>>("GET", "/transfers/vehicles", o),
+        request<Envelope<{ id: number; name: string; capacity: number | null; luggage?: number | null; image?: string | null }[]>>("GET", "/transfers/vehicles", o),
       ]);
       if (!isArray(hubs.data) || !isArray(vehicles.data) || !hubs.data.length || !vehicles.data.length) return mock;
       return {
-        hubs: hubs.data.map((h) => ({ code: String(h.id), id: h.id, name: h.name, city: h.destination?.name, type: h.type, places: h.places ?? [], vehicle_type_ids: h.vehicle_type_ids, lat: h.location?.lat ?? null, lng: h.location?.lng ?? null, radius_km: h.radius_km ?? null })),
-        vehicles: vehicles.data.map((v) => ({ code: String(v.id), name: v.name, capacity: v.capacity })),
+        hubs: hubs.data.map((h) => ({ code: String(h.id), id: h.id, name: h.name, city: h.destination?.name, type: h.type, places: h.places ?? [], vehicle_type_ids: h.vehicle_type_ids, lat: h.location?.lat ?? null, lng: h.location?.lng ?? null, radius_km: h.radius_km ?? null, min_notice_hours: h.min_notice_hours ?? null, extras: (h.extras ?? []).map((x) => ({ code: x.code, label: x.label, price: x.price?.amount_eur ?? 0 })) })),
+        vehicles: vehicles.data.map((v) => ({ code: String(v.id), name: v.name, capacity: v.capacity, luggage: v.luggage ?? null, image: vehicleImage(v.image) })),
         live: true,
       };
     } catch {
@@ -671,6 +674,45 @@ export const api = {
     );
     return { price: raw.total, currency: "EUR", vehicle: body.vehicle, distance_km: Math.round(raw.distance_km ?? 0), duration_minutes: Math.round(raw.duration_minutes ?? 0) };
   },
+
+  /**
+   * POST /transfers/quote with every booking-page field (round trip, luggage, extras). A destination outside
+   * the hub's coverage throws ApiError(422) with errors.destination. Without a live catalogue: the mock quote.
+   */
+  quoteTransferBooking: async (body: TransferBookingQuoteRequest, o: RequestOptions, catalog: TransferCatalog): Promise<TransferBookingQuote> => {
+    if (!catalog.live) {
+      const q = mockApi.quoteTransfer({ hub: body.hub, destination: body.destination.name, vehicle: body.vehicle, date: body.pickup_at.slice(0, 10) });
+      const legs = body.round_trip ? 2 : 1;
+      return { total: q.price * legs, deposit: q.price * legs, distance_km: q.distance_km, duration_minutes: q.duration_minutes, estimated: true, lines: [{ label: body.destination.name, quantity: legs, total: q.price * legs, type: "transfer" }] };
+    }
+    const raw = data(
+      await request<Envelope<RawTransferBookingQuote>>("POST", "/transfers/quote", o, {}, transferQuoteBody(body)),
+      (q) => typeof q.total === "number",
+    );
+    return {
+      total: raw.total,
+      deposit: raw.deposit_amount ?? raw.total,
+      distance_km: raw.distance_km ?? 0,
+      duration_minutes: Math.round(raw.duration_minutes ?? 0),
+      estimated: Boolean(raw.distance_estimated),
+      lines: (raw.lines ?? []).map((l) => ({ label: l.label, quantity: l.quantity ?? 1, total: l.total, type: l.type ?? "transfer" })),
+    };
+  },
+
+  /** POST /bookings {transfer: {...quote fields}, lead, notes, nationality_code} -> 201 BookingResource incl. access_token. */
+  createTransferBooking: async (body: TransferBookingRequest, o: RequestOptions): Promise<BookingDetail> =>
+    mapBooking(
+      data(
+        await request<Envelope<RawBooking>>("POST", "/bookings", o, {}, {
+          service: "transfer",
+          transfer: transferQuoteBody(body.quote),
+          lead: body.lead,
+          notes: body.notes || undefined,
+          nationality_code: body.nationality_code,
+        }),
+        (b) => typeof b.reference === "string",
+      ),
+    ),
 
   /** POST /newsletter {email, locale, source}. */
   newsletter: (email: string, o: RequestOptions) =>
@@ -976,7 +1018,33 @@ function accountDetails(raw: unknown): Record<string, string> {
   return {};
 }
 
+interface RawTransferBookingQuote {
+  total: number;
+  deposit_amount?: number;
+  distance_km?: number;
+  duration_minutes?: number;
+  distance_estimated?: boolean;
+  lines?: { label: string; quantity?: number; total: number; type?: string }[];
+}
+
+function transferQuoteBody(b: TransferBookingQuoteRequest) {
+  return {
+    hub_id: Number(b.hub),
+    vehicle_type_id: Number(b.vehicle),
+    destination: b.destination,
+    pickup_at: b.pickup_at,
+    round_trip: b.round_trip,
+    return_at: b.round_trip ? b.return_at : undefined,
+    passengers: b.passengers,
+    luggage: b.luggage,
+    extras: b.extras,
+    flight_number: b.flight_number || undefined,
+  };
+}
+
 interface RawTransferHub {
+  min_notice_hours?: number | null;
+  extras?: { code: string; label: string; price?: { amount_eur: number } | null }[];
   id: number;
   name: string;
   type?: string;

@@ -23,12 +23,18 @@ export function ListingShell({
   total,
   destinations,
   children,
+  resultsLabel,
+  filtersTitle,
 }: {
   kind: ListingKind;
   state: ListingState;
   total: number;
   destinations: DestinationSummary[];
   children: ReactNode;
+  /** Optional results line (e.g. "Showing 1–9 of 18 Nile trips"); defaults to "{count} results". */
+  resultsLabel?: ReactNode;
+  /** Optional sidebar heading (packages: "Refine your journey"); defaults to "Filters". */
+  filtersTitle?: string;
 }) {
   const t = useTranslations("filters");
   const { format } = useCurrency();
@@ -56,7 +62,7 @@ export function ListingShell({
       <aside className="hidden lg:block" aria-label={t("title")}>
         <div className="sticky top-28 rounded-card border border-ink-100 bg-white p-5 shadow-card">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-2xl font-semibold">{t("title")}</h2>
+            <h2 className="font-display text-2xl font-semibold">{filtersTitle ?? t("title")}</h2>
             {chips.length > 0 && (
               <button type="button" onClick={() => navigate(empty)} className="text-sm font-semibold text-primary-700 hover:underline">
                 {t("clearAll")}
@@ -70,7 +76,7 @@ export function ListingShell({
       <div className={cn("min-w-0 transition-opacity", pending && "opacity-60")} aria-busy={pending}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-ink-700" role="status">
-            {t("results", { count: total })}
+            {resultsLabel ?? t("results", { count: total })}
           </p>
           <div className="flex items-center gap-2">
             <Button

@@ -7,7 +7,8 @@ import type { Locale } from "../api/types";
 
 export interface DestinationGuide {
   bestTime: string;
-  why: { title: string; text: string }[];
+  /** `image`: photo on the "Why visit" card (Figma Destination 104:20562). */
+  why: { title: string; text: string; image?: string }[];
   faq: { question: string; answer: string }[];
 }
 
@@ -167,6 +168,17 @@ const FALLBACK: Record<Locale, DestinationGuide> = {
   },
 };
 
+/** Photos for the three "Why visit" cards, in the same order as `why`. */
+const WHY_IMAGES: Record<string, string[]> = {
+  "sharm-el-sheikh": ["/images/sharm.webp", "/images/hurghada.webp", "/images/sharm.webp"],
+  luxor: ["/images/luxor.webp", "/images/balloons.webp", "/images/aswan.webp"],
+  aswan: ["/images/aswan.webp", "/images/nile-cruise.webp", "/images/luxor.webp"],
+  cairo: ["/images/cairo.webp", "/images/luxor.webp", "/images/alexandria.webp"],
+  hurghada: ["/images/hurghada.webp", "/images/sharm.webp", "/images/luxor.webp"],
+};
+
 export function destinationGuide(slug: string, locale: Locale): DestinationGuide {
-  return GUIDES[slug]?.[locale] ?? FALLBACK[locale];
+  const guide = GUIDES[slug]?.[locale] ?? FALLBACK[locale];
+  const images = WHY_IMAGES[slug];
+  return images ? { ...guide, why: guide.why.map((w, i) => ({ ...w, image: w.image ?? images[i] })) } : guide;
 }
