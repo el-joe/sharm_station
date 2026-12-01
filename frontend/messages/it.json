@@ -22,7 +22,36 @@
     "partner": "Diventa partner",
     "destinations": "Destinazioni"
   },
+  "megaMenu": {
+    "destinations": "Destinazioni",
+    "tripTypes": "Tipi di viaggio",
+    "featuredTrip": "Escursione in evidenza",
+    "buildings": "Strutture in evidenza",
+    "allTrips": "Vedi tutte le escursioni",
+    "allAccommodation": "Vedi tutti gli alloggi",
+    "stars": "{count, plural, one {# stella} other {# stelle}}",
+    "perNight": "a notte",
+    "types": {
+      "dayTrips": "Escursioni di un giorno",
+      "multiDay": "Viaggi di più giorni",
+      "nile": "Crociere sul Nilo",
+      "packages": "Pacchetti"
+    }
+  },
+  "drawer": {
+    "convertedFromEur": "I prezzi sono convertiti dall'euro",
+    "all": {
+      "trips": "Vedi tutte le escursioni",
+      "packages": "Vedi tutti i pacchetti",
+      "accommodation": "Vedi tutti gli alloggi",
+      "destinations": "Vedi tutte le destinazioni"
+    }
+  },
   "header": {
+    "showMenu": "Mostra il menu {name}",
+    "search": "Cerca",
+    "closeSearch": "Chiudi la ricerca",
+    "nationality": "Nazionalità",
     "whatsapp": "Scrivici su WhatsApp",
     "language": "Lingua",
     "currency": "Valuta",
@@ -76,11 +105,19 @@
     "success": "Grazie! Controlla la tua casella per confermare."
   },
   "cookies": {
-    "title": "Cookie su questo sito",
-    "text": "Usiamo cookie essenziali per il funzionamento del sito e, con il tuo consenso, cookie analitici e Google Maps (che può impostare i propri cookie) per migliorarlo.",
-    "policy": "Privacy policy",
-    "essential": "Solo essenziali",
-    "acceptAll": "Accetta tutti"
+    "ariaLabel": "Consenso ai cookie",
+    "title": "Rispettiamo la tua privacy",
+    "text": "Usiamo i cookie per far funzionare il sito e migliorare la tua esperienza. Puoi accettarli tutti, rifiutare quelli non essenziali o scegliere le tue impostazioni.",
+    "policy": "Cookie policy",
+    "essential": "Rifiuta non essenziali",
+    "settings": "Impostazioni",
+    "acceptAll": "Accetta",
+    "essentialTitle": "Cookie essenziali",
+    "essentialText": "Necessari per l'accesso, il carrello e le tue preferenze.",
+    "alwaysOn": "Sempre attivi",
+    "optionalTitle": "Analisi e Google Maps",
+    "optionalText": "Ci aiutano a migliorare il sito. Google Maps può impostare i propri cookie.",
+    "save": "Salva impostazioni"
   },
   "hero": {
     "title": "Scopri l'Egitto, <accent>a modo tuo</accent>",
@@ -90,7 +127,7 @@
       "freeCancellation": "Cancellazione gratuita",
       "deposit": "Paghi il 30% oggi",
       "secure": "Pagamento sicuro",
-      "google": "{rating} su Google"
+      "google": "Valutato {rating} su Google"
     }
   },
   "search": {
@@ -170,8 +207,13 @@
     },
     "stay": {
       "title": "Soggiorna con noi",
-      "subtitle": "Hotel, appartamenti e ville: scegli una struttura, poi le camere nella sua pagina.",
+      "subtitle": "Hotel e resort con cancellazione gratuita sulla maggior parte delle camere.",
       "all": "Vedi tutti gli alloggi"
+    },
+    "blog": {
+      "title": "Dal blog",
+      "subtitle": "Consigli pratici per organizzare il tuo viaggio in Egitto.",
+      "all": "Tutti gli articoli"
     },
     "nile": {
       "eyebrow": "Crociere sul Nilo",
@@ -295,6 +337,14 @@
     }
   },
   "filters": {
+    "showing": "Mostrati {from}-{to} di {total, plural, one {# viaggio} other {# viaggi}}",
+    "found": "{count, plural, =0 {Nessun viaggio trovato} one {# viaggio trovato} other {# viaggi trovati}}",
+    "from": "Da {price}",
+    "priceHint": "Prezzo a persona in EUR (segue la valuta selezionata)",
+    "min": "Min",
+    "max": "Max",
+    "minPrice": "Prezzo minimo",
+    "maxPrice": "Prezzo massimo",
     "title": "Filtri",
     "clearAll": "Azzera tutto",
     "apply": "Mostra risultati",
@@ -324,8 +374,15 @@
     "per_unit": "Per veicolo o barca",
     "price": "Prezzo",
     "upTo": "Fino a {price}",
-    "emptyTitle": "Nessuna escursione con questi filtri",
-    "emptyText": "Prova a rimuovere un filtro o a scegliere un'altra destinazione."
+    "emptyTitle": "Nessun risultato per la tua ricerca",
+    "emptyText": "Prova con meno filtri o un'altra destinazione. Potresti anche provare:",
+    "clearFilters": "Cancella i filtri",
+    "popular": "Escursioni popolari che potrebbero piacerti",
+    "suggest": {
+      "nile": "Viaggi sul Nilo",
+      "packages": "Pacchetti",
+      "transfers": "Transfer"
+    }
   },
   "pagination": {
     "label": "Paginazione",
@@ -375,6 +432,7 @@
     "notIncluded": "Non incluso",
     "itinerary": "Programma",
     "day": "Giorno {n}",
+    "stops": "{count, plural, one {# tappa} other {# tappe}}",
     "transferIncluded": "Transfer incluso",
     "noExtraCharge": "Incluso, senza costi extra",
     "pricesNote": "Bambini 4–11 anni: tariffa bambino. Sotto i 4 anni gratis. Prezzi in EUR, tasse incluse.",
@@ -388,7 +446,10 @@
     "cancellationPolicy": "Politica di cancellazione",
     "childrenPolicy": "Politica bambini",
     "faq": "Domande frequenti",
-    "similar": "Escursioni simili",
+    "galleryHint": "Scorri le foto e tocca un'immagine per aprire la galleria completa.",
+    "similar": "Altri hanno prenotato anche",
+    "similarSubtitle": "Viaggiatori come te hanno scelto questi tour",
+    "similarAll": "Vedi tutti",
     "bookingAria": "Prenotazione",
     "nav": {
       "label": "In questa pagina",

@@ -23,6 +23,7 @@ import { TripGallery } from "./TripGallery";
 import { TripHero } from "./TripHero";
 import { WhatToBring } from "./WhatToBring";
 import { productHref } from "./paths";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 /** Shared detail page for trips, Nile trips and packages (SRS 13.1 "Trip page"). */
 export async function TripDetailView({ trip, locale, nationality }: { trip: TripDetail; locale: Locale; nationality?: string }) {
@@ -34,7 +35,7 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
     trip.type === "package"
       ? await getPackages({ per_page: 4 }, locale, nationality)
       : await getTrips({ type: trip.type === "nile" ? "nile" : ["single_day", "multi_day"], destination: undefined, per_page: 8 }, locale, nationality);
-  const similar = similarSource.data.filter((s) => s.slug !== trip.slug).slice(0, 3);
+  const similar = similarSource.data.filter((s) => s.slug !== trip.slug).slice(0, 4);
 
   const listing =
     trip.type === "nile" ? { label: tn("nile"), href: "/nile" } : trip.type === "package" ? { label: tn("packages"), href: "/packages" } : { label: tn("trips"), href: "/trips" };
@@ -73,7 +74,7 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TripHero trip={trip} duration={duration} crumbs={[{ label: tc("home"), href: "/" }, listing, { label: trip.destination.name }]} />
-      <SectionNav sections={sections} />
+      <SectionNav sections={sections} variant="chips" />
       <div className="container-page grid gap-10 py-10 pb-28 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-6 lg:py-16 xl:gap-6">
         <div className="flex min-w-0 flex-col gap-14 lg:gap-16">
           <DetailSection id="overview" eyebrow={t("eyebrows.overview")} title={trip.type === "package" ? t("aboutPackage") : t("about")}>
@@ -106,6 +107,7 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
             title={t("gallery")}
             aside={<span className="text-eyebrow rounded-pill border border-ink-300 px-3 py-1.5 text-ink-700">{t("photos", { count: trip.gallery.length })}</span>}
           >
+            <p className="-mt-2 mb-6 text-sm text-ink-700">{t("galleryHint")}</p>
             <TripGallery images={trip.gallery} />
           </DetailSection>
 
@@ -165,7 +167,7 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-[190px] lg:max-h-[calc(100dvh-206px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-card" aria-label={t("bookingAria")}>
+        <aside className="lg:sticky lg:top-[calc(var(--header-h,116px)+74px)] lg:max-h-[calc(100dvh-var(--header-h,116px)-90px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-card" aria-label={t("bookingAria")}>
           <BookingWidget trip={trip} />
         </aside>
       </div>
@@ -173,8 +175,11 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
       {similar.length > 0 && (
         <section className="section-y bg-sand-50" aria-labelledby="similar-title">
           <div className="container-page">
-            <h2 id="similar-title" className="text-h2 mb-8 text-ink-900">{t("similar")}</h2>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Figma "People also booked": header with subtitle and "View all" link, four cards. */}
+            <div id="similar-title">
+              <SectionHeader title={t("similar")} subtitle={t("similarSubtitle")} link={{ href: listing.href, label: t("similarAll") }} />
+            </div>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {similar.map((s) => (
                 <li key={s.slug}>
                   <TripCard trip={s} className="h-full" />

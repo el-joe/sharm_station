@@ -114,7 +114,7 @@ export function DestinationView({ destination: d, packages, properties, properti
         </dl>
       </div>
 
-      <nav aria-label={t("sections")} className="sticky top-16 z-20 mt-6 border-b border-ink-100 bg-white lg:top-[116px]">
+      <nav aria-label={t("sections")} className="sticky top-[var(--header-h,65px)] z-20 mt-6 border-b border-ink-100 bg-white">
         <ul className="container-page no-scrollbar flex gap-1 overflow-x-auto md:gap-4">
           {tabs.map((s) => (
             <li key={s.id} className="shrink-0">

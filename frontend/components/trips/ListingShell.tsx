@@ -4,7 +4,7 @@ import { SelectMenu } from "@/components/ui/SelectMenu";
 import { Button } from "@/components/ui/Button";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import type { DestinationSummary, TripSort } from "@/lib/api/types";
+import type { DestinationSummary, PaginationMeta, TripSort } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { ArrowUpDown, SlidersHorizontal, X } from "lucide-react";
@@ -20,13 +20,15 @@ import { toQuery, type ListingKind, type ListingState } from "./filters";
 export function ListingShell({
   kind,
   state,
-  total,
+  meta,
+  shown,
   destinations,
   children,
 }: {
   kind: ListingKind;
   state: ListingState;
-  total: number;
+  meta: PaginationMeta;
+  shown: number;
   destinations: DestinationSummary[];
   children: ReactNode;
 }) {
@@ -47,7 +49,14 @@ export function ListingShell({
   if (state.booking_type) chips.push({ key: "bt", label: t(state.booking_type), remove: { booking_type: undefined } });
   if (state.destination) chips.push({ key: "d", label: destinations.find((d) => d.slug === state.destination)?.name ?? state.destination, remove: { destination: undefined } });
   if (state.pricing_mode) chips.push({ key: "pm", label: t(state.pricing_mode), remove: { pricing_mode: undefined } });
-  if (state.price_max) chips.push({ key: "p", label: t("upTo", { price: format(state.price_max) }), remove: { price_max: undefined } });
+  if (state.price_min || state.price_max)
+    chips.push({
+      key: "p",
+      label: state.price_min && state.price_max ? `${format(state.price_min)} – ${format(state.price_max)}` : state.price_max ? t("upTo", { price: format(state.price_max) }) : t("from", { price: format(state.price_min!) }),
+      remove: { price_min: undefined, price_max: undefined },
+    });
+  const total = meta.total;
+  const first = total ? (meta.current_page - 1) * meta.per_page + 1 : 0;
 
   const empty: ListingState = { type: [], free_cancellation: false, sort: state.sort, page: 1 };
 
@@ -69,14 +78,14 @@ export function ListingShell({
 
       <div className={cn("min-w-0 transition-opacity", pending && "opacity-60")} aria-busy={pending}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-ink-700" role="status">
-            {t("results", { count: total })}
+          <p className="text-ink-700 max-lg:sr-only" role="status">
+            {total > 0 ? t("showing", { from: first, to: first + shown - 1, total }) : t("results", { count: 0 })}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-lg:grid max-lg:w-full max-lg:grid-cols-2">
             <Button
               variant="outline"
               size="sm"
-              className="h-11 lg:hidden"
+              className="h-11 w-full lg:hidden"
               icon={<SlidersHorizontal className="size-4" aria-hidden />}
               onClick={() => {
                 setDraft(state);
@@ -84,17 +93,25 @@ export function ListingShell({
               }}
             >
               {t("title")}
-              {chips.length > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary-700 text-xs text-white">{chips.length}</span>}
+              {chips.length > 0 && ` (${chips.length})`}
             </Button>
-            <div className="flex items-center gap-2 text-sm text-ink-700">
-              <span className="max-sm:sr-only" id="listing-sort-label">{t("sortBy")}</span>
-              <div className="w-48">
+            <div className="flex items-center gap-2 text-sm text-ink-700 max-lg:w-full">
+              <span className="sr-only" id="listing-sort-label">{t("sortBy")}</span>
+              {/* Figma: "Sort by" sits inside the 260px field, before the value. */}
+              <div className="w-full lg:w-[260px]">
                 <SelectMenu
                   aria-labelledby="listing-sort-label"
                   appearance="outline"
                   size="sm"
                   align="end"
-                  leading={<ArrowUpDown aria-hidden />}
+                  leading={
+                    <>
+                      <ArrowUpDown aria-hidden className="sm:hidden" />
+                      <span aria-hidden className="text-xs text-ink-500 max-sm:hidden">
+                        {t("sortBy")}
+                      </span>
+                    </>
+                  }
                   value={state.sort}
                   onChange={(e) => navigate({ ...state, sort: e.target.value as TripSort, page: 1 })}
                   className="h-11"
@@ -111,13 +128,14 @@ export function ListingShell({
         </div>
 
         {chips.length > 0 && (
-          <ul className="mb-6 flex flex-wrap gap-2" aria-label={t("active")}>
+          <div className="no-scrollbar mb-6 flex items-center gap-2 max-lg:-mx-4 max-lg:overflow-x-auto max-lg:px-4 lg:flex-wrap">
+          <ul className="flex gap-2 lg:flex-wrap" aria-label={t("active")}>
             {chips.map((c) => (
-              <li key={c.key}>
+              <li key={c.key} className="shrink-0">
                 <button
                   type="button"
                   onClick={() => navigate({ ...state, ...c.remove, page: 1 })}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-pill bg-primary-100 ps-3 pe-2 text-sm font-medium text-primary-700 hover:bg-primary-100/70"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-pill border border-primary-500 bg-primary-100 ps-3 pe-2 text-sm text-ink-900 hover:bg-primary-100/70"
                   aria-label={t("remove", { label: c.label })}
                 >
                   {c.label}
@@ -126,6 +144,10 @@ export function ListingShell({
               </li>
             ))}
           </ul>
+          <button type="button" onClick={() => navigate(empty)} className="ms-2 h-8 shrink-0 font-semibold text-primary-700 hover:underline">
+            {t("clearAll")}
+          </button>
+          </div>
         )}
 
         {children}

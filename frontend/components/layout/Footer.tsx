@@ -45,9 +45,9 @@ export async function Footer() {
   ];
   return (
     <footer className="bg-footer text-white">
-      <div className="container-page py-12 lg:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div className="max-w-sm">
+      <div className="container-page pt-12 pb-8 lg:pt-16">
+        <div className="grid gap-10 lg:grid-cols-[400px_1fr_1fr_1fr] lg:gap-x-12">
+          <div className="max-w-[400px]">
             <Logo inverted />
             <p className="mt-4 text-white/80">{t("footer.aboutText")}</p>
             <ul className="mt-6 flex gap-3">
@@ -63,7 +63,7 @@ export async function Footer() {
           {cols.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h2 className="mb-4 font-semibold">{col.title}</h2>
-              <ul className="flex flex-col gap-2.5">
+              <ul className="flex flex-col gap-3">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     <Link href={l.href} className="text-white/80 hover:text-white hover:underline">
@@ -75,11 +75,11 @@ export async function Footer() {
             </nav>
           ))}
         </div>
-        <div className="mt-10 flex flex-col gap-4 border-t border-white/15 pt-6 md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-y border-white/15 py-8 md:flex-row md:items-center md:justify-between lg:py-12">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="me-1 text-white/80">{t("footer.weAccept")}</span>
             {["Visa", "Mastercard", "PayPal", t("footer.bankTransfer"), "InstaPay"].map((m) => (
-              <span key={m} className="rounded-control bg-white/15 px-3 py-1.5 text-xs">
+              <span key={m} className="inline-flex h-8 items-center rounded-md bg-white/20 px-3 text-xs font-medium">
                 {m}
               </span>
             ))}
@@ -88,13 +88,13 @@ export async function Footer() {
             <Lock className="size-4" aria-hidden /> {t("footer.secure")}
           </p>
         </div>
-        <div className="mt-6 flex flex-col gap-4 border-t border-white/15 pt-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 pt-8 md:flex-row md:items-center md:justify-between lg:pt-12">
           <p className="text-sm text-white/80">{t("footer.copyright", { year })}</p>
           <div className="flex items-center gap-2">
-            <Suspense fallback={<LanguageSwitcherFallback />}>
-              <LanguageSwitcher />
+            <Suspense fallback={<LanguageSwitcherFallback className="h-11 ps-4 pe-3.5 text-base" />}>
+              <LanguageSwitcher className="h-11 ps-4 pe-3.5 text-base" />
             </Suspense>
-            <CurrencySwitcher />
+            <CurrencySwitcher className="h-11 ps-4 pe-3.5 text-base" />
           </div>
         </div>
       </div>
