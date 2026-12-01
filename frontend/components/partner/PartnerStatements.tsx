@@ -6,7 +6,8 @@ import type { Locale, PartnerStatement } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
 import { parseISODate } from "@/lib/utils";
-import { AlertCircle, Download, Loader2 } from "lucide-react";
+import { Field, Select } from "@/components/ui/Field";
+import { AlertCircle, Download, Info, Loader2 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { PartnerData } from "./PartnerStates";
@@ -19,6 +20,7 @@ export function PartnerStatements() {
   const format = useFormatter();
   const { format: money } = useCurrency();
   const query = usePartnerQuery(["statements"], api.partnerStatements);
+  const [year, setYear] = useState("");
   const period = (start: string, fallback: string) => (start ? format.dateTime(parseISODate(start), { month: "long", year: "numeric" }) : fallback);
   const tone = { open: "info", paid: "success", overdue: "warning" } as const;
 
@@ -26,32 +28,96 @@ export function PartnerStatements() {
     <div className="flex flex-col gap-6">
       <PartnerPageHeader crumbs={[{ label: t("crumb") }]} title={t("title")} subtitle={t("subtitle")} />
       <PartnerData query={query}>
-        {(rows) => {
-          if (!rows.length) return <p className="rounded-card bg-white p-6 text-center text-ink-700">{t("empty")}</p>;
-          const sum = (k: "retail_total" | "commission_amount" | "partner_total" | "paid" | "balance") => rows.reduce((s, r) => s + r[k], 0);
+        {(all) => {
+          if (!all.length) return <p className="rounded-card bg-white p-6 text-center text-ink-700">{t("empty")}</p>;
+          const years = [...new Set(all.map((r) => periodKey(r).slice(0, 4)))].sort().reverse();
+          const rows = year ? all.filter((r) => periodKey(r).startsWith(year)) : all;
+          const sum = (k: "bookings_count" | "retail_total" | "commission_amount" | "partner_total" | "paid" | "balance") => rows.reduce((acc, r) => acc + r[k], 0);
+          const num = "px-3 py-3 text-end whitespace-nowrap";
           return (
             <>
-              <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="flex flex-wrap gap-4">
+                <Field label={t("year")} htmlFor="st-year" className="w-40">
+                  <Select id="st-year" value={year} onChange={(e) => setYear(e.target.value)} className="bg-white">
+                    <option value="">{t("allYears")}</option>
+                    {years.map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 {(
                   [
-                    ["retail", sum("retail_total")],
-                    ["commission", sum("commission_amount")],
-                    ["total", sum("partner_total")],
-                    ["balance", sum("balance")],
+                    ["bookings", String(sum("bookings_count")), "text-ink-900"],
+                    ["total", money(sum("partner_total"), { decimals: true }), "text-partner-600"],
+                    ["paid", money(sum("paid"), { decimals: true }), "text-success"],
+                    ["balance", money(sum("balance"), { decimals: true }), sum("balance") > 0 ? "text-warning" : "text-ink-900"],
                   ] as const
-                ).map(([k, v]) => (
-                  <li key={k} className="rounded-card border border-ink-100 bg-white p-4 shadow-card">
+                ).map(([k, v, color]) => (
+                  <li key={k} className="rounded-card border border-ink-100 bg-white p-5">
                     <p className="text-sm text-ink-700">{t(`totals.${k}`)}</p>
-                    <p className={`mt-1 text-xl font-semibold ${k === "commission" ? "text-success" : k === "balance" && v > 0 ? "text-warning" : "text-ink-900"}`}>
-                      {money(v, { decimals: true })}
-                    </p>
+                    <p className={`mt-1 text-2xl font-semibold md:text-[28px] md:leading-9 ${color}`}>{v}</p>
                   </li>
                 ))}
               </ul>
-              <ul className="flex flex-col gap-3">
+
+              <div className="hidden overflow-x-auto rounded-card border border-ink-100 bg-white md:block">
+                <table className="w-full min-w-[860px] text-sm">
+                  <thead>
+                    <tr className="bg-ink-100 text-xs uppercase tracking-wide text-ink-500">
+                      <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.month")}</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold">{t("columns.bookings")}</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold">{t("columns.retail")}</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold">{t("columns.commission")}</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold">{t("columns.total")}</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold">{t("columns.paid")}</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold">{t("columns.balance")}</th>
+                      <th scope="col" className="px-3 py-3 text-start font-semibold">{t("columns.export")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ink-100">
+                    {rows.map((s) => (
+                      <tr key={s.id}>
+                        <th scope="row" className="px-4 py-3 text-start font-semibold whitespace-nowrap text-ink-900">
+                          {period(s.period_start, s.period)}
+                          {s.status !== "paid" && (
+                            <Badge tone={tone[s.status]} className="ms-2 h-6 align-middle">
+                              {t(`status.${s.status}`)}
+                            </Badge>
+                          )}
+                        </th>
+                        <td className={num}>{s.bookings_count}</td>
+                        <td className={`${num} text-ink-500`}>{money(s.retail_total, { decimals: true })}</td>
+                        <td className={`${num} text-success`}>{money(s.commission_amount, { decimals: true })}</td>
+                        <td className={`${num} font-semibold text-ink-900`}>{money(s.partner_total, { decimals: true })}</td>
+                        <td className={num}>{money(s.paid, { decimals: true })}</td>
+                        <td className={`${num} ${s.balance > 0 ? "text-warning" : ""}`}>{money(s.balance, { decimals: true })}</td>
+                        <td className="px-3 py-2">
+                          <StatementDownloads statement={s} label={period(s.period_start, s.period)} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="bg-partner-100 font-semibold text-ink-900">
+                      <th scope="row" className="px-4 py-3 text-start">{t("total")}</th>
+                      <td className={num}>{sum("bookings_count")}</td>
+                      <td className={`${num} text-ink-500`}>{money(sum("retail_total"), { decimals: true })}</td>
+                      <td className={`${num} text-success`}>{money(sum("commission_amount"), { decimals: true })}</td>
+                      <td className={num}>{money(sum("partner_total"), { decimals: true })}</td>
+                      <td className={num}>{money(sum("paid"), { decimals: true })}</td>
+                      <td className={num}>{money(sum("balance"), { decimals: true })}</td>
+                      <td />
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <ul className="flex flex-col gap-3 md:hidden">
                 {rows.map((s) => (
-                  <li key={s.id} className="grid grid-cols-2 gap-4 rounded-card border border-ink-100 bg-white p-5 shadow-card md:grid-cols-[1.3fr_repeat(5,1fr)_auto] md:items-center">
-                    <div className="col-span-2 md:col-span-1">
+                  <li key={s.id} className="grid grid-cols-2 gap-4 rounded-card border border-ink-100 bg-white p-5">
+                    <div className="col-span-2">
                       <p className="font-semibold text-ink-900">{period(s.period_start, s.period)}</p>
                       <p className="text-xs text-ink-500">{t("bookingsCount", { count: s.bookings_count })}</p>
                       <Badge tone={tone[s.status]} className="mt-1">
@@ -63,10 +129,15 @@ export function PartnerStatements() {
                     <Cell label={t("columns.total")} value={money(s.partner_total, { decimals: true })} strong />
                     <Cell label={t("columns.paid")} value={money(s.paid, { decimals: true })} />
                     <Cell label={t("columns.balance")} value={money(s.balance, { decimals: true })} strong />
-                    <StatementDownloads statement={s} label={period(s.period_start, s.period)} />
+                    <div className="col-span-2">
+                      <StatementDownloads statement={s} label={period(s.period_start, s.period)} />
+                    </div>
                   </li>
                 ))}
               </ul>
+              <p className="flex items-start gap-2 rounded-card border border-ink-100 bg-white p-4 text-sm text-ink-700">
+                <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden /> {t("commissionNote")}
+              </p>
               <p className="text-xs text-ink-500">{t("exportNote")}</p>
             </>
           );
@@ -129,15 +200,15 @@ function StatementDownloads({ statement, label }: { statement: PartnerStatement;
       disabled={busy !== null}
       aria-busy={busy === format || undefined}
       aria-label={t("downloadLabel", { format: text, period: label })}
-      className="inline-flex h-9 items-center gap-1 rounded-control border border-ink-300 px-3 text-sm font-semibold text-partner-600 hover:bg-partner-100 disabled:cursor-wait disabled:opacity-60"
+      className="inline-flex min-h-9 items-center gap-1 rounded-control px-1.5 text-sm font-semibold text-partner-600 hover:bg-partner-100 hover:underline disabled:cursor-wait disabled:opacity-60"
     >
       {busy === format ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Download className="size-4" aria-hidden />} {text}
     </button>
   );
 
   return (
-    <div className="col-span-2 flex flex-col gap-1 md:col-span-1">
-      <div className="flex gap-2" role="group" aria-label={t("columns.export")}>
+    <div className="flex flex-col gap-1">
+      <div className="flex gap-1" role="group" aria-label={t("columns.export")}>
         {button("pdf", t("pdf"))}
         {button("xlsx", t("excel"))}
       </div>

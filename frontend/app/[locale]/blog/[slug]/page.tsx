@@ -58,20 +58,23 @@ async function Article({ params }: { params: PageProps<"/[locale]/blog/[slug]">[
   return (
     <div className="container-page pb-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <PageIntro crumbs={[{ label: t("crumb"), href: "/blog" }, { label: c.title }]} title={c.title} subtitle={c.excerpt}>
-        <p className="mt-3 text-sm text-ink-500">
-          {post.author && <>{t("by", { author: post.author })} · </>}<time dateTime={post.published_at}>{format.dateTime(new Date(post.published_at), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time> · {t("readTime", { count: post.reading_minutes })}
-        </p>
+      <PageIntro crumbs={[{ label: t("crumb"), href: "/blog" }, { label: post.tags[0] ?? c.title }]} title={c.title} subtitle={c.excerpt}>
+        <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-ink-700">
+          {post.tags[0] && <span className="inline-flex h-8 items-center rounded-pill bg-primary-100 px-3 text-xs font-semibold text-primary-700">{post.tags[0]}</span>}
+          <p>
+            {post.author && <>{t("by", { author: post.author })} · </>}<time dateTime={post.published_at}>{format.dateTime(new Date(post.published_at), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time> · {t("readTime", { count: post.reading_minutes })}
+          </p>
+        </div>
       </PageIntro>
-      <div className="relative aspect-[16/9] overflow-hidden rounded-card bg-ink-100 md:aspect-[16/6]">
+      <div className="relative aspect-[16/9] overflow-hidden rounded-card bg-ink-100 md:aspect-[5/2]">
         <AppImage src={post.cover_image} alt="" fill preload sizes="(min-width: 1248px) 1200px, 100vw" className="object-cover" />
       </div>
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-12">
         <aside className="lg:sticky lg:top-32 lg:self-start">
           {toc.length > 0 && (
-          <nav aria-label={t("inThisGuide")} className="rounded-card bg-sand-50 p-5">
-            <h2 className="text-eyebrow text-ink-500">{t("inThisGuide")}</h2>
-            <ol className="mt-3 flex flex-col gap-1 text-sm">
+          <nav aria-label={t("inThisGuide")} className="rounded-card border border-ink-100 bg-white p-6">
+            <h2 className="font-display text-xl font-semibold text-ink-900 lg:text-2xl">{t("inThisGuide")}</h2>
+            <ol className="mt-4 flex flex-col gap-1 text-sm">
               {toc.map((s) => (
                 <li key={s.id}><a href={`#${s.id}`} className="block py-1.5 text-ink-700 hover:text-primary-700 hover:underline">{s.heading}</a></li>
               ))}
@@ -79,13 +82,13 @@ async function Article({ params }: { params: PageProps<"/[locale]/blog/[slug]">[
           </nav>
           )}
         </aside>
-        <article className="max-w-3xl">
+        <article className="min-w-0">
           <RichHtml html={post.body_html} className="pb-8" />
           {post.related.length > 0 && (
-          <section className="rounded-card bg-sand-50 p-6" aria-labelledby="related-h">
-            <h2 id="related-h" className="font-display text-xl font-semibold text-ink-900">{t("related")}</h2>
+          <section className="rounded-card border border-ink-100 bg-white p-6" aria-labelledby="related-h">
+            <h2 id="related-h" className="font-display text-xl font-semibold text-ink-900 lg:text-2xl">{t("related")}</h2>
             <div className="mt-4 flex flex-wrap gap-3">
-              {post.related.map((r) => <Link key={r.href} href={r.href} className={buttonClasses("outline", "md")}>{r.label}</Link>)}
+              {post.related.map((r, i) => <Link key={r.href} href={r.href} className={buttonClasses(i === 0 ? "cta" : "outline", "lg")}>{r.label}</Link>)}
             </div>
           </section>
           )}

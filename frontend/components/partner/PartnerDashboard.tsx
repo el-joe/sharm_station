@@ -34,8 +34,8 @@ export function PartnerDashboard() {
         title={t("title", { name: first || "none" })}
         subtitle={t("subtitle", { company: user?.partner?.company ?? "", month: today ? formatter.dateTime(parseISODate(today), { month: "long", year: "numeric" }) : "" })}
         actions={
-          <Link href="/partner/new" className={buttonClasses("partner", "md")}>
-            {t("startBooking")}
+          <Link href="/partner/statements" className={buttonClasses("outline", "md")}>
+            {t("downloadStatement")}
           </Link>
         }
       />

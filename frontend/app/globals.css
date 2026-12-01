@@ -188,13 +188,7 @@
   line-height: 30px;
   color: var(--color-ink-900);
   margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-ink-100);
   scroll-margin-top: 8rem;
-}
-.rich-text > h2:first-child {
-  padding-top: 0;
-  border-top: 0;
 }
 .rich-text h3 {
   font-weight: 600;
@@ -208,7 +202,7 @@
 .rich-text ol,
 .rich-text blockquote,
 .rich-text table {
-  margin-top: 0.75rem;
+  margin-top: 1rem;
 }
 .rich-text ul,
 .rich-text ol {
@@ -266,8 +260,8 @@
   }
   .rich-text p,
   .rich-text li {
-    font-size: 17px;
-    line-height: 28px;
+    font-size: 16px;
+    line-height: 24px;
   }
 }
 .rich-text-compact p,

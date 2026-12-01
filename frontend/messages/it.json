@@ -805,10 +805,37 @@
     "terms": "Accetta per continuare"
   },
   "notFound": {
-    "title": "Questa pagina ha sbagliato strada",
-    "text": "La pagina che cerchi non esiste o è stata spostata. Ti riportiamo sulla giusta via.",
+    "title": "Questa strada non porta da nessuna parte",
+    "text": "Ma la tua prossima avventura in Egitto ti aspetta. La pagina potrebbe essere stata spostata o l’indirizzo è incompleto.",
     "home": "Torna alla home",
-    "trips": "Sfoglia le escursioni"
+    "trips": "Sfoglia le escursioni",
+    "crumb": "404 · Pagina non trovata",
+    "searchLabel": "Dove vorresti andare?",
+    "searchPlaceholder": "Scegli una destinazione",
+    "search": "Cerca in Egitto",
+    "startTitle": "Qualche buon punto di partenza",
+    "starts": {
+      "trips": {
+        "title": "Escursioni",
+        "tag": "Tour ed escursioni",
+        "text": "Tour privati e di gruppo con pick-up in hotel, dal Mar Rosso alle Piramidi.",
+        "cta": "Scopri i tour"
+      },
+      "nile": {
+        "title": "Viaggi sul Nilo",
+        "tag": "Luxor → Assuan",
+        "text": "Crociere con vista sul fiume, pensione completa e visite guidate ai templi.",
+        "cta": "Scopri i viaggi sul Nilo"
+      },
+      "packages": {
+        "title": "Pacchetti in Egitto",
+        "tag": "Trasferimenti inclusi",
+        "text": "Viaggi a più tappe con soggiorni, guide e collegamenti già organizzati.",
+        "cta": "Scopri i pacchetti"
+      }
+    },
+    "existing": "Cerchi una prenotazione esistente? Accedi a Le mie prenotazioni o contattaci indicando il riferimento.",
+    "support": "Contatta l’assistenza clienti"
   },
   "guard": {
     "checking": "Verifica della sessione…",
@@ -986,11 +1013,12 @@
         "proofs": "{count, plural, one {# ricevuta in verifica} other {# ricevute in verifica}}",
         "none": "Nulla da fare al momento.",
         "open": "Apri le prenotazioni"
-      }
+      },
+      "downloadStatement": "Scarica estratto conto"
     },
     "bookings": {
       "metaTitle": "Prenotazioni partner",
-      "title": "Prenotazioni",
+      "title": "Le mie prenotazioni",
       "subtitle": "Tutte le prenotazioni fatte con il tuo account partner.",
       "filtersLabel": "Filtra le prenotazioni",
       "service": "Servizio",
@@ -1003,15 +1031,30 @@
         "date": "Data viaggio",
         "total": "Totale partner",
         "status": "Stato",
-        "client": "Cliente"
+        "client": "Cliente",
+        "customer": "Prezzo cliente",
+        "partner": "Partner"
       },
       "empty": "Nessuna prenotazione corrisponde ai filtri.",
-      "crumb": "Prenotazioni"
+      "crumb": "Prenotazioni",
+      "subtitleCount": "{count, plural, one {# prenotazione} other {# prenotazioni}} · prezzi partner, con il prezzo cliente come riferimento.",
+      "export": "Esporta Excel",
+      "newBooking": "Nuova prenotazione",
+      "searchLabel": "Cerca prenotazioni",
+      "searchPlaceholder": "Cerca per riferimento o nome del cliente",
+      "allServices": "Tutti i servizi",
+      "allStatuses": "Tutti gli stati prenotazione",
+      "allPayments": "Tutti gli stati pagamento",
+      "reset": "Azzera",
+      "showing": "{from}–{to} di {total}",
+      "pagesLabel": "Pagine delle prenotazioni",
+      "prev": "Pagina precedente",
+      "next": "Pagina successiva"
     },
     "statements": {
       "metaTitle": "Estratti conto",
       "title": "Estratti conto",
-      "subtitle": "Riepiloghi mensili di prenotazioni, pagamenti e saldo da pagare.",
+      "subtitle": "Totali mensili a prezzo partner, pagamenti e saldo da versare.",
       "columns": {
         "period": "Periodo",
         "bookings": "Prenotazioni",
@@ -1019,9 +1062,10 @@
         "paid": "Pagato",
         "balance": "Da saldare",
         "status": "Stato",
-        "export": "Esporta",
+        "export": "Scarica",
         "retail": "Totale cliente",
-        "commission": "Commissione"
+        "commission": "Commissione",
+        "month": "Mese"
       },
       "status": {
         "open": "Aperto",
@@ -1036,19 +1080,25 @@
         "retail": "Totale cliente",
         "commission": "Commissioni maturate",
         "total": "Totale partner",
-        "balance": "Da saldare"
+        "balance": "Da saldare",
+        "bookings": "Prenotazioni",
+        "paid": "Pagato"
       },
       "bookingsCount": "{count, plural, one {# prenotazione} other {# prenotazioni}}",
       "exportNote": "Scarica ogni mese come estratto conto PDF o foglio Excel con tutte le prenotazioni.",
       "downloadLabel": "Scarica l'estratto conto di {period} in {format}",
       "downloading": "Preparazione del download…",
       "downloadError": "Non è stato possibile scaricare il file. Riprova.",
-      "downloadMissing": "Non esiste un estratto conto per questo mese."
+      "downloadMissing": "Non esiste un estratto conto per questo mese.",
+      "year": "Anno",
+      "allYears": "Tutti gli anni",
+      "total": "Totale",
+      "commissionNote": "La commissione è la differenza tra il prezzo cliente e il tuo prezzo partner. Gli alloggi sono venduti al prezzo cliente (nessuna commissione)."
     },
     "priceList": {
       "metaTitle": "Listino partner",
       "title": "Listino",
-      "subtitle": "Prezzi cliente e partner per la nazionalità del cliente scelta, per servizio e stagione.",
+      "subtitle": "Prezzi cliente e partner per la nazionalità del tuo cliente. Sola lettura.",
       "search": "Cerca prodotti",
       "columns": {
         "product": "Prodotto",
@@ -1067,19 +1117,23 @@
       "disabled": "Il listino non è ancora stato attivato per il tuo account.",
       "caption": "Prezzi per il gruppo di nazionalità {group}",
       "basePrice": "Prezzo base",
-      "from": "Da"
+      "from": "Da",
+      "all": "Tutti",
+      "groupLabel": "Gruppo di nazionalità",
+      "recalcNote": "I prezzi si ricalcolano quando cambi la nazionalità (i prezzi stagionali sono elencati sotto).",
+      "formulaNote": "Prezzo partner = prezzo cliente − la tua commissione per il tipo di servizio. Gli alloggi sono venduti al prezzo cliente."
     },
     "profile": {
       "metaTitle": "Profilo aziendale",
       "title": "Profilo aziendale",
-      "subtitle": "Dati aziendali, contatti e notifiche.",
+      "subtitle": "Dati aziendali, accesso e notifiche.",
       "statusLabel": "Stato dell'account",
       "status": {
         "pending": "In approvazione",
         "active": "Attivo",
         "suspended": "Sospeso"
       },
-      "companyTitle": "Azienda",
+      "companyTitle": "Dati aziendali",
       "company": "Ragione sociale",
       "taxNumber": "Partita IVA o numero di registro",
       "website": "Sito web",
@@ -1088,17 +1142,19 @@
       "contactName": "Referente",
       "email": "Email",
       "phone": "Telefono",
-      "notificationsTitle": "Notifiche",
+      "notificationsTitle": "Accesso e notifiche",
       "notifyBookings": "Avvisami via email quando una prenotazione cambia stato",
       "notifyStatements": "Avvisami via email quando è pronto un nuovo estratto conto",
-      "save": "Salva profilo aziendale",
+      "save": "Salva modifiche",
       "saved": "Profilo aziendale salvato.",
       "passwordNote": "Per cambiare la password usa Profilo e impostazioni.",
       "crumb": "Profilo aziendale",
       "companyHint": "Per cambiare la ragione sociale contattaci.",
-      "commissionsTitle": "Commissioni",
+      "commissionsTitle": "Le tue commissioni",
       "commissionsText": "Sola lettura. Stabilite da Sharm Station Viaggi per tipo di servizio; gli alloggi non hanno commissione.",
-      "standardWas": "standard {percent}%"
+      "standardWas": "standard {percent}%",
+      "changePassword": "Cambia password",
+      "ratesNote": "“La tua tariffa” è concordata per la tua azienda; “Tariffa standard” è la tariffa partner generale. Contattaci per parlarne."
     },
     "forbidden": "Questa pagina non è disponibile per il tuo account.",
     "loadError": "Non siamo riusciti a caricare questi dati.",
@@ -1382,11 +1438,35 @@
     "questionsTitle": "Domande su questa pagina?",
     "questionsText": "Scrivici e una persona del team ti risponderà entro un giorno lavorativo.",
     "contactCta": "Contattaci",
-    "related": "Pagine collegate"
+    "related": "Pagine collegate",
+    "crumb": "Note legali",
+    "policyQuestionsTitle": "Domande su questa informativa?",
+    "policyQuestionsText": "Usa la pagina Contatti o i recapiti dell’assistenza indicati sul voucher confermato. Indica il riferimento della prenotazione quando serve, ma non inviare mai codici di sicurezza della carta o password.",
+    "supportCta": "Contatta l’assistenza clienti"
   },
   "about": {
     "metaTitle": "Chi siamo",
-    "crumb": "Chi siamo"
+    "crumb": "Chi siamo",
+    "tag": "Sharm Station Viaggi",
+    "partnerCta": "Diventa partner",
+    "roles": {
+      "planning": {
+        "title": "Pianificazione del viaggio",
+        "text": "Ti aiutiamo a scegliere un percorso sensato, confrontare le esperienze e lasciare il tempo per goderti il viaggio."
+      },
+      "care": {
+        "title": "Assistenza ospiti",
+        "text": "Teniamo chiare le informazioni sulla prenotazione e rispondiamo alle domande prima, durante e dopo il viaggio."
+      },
+      "ground": {
+        "title": "Coordinamento sul posto",
+        "text": "Mettiamo insieme guide, soggiorni e trasferimenti perché ogni collegamento abbia un piano."
+      }
+    },
+    "ctaTitle": "Pianifichiamo qualcosa di memorabile",
+    "ctaText": "Parti da una destinazione o da una data. Ti aiutiamo a capire le opzioni, senza fretta.",
+    "ctaPackages": "Scopri i pacchetti in Egitto",
+    "ctaContact": "Parla con noi"
   },
   "contact": {
     "metaTitle": "Contatti",
@@ -1428,7 +1508,11 @@
     "openMaps": "Apri in Google Maps",
     "sendError": "Qualcosa è andato storto. Riprova.",
     "mapLabel": "Mappa del nostro ufficio a Naama Bay",
-    "directions": "Indicazioni stradali"
+    "directions": "Indicazioni stradali",
+    "sensitiveNote": "Non inserire numeri di carta di pagamento, password o documenti di viaggio sensibili.",
+    "urgentNote": "Per domande urgenti sul viaggio usa i recapiti indicati nel voucher confermato. Risponderemo all’email che inserisci sopra.",
+    "phoneWhatsapp": "Telefono / WhatsApp",
+    "hoursLabel": "Orari"
   },
   "faqPage": {
     "metaTitle": "Domande frequenti",
@@ -1437,8 +1521,12 @@
     "subtitle": "Risposte pratiche su prenotazioni, pagamenti, camere, transfer e cancellazioni.",
     "categoriesLabel": "Categorie delle FAQ",
     "stillTitle": "Hai ancora una domanda?",
-    "stillText": "Raccontaci cosa stai organizzando e ti aiutiamo a costruirlo.",
-    "contactCta": "Contatta il team"
+    "stillText": "Se riguarda una prenotazione esistente, indica il riferimento così troviamo subito i dettagli.",
+    "contactCta": "Contatta l’assistenza clienti",
+    "searchLabel": "Cerca nell’aiuto",
+    "searchPlaceholder": "Prova “acconto”, “età bambini” o “pick-up”",
+    "results": "{count, plural, =0 {Nessuna domanda trovata} one {# domanda trovata} other {# domande trovate}}",
+    "noResults": "Nessuna domanda corrisponde alla ricerca. Prova un’altra parola o contatta il team."
   },
   "blog": {
     "metaTitle": "Diario di viaggio",
@@ -1452,7 +1540,11 @@
     "related": "Dai vita al racconto",
     "back": "Tutti gli articoli",
     "by": "Di {author}",
-    "empty": "Non ci sono ancora articoli pubblicati."
+    "empty": "Non ci sono ancora articoli pubblicati.",
+    "readGuide": "Leggi la guida",
+    "allStories": "Tutte le storie",
+    "filterLabel": "Filtra le storie per argomento",
+    "loadMore": "Carica altre storie"
   },
   "payment": {
     "title": "Paga ora",

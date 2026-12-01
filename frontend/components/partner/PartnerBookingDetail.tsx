@@ -149,7 +149,7 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
               <div className="flex flex-col gap-6">
                 <Card id="pd-totals" title={t("totals")}>
                   <dl className="flex flex-col gap-2 text-sm">
-                    <Row label={t("customerTotal")} value={<s className="text-ink-500">{money(tot.retail_total, { decimals: true })}</s>} />
+                    <Row label={t("customerTotal")} value={<span className="text-ink-500">{money(tot.retail_total, { decimals: true })}</span>} />
                     <Row
                       label={tot.commission_percent ? ts("commission", { percent: tot.commission_percent }) : ts("noCommission")}
                       sub={source(tot.commission_source)}

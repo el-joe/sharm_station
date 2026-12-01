@@ -132,6 +132,7 @@ export function ContactForm({ email, whatsapp }: { email: string; whatsapp: stri
           <Textarea id="c-message" rows={5} placeholder={t("messagePlaceholder")} invalid={Boolean(e.message)} {...register("message")} />
         </Field>
       </div>
+      <p className="text-sm text-ink-700">{t("sensitiveNote")}</p>
       <div>
         <label className="flex items-start gap-3 text-sm text-ink-700">
           <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary-700" aria-invalid={Boolean(e.consent) || undefined} aria-describedby={e.consent ? "c-consent-error" : undefined} {...register("consent")} />
@@ -143,7 +144,7 @@ export function ContactForm({ email, whatsapp }: { email: string; whatsapp: stri
         {e.consent && <p id="c-consent-error" className="mt-1 text-sm text-error" role="alert">{e.consent.message}</p>}
       </div>
       {serverError && <p className="rounded-image bg-error-100 p-3 text-sm text-error" role="alert">{serverError}</p>}
-      <Button type="submit" className="self-start" loading={formState.isSubmitting}>
+      <Button type="submit" size="lg" className="w-full sm:w-auto sm:self-start" loading={formState.isSubmitting}>
         {t("send")}
       </Button>
     </form>
