@@ -123,16 +123,49 @@ test.describe("Public website", () => {
     await page.waitForLoadState("networkidle");
   });
 
-  test("accommodation listing and room detail with Tax included (CR-2)", async ({ page }) => {
-    await open(page, "/en/accommodation", "Rooms and hotels");
-    const card = page.getByRole("main").getByRole("article").filter({ hasText: "Standard double room" });
-    await expect(card.getByText("Tax included")).toBeVisible();
-    await card.getByRole("link", { name: "Standard double room" }).click();
+  test("accommodation property listing and room detail with Tax included (CR-2)", async ({ page }) => {
+    await open(page, "/en/accommodation", "Stays with an Egyptian view");
+    const card = page.getByTestId("property-card").filter({ hasText: "Standard double room" }).first();
+    await expect(card.getByText(/taxes included/i).first()).toBeVisible();
+    // The listing selects the property; the room is opened from the property's availability table.
+    await card.getByRole("link", { name: "See availability" }).click();
+    await expect(page).toHaveURL(/\/en\/buildings\/[^/?#]+.*#availability$/);
+    await page.getByRole("region", { name: "Availability", exact: true }).getByRole("link", { name: "Standard double room" }).filter({ visible: true }).first().click();
     await expect(page).toHaveURL(/\/en\/rooms\/2/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Standard double room");
     await expect(page.getByText("Tax included").first()).toBeVisible();
     await page.waitForLoadState("networkidle");
   });
+
+  test("property page: review score and availability table", async ({ page }) => {
+    await open(page, "/en/buildings/hotel-nile-view", /Hotel Nile View/);
+    const availability = page.getByRole("region", { name: "Availability", exact: true });
+    await expect(availability).toBeVisible();
+    // Without dates: the stay prompt and per-night prices only.
+    await expect(availability.getByText("Choose your dates to see the price of your stay")).toBeVisible();
+    await expect(availability.getByTestId("availability-row").filter({ visible: true }).first()).toBeVisible();
+    // Desktop: the Reserve column (disabled until a room is picked); mobile: the bottom bar appears only after picking.
+    const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+    await expect(availability.getByRole("button", { name: "I'll reserve" }).filter({ visible: true })).toHaveCount(desktop ? 1 : 0);
+  });
+
+  // Lists select a property only: rooms are chosen in the property's Availability table.
+  for (const [path, h1] of [["/en", "Discover Egypt, your way"], ["/en/destinations/luxor", /Luxor/]] as const) {
+    test(`stay row on ${path}: property tiles linking to /buildings, no room links`, async ({ page }) => {
+      await open(page, path, h1);
+      // Streaming can leave a hidden copy of the section: assert on the visible one.
+      const section = page.locator('section[aria-labelledby="stay-title"]').filter({ visible: true }).first();
+      await section.scrollIntoViewIfNeeded();
+      const tiles = section.getByTestId("property-tile");
+      await expect(tiles.first()).toBeVisible();
+      expect(await tiles.count()).toBeLessThanOrEqual(path === "/en" ? 4 : 6);
+      await expect(section.locator('a[href*="/rooms/"]')).toHaveCount(0);
+      for (const tile of await tiles.all()) {
+        for (const href of await tile.getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""))) expect(href).toMatch(/^\/en\/buildings\/[^/?#]+(#availability)?$/);
+        await expect(tile.getByRole("link", { name: /^See availability at / })).toHaveAttribute("href", /#availability$/);
+      }
+    });
+  }
 
   test("transfers: image before the form and a fixed-price quote (CR-3)", async ({ page }) => {
     await open(page, "/en/transfers", "Airport transfers");

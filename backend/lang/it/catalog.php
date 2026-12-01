@@ -19,6 +19,9 @@ return [
         'single' => 'Camera singola', 'double' => 'Camera doppia', 'twin' => 'Camera doppia con letti separati', 'triple' => 'Camera tripla',
         'family' => 'Camera familiare', 'suite' => 'Suite',
     ],
+    'building_types' => [
+        'hotel' => 'Hotel', 'apartment' => 'Appartamenti', 'villa' => 'Villa', 'hostel' => 'Ostello',
+    ],
     'cabin_types' => [
         'standard' => 'Cabina standard', 'superior' => 'Cabina superior', 'suite' => 'Suite',
     ],

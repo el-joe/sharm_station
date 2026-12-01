@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Customer-facing labels for catalogue codes (facilities, meals, amenities, room types, vehicles, cabins).
+| Customer-facing labels for catalogue codes (facilities, meals, amenities, room types, building types, vehicles, cabins).
 */
 
 return [
@@ -22,6 +22,9 @@ return [
     'room_types' => [
         'single' => 'Single room', 'double' => 'Double room', 'twin' => 'Twin room', 'triple' => 'Triple room',
         'family' => 'Family room', 'suite' => 'Suite',
+    ],
+    'building_types' => [
+        'hotel' => 'Hotel', 'apartment' => 'Apartment building', 'villa' => 'Villa', 'hostel' => 'Hostel',
     ],
     'cabin_types' => [
         'standard' => 'Standard cabin', 'superior' => 'Superior cabin', 'suite' => 'Suite',

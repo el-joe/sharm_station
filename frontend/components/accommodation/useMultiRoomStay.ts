@@ -114,6 +114,14 @@ export function useMultiRoomStay({
       setAssignment({});
       setApplied(null);
     },
+    /** Start from the rooms chosen in the building's availability table, with the party auto-assigned to them. */
+    pickRooms: (ids: number[]) => {
+      const list = ids.map((id) => byId.get(id)).filter((r): r is RoomSummary => Boolean(r));
+      setPicked(list.map((r) => ({ room_id: r.id, extra_beds: 0, cots: 0 })));
+      setAssignment(autoAssign(list.map((r) => ({ key: String(r.id), capacity: { max_adults: r.max_adults, max_children: r.max_children, max_total: r.max_total } })), travellers));
+      setApplied(null);
+      setAnnouncement(t("announceApplied", { count: list.length }));
+    },
     /** Start from one room with everybody auto-assigned to it. */
     start: (room: RoomSummary) => {
       const r = { key: String(room.id), capacity: { max_adults: room.max_adults, max_children: room.max_children, max_total: room.max_total } };

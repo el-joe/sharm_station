@@ -4,7 +4,7 @@
  */
 import { quoteRoom, quoteTrip, seasonForDate } from "../pricing";
 import { GOOGLE_REVIEW_URL } from "../site";
-import { round2 } from "../utils";
+import { nightsBetween, round2 } from "../utils";
 import {
   CHILD_BANDS,
   MOCK_BUILDINGS,
@@ -37,6 +37,9 @@ import type {
   Locale,
   Meta,
   Paginated,
+  PropertyFilters,
+  PropertySummary,
+  UnavailableReason,
   RoomDetail,
   RoomFilters,
   RoomQuoteRequest,
@@ -176,6 +179,8 @@ function building(b: (typeof MOCK_BUILDINGS)[number], locale: Locale): Building 
     tax_per_night: b.tax_per_night,
     deposit_percent: b.deposit_percent,
     image: { url: b.image, alt: b.name },
+    google: b.google,
+    destination_slug: b.destination,
   };
 }
 
@@ -187,7 +192,7 @@ function roomSummary(r: MockRoom, locale: Locale, date?: string): RoomSummary {
     name: pick(r.name, locale),
     room_type: r.room_type,
     type_label: pick(r.type_label, locale),
-    building: { slug: b.slug, name: b.name, stars: b.stars, location: pick(b.location, locale), taxes_included: b.taxes_included },
+    building: { slug: b.slug, name: b.name, stars: b.stars, location: pick(b.location, locale), taxes_included: b.taxes_included, lat: b.lat, lng: b.lng },
     image: { url: r.image, alt: pick(r.name, locale) },
     max_adults: r.max_adults,
     max_children: r.max_children,
@@ -200,6 +205,7 @@ function roomSummary(r: MockRoom, locale: Locale, date?: string): RoomSummary {
     price_per_night: s?.price_per_night ?? r.price_per_night,
     tax_included: b.taxes_included,
     free_cancellation: r.free_cancellation,
+    free_cancellation_hours: r.free_cancellation ? b.free_cancellation_hours : null,
     breakfast_included: r.breakfast_included,
     few_left: r.few_left,
     min_nights: r.min_nights,
@@ -336,6 +342,75 @@ export const mockApi = {
     if (filters.sort === "price_desc") summaries.sort((a, b) => b.price_per_night - a.price_per_night);
     if (filters.sort === "rating") summaries = summaries.sort((a, b) => b.building.stars - a.building.stars);
     return { data: summaries, meta: { current_page: 1, last_page: 1, per_page: 12, total: summaries.length } };
+  },
+
+  /** GET /buildings: properties with their matching rooms (bookable first, then cheapest). */
+  properties(filters: PropertyFilters, locale: Locale): Paginated<PropertySummary> {
+    const guests = (filters.adults ?? 0) + (filters.children ?? 0);
+    const nights = filters.check_in && filters.check_out && filters.check_out > filters.check_in ? nightsBetween(filters.check_in, filters.check_out) : null;
+    const checks = nights !== null || guests > 0;
+    let list = MOCK_BUILDINGS.slice();
+    if (filters.destination) list = list.filter((b) => b.destination === filters.destination);
+    if (filters.type) list = list.filter((b) => b.type_code === filters.type);
+    if (filters.stars) list = list.filter((b) => b.stars >= filters.stars!);
+    let items: PropertySummary[] = list.map((b) => {
+      let rooms = MOCK_ROOMS.filter((r) => r.building_id === b.id)
+        .filter((r) => !filters.free_cancellation || r.free_cancellation)
+        .map((r): RoomSummary => {
+          const room = roomSummary(r, locale, filters.check_in);
+          const reasons: UnavailableReason[] = [];
+          if (nights !== null && (nights < r.min_nights || nights > r.max_nights)) reasons.push("min_stay");
+          if (guests > 0 && (r.max_total < guests || r.max_adults < (filters.adults ?? 1))) reasons.push("capacity");
+          return checks ? { ...room, available: reasons.length === 0, unavailable_reason: reasons[0] ?? null, unavailable_reasons: reasons } : room;
+        })
+        .filter((r) => (filters.price_min === undefined || r.price_per_night >= filters.price_min) && (filters.price_max === undefined || r.price_per_night <= filters.price_max));
+      rooms = rooms.sort((x, y) => Number(x.available === false) - Number(y.available === false) || x.price_per_night - y.price_per_night);
+      if (filters.only_available) rooms = rooms.filter((r) => r.available !== false);
+      const bookable = rooms.filter((r) => r.available !== false);
+      const priced = bookable.length ? bookable : rooms;
+      const types = new Map<string, { room_type: string; label: string; count: number; from_price: number | null }>();
+      for (const r of rooms) {
+        const t = types.get(r.room_type) ?? { room_type: r.room_type, label: r.type_label, count: 0, from_price: null };
+        t.count += 1;
+        t.from_price = Math.min(t.from_price ?? Infinity, r.price_per_night);
+        types.set(r.room_type, t);
+      }
+      return {
+        id: b.id,
+        slug: b.slug,
+        name: b.name,
+        type: b.type_code,
+        type_label: pick(b.type, locale),
+        stars: b.stars,
+        location: pick(b.location, locale),
+        destination_slug: b.destination,
+        address: b.address,
+        lat: b.lat,
+        lng: b.lng,
+        image: { url: b.image, alt: b.name },
+        taxes_included: b.taxes_included,
+        tax_per_night: b.taxes_included ? null : b.tax_per_night,
+        google: b.google,
+        summary: pick(b.description, locale),
+        amenities: b.amenities.map((a) => pick(a, locale)),
+        free_cancellation_hours: b.free_cancellation_hours,
+        rooms_count: rooms.length,
+        available_count: bookable.length,
+        from_price: priced.length ? Math.min(...priced.map((r) => r.price_per_night)) : null,
+        room_types: [...types.values()],
+        rooms,
+      };
+    });
+    items = items.filter((p) => p.rooms.length > 0);
+    const price = (p: PropertySummary) => p.from_price ?? Infinity;
+    if (filters.sort === "price_asc") items.sort((a, b) => price(a) - price(b));
+    else if (filters.sort === "price_desc") items.sort((a, b) => price(b) - price(a));
+    else if (filters.sort === "stars") items.sort((a, b) => b.stars - a.stars);
+    if (checks) items.sort((a, b) => Number(a.available_count === 0) - Number(b.available_count === 0));
+    const perPage = Math.min(filters.per_page ?? 8, 24);
+    const lastPage = Math.max(1, Math.ceil(items.length / perPage));
+    const page = Math.min(Math.max(1, filters.page ?? 1), lastPage);
+    return { data: items.slice((page - 1) * perPage, page * perPage), meta: { current_page: page, last_page: lastPage, per_page: perPage, total: items.length } };
   },
 
   room(id: number, locale: Locale): RoomDetail | null {

@@ -1,7 +1,7 @@
 import { DestinationView } from "@/components/destinations/DestinationView";
 import { getNationality } from "@/lib/api/nationality-server";
 import { hasCoords } from "@/components/map/types";
-import { getDestination, getDestinations, getPackages, getRooms, getTrip } from "@/lib/api/server";
+import { getDestination, getDestinations, getPackages, getProperties, getTrip } from "@/lib/api/server";
 import type { Locale } from "@/lib/api/types";
 import { destinationGuide } from "@/lib/content/destinations";
 import { pageMetadata } from "@/lib/seo";
@@ -36,8 +36,8 @@ async function Content({ params }: { params: PageProps<"/[locale]/destinations/[
   const nationality = await getNationality();
   const destination = await getDestination(slug, locale, nationality);
   if (!destination) notFound();
-  const [rooms, packages, all, tripDetails] = await Promise.all([
-    getRooms({ destination: slug }, locale, nationality),
+  const [properties, packages, all, tripDetails] = await Promise.all([
+    getProperties({ destination: slug, sort: "recommended", per_page: 24 }, locale, nationality),
     getPackages({ per_page: 48 }, locale, nationality),
     getDestinations(locale),
     // Trip cards carry no coordinates: the (cached) detail has the meeting point for the map.
@@ -60,7 +60,7 @@ async function Content({ params }: { params: PageProps<"/[locale]/destinations/[
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <DestinationView destination={destination} rooms={rooms.data} packages={pkgs} related={related} guide={destinationGuide(slug, locale)} tripPlaces={tripPlaces} />
+      <DestinationView destination={destination} properties={properties.data} propertiesTotal={properties.meta.total} packages={pkgs} related={related} guide={destinationGuide(slug, locale)} tripPlaces={tripPlaces} />
     </>
   );
 }

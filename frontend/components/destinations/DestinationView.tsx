@@ -1,4 +1,4 @@
-import { RoomCard } from "@/components/accommodation/RoomCard";
+import { PropertyTile } from "@/components/accommodation/PropertyTile";
 import { MapView } from "@/components/map/MapView";
 import { DESTINATION_CENTERS, hasCoords, type MapPlace } from "@/components/map/types";
 import { Faq } from "@/components/trips/Faq";
@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { buttonClasses } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Link } from "@/i18n/navigation";
-import type { Building, Destination, DestinationSummary, RoomSummary, TripSummary } from "@/lib/api/types";
+import type { Building, Destination, DestinationSummary, PropertySummary, TripSummary } from "@/lib/api/types";
 import type { DestinationGuide } from "@/lib/content/destinations";
 import { whatsappHref } from "@/lib/site";
 import { CalendarDays, Compass, ExternalLink, Hotel, Star } from "lucide-react";
@@ -18,7 +18,9 @@ import type { ReactNode } from "react";
 interface Props {
   destination: Destination & { trips: TripSummary[]; buildings: (Building & { google_rating: number | null; google_total: number | null })[] };
   packages: TripSummary[];
-  rooms: RoomSummary[];
+  /** Properties of the destination (GET /buildings?destination=): the first page, and the total. */
+  properties: PropertySummary[];
+  propertiesTotal: number;
   related: DestinationSummary[];
   guide: DestinationGuide;
   /** Trips of this destination that have a meeting-point location. */
@@ -36,7 +38,7 @@ function Section({ id, children, tinted }: { id: string; children: ReactNode; ti
 const grid = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 /** Figma Destination / Desktop (104:20562) and Mobile (105:10118). */
-export function DestinationView({ destination: d, packages, rooms, related, guide, tripPlaces }: Props) {
+export function DestinationView({ destination: d, packages, properties, propertiesTotal, related, guide, tripPlaces }: Props) {
   const t = useTranslations("destinations");
   const tc = useTranslations("common");
   const trips = d.trips.filter((x) => x.type === "single_day" || x.type === "multi_day");
@@ -48,7 +50,7 @@ export function DestinationView({ destination: d, packages, rooms, related, guid
   const facts = [
     { Icon: CalendarDays, label: t("facts.bestTime"), value: guide.bestTime },
     { Icon: Compass, label: t("facts.trips"), value: String(d.trips_count || d.trips.length) },
-    { Icon: Hotel, label: t("facts.rooms"), value: String(rooms.length) },
+    { Icon: Hotel, label: t("facts.rooms"), value: t("facts.propertiesCount", { count: propertiesTotal }) },
     ...(rating ? [{ Icon: Star, label: t("facts.rating"), value: `${rating.toFixed(1)}${reviews ? ` (${reviews.toLocaleString()})` : ""}` }] : []),
   ];
 
@@ -82,7 +84,7 @@ export function DestinationView({ destination: d, packages, rooms, related, guid
     trips.length || !nile.length ? { id: "trips", key: "trips" } : null,
     nile.length ? { id: "nile", key: "nile" } : null,
     packages.length ? { id: "packages", key: "packages" } : null,
-    rooms.length ? { id: "stay", key: "stay" } : null,
+    properties.length ? { id: "stay", key: "stay" } : null,
     { id: "faq", key: "faq" },
   ].filter(Boolean) as { id: string; key: string }[];
 
@@ -152,10 +154,10 @@ export function DestinationView({ destination: d, packages, rooms, related, guid
         </Section>
       )}
 
-      {rooms.length > 0 && (
+      {properties.length > 0 && (
         <Section id="stay" tinted>
           <div id="stay-title"><SectionHeader title={t("stayTitle", { name: d.name })} subtitle={t("staySubtitle")} link={{ href: { pathname: "/accommodation", query: { destination: d.slug } }, label: t("seeAll") }} /></div>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{rooms.slice(0, 8).map((r) => <li key={r.id}><RoomCard room={r} className="h-full" /></li>)}</ul>
+          <ul className={grid}>{properties.slice(0, 6).map((p) => <li key={p.id}><PropertyTile property={p} className="h-full" /></li>)}</ul>
           {d.buildings.length > 0 && (
             <div className="mt-8">
               <h3 className="text-h4 text-ink-900">{t("buildingsTitle")}</h3>

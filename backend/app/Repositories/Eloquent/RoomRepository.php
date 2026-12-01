@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\Room\RoomFilterData;
+use App\Enums\BuildingType;
 use App\Enums\RoomAvailabilityStatus;
 use App\Models\Room;
 use App\Models\RoomAvailability;
@@ -27,6 +28,23 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
     }
 
     public function paginateBookable(RoomFilterData $filters): LengthAwarePaginator
+    {
+        return $this->bookableQuery($filters)->paginate($filters->perPage)->withQueryString();
+    }
+
+    public function allBookable(RoomFilterData $filters, ?BuildingType $buildingType = null): Collection
+    {
+        return $this->bookableQuery($filters)
+            ->when($buildingType, fn (Builder $query, BuildingType $type) => $query->whereHas('building', fn (Builder $building) => $building->where('type', $type)))
+            ->get();
+    }
+
+    /**
+     * Bookable rooms matching the listing filters, with the stay annotations and the listing order.
+     *
+     * @return Builder<Room>
+     */
+    public function bookableQuery(RoomFilterData $filters): Builder
     {
         $query = $this->query()
             ->bookable()
@@ -76,7 +94,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
             default => $query->orderBy('building_id')->orderBy('sort'),
         };
 
-        return $query->paginate($filters->perPage)->withQueryString();
+        return $query;
     }
 
     public function findBookable(int $id): ?Room

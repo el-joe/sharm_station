@@ -774,6 +774,10 @@ export interface MockBuilding {
   tax_per_night: number;
   deposit_percent: number;
   image: string;
+  /** Property type code (GET /buildings ?type=). */
+  type_code: "hotel" | "apartment" | "villa" | "hostel";
+  free_cancellation_hours: number | null;
+  google: { rating: number; total: number } | null;
 }
 
 export const MOCK_BUILDINGS: MockBuilding[] = [
@@ -797,6 +801,9 @@ export const MOCK_BUILDINGS: MockBuilding[] = [
     tax_per_night: 0,
     deposit_percent: 30,
     image: "/images/room-deluxe.webp",
+    type_code: "hotel",
+    free_cancellation_hours: 168,
+    google: { rating: 4.7, total: 312 },
   },
   {
     id: 2,
@@ -818,6 +825,9 @@ export const MOCK_BUILDINGS: MockBuilding[] = [
     tax_per_night: 0,
     deposit_percent: 30,
     image: "/images/hurghada.webp",
+    type_code: "hotel",
+    free_cancellation_hours: 72,
+    google: { rating: 4.4, total: 1208 },
   },
 ];
 

@@ -323,6 +323,10 @@ export interface Building {
   tax_per_night: number;
   deposit_percent: number;
   image: MediaImage;
+  /** Destination slug of the property (area photos on the property page). */
+  destination_slug?: string;
+  /** Google rating of the property (null when it has no Google place). */
+  google?: { rating: number | null; total: number } | null;
 }
 
 export interface RoomSummary {
@@ -346,6 +350,8 @@ export interface RoomSummary {
   /** EUR per night charged on top when tax_included is false. */
   tax_per_night?: number | null;
   free_cancellation: boolean;
+  /** Free cancellation up to this many hours before check-in (null/undefined: unknown or none). */
+  free_cancellation_hours?: number | null;
   breakfast_included: boolean;
   few_left: boolean;
   min_nights: number;
@@ -366,6 +372,58 @@ export interface RoomSummary {
 }
 
 export type UnavailableReason = "booked" | "closed" | "min_stay" | "capacity";
+
+export type PropertyType = "hotel" | "apartment" | "villa" | "hostel";
+export const PROPERTY_TYPES: PropertyType[] = ["hotel", "apartment", "villa", "hostel"];
+export type PropertySort = "recommended" | "price_asc" | "price_desc" | "stars";
+
+/** GET /buildings item: one property of the Accommodation page with its matching rooms (bookable first). */
+export interface PropertySummary {
+  id: number;
+  slug: string;
+  name: string;
+  type: string;
+  type_label: string;
+  stars: number;
+  /** Destination name (or the address when the building has no destination). */
+  location: string;
+  destination_slug: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  image: MediaImage;
+  taxes_included: boolean;
+  /** EUR per night charged on top when taxes_included is false. */
+  tax_per_night: number | null;
+  google: { rating: number | null; total: number } | null;
+  summary: string | null;
+  amenities: string[];
+  /** Free cancellation up to this many hours before check-in (null: no free cancellation). */
+  free_cancellation_hours: number | null;
+  rooms_count: number;
+  available_count: number;
+  /** Cheapest bookable room (EUR per night), or the cheapest room when none is bookable. */
+  from_price: number | null;
+  room_types: { room_type: string; label: string; count: number; from_price: number | null }[];
+  rooms: RoomSummary[];
+}
+
+export interface PropertyFilters {
+  destination?: string;
+  type?: PropertyType;
+  stars?: number;
+  check_in?: string;
+  check_out?: string;
+  adults?: number;
+  children?: number;
+  price_min?: number;
+  price_max?: number;
+  free_cancellation?: boolean;
+  only_available?: boolean;
+  sort?: PropertySort;
+  page?: number;
+  per_page?: number;
+}
 
 /** GET /rooms?group_by=building item. */
 export interface RoomGroup {

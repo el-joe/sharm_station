@@ -3,6 +3,7 @@
 namespace App\Repositories\Contracts;
 
 use App\DTOs\Room\RoomFilterData;
+use App\Enums\BuildingType;
 use App\Enums\RoomAvailabilityStatus;
 use App\Models\Room;
 use App\Models\RoomAvailability;
@@ -20,6 +21,21 @@ interface RoomRepositoryInterface extends BaseRepositoryInterface
      * Price bounds of $filters must already be in EUR.
      */
     public function paginateBookable(RoomFilterData $filters): LengthAwarePaginator;
+
+    /**
+     * Same filters, stay annotations and order as paginateBookable(), unpaginated (the building listing groups
+     * them itself). Price bounds of $filters must already be in EUR.
+     *
+     * @return Collection<int, Room>
+     */
+    public function allBookable(RoomFilterData $filters, ?BuildingType $buildingType = null): Collection;
+
+    /**
+     * Query behind paginateBookable() and allBookable().
+     *
+     * @return Builder<Room>
+     */
+    public function bookableQuery(RoomFilterData $filters): Builder;
 
     public function findBookable(int $id): ?Room;
 

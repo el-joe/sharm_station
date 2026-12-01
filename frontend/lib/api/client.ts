@@ -42,12 +42,14 @@ import {
   mapQuote,
   mapReviews,
   mapRoomCard,
+  mapPropertyCard,
   mapRoomDetail,
   mapRoomQuote,
   mapTripCard,
   mapTripDetail,
   type RawBooking,
   type RawBuildingDetail,
+  type RawBuildingListing,
   type RawQuote,
   type RawReviews,
   type RawRoomCard,
@@ -99,6 +101,8 @@ import type {
   Meta,
   Paginated,
   PartnerApplication,
+  PropertyFilters,
+  PropertySummary,
   QuoteResult,
   RoomDetail,
   RoomFilters,
@@ -322,6 +326,27 @@ function roomQuery(f: RoomFilters): Query {
   };
 }
 
+/** UI filters -> GET /buildings query (property listing of the Accommodation page). */
+function propertyQuery(f: PropertyFilters): Query {
+  const guests = (f.adults ?? 0) + (f.children ?? 0);
+  const dates = f.check_in && f.check_out && f.check_out > f.check_in;
+  return {
+    destination: f.destination,
+    type: f.type,
+    stars: f.stars,
+    guests: guests > 0 ? guests : undefined,
+    check_in: dates ? f.check_in : undefined,
+    check_out: dates ? f.check_out : undefined,
+    price_min: f.price_min,
+    price_max: f.price_max,
+    free_cancellation: f.free_cancellation,
+    only_available: f.only_available,
+    sort: f.sort,
+    page: f.page,
+    per_page: Math.min(f.per_page ?? 8, 24),
+  };
+}
+
 /** UI booking payload -> StoreBookingRequest. */
 function bookingBody(b: CreateBookingRequest) {
   const notes = [b.notes, b.pickup_hotel ? `Pick-up hotel: ${b.pickup_hotel}` : null, b.lead.country ? `Country: ${b.lead.country}` : null].filter(Boolean).join("\n");
@@ -450,6 +475,17 @@ export const api = {
         return { ...page, data: bookableFirst(page.data) };
       },
       () => mockApi.rooms(filters, o.locale),
+    ),
+
+  /** GET /buildings: properties of the Accommodation page, each with its matching rooms (bookable first). */
+  properties: (filters: PropertyFilters, o: RequestOptions) =>
+    live<Paginated<PropertySummary>>(
+      async () => {
+        const res = await request<Paged<RawBuildingListing>>("GET", "/buildings", o, propertyQuery(filters));
+        if (!isArray(res.data) || !res.meta) throw new ApiError(502, "Unexpected API response");
+        return mapPaginated(res, (b) => mapPropertyCard(b, o.locale));
+      },
+      () => mockApi.properties(filters, o.locale),
     ),
 
   /** GET /rooms/combinations: cheapest sets of free rooms of a building for the party (SRS 6.4, B2.2). */

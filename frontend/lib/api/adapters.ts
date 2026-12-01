@@ -25,6 +25,7 @@ import type {
   Destination,
   PartnerStatus,
   PaymentStatus,
+  PropertySummary,
   Building,
   ChildAgeBand,
   Currency,
@@ -175,6 +176,7 @@ export interface RawBuildingCard {
   location: { lat: number; lng: number } | null;
   tax_included: boolean;
   tax_per_night: RawMoney | null;
+  google?: { rating: number | null; total: number } | null;
 }
 
 export interface RawRoomCard {
@@ -201,6 +203,7 @@ export interface RawRoomCard {
   unavailable_reason?: string | null;
   unavailable_reasons?: string[] | null;
   free_cancellation?: boolean;
+  free_cancellation_hours?: number | null;
   few_left?: boolean;
   breakfast_included?: boolean;
 }
@@ -392,6 +395,8 @@ const LABELS: Record<string, { en: string; it: string }> = {
   hotel: { en: "Hotel", it: "Hotel" },
   resort: { en: "Resort", it: "Resort" },
   apartment: { en: "Apartment", it: "Appartamento" },
+  villa: { en: "Villa", it: "Villa" },
+  hostel: { en: "Hostel", it: "Ostello" },
 };
 
 const humanize = (code: string) => code.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
@@ -813,6 +818,7 @@ export function mapRoomCard(raw: RawRoomCard, locale: Locale, priceFrom: "from" 
     tax_included: raw.tax_included,
     tax_per_night: raw.tax_included ? null : eur(raw.building.tax_per_night) || null,
     free_cancellation: Boolean(raw.free_cancellation),
+    free_cancellation_hours: raw.free_cancellation_hours ?? null,
     breakfast_included: raw.breakfast_included ?? amenities.includes("breakfast"),
     few_left: Boolean(raw.few_left),
     min_nights: raw.min_nights ?? 1,
@@ -858,6 +864,50 @@ function mapBuilding(b: RawBuildingCard, details: Partial<RawBuildingDetail>, lo
     tax_per_night: eur(b.tax_per_night),
     deposit_percent: details.deposit_percent ?? 30,
     image: { url: buildingImage(b.cover_image, b.slug, b.destination?.slug), alt: b.name },
+    google: b.google ? { rating: b.google.rating ?? null, total: Number(b.google.total ?? 0) } : null,
+    destination_slug: b.destination?.slug ?? undefined,
+  };
+}
+
+/** GET /buildings item (BuildingListingResource). */
+export interface RawBuildingListing extends RawBuildingCard {
+  type_label?: string | null;
+  summary?: string | null;
+  amenity_labels?: string[] | null;
+  free_cancellation_hours?: number | null;
+  rooms_count?: number;
+  available_count?: number;
+  from_price?: RawMoney | null;
+  room_types?: { room_type: string; label: string; count: number; from_price: RawMoney | null }[] | null;
+  rooms?: RawRoomCard[] | null;
+}
+
+export function mapPropertyCard(raw: RawBuildingListing, locale: Locale): PropertySummary {
+  const rooms = bookableFirst((raw.rooms ?? []).map((r) => mapRoomCard({ ...r, building: r.building ?? raw }, locale)));
+  return {
+    id: raw.id,
+    slug: raw.slug,
+    name: raw.name,
+    type: raw.type,
+    type_label: raw.type_label || label(raw.type, locale),
+    stars: raw.stars,
+    location: raw.destination?.name ?? raw.address ?? "",
+    destination_slug: raw.destination?.slug ?? "",
+    address: raw.address ?? "",
+    lat: raw.location?.lat ?? null,
+    lng: raw.location?.lng ?? null,
+    image: { url: buildingImage(raw.cover_image, raw.slug, raw.destination?.slug), alt: raw.name },
+    taxes_included: raw.tax_included,
+    tax_per_night: raw.tax_included ? null : eur(raw.tax_per_night) || null,
+    google: raw.google ? { rating: raw.google.rating ?? null, total: Number(raw.google.total ?? 0) } : null,
+    summary: raw.summary ?? null,
+    amenities: raw.amenity_labels ?? [],
+    free_cancellation_hours: raw.free_cancellation_hours ?? null,
+    rooms_count: raw.rooms_count ?? rooms.length,
+    available_count: raw.available_count ?? rooms.filter((r) => r.available !== false).length,
+    from_price: raw.from_price ? eur(raw.from_price) : null,
+    room_types: (raw.room_types ?? []).map((t) => ({ room_type: t.room_type, label: t.label, count: t.count, from_price: t.from_price ? eur(t.from_price) : null })),
+    rooms,
   };
 }
 

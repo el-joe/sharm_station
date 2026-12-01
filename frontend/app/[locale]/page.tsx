@@ -6,11 +6,11 @@ import { NileBanner } from "@/components/home/NileBanner";
 import { PackageRouteBand } from "@/components/home/PackageRouteBand";
 import { TransfersSection } from "@/components/home/TransfersSection";
 import { WhyBookWithUs } from "@/components/home/WhyBookWithUs";
-import { RoomCard } from "@/components/accommodation/RoomCard";
+import { PropertyTile } from "@/components/accommodation/PropertyTile";
 import { GoogleReviewsSection } from "@/components/reviews/GoogleReviewsSection";
 import { TripCard } from "@/components/trips/TripCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { getHome, getTransferCatalog } from "@/lib/api/server";
+import { getHome, getProperties, getTransferCatalog } from "@/lib/api/server";
 import type { Locale } from "@/lib/api/types";
 import { pageMetadata } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -60,9 +60,10 @@ export default async function HomePage() {
   );
 }
 
-/** Featured trips, rooms, Nile cruise and packages, priced for the visitor's nationality. */
+/** Featured trips, properties, Nile cruise and packages, priced for the visitor's nationality. */
 async function PricedSections({ locale }: { locale: Locale }) {
-  const [home, t] = await Promise.all([getHome(locale, await getNationality()), getTranslations("home")]);
+  const nationality = await getNationality();
+  const [home, properties, t] = await Promise.all([getHome(locale, nationality), getProperties({ sort: "recommended", per_page: 4 }, locale, nationality), getTranslations("home")]);
   const classic = home.packages[0];
   const cruise = home.nile.find((n) => (n.days ?? 0) > 1) ?? home.nile[0];
   return (
@@ -82,9 +83,9 @@ async function PricedSections({ locale }: { locale: Locale }) {
             <SectionHeader title={t("stay.title")} subtitle={t("stay.subtitle")} link={{ href: "/accommodation", label: t("stay.all") }} />
           </div>
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {home.rooms.slice(0, 4).map((room) => (
-              <li key={room.id}>
-                <RoomCard room={room} nights={3} className="h-full" />
+            {properties.data.slice(0, 4).map((p) => (
+              <li key={p.id}>
+                <PropertyTile property={p} className="h-full" />
               </li>
             ))}
           </ul>

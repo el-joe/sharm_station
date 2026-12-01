@@ -40,7 +40,21 @@ function isPageLoad(request: NextRequest) {
   return !h.has("rsc") && !h.has("next-router-prefetch") && h.get("purpose") !== "prefetch" && h.get("sec-purpose")?.includes("prefetch") !== true;
 }
 
+/** MAINTENANCE_MODE=true (server env, read per request) serves the maintenance page for every page with a 503. */
+function maintenance(request: NextRequest) {
+  if (process.env.MAINTENANCE_MODE !== "true") return null;
+  const { pathname } = request.nextUrl;
+  const locale = /^\/it(\/|$)/.test(pathname) ? "it" : routing.defaultLocale;
+  if (pathname === `/${locale}/maintenance`) return null;
+  const target = request.nextUrl.clone();
+  target.pathname = `/${locale}/maintenance`;
+  target.search = "";
+  return NextResponse.rewrite(target, { status: 503, headers: { "Retry-After": "3600" } });
+}
+
 export default async function proxy(request: NextRequest) {
+  const down = maintenance(request);
+  if (down) return down;
   if (isPageLoad(request)) {
     const moved = await movedTo(request.nextUrl.pathname);
     if (moved?.path) {

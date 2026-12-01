@@ -127,7 +127,7 @@ test("destination page: multi-place map behind consent and the text list with Go
   expect(watch.console).toEqual([]);
 });
 
-test("accommodation: List / Map toggle, ?view=map is shareable, map + room cards + places list", async ({ page }) => {
+test("accommodation: List / Map toggle, ?view=map is shareable, map + property rows + places list", async ({ page }) => {
   const watch = watchPage(page);
   await page.goto("/en/accommodation");
   await page.getByRole("radio", { name: "Map" }).or(page.getByRole("tab", { name: "Map" })).or(page.getByRole("button", { name: "Map", exact: true })).first().click();
@@ -145,8 +145,9 @@ test("accommodation: List / Map toggle, ?view=map is shareable, map + room cards
 });
 
 test("room page: building address map with Google links", async ({ page }) => {
-  await page.goto("/en/accommodation");
-  const href = await page.getByRole("main").locator('a[href*="/rooms/"]').first().getAttribute("href");
+  // The listing selects a property only; rooms are opened from the property's availability table.
+  await page.goto("/en/buildings/hotel-nile-view");
+  const href = await page.getByRole("region", { name: "Availability", exact: true }).locator('a[href*="/rooms/"]').first().getAttribute("href");
   await page.goto(href!);
   const card = page.locator("#building");
   const map = await mapRegion(page, /^Map of /);

@@ -14,7 +14,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { fetchMovedPath, type RedirectSegment } from "../redirects";
 import { api } from "./client";
 import { mockApi } from "./mock-api";
-import type { Locale, RoomFilters, TripFilters } from "./types";
+import type { Locale, PropertyFilters, RoomFilters, TripFilters } from "./types";
 
 export async function getMeta(locale: Locale) {
   "use cache";
@@ -63,6 +63,14 @@ export async function getRooms(filters: RoomFilters, locale: Locale, nationality
   cacheLife("minutes");
   cacheTag("rooms");
   return api.rooms(filters, { locale, nationality });
+}
+
+/** GET /buildings: the property listing of the Accommodation page. */
+export async function getProperties(filters: PropertyFilters, locale: Locale, nationality?: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("rooms");
+  return api.properties(filters, { locale, nationality });
 }
 
 export async function getRoom(id: number, locale: Locale, nationality?: string) {

@@ -60,6 +60,7 @@ Route::prefix('v1')->name('api.v1.')->middleware(SetLocaleAndCurrency::class)->g
     Route::post('rooms/quote', RoomQuoteController::class)->middleware('throttle:60,1,quotes')->name('rooms.quote');
     Route::get('rooms/combinations', RoomCombinationController::class)->middleware('throttle:60,1,room-combinations')->name('rooms.combinations');
     Route::get('rooms/{id}', [RoomController::class, 'show'])->whereNumber('id')->name('rooms.show');
+    Route::get('buildings', [BuildingController::class, 'index'])->name('buildings.index');
     Route::get('buildings/{slug}', [BuildingController::class, 'show'])->name('buildings.show');
 
     Route::get('redirects/resolve', RedirectController::class)->middleware('throttle:120,1,redirects')->name('redirects.resolve');

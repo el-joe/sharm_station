@@ -28,7 +28,18 @@ const iso = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null
  * the partner wizard: useMultiRoomStay + MultiRoomPlanner), a live
  * POST /rooms/quote with rooms[] and Reserve -> /checkout (POST /bookings with rooms[]).
  */
-export function MultiRoomBooking({ building, rooms, image }: { building: { slug: string; name: string; location: string }; rooms: RoomSummary[]; image: string }) {
+export function MultiRoomBooking({
+  building,
+  rooms,
+  image,
+  handoff,
+}: {
+  building: { slug: string; name: string; location: string };
+  rooms: RoomSummary[];
+  image: string;
+  /** Rooms chosen in the availability table ("I'll reserve"); a new `key` applies them to the board. */
+  handoff?: { ids: number[]; key: number } | null;
+}) {
   const t = useTranslations("multiRoom");
   const tb = useTranslations("booking");
   const tr = useTranslations("roomBooking");
@@ -55,6 +66,12 @@ export function MultiRoomBooking({ building, rooms, image }: { building: { slug:
   const knownAges = childAges.filter((a): a is number => a != null);
 
   const stay = useMultiRoomStay({ rooms, adults, childAges });
+  // Rooms handed over by the availability table: applied once per hand-off (state adjusted while rendering).
+  const [handled, setHandled] = useState<number | null>(null);
+  if (handoff && handoff.key !== handled) {
+    setHandled(handoff.key);
+    stay.pickRooms(handoff.ids);
+  }
   const { boardRooms, allocation, clientErrors } = stay;
   const combos = useRoomCombinations({ building: building.slug, checkIn, checkOut, adults, childAges: knownAges, nationality, enabled: datesOk && agesOk });
 
