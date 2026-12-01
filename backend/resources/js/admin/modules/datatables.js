@@ -52,7 +52,7 @@ export function initDataTables() {
         const columns = JSON.parse(table.dataset.columns);
         const filters = table.dataset.filters ? document.querySelector(table.dataset.filters) : null;
         const exportLink = table.dataset.export ? document.querySelector(table.dataset.export) : null;
-        table.classList.add('dt-stack', 'display');
+        table.classList.add('dt-stack', 'hover');
 
         const dataTable = new DataTable(table, {
             serverSide: true,
@@ -71,6 +71,13 @@ export function initDataTables() {
             pageLength: Number(table.dataset.pageLength ?? 10),
             lengthMenu: [10, 25, 50, 100],
             autoWidth: false,
+            // Figma table footer: "Showing 1–5 of 48" left, rows-per-page and pager right.
+            layout: {
+                topStart: null,
+                topEnd: table.dataset.search !== 'false' ? 'search' : null,
+                bottomStart: 'info',
+                bottomEnd: ['pageLength', 'paging'],
+            },
             language: {
                 search: '',
                 searchPlaceholder: table.dataset.searchPlaceholder ?? 'Search…',

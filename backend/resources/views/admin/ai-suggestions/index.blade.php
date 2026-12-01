@@ -2,7 +2,7 @@
     <x-admin.page-header title="AI suggestions" :breadcrumbs="['Content' => null, 'AI suggestions' => null]"
                          subtitle="Created by Claude through the MCP server. Nothing is published until an admin approves it.">
         @can('manage-settings')
-            <x-slot:actions><a href="{{ route('admin.mcp.index') }}" class="btn-ghost">MCP access</a></x-slot:actions>
+            <x-slot:actions><a href="{{ route('admin.mcp.index') }}" class="btn-ghost border-primary-700 text-primary-700">MCP access</a></x-slot:actions>
         @endcan
     </x-admin.page-header>
 
@@ -17,12 +17,12 @@
         @endforeach
     </nav>
 
-    <form id="suggestion-filters" class="card mb-4 p-4" aria-label="Filters">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <form id="suggestion-filters" class="card mb-4 p-5 sm:p-6" aria-label="Filters">
+        <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,12rem)_auto]">
             <x-admin.select name="type" label="Type" :options="$types" placeholder="All types" :select2="false" span="" />
             <x-admin.select name="status" label="Status" :options="$statuses" :selected="$status" placeholder="All statuses" :select2="false" span="" />
+            <div><button type="submit" class="btn-ghost">Apply</button></div>
         </div>
-        <div class="mt-3 flex justify-end"><button type="submit" class="btn-primary btn-sm">Apply</button></div>
     </form>
 
     <x-admin.datatable id="ai-suggestions-table" :url="route('admin.ai-suggestions.data')" filters="#suggestion-filters" :order="[[0, 'desc']]"

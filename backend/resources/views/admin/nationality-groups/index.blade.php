@@ -27,7 +27,7 @@
                                     @if ($group->is_default)<span class="chip ml-1 bg-primary-100 text-primary-700">Default</span>@endif
                                     @unless ($group->is_active)<span class="chip ml-1 bg-ink-100 text-ink-700">Inactive</span>@endunless
                                 </td>
-                                <td class="text-right tabular-nums">{{ $count }}</td>
+                                <td class="text-right tabular-nums"><span class="inline-flex items-center gap-2">{{ $count }} <x-admin.icon name="chevron-right" size="16" class="text-ink-500" /></span></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -35,7 +35,7 @@
             </x-admin.card>
 
             <section class="card border border-warning/60 p-5" aria-labelledby="unassigned-title">
-                <h2 id="unassigned-title" class="flex items-center gap-2 font-semibold text-ink-900">
+                <h2 id="unassigned-title" class="flex items-center gap-2 font-sans text-base font-semibold text-ink-900" style="font-family: var(--font-sans)">
                     <x-admin.icon name="alert" size="18" class="text-warning" /> {{ $unassignedCount }} {{ str('country')->plural($unassignedCount) }} without a group
                 </h2>
                 <p class="mt-1 text-sm text-ink-700">They use the default group “{{ $defaultGroup?->name }}”. Assign them if they need different prices.</p>
@@ -69,7 +69,7 @@
                 @if (! $isNew && ! $selected->is_default)
                     <form method="POST" action="{{ route('admin.nationality-groups.destroy', $selected) }}" data-confirm="Delete “{{ $selected->name }}”? Its countries and group prices are removed; the countries will use the default group.">
                         @csrf @method('DELETE')
-                        <button type="submit" class="btn-ghost text-error">Delete group</button>
+                        <button type="submit" class="btn-danger">Delete group</button>
                     </form>
                 @endif
                 <button type="submit" form="group-form" class="btn-cta">Save group</button>

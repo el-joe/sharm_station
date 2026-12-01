@@ -17,9 +17,9 @@
                 </ol>
             </nav>
         @endif
-        <h1 class="truncate text-[28px] leading-tight text-ink-900 sm:text-[32px]">{{ $title }}</h1>
+        <h1 class="text-[26px] leading-tight break-words text-ink-900 sm:truncate sm:text-[32px]">{{ $title }}</h1>
         @if ($subtitle)
-            <p class="mt-1 text-sm text-ink-700">{{ $subtitle }}</p>
+            <p class="mt-1 text-sm text-ink-500">{{ $subtitle }}</p>
         @endif
     </div>
     @isset($actions)

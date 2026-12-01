@@ -61,6 +61,16 @@ export function initShell() {
         document.querySelector('[data-drawer-open]')?.focus();
     });
 
+    // Disclosure buttons: <button data-disclosure aria-controls="id" aria-expanded="false"> toggles .is-open on the target.
+    document.querySelectorAll('[data-disclosure]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const target = document.getElementById(button.getAttribute('aria-controls'));
+            const open = button.getAttribute('aria-expanded') !== 'true';
+            button.setAttribute('aria-expanded', String(open));
+            target?.classList.toggle('is-open', open);
+        });
+    });
+
     document.querySelectorAll('[data-nav-group]').forEach((button) => {
         button.addEventListener('click', () => {
             const list = document.getElementById(button.getAttribute('aria-controls'));

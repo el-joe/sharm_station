@@ -8,7 +8,7 @@
                          :subtitle="$building->exists ? $building->type->label().' · '.($building->destination?->name ?? '').' · '.$building->rooms_count.' rooms' : null">
         <x-slot:actions>
             @if ($building->exists)
-                <a href="{{ route('admin.rooms.index', ['building_id' => $building->id]) }}" class="btn-primary">Rooms</a>
+                <a href="{{ route('admin.rooms.index', ['building_id' => $building->id]) }}" class="btn-primary">View rooms</a>
             @endif
             <button type="submit" form="building-form" class="btn-cta">{{ $building->exists ? 'Save changes' : 'Create building' }}</button>
         </x-slot:actions>

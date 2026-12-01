@@ -66,7 +66,7 @@
                                         <tr class="align-top">
                                             <th scope="row" class="py-3 pr-4 text-left font-semibold text-ink-900">
                                                 <label for="{{ $inputId }}">{{ $label }}</label>
-                                                @if ($changed)<span class="chip mt-1 block w-fit bg-warning/10 text-[#8a5f00]">Changed</span>@endif
+                                                @if ($changed)<span class="chip mt-1 block w-fit bg-brand-100 text-brand-700">Changed</span>@endif
                                             </th>
                                             <td class="py-3 pr-4"><div class="rounded-control bg-ink-100/70 px-3 py-2 text-ink-700">{{ $currentValue !== '' ? $currentValue : '—' }}</div></td>
                                             <td class="py-3">

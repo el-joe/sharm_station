@@ -4,6 +4,14 @@
         <x-admin.icon name="menu" />
     </button>
 
+    <a href="{{ route('admin.dashboard') }}" class="sm:hidden" aria-label="Sharm Station back office home">
+        <svg viewBox="0 0 40 40" class="size-9" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="none" stroke="#ee8431" stroke-width="2.5" />
+            <path d="M8 19a12 12 0 0 1 24 0z" fill="#ee8431" />
+            <path d="M6 24c4-2 8 2 14 0s10-2 14 0M8 29c4-2 8 2 12 0s8-2 12 0" fill="none" stroke="#ee8431" stroke-width="2" stroke-linecap="round" />
+        </svg>
+    </a>
+
     <form action="{{ $user?->role?->canManagePrices() ? route('admin.bookings.index') : route('admin.trips.index') }}" method="GET" role="search" class="relative hidden max-w-sm flex-1 sm:block">
         <x-admin.icon name="search" size="18" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-500" />
         <label for="global-search" class="sr-only">Search</label>

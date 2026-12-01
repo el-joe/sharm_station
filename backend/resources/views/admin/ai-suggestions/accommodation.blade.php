@@ -73,7 +73,7 @@
                     @endif
                 </div>
                 <p class="mt-4 flex items-start gap-2 rounded-control bg-primary-100/60 px-4 py-3 text-sm text-ink-700">
-                    <x-admin.icon name="alert" size="18" class="mt-0.5 shrink-0" /> Partners pay the customer price for rooms (no commission).
+                    <x-admin.icon name="info" size="18" class="mt-0.5 shrink-0 text-primary-700" /> Partners pay the customer price for rooms (no commission).
                 </p>
             </x-admin.card>
             <input type="hidden" name="notes" value="{{ $payload['notes'] ?? '' }}">

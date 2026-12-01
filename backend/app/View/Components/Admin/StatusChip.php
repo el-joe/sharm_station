@@ -59,13 +59,36 @@ class StatusChip extends Component
      * @var array<string, string>
      */
     public const CLASSES = [
-        'success' => 'border-success/30 bg-success/10 text-success',
-        'warning' => 'border-warning/40 bg-warning/10 text-[#8a5f00]',
-        'error' => 'border-error/30 bg-error/10 text-error',
-        'info' => 'border-info/30 bg-info/10 text-info',
-        'primary' => 'border-primary-500/30 bg-primary-100 text-primary-700',
+        'success' => 'border-success bg-success/10 text-[#17734c]',
+        'warning' => 'border-warning bg-warning/10 text-[#7a5300]',
+        'error' => 'border-error bg-error/10 text-error',
+        'info' => 'border-info bg-info/10 text-[#215a8c]',
+        'primary' => 'border-primary-700 bg-primary-100 text-primary-700',
         'neutral' => 'border-ink-300 bg-ink-100 text-ink-700',
     ];
+
+    /**
+     * Leading icon per status (Figma StatusChip); statuses not listed show a dot.
+     *
+     * @var array<string, string>
+     */
+    public const ICONS = [
+        'awaiting_payment' => 'clock',
+        'awaiting_receipt_review' => 'eye',
+        'deposit_paid' => 'card',
+        'fully_paid' => 'check-circle',
+        'paid' => 'card',
+        'confirmed' => 'shield-check',
+        'succeeded' => 'check-circle',
+        'approved' => 'check-circle',
+        'pending' => 'clock',
+        'queued' => 'clock',
+        'held' => 'clock',
+        'proof_rejected' => 'alert',
+        'failed' => 'alert',
+    ];
+
+    public ?string $icon;
 
     public string $label;
 
@@ -77,6 +100,7 @@ class StatusChip extends Component
         $this->label = $label
             ?? ($status instanceof BackedEnum && method_exists($status, 'label') ? $status->label() : Str::headline($value));
         $this->classes = self::CLASSES[$tone ?? self::TONES[$value] ?? 'neutral'];
+        $this->icon = self::ICONS[$value] ?? null;
     }
 
     /**

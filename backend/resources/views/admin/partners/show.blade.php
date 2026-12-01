@@ -8,7 +8,7 @@
         <x-slot:actions>
             <x-admin.status-chip :status="$partner->status" />
             @if ($partner->status === PartnerStatus::Active)
-                <form method="POST" action="{{ route('admin.partners.suspend', $partner) }}" data-confirm="Suspend {{ $partner->company }}?">@csrf<button type="submit" class="btn-primary">Suspend</button></form>
+                <form method="POST" action="{{ route('admin.partners.suspend', $partner) }}" data-confirm="Suspend {{ $partner->company }}?">@csrf<button type="submit" class="btn-ghost border-primary-700 text-primary-700">Suspend</button></form>
             @else
                 <form method="POST" action="{{ route('admin.partners.approve', $partner) }}">@csrf<button type="submit" class="btn-primary">{{ $partner->status === PartnerStatus::Suspended ? 'Reactivate' : 'Approve' }}</button></form>
             @endif
@@ -61,7 +61,7 @@
         </div>
 
         <div role="tabpanel" id="tab-commissions" aria-labelledby="tab-commissions-tab" hidden>
-            <div class="grid gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+            <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
                 <form id="partner-commission-form" method="POST" action="{{ route('admin.partners.commissions.override', $partner) }}" novalidate>
                     @csrf @method('PUT')
                     <x-admin.card title="Commission per type" subtitle="Leave empty to use the standard (global) rate. Percentages only." :padding="true">
@@ -104,7 +104,7 @@
                             </table>
                         </div>
                         <p class="mt-4 flex items-start gap-2 rounded-control bg-primary-100/60 px-4 py-3 text-sm text-ink-700">
-                            <x-admin.icon name="alert" size="18" class="mt-0.5 shrink-0" />
+                            <x-admin.icon name="info" size="18" class="mt-0.5 shrink-0 text-primary-700" />
                             @if ($overrideRows->isEmpty())
                                 This partner uses the standard rates for every type. Changes apply to new bookings only.
                             @else

@@ -16,7 +16,7 @@
     <x-admin.sidebar />
     <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-brand-navy-900/50 lg:hidden"></div>
 
-    <div class="admin-main min-h-screen transition-[padding] lg:pl-66">
+    <div class="admin-main min-h-screen transition-[padding] lg:pl-60">
         <x-admin.topbar />
         <main id="main" class="mx-auto w-full max-w-[1272px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {{ $slot }}
