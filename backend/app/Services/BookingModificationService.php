@@ -266,7 +266,7 @@ class BookingModificationService
         $this->roomWriter->releaseNights($booking);
         $booking->rooms()->delete();
         $this->roomWriter->storeStayRooms($booking, $rooms, $quote, $booking->travelers->all());
-        $this->roomWriter->blockNights($booking, $quote, $status, $status === RoomAvailabilityStatus::Held ? ($booking->payment_due_at ?? now()->addMinutes(BookingService::DEFAULT_HOLD_MINUTES)) : null);
+        $this->roomWriter->blockNights($booking, $quote, $status, $status === RoomAvailabilityStatus::Held ? $this->roomWriter->holdUntil($booking) : null);
 
         $this->saveTotals($booking, $quote, [
             'bookable_type' => $first->getMorphClass(),

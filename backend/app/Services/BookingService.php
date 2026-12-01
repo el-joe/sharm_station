@@ -151,7 +151,9 @@ class BookingService
             ]);
 
             if (in_array($status, [BookingStatus::Cancelled, BookingStatus::Refunded], true)) {
-                RoomAvailability::query()->where('booking_id', $booking->id)->delete();
+                $this->roomWriter->releaseNights($booking);
+            } else {
+                $this->roomWriter->syncNightsWithStatus($booking);
             }
 
             if ($actor?->isStaff() && $from !== $status) {

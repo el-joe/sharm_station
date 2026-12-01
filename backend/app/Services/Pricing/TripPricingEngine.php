@@ -6,6 +6,7 @@ use App\DTOs\Pricing\QuoteLineData;
 use App\DTOs\Pricing\QuoteRequestData;
 use App\DTOs\Pricing\QuoteResultData;
 use App\DTOs\Pricing\ResolvedPriceData;
+use App\DTOs\Pricing\UnitSelectionData;
 use App\Enums\BookingType;
 use App\Enums\PricingMode;
 use App\Enums\TripType;
@@ -216,7 +217,7 @@ class TripPricingEngine
         $units = 0;
         $childrenAllowed = false;
 
-        foreach ($request->units as $selection) {
+        foreach ($this->mergedUnits($request->units) as $selection) {
             /** @var TripUnitOption|null $option */
             $option = $trip->unitOptions->firstWhere('id', $selection->unitOptionId);
 
@@ -266,5 +267,24 @@ class TripPricingEngine
         }
 
         return $lines;
+    }
+
+    /**
+     * One selection per unit option: repeated options are summed, so the maximum quantity cannot be
+     * bypassed by sending the same option twice.
+     *
+     * @param  list<UnitSelectionData>  $units
+     * @return list<UnitSelectionData>
+     */
+    private function mergedUnits(array $units): array
+    {
+        $merged = [];
+
+        foreach ($units as $selection) {
+            $quantity = ($merged[$selection->unitOptionId]->quantity ?? 0) + $selection->quantity;
+            $merged[$selection->unitOptionId] = new UnitSelectionData($selection->unitOptionId, $quantity);
+        }
+
+        return array_values($merged);
     }
 }

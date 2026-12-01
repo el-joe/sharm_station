@@ -311,7 +311,9 @@ class SeasonPriceService
             return $this->computedPackagePrice($priceable, $today, $groupId);
         }
 
+        $today = CarbonImmutable::parse(($today ?? now())->toDateString());
         $seasons = $this->priceList($priceable, $today, $groupId)->pluck('season');
+        $groupSeasons = $seasons->filter(fn (SeasonPrice $season): bool => $season->nationality_group_id !== null);
         $groupBase = $this->groupBase($priceable, $groupId);
         $candidates = [];
 
@@ -319,6 +321,10 @@ class SeasonPriceService
             $candidates[] = $groupBase?->priceFor($field) ?? $priceable->basePriceFor($field);
 
             foreach ($seasons as $season) {
+                if ($season->nationality_group_id === null && $this->shadowedByGroupSeasons($season, $groupSeasons, $field, $today)) {
+                    continue;
+                }
+
                 $candidates[] = $season->priceFor($field);
             }
         }
@@ -484,6 +490,31 @@ class SeasonPriceService
         }
 
         return $runStart !== null ? [$runStart, $runEnd] : null;
+    }
+
+    /**
+     * Whether an all-groups season never prices $field for the group from $today on: on every remaining day of its
+     * next occurrence the group's own season sets that field and wins (SRS 3.9), so its price is not a "from" price.
+     *
+     * @param  Collection<int, SeasonPrice>  $groupSeasons
+     */
+    private function shadowedByGroupSeasons(SeasonPrice $season, Collection $groupSeasons, string $field, CarbonImmutable $today): bool
+    {
+        $shadowing = $groupSeasons->filter(fn (SeasonPrice $groupSeason): bool => $groupSeason->priceFor($field) !== null);
+
+        if ($shadowing->isEmpty()) {
+            return false;
+        }
+
+        [$startsOn, $endsOn] = $this->nextOccurrence($season, $today);
+
+        for ($day = $startsOn->max($today); $day->lte($endsOn); $day = $day->addDay()) {
+            if (! $shadowing->contains(fn (SeasonPrice $groupSeason): bool => $groupSeason->covers($day))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
