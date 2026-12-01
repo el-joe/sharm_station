@@ -18,30 +18,33 @@ test("nationality gate is a bottom sheet", async ({ page }) => {
   await expect(gate).toBeVisible();
 });
 
-test("cookie banner: Essential only hides it", async ({ browser }) => {
+test("cookie banner: Reject non-essential hides it", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await setNationality(context, "IT");
   const page = await context.newPage();
   await page.goto("/en");
-  const banner = page.getByRole("region", { name: "Cookies on this site" });
+  const banner = page.getByRole("region", { name: "Cookie consent" });
   await expect(banner).toBeVisible();
-  await banner.getByRole("button", { name: "Essential only" }).click();
+  await banner.getByRole("button", { name: "Reject non-essential" }).click();
   await expect(banner).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem("ssv_cookie_consent"))).toBe("essential");
   await context.close();
 });
 
-test("header drawer has the nationality chip and language/currency pills", async ({ page, context }) => {
+test("header drawer has the nationality chip and language/currency controls", async ({ page, context }) => {
   await setNationality(context, "IT");
   await page.goto("/en");
   await page.getByRole("banner").getByRole("button", { name: "Open menu" }).click();
   const drawer = page.getByRole("dialog", { name: "Menu" });
   await expect(drawer).toBeVisible();
-  await expect(drawer.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Trips" })).toBeVisible();
+  // Figma drawer (55:164): "Trips" is an open accordion with destination chips and "View all trips".
+  const nav = drawer.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("button", { name: "Trips", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(nav.getByRole("link", { name: "View all trips" })).toBeVisible();
   const chip = drawer.getByRole("button", { name: /^Nationality: Italy/ });
   await expect(chip).toBeVisible();
-  await expect(drawer.getByRole("combobox", { name: "Language" })).toBeVisible();
-  await expect(drawer.getByRole("combobox", { name: "Currency" })).toBeVisible();
+  await expect(drawer.getByRole("radiogroup", { name: "Language" })).toBeVisible();
+  await expect(drawer.getByRole("radiogroup", { name: "Currency" })).toBeVisible();
 
   // The chip opens the picker as a sheet; change to Egypt.
   await chip.click();

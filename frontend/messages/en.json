@@ -15,14 +15,43 @@
   },
   "nav": {
     "trips": "Trips",
-    "nile": "Nile",
+    "nile": "Nile Trips",
     "packages": "Packages",
     "accommodation": "Accommodation",
     "transfers": "Transfers",
     "partner": "Become a partner",
     "destinations": "Destinations"
   },
+  "megaMenu": {
+    "destinations": "Destinations",
+    "tripTypes": "Trip types",
+    "featuredTrip": "Featured trip",
+    "buildings": "Building highlights",
+    "allTrips": "View all trips",
+    "allAccommodation": "View all accommodation",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "perNight": "per night",
+    "types": {
+      "dayTrips": "Day trips",
+      "multiDay": "Multi-day trips",
+      "nile": "Nile cruises",
+      "packages": "Packages"
+    }
+  },
+  "drawer": {
+    "convertedFromEur": "Prices are converted from EUR",
+    "all": {
+      "trips": "View all trips",
+      "packages": "View all packages",
+      "accommodation": "View all accommodation",
+      "destinations": "View all destinations"
+    }
+  },
   "header": {
+    "showMenu": "Show {name} menu",
+    "search": "Search",
+    "closeSearch": "Close search",
+    "nationality": "Nationality",
     "whatsapp": "Chat on WhatsApp",
     "language": "Language",
     "currency": "Currency",
@@ -76,11 +105,19 @@
     "success": "Thanks! Please check your inbox to confirm."
   },
   "cookies": {
-    "title": "Cookies on this site",
-    "text": "We use essential cookies to make the site work and, with your consent, analytics cookies and Google Maps (which may set its own cookies) to improve it.",
-    "policy": "Privacy policy",
-    "essential": "Essential only",
-    "acceptAll": "Accept all"
+    "ariaLabel": "Cookie consent",
+    "title": "We value your privacy",
+    "text": "We use cookies to make the site work and to improve your experience. You can accept all, reject non-essential cookies or choose your settings.",
+    "policy": "Cookie policy",
+    "essential": "Reject non-essential",
+    "settings": "Settings",
+    "acceptAll": "Accept",
+    "essentialTitle": "Essential cookies",
+    "essentialText": "Needed for sign-in, your basket and your preferences.",
+    "alwaysOn": "Always on",
+    "optionalTitle": "Analytics and Google Maps",
+    "optionalText": "Help us improve the site. Google Maps may set its own cookies.",
+    "save": "Save settings"
   },
   "hero": {
     "title": "Discover Egypt, <accent>your way</accent>",
@@ -90,7 +127,7 @@
       "freeCancellation": "Free cancellation",
       "deposit": "Pay 30% today",
       "secure": "Secure payment",
-      "google": "{rating} on Google"
+      "google": "Rated {rating} on Google"
     }
   },
   "search": {
@@ -170,8 +207,13 @@
     },
     "stay": {
       "title": "Stay with us",
-      "subtitle": "Hotels, apartments and villas: pick a property, then choose your rooms on its page.",
+      "subtitle": "Hotels and resorts with free cancellation on most rooms.",
       "all": "See all accommodation"
+    },
+    "blog": {
+      "title": "From the blog",
+      "subtitle": "Practical advice for planning your trip to Egypt.",
+      "all": "All articles"
     },
     "nile": {
       "eyebrow": "Nile cruises",
@@ -316,6 +358,14 @@
     "active": "Active filters",
     "remove": "Remove filter: {label}",
     "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "showing": "Showing {from}-{to} of {total, plural, one {# trip} other {# trips}}",
+    "found": "{count, plural, =0 {No trips found} one {# trip found} other {# trips found}}",
+    "from": "From {price}",
+    "priceHint": "Price per person in EUR (follows your selected currency)",
+    "min": "Min",
+    "max": "Max",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
     "sortBy": "Sort by",
     "sort": {
       "recommended": "Recommended",
@@ -338,8 +388,15 @@
     "per_unit": "Per vehicle or boat",
     "price": "Price",
     "upTo": "Up to {price}",
-    "emptyTitle": "No trips match these filters",
-    "emptyText": "Try removing a filter or choosing another destination.",
+    "emptyTitle": "No results for your search",
+    "emptyText": "Try fewer filters or another destination. You could also try:",
+    "clearFilters": "Clear filters",
+    "popular": "Popular trips you may like",
+    "suggest": {
+      "nile": "Nile trips",
+      "packages": "Packages",
+      "transfers": "Transfers"
+    },
     "destinations": "Destinations"
   },
   "pagination": {
@@ -390,6 +447,7 @@
     "notIncluded": "Not included",
     "itinerary": "Itinerary",
     "day": "Day {n}",
+    "stops": "{count, plural, one {# stop} other {# stops}}",
     "transferIncluded": "Transfer included",
     "noExtraCharge": "Included, no extra charge",
     "pricesNote": "Children 4–11: child price. Under 4 free. Prices in EUR, taxes included.",
@@ -403,7 +461,10 @@
     "cancellationPolicy": "Cancellation policy",
     "childrenPolicy": "Children policy",
     "faq": "FAQ",
-    "similar": "Similar trips",
+    "galleryHint": "Swipe through, tap any photo to open the full viewer.",
+    "similar": "People also booked",
+    "similarSubtitle": "Travellers like you chose these tours",
+    "similarAll": "View all",
     "bookingAria": "Booking",
     "nav": {
       "label": "On this page",

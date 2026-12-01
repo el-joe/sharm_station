@@ -6,6 +6,8 @@ import { NileBanner } from "@/components/home/NileBanner";
 import { PackageRouteBand } from "@/components/home/PackageRouteBand";
 import { TransfersSection } from "@/components/home/TransfersSection";
 import { WhyBookWithUs } from "@/components/home/WhyBookWithUs";
+import { BlogTeaser } from "@/components/home/BlogTeaser";
+import { getBlogPosts } from "@/lib/api/content";
 import { PropertyTile } from "@/components/accommodation/PropertyTile";
 import { GoogleReviewsSection } from "@/components/reviews/GoogleReviewsSection";
 import { TripCard } from "@/components/trips/TripCard";
@@ -30,7 +32,7 @@ export default async function HomePage() {
   const locale = (await rootLocale()) as Locale;
   // Non-price content (hero, destinations, reviews) is prerendered; the priced sections
   // depend on the visitor's nationality cookie and stream in behind <Suspense>.
-  const [home, catalog] = await Promise.all([getHome(locale), getTransferCatalog(locale)]);
+  const [home, catalog, posts] = await Promise.all([getHome(locale), getTransferCatalog(locale), getBlogPosts(locale).catch(() => [])]);
   const hubs = catalog.hubs;
   const hotels = [...new Map(home.rooms.map((r) => [r.building.slug, { slug: r.building.slug, name: r.building.name, stars: r.building.stars, city: r.building.location }])).values()];
 
@@ -56,6 +58,7 @@ export default async function HomePage() {
       <TransfersSection catalog={catalog} />
       <WhyBookWithUs />
       <GoogleReviewsSection data={home.google_reviews} />
+      <BlogTeaser posts={posts} />
     </>
   );
 }
@@ -82,9 +85,9 @@ async function PricedSections({ locale }: { locale: Locale }) {
           <div id="stay-title">
             <SectionHeader title={t("stay.title")} subtitle={t("stay.subtitle")} link={{ href: "/accommodation", label: t("stay.all") }} />
           </div>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
             {properties.data.slice(0, 4).map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="w-[280px] shrink-0 snap-start md:w-auto">
                 <PropertyTile property={p} className="h-full" />
               </li>
             ))}
@@ -104,9 +107,9 @@ async function PricedSections({ locale }: { locale: Locale }) {
               stops={classic.route.map((r, i) => ({ name: r.name, text: t(`packages.stop${Math.min(i, 2)}` as "packages.stop0", { days: r.days }) }))}
             />
           )}
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
             {home.packages.slice(0, 3).map((p) => (
-              <li key={p.slug}>
+              <li key={p.slug} className="w-[280px] shrink-0 snap-start md:w-auto">
                 <TripCard trip={p} className="h-full" />
               </li>
             ))}

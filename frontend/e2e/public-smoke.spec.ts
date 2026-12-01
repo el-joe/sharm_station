@@ -74,10 +74,8 @@ test.describe("Public website", () => {
     // The filter panel is a drawer on mobile.
     const filters = page.getByRole("button", { name: /^Filters/ });
     if (await filters.isVisible().catch(() => false)) await filters.click();
-    const destination = page.getByRole("combobox", { name: "Destination" }).last();
-    await destination.click();
-    await destination.fill("Luxor");
-    await page.getByRole("option", { name: /Luxor/ }).first().click();
+    // Destination is a checkbox-style list (Figma Trips listing 77:5807).
+    await page.getByRole("button", { name: "Luxor", exact: true }).filter({ visible: true }).first().click();
     const show = page.getByRole("button", { name: /^Show/ });
     if (await show.isVisible().catch(() => false)) await show.click();
     await expect(page).toHaveURL(/destination=luxor/);

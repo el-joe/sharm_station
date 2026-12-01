@@ -1,11 +1,8 @@
 "use client";
 
-import { Combobox } from "@/components/ui/Combobox";
-import { useLocationGroups } from "@/components/ui/locationGroups";
 import type { DestinationSummary } from "@/lib/api/types";
-import { useCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import { Check, ChevronDown, CircleCheck, MapPin } from "lucide-react";
+import { Check, ChevronDown, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import { FilterSwitchRow } from "./FilterSwitchRow";
@@ -47,9 +44,13 @@ function Option({ selected, onClick, children }: { selected: boolean; onClick: (
   );
 }
 
-const PRICE_STEPS = [50, 100, 300, 600, 1000];
+const PRICE_LIMIT = 1000;
 
-/** Shared filter body for the desktop FilterSidebar and the mobile FilterBottomSheet. */
+/**
+ * Shared filter body for the desktop FilterSidebar and the mobile FilterBottomSheet
+ * (Figma Trips listing 77:5807 / Filter sheet 78:19209): Type, Booking type, Destination
+ * (checkbox list), Price (range slider + Min/Max), then Pricing and Free cancellation.
+ */
 export function FilterPanel({
   kind,
   state,
@@ -62,20 +63,12 @@ export function FilterPanel({
   destinations: DestinationSummary[];
 }) {
   const t = useTranslations("filters");
-  const { format } = useCurrency();
   const set = (patch: Partial<ListingState>) => onChange({ ...state, ...patch, page: 1 });
   const toggleType = (type: "single_day" | "multi_day") =>
     set({ type: state.type.includes(type) ? state.type.filter((x) => x !== type) : [...state.type, type] });
 
   return (
     <div>
-      <FilterSwitchRow
-        icon={<CircleCheck className="size-6" aria-hidden />}
-        label={t("freeCancellation")}
-        helper={t("freeCancellationHelper")}
-        checked={state.free_cancellation}
-        onChange={(v) => set({ free_cancellation: v })}
-      />
       {kind === "trips" && (
         <Group title={t("type")}>
           <Option selected={state.type.includes("single_day")} onClick={() => toggleType("single_day")}>{t("singleDay")}</Option>
@@ -89,14 +82,17 @@ export function FilterPanel({
           </Option>
         ))}
       </Group>
-      <Group title={kind === "packages" ? t("destinations") : t("destination")}>
-        <DestinationFilter
-          kind={kind}
-          label={t("destination")}
-          destinations={destinations}
-          value={state.destination}
-          onChange={(destination) => set({ destination })}
-        />
+      {destinations.length > 0 && (
+        <Group title={kind === "packages" ? t("destinations") : t("destination")}>
+          {destinations.map((d) => (
+            <Option key={d.slug} selected={state.destination === d.slug} onClick={() => set({ destination: state.destination === d.slug ? undefined : d.slug })}>
+              {d.name}
+            </Option>
+          ))}
+        </Group>
+      )}
+      <Group title={t("price")}>
+        <PriceRange min={state.price_min} max={state.price_max} onChange={(price_min, price_max) => set({ price_min, price_max })} />
       </Group>
       {kind === "trips" && (
         <Group title={t("pricingMode")} defaultOpen={false}>
@@ -107,58 +103,60 @@ export function FilterPanel({
           ))}
         </Group>
       )}
-      <Group title={t("price")} defaultOpen={false}>
-        {PRICE_STEPS.map((p) => (
-          <Option key={p} selected={state.price_max === p} onClick={() => set({ price_max: state.price_max === p ? undefined : p })}>
-            {t("upTo", { price: format(p) })}
-          </Option>
-        ))}
-      </Group>
+      <div className="pt-4">
+        <FilterSwitchRow
+          icon={<CircleCheck className="size-6" aria-hidden />}
+          label={t("freeCancellation")}
+          helper={t("freeCancellationHelper")}
+          checked={state.free_cancellation}
+          onChange={(v) => set({ free_cancellation: v })}
+        />
+      </div>
     </div>
   );
 }
 
-/** Searchable destination picker (type-ahead, grouped, with a clear button). */
-function DestinationFilter({
-  kind,
-  label,
-  destinations,
-  value,
-  onChange,
-}: {
-  kind: ListingKind;
-  label: string;
-  destinations: DestinationSummary[];
-  value: string | undefined;
-  onChange: (slug: string | undefined) => void;
-}) {
-  const t = useTranslations("search");
-  const groups = useLocationGroups();
-  const selectedName = destinations.find((d) => d.slug === value)?.name ?? "";
-  const [text, setText] = useState(selectedName);
-  const [lastValue, setLastValue] = useState(value);
-  // Follow outside changes (removable chips, "Clear all") without an effect.
-  if (lastValue !== value) {
-    setLastValue(value);
-    setText(selectedName);
+/** Two-thumb price slider with Min / Max fields (EUR; the hint says prices follow the chosen currency). */
+function PriceRange({ min, max, onChange }: { min?: number; max?: number; onChange: (min: number | undefined, max: number | undefined) => void }) {
+  const t = useTranslations("filters");
+  const [lo, setLo] = useState(min ?? 0);
+  const [hi, setHi] = useState(max ?? PRICE_LIMIT);
+  const [last, setLast] = useState([min, max]);
+  // Follow outside changes (chips, "Clear all") without an effect.
+  if (last[0] !== min || last[1] !== max) {
+    setLast([min, max]);
+    setLo(min ?? 0);
+    setHi(max ?? PRICE_LIMIT);
   }
-  const destinationsOnly = (loaded: ReturnType<typeof groups.destinations>[]) => loaded.filter((g) => g.key === "destinations");
-
+  const commit = (a = lo, b = hi) => {
+    const nextMin = a > 0 ? a : undefined;
+    const nextMax = b < PRICE_LIMIT ? b : undefined;
+    if (nextMin !== min || nextMax !== max) onChange(nextMin, nextMax);
+  };
+  const pct = (v: number) => `${(v / PRICE_LIMIT) * 100}%`;
+  const thumb =
+    "pointer-events-none absolute inset-x-0 top-1/2 h-0 w-full -translate-y-1/2 appearance-none bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary-700 [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary-700 [&::-webkit-slider-thumb]:bg-white";
+  const field = "flex h-10 items-center gap-2 rounded-control border border-ink-300 bg-white px-3 text-sm focus-within:border-primary-500";
   return (
-    <Combobox
-      variant="field"
-      label={label}
-      hideLabel
-      icon={<MapPin aria-hidden />}
-      placeholder={t("whereTo")}
-      value={text}
-      onInputChange={setText}
-      onSelect={(option) => onChange(option && !option.value.includes(":") ? option.value : undefined)}
-      groups={[groups.destinations(destinations)]}
-      loadGroups={async (query, signal) => destinationsOnly(await groups.remote(kind === "nile" ? "nile" : kind === "packages" ? "packages" : "trips")(query, signal))}
-      emptyText={groups.labels.noMatches}
-      clearLabel={groups.labels.clear}
-      loadingText={groups.labels.searching}
-    />
+    <div>
+      <p className="text-xs text-ink-500">{t("priceHint")}</p>
+      <div className="relative mx-3 mt-4 h-6">
+        <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-ink-100" aria-hidden />
+        <span className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-primary-700" style={{ insetInlineStart: pct(lo), insetInlineEnd: `calc(100% - ${pct(hi)})` }} aria-hidden />
+        <input type="range" min={0} max={PRICE_LIMIT} step={10} value={lo} aria-label={t("minPrice")} className={thumb} onChange={(e) => setLo(Math.min(Number(e.target.value), hi - 10))} onPointerUp={() => commit()} onKeyUp={() => commit()} />
+        <input type="range" min={0} max={PRICE_LIMIT} step={10} value={hi} aria-label={t("maxPrice")} className={thumb} onChange={(e) => setHi(Math.max(Number(e.target.value), lo + 10))} onPointerUp={() => commit()} onKeyUp={() => commit()} />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <label className={field}>
+          <span className="text-xs text-ink-500">{t("min")}</span>
+          <input type="number" inputMode="numeric" min={0} max={PRICE_LIMIT} value={lo} onChange={(e) => setLo(Math.max(0, Number(e.target.value) || 0))} onBlur={() => commit()} onKeyDown={(e) => e.key === "Enter" && commit()} className="w-full min-w-0 bg-transparent text-ink-900 focus:outline-none" />
+        </label>
+        <label className={field}>
+          <span className="text-xs text-ink-500">{t("max")}</span>
+          <input type="number" inputMode="numeric" min={0} max={PRICE_LIMIT} value={hi} onChange={(e) => setHi(Math.min(PRICE_LIMIT, Number(e.target.value) || 0))} onBlur={() => commit()} onKeyDown={(e) => e.key === "Enter" && commit()} className="w-full min-w-0 bg-transparent text-ink-900 focus:outline-none" />
+        </label>
+      </div>
+    </div>
   );
 }
+

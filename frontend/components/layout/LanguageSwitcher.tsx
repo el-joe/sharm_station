@@ -11,12 +11,29 @@ import { useTransition } from "react";
 
 const LABELS: Record<string, string> = { en: "English", it: "Italiano" };
 
-export function LanguageSwitcher({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
-  const t = useTranslations("header");
-  const locale = useLocale();
+/** Switches the site language, keeping the current path and query. */
+export function useSwitchLocale() {
   const pathname = usePathname();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const switchTo = (next: string) => {
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    // A Google Maps JS instance keeps the language it was loaded with: switch with a full page
+    // load in that case (only then), so maps and place suggestions come back in the new language.
+    if (mapsNeedReloadFor(next)) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full load is intended (Maps JS language)
+      window.location.assign(`${getPathname({ href: pathname, locale: next })}${search}${window.location.hash}`);
+      return;
+    }
+    startTransition(() => router.replace(`${pathname}${search}`, { locale: next }));
+  };
+  return { pending, switchTo };
+}
+
+export function LanguageSwitcher({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+  const t = useTranslations("header");
+  const locale = useLocale();
+  const { pending, switchTo } = useSwitchLocale();
 
   return (
     <SelectMenu
@@ -25,18 +42,7 @@ export function LanguageSwitcher({ className, tone = "light" }: { className?: st
       align="end"
       menuMinWidth={190}
       value={locale}
-      onChange={(e) => {
-        const next = e.target.value;
-        const search = typeof window !== "undefined" ? window.location.search : "";
-        // A Google Maps JS instance keeps the language it was loaded with: switch with a full page
-        // load in that case (only then), so maps and place suggestions come back in the new language.
-        if (mapsNeedReloadFor(next)) {
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full load is intended (Maps JS language)
-          window.location.assign(`${getPathname({ href: pathname, locale: next })}${search}${window.location.hash}`);
-          return;
-        }
-        startTransition(() => router.replace(`${pathname}${search}`, { locale: next }));
-      }}
+      onChange={(e) => switchTo(e.target.value)}
       leading={<Globe aria-hidden />}
       renderValue={(o) => o.value.toUpperCase()}
       renderOptionPrefix={(o) => (

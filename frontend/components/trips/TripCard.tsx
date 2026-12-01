@@ -37,7 +37,7 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
 
   return (
     <article className={cn("group relative flex flex-col rounded-card border border-ink-100 bg-white p-2 shadow-card transition-shadow hover:shadow-raised", className)}>
-      <div className="relative aspect-[264/215] overflow-hidden rounded-image bg-ink-100">
+      <div className="relative h-[258px] overflow-hidden rounded-image bg-ink-100">
         <AppImage
           src={trip.image.url}
           alt={trip.image.alt}
@@ -60,7 +60,7 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
             {duration}
           </span>
         </p>
-        <h3 className="text-base font-semibold leading-snug text-ink-900">
+        <h3 className="text-[17px] font-semibold leading-tight text-ink-900">
           <Link href={href} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary-500">
             {trip.title}
           </Link>
@@ -88,7 +88,7 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
             <Price amount={trip.price_from} className="text-[22px] font-semibold leading-7 text-ink-900" />
             <p className="text-xs text-ink-500">{trip.pricing_mode === "per_unit" ? t("perUnit", { unit: trip.unit_label ?? "unit" }) : t("perPerson")}</p>
           </div>
-          <span className={buttonClasses("primary", "sm", "relative z-10 pointer-events-none")} aria-hidden>
+          <span className={buttonClasses("primary", "sm", "relative z-10 pointer-events-none text-base")} aria-hidden>
             {t("bookNow")}
           </span>
         </div>
