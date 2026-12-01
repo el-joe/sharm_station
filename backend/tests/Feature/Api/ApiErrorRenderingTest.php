@@ -1,5 +1,7 @@
 <?php
 
+use App\Exceptions\DomainValidationException;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
@@ -29,4 +31,12 @@ test('cors origins come from the comma separated FRONTEND_URLS list', function (
 
     $this->options('/api/v1/meta', [], ['Origin' => 'http://localhost:3000', 'Access-Control-Request-Method' => 'GET'])
         ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
+});
+
+test('business-rule violations answer 422 without being reported as application errors', function () {
+    Exceptions::fake();
+
+    $this->postJson('/api/v1/auth/login', ['email' => 'nobody@example.com', 'password' => 'wrong-password'])->assertUnprocessable();
+
+    Exceptions::assertNotReported(DomainValidationException::class);
 });

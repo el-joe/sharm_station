@@ -131,6 +131,20 @@ describe('price resolution order', function () {
             ->and($service->fromPrice($this->trip->fresh(), null, nationalityGroup('europe')->id))->toBe(30.0)
             ->and($service->fromPrice($this->trip->fresh(), null, nationalityGroup('rest_of_world')->id))->toBe(25.0);
     });
+
+    test('an all-groups season hidden by the group\'s own season on every day is not a from price for that group', function () {
+        SeasonPrice::factory()->for($this->trip, 'priceable')->between('2027-01-10', '2027-01-20', 'January')->create(['adult_price' => 20]);
+        SeasonPrice::factory()->for($this->trip, 'priceable')->forGroup(nationalityGroup('europe'))->between('2027-01-10', '2027-01-20', 'January Europe')->create(['adult_price' => 28]);
+        $service = app(SeasonPriceService::class);
+
+        expect($service->fromPrice($this->trip->fresh(), null, nationalityGroup('europe')->id))->toBe(28.0)
+            ->and($service->fromPrice($this->trip->fresh(), null, nationalityGroup('rest_of_world')->id))->toBe(20.0);
+
+        // A group season covering only part of the all-groups period leaves the other days at the all-groups price.
+        SeasonPrice::query()->where('name->en', 'January Europe')->update(['ends_on' => '2027-01-15']);
+
+        expect($service->fromPrice($this->trip->fresh(), null, nationalityGroup('europe')->id))->toBe(20.0);
+    });
 });
 
 test('room nights are priced one by one for each group', function () {

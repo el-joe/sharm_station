@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\Pricing\QuoteLineData;
 use App\DTOs\Pricing\QuoteResultData;
+use App\Enums\BookingStatus;
 use App\Enums\RoomAvailabilityStatus;
 use App\Enums\TravelerType;
 use App\Models\Booking;
@@ -126,11 +127,39 @@ class BookingRoomWriter
      */
     public function statusFor(Booking $booking): RoomAvailabilityStatus
     {
-        $held = RoomAvailability::query()->where('booking_id', $booking->id)->where('status', RoomAvailabilityStatus::Held)->exists();
-
-        return $held || in_array($booking->status->value, ['awaiting_payment', 'awaiting_receipt_review'], true)
+        return in_array($booking->status, [BookingStatus::AwaitingPayment, BookingStatus::AwaitingReceiptReview], true)
             ? RoomAvailabilityStatus::Held
             : RoomAvailabilityStatus::Booked;
+    }
+
+    /**
+     * End of the hold of an unpaid booking's nights: the payment deadline, or no end while a proof of payment
+     * awaits the admin's review (the rooms must not be released under a payment that may be approved, SRS 6.5).
+     */
+    public function holdUntil(Booking $booking): ?CarbonInterface
+    {
+        if ($booking->status === BookingStatus::AwaitingReceiptReview) {
+            return null;
+        }
+
+        return $booking->payment_due_at ?? now()->addMinutes(BookingService::DEFAULT_HOLD_MINUTES);
+    }
+
+    /**
+     * Keeps the calendar in step with the booking status: paid or confirmed bookings own their nights (booked, no
+     * expiry); unpaid ones hold them until the payment deadline (or while a proof is under review).
+     */
+    public function syncNightsWithStatus(Booking $booking): void
+    {
+        $status = $this->statusFor($booking);
+
+        RoomAvailability::query()
+            ->where('booking_id', $booking->id)
+            ->whereIn('status', [RoomAvailabilityStatus::Held, RoomAvailabilityStatus::Booked])
+            ->update([
+                'status' => $status,
+                'held_until' => $status === RoomAvailabilityStatus::Held ? $this->holdUntil($booking) : null,
+            ]);
     }
 
     /**

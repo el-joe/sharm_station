@@ -87,3 +87,24 @@ test('public quotes use customer prices even with a partner token', function () 
 test('quoting an unknown trip returns 404', function () {
     $this->postJson('/api/v1/trips/unknown/quote', ['booking_type' => 'group', 'travel_date' => '2026-11-25', 'adults' => 1])->assertNotFound();
 });
+
+test('repeating a unit option sums its quantities so the maximum quantity cannot be bypassed', function () {
+    $trip = buggyTrip();
+    $single = $trip->unitOptions[0];
+    $single->update(['max_quantity' => 2]);
+
+    $this->postJson('/api/v1/trips/desert-buggy-safari/quote', buggyQuoteBody($trip, [
+        'units' => [['unit_option_id' => $single->id, 'quantity' => 2], ['unit_option_id' => $single->id, 'quantity' => 1]],
+    ]))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.units.0', 'You can book at most 2 × Single buggy.');
+
+    $this->postJson('/api/v1/trips/desert-buggy-safari/quote', buggyQuoteBody($trip, [
+        'adults' => 2,
+        'units' => [['unit_option_id' => $single->id, 'quantity' => 1], ['unit_option_id' => $single->id, 'quantity' => 1]],
+    ]))
+        ->assertOk()
+        ->assertJsonCount(1, 'data.lines')
+        ->assertJsonPath('data.lines.0.quantity', 2)
+        ->assertJsonPath('data.total', 70);
+});
