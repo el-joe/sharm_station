@@ -332,6 +332,8 @@ export interface Building {
 export interface RoomSummary {
   id: number;
   name: string;
+  /** Night-by-night price of the searched stay (EUR) from the API; null without dates. */
+  stay_price?: number | null;
   room_type: string;
   type_label: string;
   building: Pick<Building, "slug" | "name" | "stars" | "location" | "taxes_included"> & { lat?: number | null; lng?: number | null };

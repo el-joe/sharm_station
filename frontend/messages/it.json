@@ -962,7 +962,8 @@
     "releasedTotal": "Totale precedente",
     "notReserved": "{amount} · non riservato",
     "releasedPayment": "Stato del pagamento",
-    "notConfirmed": "Non confermato"
+    "notConfirmed": "Non confermato",
+    "introPayFull": "La prenotazione {reference} è riservata. Scegli come pagare; il totale resta in EUR."
   },
   "auth": {
     "signInTitle": "Accedi",
@@ -1847,7 +1848,8 @@
     "noMethodsText": "La tua prenotazione è salvata. Scrivici su WhatsApp con il codice e ti invieremo i dati per il pagamento.",
     "retry": "Riprova",
     "reviewHeading": "Cosa succede ora",
-    "reviewNext": "Il nostro team confronterà la ricevuta con il pagamento ricevuto. Ti scriveremo quando la verifica sarà completata. Attendi lo stato confermato prima di prendere impegni non rimborsabili."
+    "reviewNext": "Il nostro team confronterà la ricevuta con il pagamento ricevuto. Ti scriveremo quando la verifica sarà completata. Attendi lo stato confermato prima di prendere impegni non rimborsabili.",
+    "subtitleFull": "Scegli come pagare il totale di {amount}."
   },
   "upload": {
     "label": "File della ricevuta",
@@ -2210,7 +2212,8 @@
     "tileReviews": "{word} · {count, plural, one {# recensione} other {# recensioni}}",
     "roomTypesRooms": "{types, plural, one {# tipo di camera} other {# tipi di camera}} · {rooms, plural, one {# camera} other {# camere}}",
     "seeAvailabilityAt": "Vedi disponibilità di {name}",
-    "tableNote": "Prezzi per le tue date, per camera. Scegli le camere nella pagina della struttura."
+    "tableNote": "Prezzi per le tue date, per camera. Scegli le camere nella pagina della struttura.",
+    "avgPerNight": "in media a notte"
   },
   "availability": {
     "title": "Disponibilità",
@@ -2245,7 +2248,8 @@
     "perPersonNight": "a persona a notte",
     "eyebrow": "Camere",
     "dates": "Date",
-    "update": "Aggiorna disponibilità"
+    "update": "Aggiorna disponibilità",
+    "avgPerNight": "in media a notte"
   },
   "maintenance": {
     "metaTitle": "Manutenzione del sito",

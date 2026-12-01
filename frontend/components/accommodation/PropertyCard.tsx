@@ -70,7 +70,14 @@ export function PropertyCard({
     <>
       <p className="text-xs text-ink-700">{t("staySummary", { nights, party: partyText })}</p>
       <p><Price amount={stayPrice(rec, nights, guests)} className="font-display text-[28px] font-semibold leading-9 text-ink-900" /></p>
-      {taxLine(rec.price_per_night, rec.pricing_mode === "per_person")}
+      {rec.stay_price != null ? (
+        <p className="text-xs text-ink-700">
+          <Price amount={rec.stay_price / nights} decimals /> {t("avgPerNight")} ·{" "}
+          {p.taxes_included ? t("taxesIncluded") : p.tax_per_night ? <>+ <Price amount={p.tax_per_night} decimals /> {t("taxPerNight")}</> : tr("taxNotIncluded")}
+        </p>
+      ) : (
+        taxLine(rec.price_per_night, rec.pricing_mode === "per_person")
+      )}
     </>
   ) : (rec?.price_per_night ?? p.from_price) != null ? (
     <>

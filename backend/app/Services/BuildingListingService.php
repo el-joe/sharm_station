@@ -7,6 +7,7 @@ use App\DTOs\Building\BuildingListingItemData;
 use App\Enums\RoomUnavailableReason;
 use App\Models\Room;
 use App\Repositories\Contracts\RoomRepositoryInterface;
+use App\Services\Pricing\RoomPricingEngine;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
@@ -22,6 +23,7 @@ class BuildingListingService
         private readonly SeasonPriceService $seasons,
         private readonly CurrencyService $currencies,
         private readonly NationalityService $nationalities,
+        private readonly RoomPricingEngine $engine,
     ) {}
 
     /**
@@ -44,6 +46,10 @@ class BuildingListingService
             ) : []);
             $stored = $room->from_price ?? $room->base_price;
             $prices[$room->id] = $this->seasons->groupFromPrice($room, $groupId) ?? ($stored !== null ? (float) $stored : null);
+
+            if ($roomFilters->nights() !== null) {
+                $room->setAttribute('stay_price', $this->engine->estimateStay($room, $roomFilters->checkIn, $roomFilters->checkOut, $roomFilters->guests ?? 1, $groupId));
+            }
         }
 
         $items = $rooms

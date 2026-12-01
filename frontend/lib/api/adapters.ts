@@ -182,6 +182,8 @@ export interface RawBuildingCard {
 export interface RawRoomCard {
   id: number;
   name: string;
+  /** Night-by-night price of the searched stay for the party (only with check_in/check_out). */
+  stay_price?: RawMoney | null;
   room_type: string;
   capacity: { max_adults: number; max_children: number; max_total: number };
   beds: string | null;
@@ -815,6 +817,7 @@ export function mapRoomCard(raw: RawRoomCard, locale: Locale, priceFrom: "from" 
     view: raw.view,
     amenities: amenities.map((a) => label(a, locale)),
     price_per_night: priceFrom === "from" ? eur(raw.from_price, eur(raw.base_price)) : eur(raw.base_price, eur(raw.from_price)),
+    stay_price: raw.stay_price ? eur(raw.stay_price) : null,
     tax_included: raw.tax_included,
     tax_per_night: raw.tax_included ? null : eur(raw.building.tax_per_night) || null,
     free_cancellation: Boolean(raw.free_cancellation),

@@ -41,6 +41,7 @@ class RoomCardResource extends JsonResource
             'from_price' => $this->groupFromPrice($this->resource, $this->from_price ?? $this->base_price),
             'base_price' => $this->groupBasePrice($this->resource, 'price_per_night'),
             'price_unit' => 'per_night',
+            'stay_price' => $this->resource->getAttribute('stay_price') !== null ? $this->money($this->resource->getAttribute('stay_price')) : null,
             'tax_included' => $this->building->taxes_included,
             'min_nights' => $this->min_nights,
             'extra_beds' => ['max' => $this->max_extra_beds, 'price' => $this->max_extra_beds > 0 ? $this->money($this->extra_bed_price ?? 0) : null],

@@ -55,7 +55,7 @@ async function roomsForStay(slug: string, rooms: RoomSummary[], locale: Locale, 
     const byId = new Map(res.data.map((r) => [r.id, r]));
     const marked = rooms.map((r) => {
       const found = byId.get(r.id);
-      return found ? { ...r, available: found.available, unavailable_reason: found.unavailable_reason, unavailable_reasons: found.unavailable_reasons, few_left: found.few_left, price_per_night: found.price_per_night } : r;
+      return found ? { ...r, available: found.available, unavailable_reason: found.unavailable_reason, unavailable_reasons: found.unavailable_reasons, few_left: found.few_left, price_per_night: found.price_per_night, stay_price: found.stay_price } : r;
     });
     return [...marked.filter((r) => r.available !== false), ...marked.filter((r) => r.available === false)];
   } catch {

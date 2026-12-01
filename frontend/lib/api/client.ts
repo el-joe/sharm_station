@@ -694,7 +694,8 @@ export const api = {
       deposit: raw.deposit_amount ?? raw.total,
       distance_km: raw.distance_km ?? 0,
       duration_minutes: Math.round(raw.duration_minutes ?? 0),
-      estimated: Boolean(raw.distance_estimated),
+      // A fixed-route price never depends on the distance, so it is not an estimate even when the maps lookup failed.
+      estimated: Boolean(raw.distance_estimated) && raw.fixed_route_id == null,
       lines: (raw.lines ?? []).map((l) => ({ label: l.label, quantity: l.quantity ?? 1, total: l.total, type: l.type ?? "transfer" })),
     };
   },
@@ -1024,6 +1025,7 @@ interface RawTransferBookingQuote {
   distance_km?: number;
   duration_minutes?: number;
   distance_estimated?: boolean;
+  fixed_route_id?: number | null;
   lines?: { label: string; quantity?: number; total: number; type?: string }[];
 }
 

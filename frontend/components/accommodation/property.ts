@@ -83,6 +83,8 @@ export function tileFromPrice(rooms: RoomSummary[], fallback: number | null): { 
  * for each guest it sleeps (the party, up to the room's capacity). The checkout quote has the exact amount.
  */
 export function stayPrice(room: RoomSummary, nights: number, guests: number): number {
+  // The API prices every night by its own season when dates were searched; the estimate below is only a fallback.
+  if (room.stay_price != null) return room.stay_price;
   const persons = room.pricing_mode === "per_person" ? Math.max(1, Math.min(guests, room.max_total)) : 1;
   return room.price_per_night * Math.max(1, nights) * persons;
 }

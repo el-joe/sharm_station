@@ -11,6 +11,7 @@ use App\Exceptions\DomainValidationException;
 use App\Models\Room;
 use App\Models\RoomAvailability;
 use App\Repositories\Contracts\RoomRepositoryInterface;
+use App\Services\Pricing\RoomPricingEngine;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,8 @@ class RoomService
         private readonly SeasonPriceService $seasons,
         private readonly CurrencyService $currencies,
         private readonly ActivityLogger $activity,
+        private readonly RoomPricingEngine $engine,
+        private readonly NationalityService $nationalities,
     ) {}
 
     public function paginate(RoomFilterData $filters): LengthAwarePaginator
@@ -40,6 +43,14 @@ class RoomService
                     fn (RoomUnavailableReason $reason): string => $reason->value,
                     $room->unavailableReasons($filters->nights(), $filters->guests),
                 ));
+            }
+        }
+
+        if ($filters->nights() !== null) {
+            $groupId = $this->nationalities->currentGroup()->id;
+
+            foreach ($page->items() as $room) {
+                $room->setAttribute('stay_price', $this->engine->estimateStay($room, $filters->checkIn, $filters->checkOut, $filters->guests ?? 1, $groupId));
             }
         }
 

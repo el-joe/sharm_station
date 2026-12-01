@@ -80,7 +80,7 @@ export function PaymentSection(props: PaymentSectionProps) {
   const shell = (children: React.ReactNode) => (
     <section className="rounded-card border border-ink-300 bg-white p-5 md:p-6" aria-labelledby="pay-title">
       <h2 id="pay-title" className="font-display text-[28px] font-semibold leading-9 text-ink-900">{t("title")}</h2>
-      <p className="mt-1 text-ink-700">{t("subtitle", { amount: money(deposit) })}</p>
+      <p className="mt-1 text-ink-700">{props.total > 0 && deposit >= props.total ? t("subtitleFull", { amount: money(deposit) }) : t("subtitle", { amount: money(deposit) })}</p>
       <div className="mt-5">{children}</div>
     </section>
   );

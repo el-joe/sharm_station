@@ -145,7 +145,7 @@ export function BookingConfirmation({ params }: { params: Promise<{ reference: s
     : inReview
       ? t("introReview", { reference })
       : status === "awaiting_payment"
-        ? t("introPay", { reference })
+        ? total != null && deposit != null && total > 0 && deposit >= total ? t("introPayFull", { reference }) : t("introPay", { reference })
         : t("text");
   const progress = isConfirmed ? 4 : status === "awaiting_payment" && !inReview ? 3 : null;
   const party = tc("party", { adults, children });

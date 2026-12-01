@@ -98,8 +98,11 @@ export function BuildingAvailability({
           off ? <span className="text-xl font-semibold text-ink-500"><span aria-hidden>—</span><span className="sr-only">{t("notBookable")}</span></span> : <Price amount={stayPrice(r, nights, guests)} className="font-display text-2xl font-semibold text-ink-900" />
         ) : null}
         <span className={cn(nights ? "text-sm text-ink-700" : cn("font-display text-2xl font-semibold", off ? "text-ink-500" : "text-ink-900"))}>
-          <Price amount={r.price_per_night} />
-          {nights ? <> {perUnit(r)}</> : null}
+          {nights && r.stay_price != null ? (
+            <><Price amount={r.stay_price / nights} decimals /> {t("avgPerNight")}</>
+          ) : (
+            <><Price amount={r.price_per_night} />{nights ? <> {perUnit(r)}</> : null}</>
+          )}
         </span>
         {!nights && <span className="text-sm text-ink-700">{perUnit(r)}</span>}
         <span className="text-xs text-ink-500">{taxNote}</span>

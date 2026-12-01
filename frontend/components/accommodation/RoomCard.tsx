@@ -94,7 +94,7 @@ export function RoomCard({ room, nights, className, query }: { room: RoomSummary
             </p>
             {nights && nights > 0 && !unavailable ? (
               <p className="text-xs font-medium text-ink-700">
-                {t("totalFor", { nights })} <Price amount={room.price_per_night * nights} />
+                {t("totalFor", { nights })} <Price amount={room.stay_price ?? room.price_per_night * nights} />
               </p>
             ) : null}
             {room.tax_included ? (

@@ -7,6 +7,7 @@ use App\Models\Building;
 use App\Models\Destination;
 use App\Models\Room;
 use App\Models\RoomAvailability;
+use App\Models\SeasonPrice;
 use Carbon\CarbonImmutable;
 
 beforeEach(function () {
@@ -106,4 +107,25 @@ test('buildings are paginated per building with the standard meta', function () 
         ->assertJsonPath('links.prev', url('/api/v1/buildings').'?per_page=1&sort=stars&page=1');
 
     $this->getJson('/api/v1/buildings?per_page=25')->assertUnprocessable()->assertJsonValidationErrors(['per_page']);
+});
+
+test('with dates every room carries its stay price, each night priced by its own season', function () {
+    // 2 nights at the base price (70) + 2 nights in the Christmas season (110) = 360, not 4 x the "from" price.
+    SeasonPrice::factory()->between('2026-12-20', '2027-01-06', 'Christmas')->create([
+        'priceable_type' => 'room',
+        'priceable_id' => $this->hotelCheapDouble->id,
+        'adult_price' => null,
+        'price_per_night' => 110,
+    ]);
+    $stay = 'check_in=2026-12-18&check_out=2026-12-22&guests=2';
+
+    $this->getJson("/api/v1/buildings?{$stay}")->assertOk()
+        ->assertJsonPath('data.0.rooms.0.id', $this->hotelCheapDouble->id)
+        ->assertJsonPath('data.0.rooms.0.stay_price.amount_eur', 360);
+
+    $this->getJson("/api/v1/rooms?building={$this->hotel->slug}&{$stay}")->assertOk()
+        ->assertJsonPath('data.2.id', $this->hotelCheapDouble->id)
+        ->assertJsonPath('data.2.stay_price.amount_eur', 360);
+
+    $this->getJson('/api/v1/buildings')->assertOk()->assertJsonPath('data.0.rooms.0.stay_price', null);
 });

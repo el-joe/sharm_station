@@ -155,6 +155,18 @@ class RoomPricingEngine
     }
 
     /**
+     * Estimated price of the whole stay in one room for a listing (EUR): every night priced by its own season or
+     * date override, like the quote. Per-person rooms count the party as adults up to the room's capacity; extras,
+     * child bands and taxes are left to the quote.
+     */
+    public function estimateStay(Room $room, CarbonImmutable $checkIn, CarbonImmutable $checkOut, int $guests, ?int $nationalityGroupId): float
+    {
+        $adults = max(1, min($guests, (int) $room->max_total));
+
+        return $this->stayTotal($room, $this->nightlyPrices($room, $checkIn, $checkOut, $nationalityGroupId), $adults, []);
+    }
+
+    /**
      * Price of one guest for one night in a per-person room, children by age band (never below zero).
      * Adults and children from the policy's "adult from" age pay the nightly rate.
      */

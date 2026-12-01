@@ -962,7 +962,8 @@
     "releasedTotal": "Previous total",
     "notReserved": "{amount} · not reserved",
     "releasedPayment": "Payment status",
-    "notConfirmed": "Not confirmed"
+    "notConfirmed": "Not confirmed",
+    "introPayFull": "Booking {reference} is reserved. Choose how to pay; your booking total stays in EUR."
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -1847,7 +1848,8 @@
     "noMethodsText": "Your booking is saved. Message us on WhatsApp with your reference and we will send you the payment details.",
     "retry": "Try again",
     "reviewHeading": "Here's what happens now",
-    "reviewNext": "Our team will compare the receipt with the payment received. We'll email you when the review is complete. Please wait for a confirmed status before making non-refundable onward arrangements."
+    "reviewNext": "Our team will compare the receipt with the payment received. We'll email you when the review is complete. Please wait for a confirmed status before making non-refundable onward arrangements.",
+    "subtitleFull": "Choose how you would like to pay the {amount} total."
   },
   "upload": {
     "label": "Receipt files",
@@ -2210,7 +2212,8 @@
     "tileReviews": "{word} · {count, plural, one {# review} other {# reviews}}",
     "roomTypesRooms": "{types, plural, one {# room type} other {# room types}} · {rooms, plural, one {# room} other {# rooms}}",
     "seeAvailabilityAt": "See availability at {name}",
-    "tableNote": "Prices for your dates, per room. Choose your rooms on the property page."
+    "tableNote": "Prices for your dates, per room. Choose your rooms on the property page.",
+    "avgPerNight": "avg. per night"
   },
   "availability": {
     "title": "Availability",
@@ -2245,7 +2248,8 @@
     "perPersonNight": "per person per night",
     "eyebrow": "Rooms",
     "dates": "Dates",
-    "update": "Update availability"
+    "update": "Update availability",
+    "avgPerNight": "avg. per night"
   },
   "maintenance": {
     "metaTitle": "Site maintenance",
