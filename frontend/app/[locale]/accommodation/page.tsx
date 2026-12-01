@@ -1,16 +1,17 @@
-import { AccommodationSearch } from "@/components/accommodation/AccommodationSearch";
+import { AccommodationFilters, AccommodationSearch, AccommodationSort } from "@/components/accommodation/AccommodationSearch";
 import { PROPERTY_SORTS, toAccommodationQuery, type AccommodationQuery } from "@/components/accommodation/property";
 import { getNationality } from "@/lib/api/nationality-server";
 import { AccommodationResults } from "@/components/accommodation/AccommodationResults";
 import { Pagination } from "@/components/trips/Pagination";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ApiError } from "@/lib/api/client";
-import { mockApi } from "@/lib/api/mock-api";
 import { getMeta, getProperties } from "@/lib/api/server";
 import { PROPERTY_TYPES, type Locale, type PropertyFilters, type PropertySort, type PropertyType } from "@/lib/api/types";
 import { pageMetadata } from "@/lib/seo";
 import { nightsBetween } from "@/lib/utils";
-import { Building2 } from "lucide-react";
+import { buttonClasses } from "@/components/ui/Button";
+import { Link } from "@/i18n/navigation";
+import { ArrowRight, Search as SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
@@ -31,44 +32,50 @@ export default async function AccommodationPage({ searchParams }: PageProps<"/[l
   const locale = (await rootLocale()) as Locale;
   const [t, tc] = await Promise.all([getTranslations("accommodation"), getTranslations("common")]);
   return (
-    <>
-      <section className="bg-sand-50">
-        <div className="container-page py-8 lg:py-12">
-          <Breadcrumbs className="text-ink-700" label={tc("breadcrumbs")} items={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} />
-          <h1 className="text-h1 mt-3 text-ink-900">{t("title")}</h1>
-          <p className="mt-2 max-w-2xl text-ink-700 lg:text-lg">{t("subtitle")}</p>
-        </div>
-      </section>
-      <div className="container-page py-8 lg:py-12">
-        <Suspense fallback={<ResultsSkeleton />}>
+    <div className="container-page pb-16 pt-8 lg:pb-20 lg:pt-12">
+      <Breadcrumbs className="text-sm text-ink-700" label={tc("breadcrumbs")} items={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} />
+      <h1 className="text-h1 mt-6 text-ink-900 lg:mt-8">{t("title")}</h1>
+      <p className="mt-3 text-ink-700 lg:text-lg">{t("subtitle")}</p>
+      <div className="mt-8">
+        <Suspense fallback={<ResultsSkeleton finding={t("finding")} />}>
           <Results locale={locale} searchParams={searchParams} />
         </Suspense>
       </div>
-    </>
+    </div>
   );
 }
 
-/** Loading state: search bar, filters and three property cards. */
-function ResultsSkeleton() {
+/** Loading state (Figma "Accommodation listing · Loading", 126:31777): search bar, filters and three card skeletons. */
+function ResultsSkeleton({ finding }: { finding: string }) {
   return (
-    <div className="flex flex-col gap-6" aria-hidden>
-      <div className="h-[104px] animate-pulse rounded-card bg-ink-100" />
-      <div className="h-6 w-64 animate-pulse rounded bg-ink-100" />
-      {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="grid gap-5 rounded-card border border-ink-100 bg-white p-5 shadow-card lg:grid-cols-[240px_minmax(0,1fr)_220px]">
-          <div className="aspect-[16/10] animate-pulse rounded-image bg-ink-100 lg:aspect-square" />
-          <div className="flex flex-col gap-3">
-            <div className="h-7 w-2/3 animate-pulse rounded bg-ink-100" />
-            <div className="h-4 w-1/2 animate-pulse rounded bg-ink-100" />
-            <div className="h-24 animate-pulse rounded bg-ink-100" />
-          </div>
-          <div className="flex flex-col items-end gap-3">
-            <div className="h-10 w-32 animate-pulse rounded bg-ink-100" />
-            <div className="mt-auto h-12 w-44 animate-pulse rounded-control bg-ink-100" />
-          </div>
-          <div className="h-40 animate-pulse rounded-image bg-ink-100 lg:col-span-3" />
+    <div className="flex flex-col gap-6">
+      <div className="h-[104px] animate-pulse rounded-card border border-ink-300 bg-white" aria-hidden />
+      <div className="grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)]">
+        <div className="hidden h-[640px] rounded-card border border-ink-300 bg-white p-5 lg:block" aria-hidden>
+          <div className="h-8 w-28 rounded bg-ink-100" />
+          {Array.from({ length: 4 }, (_, i) => (<div key={i} className="mt-5 h-16 rounded-control bg-ink-100" />))}
         </div>
-      ))}
+        <div className="flex flex-col gap-6">
+          <p className="text-ink-700" role="status">{finding}</p>
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="grid gap-5 rounded-card border border-ink-100 bg-white p-3 lg:grid-cols-[240px_minmax(0,1fr)_180px]" aria-hidden>
+              <div className="aspect-[16/10] animate-pulse rounded-image bg-ink-100 lg:aspect-auto lg:h-[240px]" />
+              <div className="flex flex-col gap-3 py-2">
+                <div className="h-7 w-2/3 animate-pulse rounded bg-ink-100" />
+                <div className="h-4 w-1/2 animate-pulse rounded bg-ink-100" />
+                <div className="h-6 w-1/3 animate-pulse rounded bg-ink-100" />
+                <div className="h-4 w-5/6 animate-pulse rounded bg-ink-100" />
+                <div className="h-4 w-2/3 animate-pulse rounded bg-ink-100" />
+              </div>
+              <div className="flex flex-col items-end gap-3 py-2">
+                <div className="size-10 animate-pulse rounded bg-ink-100" />
+                <div className="h-8 w-32 animate-pulse rounded bg-ink-100" />
+                <div className="h-12 w-full animate-pulse rounded-control bg-ink-100" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -112,7 +119,6 @@ async function Results({ locale, searchParams }: { locale: Locale; searchParams:
   ]);
   const nights = query.check_in && query.check_out ? nightsBetween(query.check_in, query.check_out) : undefined;
   const buildings = result.data.map((p) => ({ slug: p.slug, name: p.name }));
-  if (!buildings.length) buildings.push(...mockApi.properties({}, locale).data.map((p) => ({ slug: p.slug, name: p.name })));
   // Stay kept on every property / room link.
   const linkQuery: Record<string, string> = {};
   if (query.check_in) linkQuery.check_in = query.check_in;
@@ -121,22 +127,56 @@ async function Results({ locale, searchParams }: { locale: Locale; searchParams:
   if (query.children) linkQuery.children = String(query.children);
   const view = one(raw.view) === "map" ? "map" : "list";
 
+  const suggestions = [
+    { label: t("suggest.nile"), href: "/nile" },
+    { label: t("suggest.trips"), href: "/trips" },
+    { label: t("suggest.transfers"), href: "/transfers" },
+  ];
+
   return (
-    <div className="flex flex-col gap-8">
-      <AccommodationSearch key={JSON.stringify(query)} query={query} destinations={meta.destinations} buildings={buildings} total={result.meta.total} />
-      {result.data.length === 0 ? (
-        <div className="flex flex-col items-center rounded-card border border-dashed border-ink-300 px-6 py-16 text-center" data-testid="properties-empty">
-          <Building2 className="size-10 text-ink-500" aria-hidden />
-          <h2 className="mt-4 text-xl font-semibold">{t("emptyTitle")}</h2>
-          <p className="mt-1 text-ink-700">{t("emptyText")}</p>
+    <div className="flex flex-col gap-6">
+      <AccommodationSearch key={JSON.stringify(query)} query={query} destinations={meta.destinations} buildings={buildings} />
+      <div className="grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)]">
+        <AccommodationFilters key={JSON.stringify(query)} query={query} destinations={meta.destinations} />
+        <div className="min-w-0">
+          <AccommodationResults
+            properties={result.data}
+            nights={nights}
+            party={{ adults: query.adults, children: query.children }}
+            query={linkQuery}
+            initialView={view}
+            total={result.meta.total}
+            stay={nights ? { check_in: query.check_in!, check_out: query.check_out!, nights } : undefined}
+            toolbar={<AccommodationSort key="sort" query={query} />}
+            empty={
+              <div key="empty">
+                <div className="flex flex-col items-center rounded-card border border-ink-100 bg-white px-6 py-10 text-center" data-testid="properties-empty">
+                  <span className="grid size-[60px] place-items-center rounded-full bg-primary-100 text-primary-700"><SearchIcon className="size-6" aria-hidden /></span>
+                  <h2 className="mt-4 text-xl font-semibold text-ink-900">{t("emptyTitle")}</h2>
+                  <p className="mt-3 text-ink-700">{t("emptyText")}</p>
+                  <ul className="mt-3 flex flex-wrap justify-center gap-2">
+                    {suggestions.map((s) => (
+                      <li key={s.href}>
+                        <Link href={s.href} className="inline-flex h-8 items-center gap-1.5 rounded-pill border border-ink-300 px-3 text-sm font-medium text-ink-900 hover:border-primary-700">
+                          {s.label}<ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/accommodation" className={buttonClasses("outline", "lg", "mt-4")}>{t("clearFilters")}</Link>
+                </div>
+                <p className="mt-6 text-sm text-ink-700">{t("emptyNote")}</p>
+              </div>
+            }
+            footer={
+              <div key="footer">
+                <p className="text-sm text-ink-700">{t("priceNote")}</p>
+                <Pagination page={result.meta.current_page} lastPage={result.meta.last_page} pathname="/accommodation" query={{ ...toAccommodationQuery(query), ...(view === "map" ? { view } : {}) }} />
+              </div>
+            }
+          />
         </div>
-      ) : (
-        <div>
-          <AccommodationResults properties={result.data} nights={nights} party={{ adults: query.adults, children: query.children }} query={linkQuery} initialView={view} />
-          <p className="mt-6 text-sm text-ink-700">{t("priceNote")}</p>
-          <Pagination page={result.meta.current_page} lastPage={result.meta.last_page} pathname="/accommodation" query={{ ...toAccommodationQuery(query), ...(view === "map" ? { view } : {}) }} />
-        </div>
-      )}
+      </div>
     </div>
   );
 }

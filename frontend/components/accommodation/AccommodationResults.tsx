@@ -2,24 +2,21 @@
 
 import { MapView } from "@/components/map/MapView";
 import { hasCoords, type MapPlace } from "@/components/map/types";
-import { AppImage } from "@/components/ui/AppImage";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Link } from "@/i18n/navigation";
 import type { PropertySummary } from "@/lib/api/types";
-import { Price } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import { MapPin } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
-import { PropertyCard, PropertyStars } from "./PropertyCard";
-import { ReviewScore } from "./ReviewScore";
+import { Check } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useMemo, useState, type ReactNode } from "react";
+import { PropertyCard } from "./PropertyCard";
+import { noon } from "./property";
 
 type View = "list" | "map";
 
 /**
  * Property results of the Accommodation page with a List / Map toggle (?view=map). The list shows one PropertyCard
  * per property (its rooms always grouped under it); the map has one marker per property priced from its cheapest
- * bookable room, next to compact property rows.
+ * bookable room, next to property tiles (Figma 126:30934). The header carries the results summary, the sort menu
+ * (`toolbar`) and the toggle; `empty` replaces the results when nothing matches.
  */
 export function AccommodationResults({
   properties,
@@ -27,14 +24,25 @@ export function AccommodationResults({
   party,
   query,
   initialView,
+  total,
+  stay,
+  toolbar,
+  empty,
+  footer,
 }: {
   properties: PropertySummary[];
   nights?: number;
   party: { adults: number; children: number };
   query: Record<string, string>;
   initialView: View;
+  total: number;
+  stay?: { check_in: string; check_out: string; nights: number };
+  toolbar?: ReactNode;
+  empty?: ReactNode;
+  footer?: ReactNode;
 }) {
   const t = useTranslations("accommodation");
+  const format = useFormatter();
   const [view, setView] = useState<View>(initialView);
   const [active, setActive] = useState<string | null>(null);
 
@@ -76,21 +84,51 @@ export function AccommodationResults({
 
   const unmapped = properties.filter((p) => !hasCoords(p.lat, p.lng)).length;
 
+  const summary = [
+    t("results", { count: total }),
+    stay ? format.dateTimeRange(noon(stay.check_in), noon(stay.check_out), { day: "numeric", month: "long" }) : null,
+    stay ? t("nights", { count: stay.nights }) : null,
+  ].filter(Boolean).join(" · ");
+  const views: { value: View; label: string }[] = [
+    { value: "list", label: t("viewList") },
+    { value: "map", label: t("viewMap") },
+  ];
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex justify-end">
-        <SegmentedControl
-          label={t("viewLabel")}
-          value={view}
-          onChange={change}
-          options={[
-            { value: "list", label: t("viewList") },
-            { value: "map", label: t("viewMap") },
-          ]}
-          className="w-full max-w-xs"
-        />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-ink-700" role="status" data-testid="results-summary">
+          {summary}
+          {view === "map" && properties.length > 0 && <> · {t("showingMap")}</>}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {properties.length > 0 && toolbar}
+          <div role="radiogroup" aria-label={t("viewLabel")} className="flex items-center gap-2">
+            {views.map((o) => {
+              const active = o.value === view;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => change(o.value)}
+                  className={cn(
+                    "inline-flex items-center gap-1 font-semibold transition-colors",
+                    active ? "h-8 rounded-pill bg-primary-100 px-3 text-sm text-primary-700" : "h-10 rounded-control border border-primary-700 bg-white px-4 text-primary-700 hover:bg-primary-100",
+                  )}
+                >
+                  {o.label}
+                  {active && <Check className="size-3.5" aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      {view === "list" ? (
+      {properties.length === 0 ? (
+        empty
+      ) : view === "list" ? (
         <ul className="flex flex-col gap-6">
           {properties.map((p) => (
             <li key={p.id}>
@@ -99,15 +137,15 @@ export function AccommodationResults({
           ))}
         </ul>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
           <div className="order-2 lg:order-1">
             <h2 className="sr-only">{t("mapListTitle")}</h2>
-            <ul className="flex flex-col gap-3 lg:max-h-[calc(100vh-180px)] lg:overflow-y-auto lg:p-1 lg:pe-2">
+            <ul className="flex flex-col gap-4">
               {properties.map((p) => {
                 const id = `building-${p.slug}`;
                 return (
                   <li key={p.id} onMouseEnter={() => setActive(id)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(id)} onBlur={() => setActive(null)}>
-                    <PropertyRow property={p} query={query} className={cn(active === id && "ring-2 ring-primary-500")} />
+                    <PropertyCard variant="tile" property={p} nights={nights} party={party} query={query} onShowMap={(slug) => setActive(`building-${slug}`)} className={cn(active === id && "ring-2 ring-primary-500")} />
                   </li>
                 );
               })}
@@ -119,34 +157,7 @@ export function AccommodationResults({
           </div>
         </div>
       )}
+      {properties.length > 0 && footer}
     </div>
-  );
-}
-
-/** Compact property row next to the map. */
-function PropertyRow({ property: p, query, className }: { property: PropertySummary; query: Record<string, string>; className?: string }) {
-  const t = useTranslations("property");
-  const ta = useTranslations("accommodation");
-  return (
-    <article className={cn("relative flex gap-3 rounded-card border border-ink-100 bg-white p-2 shadow-card", className)} data-testid="property-row">
-      <div className="relative size-24 shrink-0 overflow-hidden rounded-image bg-ink-100">
-        <AppImage src={p.image.url} alt="" fill sizes="96px" className="object-cover" />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 py-1 pe-1">
-        <h3 className="flex flex-wrap items-center gap-x-2 font-semibold text-ink-900">
-          <Link href={{ pathname: `/buildings/${p.slug}`, query }} className="after:absolute after:inset-0 after:rounded-card">{p.name}</Link>
-          <PropertyStars stars={p.stars} />
-        </h3>
-        <p className="inline-flex items-center gap-1 text-sm text-ink-700"><MapPin className="size-4 shrink-0" aria-hidden /><span className="truncate">{p.location}</span> · {p.type_label}</p>
-        <div className="mt-auto flex items-end justify-between gap-2">
-          {p.available_count > 0 && p.from_price != null ? (
-            <p className="text-sm text-ink-700">{t("from")} <Price amount={p.from_price} className="text-lg font-semibold text-ink-900" /> / {t("night")}</p>
-          ) : (
-            <p className="text-sm font-medium text-error">{ta("groupNoneAvailable")}</p>
-          )}
-          {p.google?.rating != null && <ReviewScore rating={p.google.rating} total={p.google.total} compact />}
-        </div>
-      </div>
-    </article>
   );
 }

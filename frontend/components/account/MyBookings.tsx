@@ -12,7 +12,7 @@ import { useCurrency } from "@/lib/currency";
 import { useToday } from "@/lib/hooks";
 import { cn, parseISODate } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarX2, Luggage } from "lucide-react";
+import { CalendarX2, Check, Luggage } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { bookingDate, bookingImage } from "./bookingVisuals";
@@ -79,12 +79,13 @@ export function MyBookings() {
             aria-controls="bookings-panel"
             onClick={() => setTab(key)}
             className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-control border px-4 text-sm font-semibold",
-              tab === key ? "border-primary-700 bg-primary-100 text-primary-700" : "border-ink-300 bg-white text-ink-900 hover:bg-ink-100",
+              "inline-flex items-center gap-1 font-semibold transition-colors",
+              tab === key ? "h-8 rounded-pill bg-primary-100 px-3 text-xs text-primary-700" : "h-10 rounded-control border border-primary-700 bg-white px-4 text-sm text-primary-700 hover:bg-primary-100",
             )}
           >
             {t(`tabs.${key}`)}
-            <span className="rounded-pill bg-white px-1.5 text-xs text-ink-700">{counts[key]}</span>
+            <span className={cn(tab === key ? "" : "text-xs text-ink-700")}> · {counts[key]}</span>
+            {tab === key && <Check className="size-3.5" aria-hidden />}
           </button>
         ))}
       </div>
@@ -124,22 +125,22 @@ function BookingRow({ booking: b }: { booking: BookingDetail }) {
     t("party", { adults: b.adults, children: b.children }),
   ].filter(Boolean);
   return (
-    <article className="flex flex-col gap-4 rounded-card border border-ink-100 bg-white p-3 shadow-card sm:flex-row sm:items-center sm:p-4">
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-image bg-ink-100 sm:aspect-[4/3] sm:w-48">
-        <AppImage src={bookingImage(b)} alt="" fill sizes="(min-width: 640px) 192px, 100vw" className="object-cover" />
+    <article className="flex flex-col gap-4 rounded-card border border-ink-300 bg-white p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-image bg-ink-100 sm:aspect-[13/10] sm:w-[260px]">
+        <AppImage src={bookingImage(b)} alt="" fill sizes="(min-width: 640px) 260px, 100vw" className="object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <StatusBadge status={b.status} className="self-start" />
         <p className="text-sm text-ink-500">{meta.join(" · ")}</p>
-        <h3 className="font-display text-xl font-semibold text-ink-900">{b.product_title}</h3>
+        <h3 className="font-display text-[28px] font-semibold leading-9 text-ink-900">{b.product_title}</h3>
         <p className="text-sm text-ink-700">
           {money(b.totals.total)} · {t("paid", { deposit: money(b.totals.deposit), balance: money(b.totals.balance) })}
         </p>
         <div className="mt-1 flex flex-wrap gap-2">
           {b.status === "awaiting_payment" && (
-            <Link href={`/booking/${b.reference}`} className={buttonClasses("cta", "sm")}>{t("pay")}</Link>
+            <Link href={`/booking/${b.reference}`} className={buttonClasses("cta", "md")}>{t("pay")}</Link>
           )}
-          <Link href={`/account/bookings/${b.reference}`} className={buttonClasses("outline", "sm")}>{t("details")}</Link>
+          <Link href={`/account/bookings/${b.reference}`} className={buttonClasses("outline", "md")}>{t("details")}</Link>
         </div>
       </div>
     </article>

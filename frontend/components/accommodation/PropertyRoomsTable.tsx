@@ -36,9 +36,9 @@ export function PropertyRoomsTable({ rooms, nights, guests, chooseHref }: { room
   const subtitle = (r: RoomSummary) => r.type_label.replace(/, /g, " · ");
   const status = (r: RoomSummary) =>
     r.available === false ? (
-      <span className="text-sm text-ink-500">{t("unavailable")}</span>
+      <span className="text-xs text-ink-500">{t("unavailable")}</span>
     ) : (
-      <span className="inline-flex items-center gap-1 text-sm font-medium text-success"><CheckCircle2 className="size-4 shrink-0" aria-hidden />{t("available")}</span>
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-success"><CheckCircle2 className="size-4 shrink-0" aria-hidden />{t("available")}</span>
     );
 
   return (
@@ -70,15 +70,15 @@ export function PropertyRoomsTable({ rooms, nights, guests, chooseHref }: { room
                     <th scope="row" className="px-4 py-3 text-start font-normal">
                       <span className={cn("block font-semibold", off ? "text-ink-500" : "text-ink-900")}>{r.name}</span>
                       {off ? (
-                        <span className="block text-sm text-error" data-testid="unavailable-reason">{reason(r)}</span>
+                        <span className="block text-xs text-error" data-testid="unavailable-reason">{reason(r)}</span>
                       ) : (
-                        <span className="block text-sm text-ink-700">{subtitle(r)}</span>
+                        <span className="block text-xs text-ink-700">{subtitle(r)}</span>
                       )}
                     </th>
-                    <td className={cn("px-3 py-3", off ? "text-ink-500" : "text-ink-700")}>
+                    <td className={cn("px-3 py-3 text-xs", off ? "text-ink-500" : "text-ink-700")}>
                       <span className="inline-flex items-center gap-1.5"><Users className="size-4 shrink-0" aria-hidden />{sleeps(r)}</span>
                     </td>
-                    <td className={cn("px-3 py-3", off ? "text-ink-500" : "text-ink-700")}>
+                    <td className={cn("px-3 py-3 text-xs", off ? "text-ink-500" : "text-ink-700")}>
                       <span className="inline-flex items-center gap-1.5"><BedDouble className="size-4 shrink-0" aria-hidden />{beds(r)}</span>
                     </td>
                     <td className="px-3 py-3 text-end">
@@ -86,7 +86,7 @@ export function PropertyRoomsTable({ rooms, nights, guests, chooseHref }: { room
                       {r.pricing_mode === "per_person" && <span className="block text-xs text-ink-500">{t("perPerson")}</span>}
                     </td>
                     {nights ? (
-                      <td className="px-3 py-3 text-end text-ink-700">{off ? <><span aria-hidden>—</span><span className="sr-only">{t("notBookable")}</span></> : <Price amount={stayPrice(r, nights, guests)} />}</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-end text-ink-700">{off ? <><span aria-hidden>—</span><span className="sr-only">{t("notBookable")}</span></> : <Price amount={stayPrice(r, nights, guests)} />}</td>
                     ) : null}
                     <td className="px-4 py-3 text-end">{status(r)}</td>
                   </tr>
@@ -120,7 +120,7 @@ export function PropertyRoomsTable({ rooms, nights, guests, chooseHref }: { room
         </ul>
 
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-700">
-          <p>{t("showing", { shown: shown.length, total: rooms.length })}</p>
+          <p>{t("tableNote")}</p>
           <div className="flex flex-wrap items-center gap-x-4">
           {rooms.length > FIRST && (
             <button type="button" className="min-h-11 text-sm font-semibold text-primary-700 underline underline-offset-2" aria-expanded={all} onClick={() => setAll((v) => !v)}>

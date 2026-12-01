@@ -1,4 +1,5 @@
-import { AuthForm } from "@/components/account/AuthForm";
+import { AuthForm, AuthSwitch } from "@/components/account/AuthForm";
+import { AuthShell } from "@/components/account/AuthShell";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -10,17 +11,19 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ locale, path: "/sign-up", title: t("signUpTitle"), description: t("subtitle"), noindex: true });
 }
 
+/** Create an account (Figma "Sign up / Desktop", 121:323913). */
 export default async function Page() {
   const t = await getTranslations("auth");
   return (
-    <div className="bg-sand-50">
-      <div className="container-page flex justify-center py-12 lg:py-20">
-        <div className="w-full max-w-md rounded-panel border border-ink-100 bg-white p-6 shadow-card md:p-10">
-          <h1 className="text-h2 text-ink-900">{t("signUpTitle")}</h1>
-          <p className="mb-6 mt-2 text-ink-700">{t("subtitle")}</p>
-          <AuthForm mode="sign-up" />
-        </div>
-      </div>
-    </div>
+    <AuthShell
+      crumb={t("signUpLink")}
+      title={t("signUpHeading")}
+      intro={t("signUpIntro")}
+      panelTitle={t("signUpPanel")}
+      photo={{ src: "/images/luxor.webp", title: t("signUpStoryTitle"), text: t("signUpStoryText") }}
+      below={<AuthSwitch mode="sign-up" />}
+    >
+      <AuthForm mode="sign-up" embedded />
+    </AuthShell>
   );
 }

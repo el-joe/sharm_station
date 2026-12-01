@@ -624,8 +624,8 @@
     "search": "Search",
     "results": "{count, plural, =0 {No properties found} one {# property found} other {# properties found}}",
     "freeCancellationHelper": "Free cancellation before the hotel's deadline",
-    "emptyTitle": "No properties match your search",
-    "emptyText": "Try other dates, fewer filters or another destination.",
+    "emptyTitle": "No results for your search",
+    "emptyText": "Try different dates or fewer filters. You could also try:",
     "viewLabel": "Show results as",
     "viewList": "List",
     "viewMap": "Map",
@@ -647,7 +647,22 @@
     "starsAndAbove": "{count} stars and above",
     "sortStars": "Stars: high to low",
     "seeProperty": "See {name}",
-    "priceNote": "Prices are per room for your dates, not per person. Select a room from a property's price list, or open the property to book several rooms together."
+    "priceNote": "Prices are per private room for your dates, not per person. Choose rooms on each property's page.",
+    "stayDates": "Check-in → check-out",
+    "chooseDates": "Choose your dates",
+    "guests": "Guests",
+    "guestsSummary": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one { · # child} other { · # children}}",
+    "searchRooms": "Search rooms",
+    "applyFilters": "Apply filters",
+    "showingMap": "showing map",
+    "finding": "Finding properties…",
+    "emptyNote": "Try other dates, remove a filter, or search another destination. Properties appear here when at least one of their rooms fits your stay.",
+    "clearFilters": "Clear filters",
+    "suggest": {
+      "nile": "Nile trips",
+      "trips": "Day trips",
+      "transfers": "Transfers"
+    }
   },
   "roomPage": {
     "taxIncluded": "Tax included",
@@ -657,7 +672,31 @@
     "pricesNoteTax": "Prices in EUR, taxes included.",
     "building": "The building",
     "otherRooms": "Other rooms in this building",
-    "bookingAria": "Book this room"
+    "bookingAria": "Book this room",
+    "night": "night",
+    "nav": {
+      "overview": "Overview",
+      "gallery": "Gallery",
+      "building": "Building",
+      "reviews": "Reviews",
+      "other": "Other rooms",
+      "book": "Book"
+    },
+    "eyebrows": {
+      "room": "The room",
+      "gallery": "In frame",
+      "other": "More to choose"
+    },
+    "gallery": "Gallery",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "amenities": "Everything you need",
+    "facts": "Room facts",
+    "goodToKnow": "Good to know",
+    "deposit": "A {percent}% deposit secures your stay; the rest is paid as shown in your booking.",
+    "save": "Save",
+    "saved": "Saved",
+    "share": "Share",
+    "linkCopied": "Link copied"
   },
   "roomBooking": {
     "title": "Choose your dates",
@@ -679,7 +718,13 @@
     "cotsHint": "{price} per night each",
     "cotsFree": "Free",
     "severalRooms": "Travelling with more people? Book several rooms in this building.",
-    "severalRoomsLink": "Book several rooms"
+    "severalRoomsLink": "Book several rooms",
+    "perNightRoom": "/ night per room",
+    "perNightPerson": "/ night per person",
+    "reserve": "Reserve this room",
+    "privateTitle": "Just for your party",
+    "privateText": "Rooms are private to your booking, no shared rooms.",
+    "childAgeAt": "Child {n} age at check-in"
   },
   "building": {
     "stars": "{count} stars",
@@ -793,9 +838,10 @@
     "title": "Checkout",
     "stepsLabel": "Checkout steps",
     "steps": {
-      "details": "Traveller details",
+      "details": "Your details",
       "payment": "Payment",
-      "confirmation": "Confirmation"
+      "confirmation": "Confirmation",
+      "options": "Travellers and options"
     },
     "leadTitle": "Lead traveller",
     "leadText": "We send the confirmation and voucher to this contact.",
@@ -844,7 +890,19 @@
     "emptyText": "Choose a trip or a room and press Reserve to start a booking.",
     "browse": "Browse trips",
     "nationalityMissing": "Choose your nationality at the top of the page before booking: prices depend on it.",
-    "couponRejected": "The promo code could not be applied. Remove it or try another code."
+    "couponRejected": "The promo code could not be applied. Remove it or try another code.",
+    "crumb": "Secure booking",
+    "heading": "Your details",
+    "intro": "A few details now, a smoother arrival later. Fields marked * are required.",
+    "stepDone": "done",
+    "signInTitle": "Already have an account? <link>Sign in</link>",
+    "signInText": "You can also continue as a guest. We'll send your booking information by email.",
+    "namesNote": "Names should match your travel documents.",
+    "requestsTitle": "Pick-up and special requests",
+    "requestsTitleStay": "Special requests",
+    "requestsNote": "Requests are passed to the team and are not guaranteed until confirmed.",
+    "reviewTitle": "Review and continue",
+    "privacyNote": "Your information is used to arrange this booking."
   },
   "confirmation": {
     "metaTitle": "Booking received",
@@ -868,7 +926,43 @@
     "metaTitleReceived": "Booking received {reference}",
     "metaTitleConfirmed": "Booking confirmed {reference}",
     "metaTitleCancelled": "Booking cancelled {reference}",
-    "metaTitleNeutral": "Your booking {reference}"
+    "metaTitleNeutral": "Your booking {reference}",
+    "titlePay": "Pay securely, then look forward",
+    "introPay": "Booking {reference} is reserved. Choose how to pay your deposit; your booking total stays in EUR.",
+    "titleReview": "We received your payment proof",
+    "introReview": "{reference} · Awaiting review — your booking is not confirmed yet.",
+    "introConfirmed": "Booking confirmed. We've sent the details to {email}.",
+    "yourBooking": "Your booking · {reference}",
+    "rowDate": "Date & booking type",
+    "rowTravellers": "Travellers",
+    "rowTotal": "Booking total",
+    "rowPaid": "Deposit paid",
+    "rowDue": "Balance due",
+    "nextStepTitle": "Your next step: pay the balance by {date}",
+    "nextStepText": "Pay the remaining {amount} securely below or from My bookings. Your voucher includes the meeting instructions and the booking's cancellation terms.",
+    "goToBookings": "Go to My bookings",
+    "nextTitle": "What happens next",
+    "next1": "Check your confirmation email and traveller names.",
+    "next2": "Pay the balance before the due date, if any is left.",
+    "next3": "We'll confirm the exact pick-up or check-in details before your trip. Have your voucher ready on your phone.",
+    "askWhatsapp": "Ask a question on WhatsApp",
+    "releasedTitle": "Your room hold has expired",
+    "releasedIntro": "The rooms have been released. Your accommodation request is not confirmed.",
+    "releasedNoticeTitle": "No rooms are reserved for this request",
+    "releasedNoticeText": "The payment window ended before confirmation. Availability and prices may have changed. Search again to make a new selection.",
+    "againTitle": "Find rooms again",
+    "againCta": "Search again",
+    "againNote": "Your guest details can be reused, but you'll need to choose available rooms and confirm the new total.",
+    "paidTitle": "Already sent a payment?",
+    "paidText": "Do not transfer again. Contact us with your request reference and proof. We'll check what was received and discuss a new booking or refund; we cannot guarantee the original rooms.",
+    "paidCta": "Contact us about a payment",
+    "releasedRequest": "Released request · {reference}",
+    "releasedProduct": "Room selection",
+    "releasedStay": "Stay",
+    "releasedTotal": "Previous total",
+    "notReserved": "{amount} · not reserved",
+    "releasedPayment": "Payment status",
+    "notConfirmed": "Not confirmed"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -889,7 +983,21 @@
     "error": "We could not reach the server. Please try again.",
     "continueNote": "Please sign in to continue.",
     "forgotPassword": "Forgot password?",
-    "resetDone": "Your new password is saved. Sign in with it."
+    "resetDone": "Your new password is saved. Sign in with it.",
+    "emailAddress": "Email address",
+    "signInHeading": "Welcome back",
+    "signInIntro": "Your next journey starts here.",
+    "signInPanel": "Sign in to your account",
+    "signInStoryTitle": "Some places stay with you.",
+    "signInStoryText": "Keep your bookings, favourite rooms and travel plans together with Sharm Station Viaggi.",
+    "signInNote": "By continuing, you acknowledge the Privacy notice. Only stay signed in on a device you trust.",
+    "switchToSignUp": "New here? Create an account to save your travel plans.",
+    "signUpHeading": "More Egypt to look forward to",
+    "signUpIntro": "Save the places you love and keep every booking close.",
+    "signUpPanel": "Create your customer account",
+    "signUpStoryTitle": "Your story, one journey at a time.",
+    "signUpStoryText": "From your first day in Cairo to a quiet Nile morning, make space for the moments that matter.",
+    "signUpNote": "Booking is also available without an account."
   },
   "partner": {
     "crumb": "Become a partner",
@@ -1107,7 +1215,7 @@
       "metaTitle": "Favourites",
       "title": "Keep the places that move you",
       "subtitle": "Your saved trips and rooms, ready when you are. Availability and prices are checked when you book.",
-      "count": "{count, plural, =0 {Nothing saved} one {# saved} other {# saved}}",
+      "count": "{count, plural, =0 {Nothing saved} other {All saved · #}}",
       "emptyTitle": "No favourites yet",
       "emptyText": "Tap the heart on any trip or room to save it here.",
       "explore": "Explore destinations",
@@ -1116,7 +1224,8 @@
       "rooms": "Rooms",
       "ctaTitle": "Ready to connect the dots?",
       "ctaText": "Save a room for a slower stay in Luxor, then add a temple tour or a Nile journey. Favourites do not reserve availability.",
-      "deviceNote": "Favourites are saved on this device."
+      "deviceNote": "Favourites are saved on this device.",
+      "listLabel": "Saved trips and rooms"
     }
   },
   "favourite": {
@@ -1729,14 +1838,16 @@
     "senderName": "Sender name",
     "submit": "Submit proof",
     "uploadError": "We could not upload your proof. Please try again.",
-    "reviewTitle": "Awaiting receipt review",
+    "reviewTitle": "Payment submitted, not verified",
     "reviewText": "Thank you. We have your proof of payment and will confirm your booking after checking it, usually within a few working hours. You will get an email with your voucher.",
     "filesRequired": "Please add at least one file.",
     "loadErrorTitle": "We could not load the payment methods",
     "loadErrorText": "Your booking is saved. Check your connection and try again, or message us on WhatsApp with your reference and we will help you pay.",
     "noMethodsTitle": "No payment method is available for this booking",
     "noMethodsText": "Your booking is saved. Message us on WhatsApp with your reference and we will send you the payment details.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "reviewHeading": "Here's what happens now",
+    "reviewNext": "Our team will compare the receipt with the payment received. We'll email you when the review is complete. Please wait for a confirmed status before making non-refundable onward arrangements."
   },
   "upload": {
     "label": "Receipt files",
@@ -2026,11 +2137,11 @@
   },
   "passwordReset": {
     "forgotTitle": "Forgot your password?",
-    "forgotText": "Enter the e-mail of your account: we will send you a link to choose a new password.",
-    "email": "Email",
-    "send": "Send the link",
+    "forgotText": "Enter the email you use for your bookings. If an account exists, we’ll send a link to choose a new password.",
+    "email": "Email address",
+    "send": "Send reset link",
     "sent": "If an account exists for this e-mail, we have sent a link to choose a new password.",
-    "sentHint": "The link is valid for 60 minutes. Check your spam folder if you do not see it.",
+    "sentHint": "Open the link on a device you trust. If you don’t see the email after a few minutes, check your spam folder and make sure the address is correct. The link is valid for 60 minutes.",
     "backToSignIn": "Back to sign in",
     "tooMany": "Too many attempts. Please wait a minute and try again.",
     "error": "We could not reach the server. Please try again.",
@@ -2046,7 +2157,18 @@
     "save": "Save the new password",
     "expired": "This password link is invalid or has expired. Ask for a new one with “Forgot password”.",
     "incomplete": "This password link is incomplete. Open it again from the e-mail or ask for a new one.",
-    "askNewLink": "Ask for a new link"
+    "askNewLink": "Ask for a new link",
+    "crumb": "Reset password",
+    "newCrumb": "New password",
+    "heading": "Let’s get you back in",
+    "forgotNote": "Can’t access your email? Contact customer support with your booking reference. Never share your password or card details in a message.",
+    "sentHeading": "Check your inbox",
+    "sentPanel": "Your next step is in your email",
+    "sentTitle": "Reset link requested",
+    "resend": "Resend reset link",
+    "different": "Use a different email",
+    "sentNote": "For your security, reset links are single-use and time-limited. Ignore the message if you did not request it.",
+    "resetHeading": "A fresh start"
   },
   "property": {
     "review": {
@@ -2087,7 +2209,8 @@
     "chooseRooms": "Choose rooms at this property",
     "tileReviews": "{word} · {count, plural, one {# review} other {# reviews}}",
     "roomTypesRooms": "{types, plural, one {# room type} other {# room types}} · {rooms, plural, one {# room} other {# rooms}}",
-    "seeAvailabilityAt": "See availability at {name}"
+    "seeAvailabilityAt": "See availability at {name}",
+    "tableNote": "Prices for your dates, per room. Choose your rooms on the property page."
   },
   "availability": {
     "title": "Availability",
@@ -2120,7 +2243,9 @@
     "reassure2": "Pay a {percent}% deposit now, the rest at the property",
     "reassure3": "You can split guests between rooms in the next step",
     "perPersonNight": "per person per night",
-    "eyebrow": "Rooms"
+    "eyebrow": "Rooms",
+    "dates": "Dates",
+    "update": "Update availability"
   },
   "maintenance": {
     "metaTitle": "Site maintenance",
@@ -2143,7 +2268,7 @@
     "nav": {
       "overview": "Overview",
       "gallery": "Gallery",
-      "availability": "Availability",
+      "availability": "Rooms",
       "location": "Location",
       "reviews": "Reviews",
       "book": "Book"

@@ -12,7 +12,7 @@ import { saveBooking, type CheckoutDraft } from "@/lib/checkout";
 import { useCurrency } from "@/lib/currency";
 import { parseISODate } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, Lock, ShoppingBag, Users } from "lucide-react";
+import { CalendarDays, Lock, ShoppingBag } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -76,6 +76,7 @@ export function CheckoutForm() {
 
 function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
   const t = useTranslations("checkout");
+  const tb = useTranslations("booking");
   const tv = useTranslations("validation");
   const format = useFormatter();
   const locale = useLocale() as Locale;
@@ -188,24 +189,36 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
       ? `${format.dateTime(parseISODate(draft.check_in), { day: "numeric", month: "short" })} – ${format.dateTime(parseISODate(draft.check_out), { day: "numeric", month: "short", year: "numeric" })}`
       : "";
 
+  const panel = "rounded-card border border-ink-300 bg-white p-5 md:p-6";
+  const panelTitle = "font-display text-[28px] font-semibold leading-9 text-ink-900";
+  const meta = [dateLabel, draft.booking_type ? t(`type.${draft.booking_type}`) : null, t("party", { adults: draft.adults, children: draft.children }), draft.product.subtitle].filter(Boolean).join(" · ");
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8" aria-describedby={serverError ? "checkout-error" : undefined}>
-        <fieldset className="rounded-card border border-ink-100 bg-white p-5 shadow-card md:p-8">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_384px]">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6" aria-describedby={serverError ? "checkout-error" : undefined}>
+        {!hasSession && (
+          <div className="rounded-image bg-primary-100 p-4">
+            <p className="font-semibold text-ink-900">
+              {t.rich("signInTitle", { link: (c) => <Link href={{ pathname: "/sign-in", query: { returnTo: "/checkout" } }} className="underline underline-offset-2">{c}</Link> })}
+            </p>
+            <p className="mt-1 text-sm text-ink-700">{t("signInText")}</p>
+          </div>
+        )}
+        <fieldset className={panel}>
           <legend className="sr-only">{t("leadTitle")}</legend>
-          <h2 className="text-h4 text-ink-900" aria-hidden>{t("leadTitle")}</h2>
+          <h2 className={panelTitle} aria-hidden>{t("leadTitle")}</h2>
           <p className="mt-1 text-sm text-ink-700">{t("leadText")}</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
             <Field label={t("firstName")} htmlFor="first_name" error={e.first_name?.message} required>
               <Input id="first_name" autoComplete="given-name" invalid={Boolean(e.first_name)} aria-describedby={e.first_name ? "first_name-error" : undefined} {...register("first_name")} />
             </Field>
             <Field label={t("lastName")} htmlFor="last_name" error={e.last_name?.message} required>
               <Input id="last_name" autoComplete="family-name" invalid={Boolean(e.last_name)} aria-describedby={e.last_name ? "last_name-error" : undefined} {...register("last_name")} />
             </Field>
-            <Field label={t("email")} htmlFor="email" error={e.email?.message} required hint={t("emailHint")}>
+            <Field label={t("email")} htmlFor="email" error={e.email?.message} required hint={t("emailHint")} className="md:col-span-2">
               <Input id="email" type="email" autoComplete="email" invalid={Boolean(e.email)} aria-describedby={e.email ? "email-error" : "email-hint"} {...register("email")} />
             </Field>
-            <Field label={t("phone")} htmlFor="phone" error={e.phone?.message} required hint={t("phoneHint")}>
+            <Field label={t("phone")} htmlFor="phone" error={e.phone?.message} required hint={t("phoneHint")} className="md:col-span-2">
               <Input id="phone" type="tel" autoComplete="tel" placeholder="+39 333 123 4567" invalid={Boolean(e.phone)} aria-describedby={e.phone ? "phone-error" : "phone-hint"} {...register("phone")} />
             </Field>
             <Field label={t("country")} htmlFor="country" error={e.country?.message} required>
@@ -216,20 +229,15 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
                 ))}
               </Select>
             </Field>
-            {draft.service_type === "trip" && (
-              <Field label={t("pickupHotel")} htmlFor="pickup_hotel" hint={t("pickupHint")}>
-                <Input id="pickup_hotel" aria-describedby="pickup_hotel-hint" {...register("pickup_hotel")} />
-              </Field>
-            )}
           </div>
         </fieldset>
 
         {fields.length > 0 && (
-          <fieldset className="rounded-card border border-ink-100 bg-white p-5 shadow-card md:p-8">
+          <fieldset className={panel}>
             <legend className="sr-only">{t("travellersTitle")}</legend>
-            <h2 className="text-h4 text-ink-900" aria-hidden>{t("travellersTitle")}</h2>
+            <h2 className={panelTitle} aria-hidden>{t("travellersTitle")}</h2>
             <p className="mt-1 text-sm text-ink-700">{t("travellersText")}</p>
-            <ol className="mt-6 flex flex-col gap-6">
+            <ol className="mt-5 flex flex-col gap-5">
               {fields.map((f, i) => (
                 <li key={f.id} className="grid gap-4 md:grid-cols-2">
                   <p className="font-semibold text-ink-900 md:col-span-2">
@@ -244,16 +252,30 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
                 </li>
               ))}
             </ol>
+            <p className="mt-4 text-sm text-ink-700">{t("namesNote")}</p>
           </fieldset>
         )}
 
-        <fieldset className="rounded-card border border-ink-100 bg-white p-5 shadow-card md:p-8">
+        <fieldset className={panel}>
           <legend className="sr-only">{t("notesTitle")}</legend>
-          <Field label={t("notes")} htmlFor="notes" hint={t("notesHint")}>
-            <Textarea id="notes" aria-describedby="notes-hint" {...register("notes")} />
-          </Field>
-          <div className="mt-6">
-            <label className="flex items-start gap-3 text-sm text-ink-900">
+          <h2 className={panelTitle} aria-hidden>{draft.service_type === "trip" ? t("requestsTitle") : t("requestsTitleStay")}</h2>
+          <div className="mt-5 flex flex-col gap-4">
+            {draft.service_type === "trip" && (
+              <Field label={t("pickupHotel")} htmlFor="pickup_hotel" hint={t("pickupHint")}>
+                <Input id="pickup_hotel" aria-describedby="pickup_hotel-hint" {...register("pickup_hotel")} />
+              </Field>
+            )}
+            <Field label={t("notes")} htmlFor="notes" hint={t("notesHint")}>
+              <Textarea id="notes" aria-describedby="notes-hint" {...register("notes")} />
+            </Field>
+          </div>
+          <p className="mt-4 text-sm text-ink-700">{t("requestsNote")}</p>
+        </fieldset>
+
+        <section aria-labelledby="review-title" className={panel}>
+          <h2 id="review-title" className={panelTitle}>{t("reviewTitle")}</h2>
+          <div className="mt-5">
+            <label className="flex items-start gap-3 text-ink-900">
               <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary-700" aria-invalid={Boolean(e.terms) || undefined} aria-describedby={e.terms ? "terms-error" : undefined} {...register("terms")} />
               <span>
                 {t.rich("terms", {
@@ -264,36 +286,31 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
             </label>
             {e.terms && <p id="terms-error" className="mt-1 text-sm text-error" role="alert">{e.terms.message}</p>}
           </div>
-        </fieldset>
+          <p className="mt-4 text-sm text-ink-700">{t("privacyNote")}</p>
 
-        {serverError && (
-          <p id="checkout-error" className="rounded-image bg-error-100 p-4 text-error" role="alert">{serverError}</p>
-        )}
+          {serverError && (
+            <p id="checkout-error" className="mt-4 rounded-image bg-error-100 p-4 text-error" role="alert">{serverError}</p>
+          )}
 
-        <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center md:justify-between">
-          <Link href={draft.product.href} className="font-semibold text-primary-700 hover:underline">{t("back")}</Link>
-          <Button type="submit" size="lg" loading={formState.isSubmitting} icon={<Lock className="size-4" aria-hidden />}>
-            {t("continue")}
-          </Button>
-        </div>
+          <div className="mt-5 flex flex-col items-stretch gap-3 md:flex-row-reverse md:items-center md:justify-end md:gap-6">
+            <Button type="submit" size="lg" loading={formState.isSubmitting} icon={<Lock className="size-4" aria-hidden />}>
+              {t("continue")}
+            </Button>
+            <Link href={draft.product.href} className="text-center font-semibold text-primary-700 hover:underline">{t("back")}</Link>
+          </div>
+        </section>
       </form>
 
-      <aside className="lg:sticky lg:top-28 lg:self-start" aria-label={t("summaryTitle")}>
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-36 lg:self-start" aria-label={t("summaryTitle")}>
+        <span className="relative block h-[164px] overflow-hidden rounded-card bg-ink-100">
+          <AppImage src={draft.product.image} alt="" fill sizes="(min-width: 1024px) 384px, 100vw" className="object-cover" />
+        </span>
+        <div>
+          <h2 className="text-xl font-semibold text-ink-900">{draft.product.title}</h2>
+          <p className="mt-2 flex items-center gap-2 text-sm text-ink-700"><CalendarDays className="size-4 shrink-0" aria-hidden /><span>{meta}</span></p>
+          {draft.season_note && <p className="mt-1 text-xs font-medium text-ink-900">{t("season", { season: draft.season_note })}</p>}
+        </div>
         <div className="flex flex-col gap-5 rounded-card border border-ink-100 bg-white p-5 shadow-card md:p-6">
-          <div className="flex gap-4">
-            <span className="relative size-20 shrink-0 overflow-hidden rounded-image bg-ink-100">
-              <AppImage src={draft.product.image} alt="" fill sizes="80px" className="object-cover" />
-            </span>
-            <div>
-              <h2 className="font-semibold text-ink-900">{draft.product.title}</h2>
-              {draft.product.subtitle && <p className="text-sm text-ink-700">{draft.product.subtitle}</p>}
-            </div>
-          </div>
-          <ul className="flex flex-col gap-2 text-sm text-ink-700">
-            <li className="flex items-center gap-2"><CalendarDays className="size-4" aria-hidden />{dateLabel}</li>
-            <li className="flex items-center gap-2"><Users className="size-4" aria-hidden />{t("party", { adults: draft.adults, children: draft.children })}{draft.booking_type ? ` · ${t(`type.${draft.booking_type}`)}` : ""}</li>
-            {draft.season_note && <li className="text-xs font-medium text-ink-900">{t("season", { season: draft.season_note })}</li>}
-          </ul>
           {draft.rooms && draft.rooms.length > 0 && <DraftRooms rooms={draft.rooms} />}
           {draft.room_options && draft.room_options.length > 0 && <DraftRooms rooms={draft.room_options} />}
           <PriceSummary quote={draft.quote} discount={coupon ? { code: coupon.code, amount: coupon.discount_eur } : null} />
@@ -306,8 +323,9 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
             onChange={onCouponChange}
             serverError={couponError}
           />
-          <p className="text-xs text-ink-500">{t("currencyNote")}</p>
+          <p className="inline-flex items-center justify-center gap-1.5 text-xs text-ink-700"><Lock className="size-3.5" aria-hidden />{tb("secure")}</p>
         </div>
+        <p className="text-sm text-ink-700">{t("currencyNote")}</p>
       </aside>
     </div>
   );

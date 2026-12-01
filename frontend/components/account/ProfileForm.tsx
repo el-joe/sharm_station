@@ -32,7 +32,7 @@ function NoticeBox({ notice }: { notice: Notice }) {
 
 function Card({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-card border border-ink-100 bg-white p-5 shadow-card md:p-6" aria-labelledby={id}>
+    <section className="rounded-card border border-ink-300 bg-white p-5 md:p-6" aria-labelledby={id}>
       <h2 id={id} className="font-display text-xl font-semibold text-ink-900 lg:text-2xl">{title}</h2>
       <div className="mt-5">{children}</div>
     </section>

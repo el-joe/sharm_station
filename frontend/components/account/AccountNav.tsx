@@ -25,8 +25,8 @@ export function AccountNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-10 items-center rounded-pill px-4 text-sm font-semibold whitespace-nowrap",
-                  active ? "bg-primary-700 text-white" : "bg-ink-100 text-ink-900 hover:bg-primary-100",
+                  "inline-flex h-8 items-center rounded-pill border px-3 text-xs font-medium whitespace-nowrap",
+                  active ? "border-primary-700 bg-primary-100 font-semibold text-primary-700" : "border-transparent bg-primary-100 text-primary-700 hover:border-primary-500",
                 )}
               >
                 {t(item.key)}
