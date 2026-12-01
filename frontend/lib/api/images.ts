@@ -102,3 +102,8 @@ export function addonImage(path: string | null | undefined, name: string, fallba
   if (/lunch|dinner|meal/.test(n)) return IMG.aswan;
   return tripImage(null, fallbackSlug);
 }
+
+/** Transfer vehicle photo: real uploads pass through; seeded placeholders use the airport arrivals photo. */
+export function vehicleImage(path: string | null | undefined): string {
+  return passthrough(path) ?? IMG.airport;
+}

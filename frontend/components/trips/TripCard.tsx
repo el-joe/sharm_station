@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { TripSummary } from "@/lib/api/types";
 import { Price } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import { Clock, MapPin } from "lucide-react";
+import { Clock, MapPin, Waves } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { productHref } from "./paths";
 
@@ -22,7 +22,10 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
         : t("days", { days: trip.days })
       : t("hours", { hours: trip.duration_hours ?? 0 });
   const location = trip.route?.length ? trip.route.map((r) => r.name).join(", ") : trip.destination.name;
-  const badge = trip.badges.includes("transfers_included") ? (
+  // Figma Nile cards (98:14208) carry the navy "Nile" tag on the photo.
+  const badge = trip.type === "nile" ? (
+    <Badge tone="navy" icon={<Waves aria-hidden />}>{t("nile")}</Badge>
+  ) : trip.badges.includes("transfers_included") ? (
     <Badge tone="info" icon={BadgeIcons.transfers}>{t("transfersIncluded")}</Badge>
   ) : trip.badges.includes("best_seller") ? (
     <Badge tone="brand" className="bg-gold-500" icon={BadgeIcons.bestSeller}>{t("bestSeller")}</Badge>

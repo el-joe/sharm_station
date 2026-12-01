@@ -103,7 +103,7 @@ test.describe("Public website", () => {
   });
 
   test("Nile listing and detail without cabin deck (CR-8)", async ({ page }) => {
-    await open(page, "/en/nile", "Nile trips and cruises");
+    await open(page, "/en/nile", "Nile trips");
     await page.getByRole("link", { name: /M\/S Nile Sun/ }).first().click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Nile Sun");
     await page.waitForLoadState("networkidle");
@@ -117,7 +117,7 @@ test.describe("Public website", () => {
   });
 
   test("packages listing and detail", async ({ page }) => {
-    await open(page, "/en/packages", "Egypt holiday packages");
+    await open(page, "/en/packages", "Egypt, beautifully connected");
     await page.getByRole("link", { name: "Classic Egypt 8 days" }).first().click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Classic Egypt 8 days/);
     await page.waitForLoadState("networkidle");
@@ -168,29 +168,31 @@ test.describe("Public website", () => {
   }
 
   test("transfers: image before the form and a fixed-price quote (CR-3)", async ({ page }) => {
-    await open(page, "/en/transfers", "Airport transfers");
+    await open(page, "/en/transfers", "Airport and city transfers");
     const img = page.getByRole("main").getByRole("img", { name: /driver welcoming/i });
-    const form = page.getByRole("heading", { name: "Book an airport transfer" });
+    const form = page.getByRole("heading", { name: "Route", exact: true });
     await expect(img).toBeVisible();
     const imgBox = (await img.boundingBox())!;
     const formBox = (await form.boundingBox())!;
-    // Image first: above the form on mobile, before it (left or above) on desktop.
+    // Image first: above the booking steps.
     expect(imgBox.y < formBox.y || imgBox.x < formBox.x).toBeTruthy();
 
-    const from = page.getByRole("combobox", { name: "From" });
+    const from = page.getByRole("combobox", { name: /^From/ });
     await from.click();
     await from.fill("Cairo");
     await page.getByRole("option", { name: /Cairo Airport/ }).first().click();
-    const to = page.getByRole("combobox", { name: "To" });
+    // The quote is calculated as soon as the route is complete (Figma "Calculating" -> priced state).
+    const quote = page.waitForResponse((r) => r.url().includes("/transfers/quote") && r.request().method() === "POST" && r.request().postData()?.includes("Giza") === true);
+    const to = page.getByRole("combobox", { name: /^To/ });
     await to.click();
     await to.fill("Giza");
     await page.getByRole("option", { name: /^Giza pyramids hotels/ }).click();
-    const quote = page.waitForResponse((r) => r.url().includes("/transfers/quote") && r.request().method() === "POST");
-    await page.getByRole("button", { name: "Get price" }).click();
     const res = await quote;
     expect(res.status()).toBe(200);
-    await expect(page.getByText(/fixed price/i).first()).toBeVisible();
-    await expect(page.getByRole("main").getByText(/€\s?\d+/).first()).toBeVisible();
+    const panel = page.getByTestId("transfer-quote");
+    await expect(panel.getByText(/total/i).first()).toBeVisible();
+    await expect(panel.getByText(/€\s?\d+/).first()).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Continue to payment" })).toBeEnabled();
   });
 
   for (const [path, h1] of STATIC_PAGES) {

@@ -233,7 +233,8 @@
     "depositOnly": "Solo acconto",
     "transfersIncluded": "Transfer inclusi",
     "route": "Itinerario",
-    "stageChip": "{name} {days}g"
+    "stageChip": "{name} {days}g",
+    "nile": "Nilo"
   },
   "room": {
     "freeCancellation": "Cancellazione gratuita",
@@ -282,16 +283,29 @@
       "subtitle": "Privata o di gruppo, a persona o per buggy: scegli la tua esperienza e la data nel modulo di prenotazione."
     },
     "nile": {
-      "crumb": "Nilo",
-      "title": "Escursioni e crociere sul Nilo",
+      "crumb": "Crociere sul Nilo",
+      "title": "Crociere sul Nilo",
       "metaTitle": "Crociere sul Nilo e gite in feluca",
-      "subtitle": "Crociere tra Luxor e Assuan, gite in feluca e cene sul Nilo."
+      "subtitle": "Crociere tra Luxor e Assuan, gite in feluca e cene sul Nilo.",
+      "tag": "Nilo",
+      "intro": "Crociere tra Luxor e Assuan, gite in feluca al tramonto e cene sull'acqua. Private o di gruppo, con extra e cancellazione gratuita in molte date.",
+      "chips": {
+        "route": "Da Luxor ad Assuan",
+        "felucca": "Gite in feluca",
+        "dinners": "Cene sul Nilo"
+      },
+      "showing": "{total, plural, =0 {Nessuna crociera sul Nilo} other {{from}–{to} di # crociere sul Nilo}}"
     },
     "packages": {
       "crumb": "Pacchetti",
-      "title": "Pacchetti vacanza in Egitto",
+      "title": "L'Egitto, ben collegato",
       "metaTitle": "Pacchetti vacanza in Egitto con transfer inclusi",
-      "subtitle": "Più destinazioni, un solo programma e un solo prezzo. I transfer sono sempre inclusi."
+      "subtitle": "Templi, viaggi sul fiume e tempo per rallentare. Trova un itinerario con tutti i transfer già organizzati.",
+      "results": "{count, plural, =0 {Nessun itinerario} one {# itinerario · prezzi da, a persona} other {# itinerari · prezzi da, a persona}}",
+      "filtersTitle": "Affina il tuo viaggio",
+      "closingTitle": "Un solo viaggio. Tutti i collegamenti.",
+      "closingText": "I prelievi in aeroporto e i transfer tra le città indicati in ogni itinerario sono inclusi, senza costi di transfer aggiuntivi. Nella pagina del pacchetto trovi gli hotel e cosa è compreso.",
+      "closingCta": "Chiedici un itinerario"
     }
   },
   "filters": {
@@ -325,7 +339,8 @@
     "price": "Prezzo",
     "upTo": "Fino a {price}",
     "emptyTitle": "Nessuna escursione con questi filtri",
-    "emptyText": "Prova a rimuovere un filtro o a scegliere un'altra destinazione."
+    "emptyText": "Prova a rimuovere un filtro o a scegliere un'altra destinazione.",
+    "destinations": "Destinazioni"
   },
   "pagination": {
     "label": "Paginazione",
@@ -416,7 +431,12 @@
     "route": "Itinerario",
     "transfersIncluded": "Transfer inclusi",
     "daysNights": "{days} giorni, {nights, plural, one {# notte} other {# notti}}",
-    "transfersNote": "Prelievo e rientro in aeroporto e tutti i trasferimenti tra le tappe sono compresi nel prezzo del pacchetto. Non vengono mai addebitati a parte."
+    "transfersNote": "Prelievo e rientro in aeroporto e tutti i trasferimenti tra le tappe sono compresi nel prezzo del pacchetto. Non vengono mai addebitati a parte.",
+    "bannerText": "Prelievo e rientro in aeroporto e tutti i transfer tra le città sono compresi nel prezzo. Niente da aggiungere, nessun costo extra.",
+    "transferIncluded": "Transfer incluso",
+    "noExtraCharge": "Incluso, senza costi extra",
+    "yourRoute": "Il tuo percorso",
+    "days": "{count, plural, one {# giorno} other {# giorni}}"
   },
   "gallery": {
     "open": "Apri foto {n} di {total}",
@@ -610,9 +630,9 @@
   },
   "transfers": {
     "crumb": "Transfer",
-    "title": "Transfer aeroportuali",
+    "title": "Transfer da aeroporto e città",
     "metaTitle": "Transfer aeroportuali in Egitto a prezzo fisso",
-    "subtitle": "Prezzi fissi da ogni aeroporto, accoglienza nella sala arrivi e attesa gratuita.",
+    "subtitle": "Transfer privati a prezzo fisso, calcolato sulla distanza. Inserisci il percorso per vedere il preventivo.",
     "imageAlt": "Un autista accoglie i viaggiatori all'uscita dell'aeroporto",
     "formTitle": "Prenota un transfer aeroportuale",
     "formSubtitle": "Prezzi fissi, accoglienza agli arrivi, attesa gratuita.",
@@ -640,7 +660,73 @@
       "fixed": "Prezzo fisso, nessuna sorpresa"
     },
     "unknownPlace": "Non abbiamo ancora un prezzo fisso per questo indirizzo. Scegli una destinazione dall'elenco o inviaci una richiesta su WhatsApp.",
-    "vehicleCapacity": "{name}, fino a {count} persone"
+    "vehicleCapacity": "{name}, fino a {count} persone",
+    "booking": {
+      "formLabel": "Prenotazione transfer",
+      "quoteTitle": "Il tuo preventivo",
+      "quoteTitleMobile": "Percorso e preventivo",
+      "chooseDestination": "Scegli una destinazione per vedere il percorso",
+      "emptyText": "Seleziona un punto di partenza e una destinazione per avere subito il prezzo. Qui compaiono distanza e tempo.",
+      "calculatingRoute": "Calcolo del percorso…",
+      "calculatingPrice": "Calcolo del prezzo…",
+      "outside": "Questo percorso è fuori dalla nostra area di servizio, quindi non c'è un prezzo immediato.",
+      "outsideField": "Questo luogo è fuori dalla nostra area di servizio. Scegli un luogo vicino o contattaci.",
+      "customQuote": "Contattaci per un preventivo su misura",
+      "unit": "Unità di distanza",
+      "minutes": "{minutes} min",
+      "estimatedNote": "Prezzo stimato: il servizio mappe non è disponibile. Il nostro team conferma il prezzo finale prima del pagamento.",
+      "extraLine": "Extra: {label}",
+      "total": "Totale",
+      "estimatedTotal": "Totale stimato",
+      "currency": "Valuta",
+      "held": "Prezzo bloccato per 30 min",
+      "continue": "Continua al pagamento",
+      "routeTitle": "Percorso",
+      "routeSubtitle": "Scegli il punto di partenza e la destinazione",
+      "from": "Da (punto di partenza)",
+      "departurePoints": "Punti di partenza: {list}",
+      "to": "A (ricerca luogo, solo area servita)",
+      "toPlaceholder": "Cerca un hotel, un indirizzo o un luogo",
+      "tripType": "Tipo di viaggio",
+      "oneWay": "Solo andata",
+      "roundTrip": "Andata e ritorno",
+      "time": "Orario di prelievo",
+      "returnDate": "Data di ritorno",
+      "returnTime": "Orario di ritorno",
+      "roundTripHint": "Andata e ritorno aggiunge data e ora del rientro, ogni tratta ha il suo prezzo.",
+      "vehicleTitle": "Veicolo",
+      "vehicleSubtitle": "I prezzi sono per l'intero veicolo, non a persona",
+      "guests": "Fino a {count} ospiti",
+      "bags": "{count, plural, one {# bagaglio} other {# bagagli}}",
+      "from_": "da",
+      "selectVehicle": "Scegli {name}",
+      "select": "Scegli",
+      "selected": "Scelto",
+      "detailsTitle": "Dettagli",
+      "detailsSubtitle": "Passeggeri, bagagli, extra e contatti",
+      "passengers": "Passeggeri",
+      "seatsUpTo": "{name}: fino a {count} posti",
+      "luggage": "Bagagli",
+      "luggageHelper": "Bagagli standard",
+      "decrease": "Meno: {label}",
+      "increase": "Più: {label}",
+      "extras": "Extra",
+      "free": "Gratis",
+      "flight": "Numero del volo",
+      "flightPlaceholder": "es. MS 785",
+      "notes": "Note per l'autista",
+      "notesPlaceholder": "Qualcosa che dobbiamo sapere sul prelievo",
+      "contactTitle": "Dati di contatto",
+      "name": "Nome e cognome",
+      "namePlaceholder": "Il tuo nome e cognome",
+      "email": "Email",
+      "phone": "Numero di telefono",
+      "required": "Campo obbligatorio",
+      "emailInvalid": "Inserisci un indirizzo email valido",
+      "phoneInvalid": "Inserisci un numero di telefono con prefisso internazionale",
+      "nationalityMissing": "Scegli la tua nazionalità (in alto nella pagina) per prenotare.",
+      "bookingError": "Non siamo riusciti a creare la prenotazione. Riprova o scrivici su WhatsApp."
+    }
   },
   "checkout": {
     "title": "Checkout",
@@ -1385,14 +1471,14 @@
     "crumb": "Destinazioni",
     "metaTitle": "Destinazioni in Egitto",
     "title": "Trova il tuo angolo d'Egitto",
-    "subtitle": "Dalle barriere coralline del Mar Rosso ai templi della Valle del Nilo, scegli i luoghi adatti al viaggio che hai in mente.",
+    "subtitle": "Dalla prima luce sulle piramidi all'ultima vela sul Nilo. Scopri i luoghi che rendono unico ogni viaggio.",
     "explore": "Scopri {name}",
     "count": "{count, plural, =0 {Viaggi su misura} one {# esperienza} other {# esperienze}}",
     "emptyTitle": "Le destinazioni stanno arrivando",
     "emptyText": "Non riusciamo a caricare le destinazioni in questo momento. Riprova tra poco.",
-    "routeTitle": "Un itinerario che sa d'Egitto",
-    "routeText": "Unisci due o tre destinazioni in un unico viaggio. I nostri pacchetti le collegano con transfer inclusi.",
-    "routeCta": "Vedi i pacchetti",
+    "routeTitle": "Un percorso su misura per te",
+    "routeText": "Unisci due o tre destinazioni in un solo viaggio. I nostri pacchetti le collegano in più giorni, con i transfer inclusi.",
+    "routeCta": "Scopri i pacchetti",
     "facts": {
       "label": "In breve",
       "bestTime": "Periodo migliore",
@@ -1430,7 +1516,11 @@
     "mapViewStay": "Vedi le camere",
     "mapViewTrip": "Vedi l'escursione",
     "mapMeetingPoint": "Punto d'incontro dell'escursione",
-    "mapNoPlaces": "Stiamo aggiungendo i luoghi di {name} alla mappa. Nel frattempo aprila in Google Maps."
+    "mapNoPlaces": "Stiamo aggiungendo i luoghi di {name} alla mappa. Nel frattempo aprila in Google Maps.",
+    "whyEyebrow": "Perché andarci",
+    "imageAlt": "Una feluca naviga sul Nilo tra i palmeti vicino ad Assuan",
+    "routeStage": "{name} {days, plural, one {# giorno} other {# giorni}}",
+    "routeFrom": "Da"
   },
   "legal": {
     "lastUpdated": "Ultimo aggiornamento {date}",

@@ -13,6 +13,7 @@ import { Highlights } from "./Highlights";
 import { IncludedList } from "./IncludedList";
 import { MeetingPoint } from "./MeetingPoint";
 import { NileFacts } from "./NileFacts";
+import { PackageRouteBanner } from "./PackageRouteBanner";
 import { PackageStages } from "./PackageStages";
 import { Policies } from "./Policies";
 import { QuickFacts } from "./QuickFacts";
@@ -74,6 +75,11 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TripHero trip={trip} duration={duration} crumbs={[{ label: tc("home"), href: "/" }, listing, { label: trip.destination.name }]} />
       <SectionNav sections={sections} />
+      {trip.type === "package" && trip.stages && trip.stages.length > 0 && (
+        <div className="container-page pt-8 lg:pt-10">
+          <PackageRouteBanner stages={trip.stages} />
+        </div>
+      )}
       <div className="container-page grid gap-10 py-10 pb-28 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-6 lg:py-16 xl:gap-6">
         <div className="flex min-w-0 flex-col gap-14 lg:gap-16">
           <DetailSection id="overview" eyebrow={t("eyebrows.overview")} title={trip.type === "package" ? t("aboutPackage") : t("about")}>
