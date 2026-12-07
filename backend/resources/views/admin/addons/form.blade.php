@@ -3,12 +3,13 @@
     <x-admin.page-header :title="$title" :breadcrumbs="['Catalogue' => null, 'Add-ons' => route('admin.addons.index'), $title => null]">
         <x-slot:actions><button type="submit" form="addon-form" class="btn-cta">Save</button></x-slot:actions>
     </x-admin.page-header>
-    <form id="addon-form" method="POST" action="{{ $addon->exists ? route('admin.addons.update', $addon) : route('admin.addons.store') }}" novalidate class="space-y-4">
+    <form id="addon-form" method="POST" enctype="multipart/form-data" action="{{ $addon->exists ? route('admin.addons.update', $addon) : route('admin.addons.store') }}" novalidate class="space-y-4">
         @csrf
         @if ($addon->exists) @method('PUT') @endif
         <x-admin.form-section title="Add-on">
             <x-admin.translatable name="name" label="Name" :value="$addon->getTranslations('name')" required-locale="en" />
             <x-admin.translatable name="description" label="Description" type="textarea" :rows="3" :value="$addon->getTranslations('description')" />
+            <x-admin.image-upload name="image" label="Image" :value="$addon->image" hint="Shown next to the add-on in the booking widget. JPG, PNG or WebP, max 5 MB." />
         </x-admin.form-section>
         <x-admin.form-section title="Price and rules">
             <x-admin.money name="price" label="Price" :value="$addon->price" hint="Partners get the commission of the product's type" span="md:col-span-2" />

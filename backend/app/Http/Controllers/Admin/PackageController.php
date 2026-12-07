@@ -12,6 +12,7 @@ use App\Models\Package;
 use App\Repositories\Contracts\AddonRepositoryInterface;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
 use App\Repositories\Contracts\TripRepositoryInterface;
+use App\Services\MediaService;
 use App\Services\PackageService;
 use App\Services\PriceMatrixService;
 use App\Services\SeasonPriceService;
@@ -35,6 +36,7 @@ class PackageController extends Controller
         private readonly TripRepositoryInterface $trips,
         private readonly AddonRepositoryInterface $addons,
         private readonly SettingsService $settings,
+        private readonly MediaService $media,
     ) {}
 
     public function index(): View
@@ -68,6 +70,8 @@ class PackageController extends Controller
     public function store(PackageRequest $request): RedirectResponse
     {
         $package = $this->packages->create(PackageData::fromRequest($request));
+        $this->media->syncImage($request, $package, 'cover_image', "packages/{$package->id}");
+        $this->media->syncGallery($request, $package, "packages/{$package->id}");
 
         return redirect()->route('admin.packages.edit', $package)->with('success', 'Package created. You can now add its price list.');
     }
@@ -82,6 +86,8 @@ class PackageController extends Controller
     public function update(PackageRequest $request, Package $package): RedirectResponse
     {
         $this->packages->update($package, PackageData::fromRequest($request));
+        $this->media->syncImage($request, $package, 'cover_image', "packages/{$package->id}");
+        $this->media->syncGallery($request, $package, "packages/{$package->id}");
 
         return redirect()->to(route('admin.packages.edit', $package).($request->input('_tab') ? '#'.$request->input('_tab') : ''))
             ->with('success', 'Package saved.');

@@ -50,7 +50,14 @@ class PackageService
     public function update(Package $package, PackageData $data): Package
     {
         return DB::transaction(function () use ($package, $data): Package {
-            $package = $this->packages->update($package, $data->attributes);
+            $attributes = $data->attributes;
+
+            if (array_key_exists('seo', $attributes)) {
+                // The SEO section edits the English meta only: keep the per-locale values (CR-14 suggestions).
+                $attributes['seo'] = SeoService::mergeFormSeo($package->seo, $attributes['seo']);
+            }
+
+            $package = $this->packages->update($package, $attributes);
             $this->syncRelations($package, $data);
 
             return $package;

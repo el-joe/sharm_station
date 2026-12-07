@@ -6,6 +6,8 @@ use App\Models\Destination;
 use App\Models\Package;
 use App\Models\SeasonPrice;
 use App\Models\Trip;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -102,4 +104,20 @@ test('a package is updated, priced from its trips and gets a season price list',
 
 test('editors cannot open the package builder', function () {
     $this->actingAs(staffUser(UserRole::Editor))->get(route('admin.packages.create'))->assertForbidden();
+});
+
+test('the package cover is uploaded, kept on later saves and the SEO fields are saved', function () {
+    Storage::fake('public');
+    $this->actingAs($this->admin)->post(route('admin.packages.store'), packagePayload([
+        'cover_image_file' => UploadedFile::fake()->image('cover.webp', 1200, 800),
+        'seo' => ['title' => 'Classic Egypt in 5 days'],
+    ]))->assertSessionHasNoErrors();
+
+    $package = Package::query()->firstOrFail();
+    $cover = $package->cover_image;
+    expect($cover)->toStartWith('/storage/packages/')->and($package->seo['title'])->toBe('Classic Egypt in 5 days');
+
+    $this->actingAs($this->admin)->put(route('admin.packages.update', $package), packagePayload(['slug' => $package->slug]))->assertSessionHasNoErrors();
+    expect($package->fresh()->cover_image)->toBe($cover);
+    $this->actingAs($this->admin)->get(route('admin.packages.edit', $package))->assertOk()->assertSee($cover);
 });

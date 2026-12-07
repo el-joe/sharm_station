@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\RoomRequest;
 use App\Models\Room;
 use App\Services\BuildingService;
 use App\Services\IcalService;
+use App\Services\MediaService;
 use App\Services\PriceMatrixService;
 use App\Services\RoomService;
 use App\Services\SeasonPriceService;
@@ -31,6 +32,7 @@ class RoomController extends Controller
         private readonly PriceMatrixService $matrix,
         private readonly SettingsService $settings,
         private readonly IcalService $ical,
+        private readonly MediaService $media,
     ) {}
 
     public function index(Request $request): View
@@ -64,6 +66,8 @@ class RoomController extends Controller
     public function store(RoomRequest $request): RedirectResponse
     {
         $room = $this->rooms->create(RoomData::fromArray($request->payload()));
+        $this->media->syncImage($request, $room, 'cover_image', "rooms/{$room->id}");
+        $this->media->syncGallery($request, $room, "rooms/{$room->id}");
 
         return redirect()->route('admin.rooms.edit', $room)->with('success', 'Room created. You can now add its price list.');
     }
@@ -76,6 +80,8 @@ class RoomController extends Controller
     public function update(RoomRequest $request, Room $room): RedirectResponse
     {
         $this->rooms->update($room, RoomData::fromArray($request->payload()));
+        $this->media->syncImage($request, $room, 'cover_image', "rooms/{$room->id}");
+        $this->media->syncGallery($request, $room, "rooms/{$room->id}");
 
         return redirect()->route('admin.rooms.edit', $room)->with('success', 'Room saved.');
     }

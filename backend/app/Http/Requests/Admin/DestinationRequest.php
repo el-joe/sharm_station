@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Destination;
+use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -37,7 +38,7 @@ class DestinationRequest extends FormRequest
             'slug' => ['required', 'string', 'max:140', Rule::unique('destinations', 'slug')->ignore($destination instanceof Destination ? $destination->id : null)],
             'description' => ['nullable', 'array'],
             'description.*' => ['nullable', 'string', 'max:5000'],
-            'image' => ['nullable', 'string', 'max:255'],
+            ...MediaService::rules('image'),
             'sort' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['boolean'],
         ];

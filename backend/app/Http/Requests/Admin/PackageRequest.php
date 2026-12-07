@@ -6,6 +6,7 @@ use App\Enums\PackagePriceMode;
 use App\Enums\PublishStatus;
 use App\Enums\VehicleType;
 use App\Models\Package;
+use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -65,7 +66,11 @@ class PackageRequest extends FormRequest
             'excluded' => ['nullable', 'array'],
             'excluded.*' => ['nullable', 'string', 'max:3000'],
             'destination_id' => ['nullable', 'integer', 'exists:destinations,id'],
-            'cover_image' => ['nullable', 'string', 'max:255'],
+            ...MediaService::rules('cover_image'),
+            ...MediaService::galleryRules(),
+            'seo' => ['nullable', 'array'],
+            'seo.title' => ['nullable', 'string', 'max:70'],
+            'seo.description' => ['nullable', 'string', 'max:170'],
             'days' => ['required', 'integer', 'min:1', 'max:60'],
             'nights' => ['required', 'integer', 'min:0', 'max:60'],
             'status' => ['required', Rule::enum(PublishStatus::class)],

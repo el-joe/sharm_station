@@ -89,9 +89,10 @@ async function Content({ params, searchParams }: { params: PageProps<"/[locale]/
   ]);
   const rating = b.google?.rating ?? null;
   const roomTypes = new Set(b.rooms.map((r) => r.room_type)).size;
-  // The API has no building gallery: the cover, each room's cover, then photos of the area.
-  const area = b.destination_slug ? [0, 1, 2].map((i) => ({ url: tripImage(null, b.destination_slug!, i), alt: t("areaPhoto", { location: b.location }) })) : [];
-  const gallery = [b.image, ...b.rooms.map((r) => ({ url: r.image.url, alt: r.name })), ...area].filter((img, i, all) => all.findIndex((x) => x.url === img.url) === i);
+  // The cover, the uploaded gallery, each room's cover; photos of the area only while nothing is uploaded.
+  const uploaded = b.gallery ?? [];
+  const area = !uploaded.length && b.destination_slug ? [0, 1, 2].map((i) => ({ url: tripImage(null, b.destination_slug!, i), alt: t("areaPhoto", { location: b.location }) })) : [];
+  const gallery = [b.image, ...uploaded, ...b.rooms.map((r) => ({ url: r.image.url, alt: r.name })), ...area].filter((img, i, all) => all.findIndex((x) => x.url === img.url) === i);
   const tagline = (b.description.match(/^.*?[.!?](\s|$)/)?.[0] ?? b.description).trim();
   const cancelHours = b.rooms.find((r) => r.free_cancellation_hours != null)?.free_cancellation_hours ?? null;
   const cancellation =

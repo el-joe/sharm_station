@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\AddonPricingBasis;
 use App\Enums\BookingType;
+use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,6 +30,7 @@ class AddonRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...MediaService::rules('image'),
             'name' => ['required', 'array'],
             'name.en' => ['required', 'string', 'max:120'],
             'name.it' => ['nullable', 'string', 'max:120'],

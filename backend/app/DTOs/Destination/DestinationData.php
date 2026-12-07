@@ -14,7 +14,6 @@ final readonly class DestinationData
         public array $name,
         public string $slug,
         public array $description = [],
-        public ?string $image = null,
         public int $sort = 0,
         public bool $isActive = true,
     ) {}
@@ -28,7 +27,6 @@ final readonly class DestinationData
             name: array_filter((array) $data['name'], fn ($value): bool => filled($value)),
             slug: (string) $data['slug'],
             description: array_filter((array) ($data['description'] ?? []), fn ($value): bool => filled($value)),
-            image: filled($data['image'] ?? null) ? $data['image'] : null,
             sort: (int) ($data['sort'] ?? 0),
             isActive: (bool) ($data['is_active'] ?? false),
         );
@@ -48,7 +46,6 @@ final readonly class DestinationData
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description === [] ? null : $this->description,
-            'image' => $this->image,
             'sort' => $this->sort,
             'is_active' => $this->isActive,
         ];

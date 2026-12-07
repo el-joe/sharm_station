@@ -12,6 +12,7 @@ use App\Models\Building;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
 use App\Services\BuildingService;
 use App\Services\GoogleReviewService;
+use App\Services\MediaService;
 use App\Services\SettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ class BuildingController extends Controller
         private readonly DestinationRepositoryInterface $destinations,
         private readonly GoogleReviewService $reviews,
         private readonly SettingsService $settings,
+        private readonly MediaService $media,
     ) {}
 
     public function index(): View
@@ -62,6 +64,8 @@ class BuildingController extends Controller
     public function store(BuildingRequest $request): RedirectResponse
     {
         $building = $this->buildings->create(BuildingData::fromArray($request->payload()));
+        $this->media->syncImage($request, $building, 'cover_image', "buildings/{$building->id}");
+        $this->media->syncGallery($request, $building, "buildings/{$building->id}");
 
         return redirect()->route('admin.buildings.edit', $building)->with('success', 'Building created.');
     }
@@ -74,6 +78,8 @@ class BuildingController extends Controller
     public function update(BuildingRequest $request, Building $building): RedirectResponse
     {
         $this->buildings->update($building, BuildingData::fromArray($request->payload()));
+        $this->media->syncImage($request, $building, 'cover_image', "buildings/{$building->id}");
+        $this->media->syncGallery($request, $building, "buildings/{$building->id}");
 
         return redirect()->route('admin.buildings.edit', $building)->with('success', 'Building saved.');
     }

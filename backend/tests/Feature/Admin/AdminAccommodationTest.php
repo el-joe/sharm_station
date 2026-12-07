@@ -7,7 +7,9 @@ use App\Models\Destination;
 use App\Models\Room;
 use App\Models\RoomAvailability;
 use App\Models\SeasonPrice;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -175,4 +177,23 @@ test('rooms store their extra bed and cot prices and limits', function () {
     $room = Room::query()->latest('id')->firstOrFail();
     expect($room->max_extra_beds)->toBe(1)->and((float) $room->extra_bed_price)->toBe(25.0)->and($room->max_cots)->toBe(2)->and((float) $room->cot_price)->toBe(0.0);
     $this->get(route('admin.rooms.edit', $room))->assertOk()->assertSee('Extra beds and cots');
+});
+
+test('a building gallery is uploaded, reordered with alt text and served by the API', function () {
+    Storage::fake('public');
+    $this->actingAs($this->admin)->post(route('admin.buildings.store'), buildingPayload($this->destination, [
+        'status' => 'published', 'gallery_present' => '1',
+        'gallery_files' => [UploadedFile::fake()->image('pool.jpg'), UploadedFile::fake()->image('lobby.jpg')],
+    ]))->assertSessionHasNoErrors();
+
+    $building = Building::query()->firstOrFail();
+    [$pool, $lobby] = $building->gallery;
+    $this->actingAs($this->admin)->put(route('admin.buildings.update', $building), buildingPayload($this->destination, [
+        'slug' => $building->slug, 'status' => 'published', 'gallery_present' => '1',
+        'gallery' => [['key' => 1, 'alt' => ['en' => 'Lobby', 'it' => 'Atrio']]],
+    ]))->assertSessionHasNoErrors();
+
+    expect($building->fresh()->gallery)->toEqual([['path' => $lobby['path'], 'alt' => ['en' => 'Lobby', 'it' => 'Atrio']]]);
+    Storage::disk('public')->assertMissing(substr($pool['path'], strlen('/storage/')));
+    $this->getJson("/api/v1/buildings/{$building->slug}")->assertOk()->assertJsonPath('data.media', [['path' => $lobby['path'], 'alt' => 'Lobby']]);
 });

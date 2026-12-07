@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\VehicleType;
+use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -32,7 +33,7 @@ class VehicleTypeRequest extends FormRequest
             'luggage' => ['required', 'integer', 'min:0', 'max:80'],
             'multiplier' => ['required', 'numeric', 'min:0.1', 'max:10'],
             'min_fare' => ['nullable', 'numeric', 'min:0'],
-            'image' => ['nullable', 'string', 'max:255'],
+            ...MediaService::rules('image'),
             'is_enabled' => ['boolean'],
             'sort' => ['nullable', 'integer', 'min:0'],
         ];

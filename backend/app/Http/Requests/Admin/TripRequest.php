@@ -6,6 +6,7 @@ use App\Enums\PricingMode;
 use App\Enums\PublishStatus;
 use App\Enums\TripType;
 use App\Models\Trip;
+use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -73,8 +74,29 @@ class TripRequest extends FormRequest
      * Editor-only inputs → stored shapes: "what_to_bring_lines" (one item per line) → what_to_bring {locale: list},
      * "faq_rows" (one row per question with EN/IT) → faq {locale: list<{question, answer}>}.
      */
+    /**
+     * {locale: "one item per line"} to {locale: list<string>}, or null when every locale is empty.
+     *
+     * @param  array<string, mixed>  $text
+     * @return array<string, list<string>>|null
+     */
+    private static function linesPerLocale(array $text): ?array
+    {
+        return collect($text)
+            ->map(fn ($value): array => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $value) ?: []), fn (string $line): bool => $line !== '')))
+            ->filter()
+            ->all() ?: null;
+    }
+
     private function normaliseContentFields(): void
     {
+        foreach (['highlights', 'included', 'excluded'] as $field) {
+            if ($this->has("{$field}_lines")) {
+                $this->merge([$field => self::linesPerLocale((array) $this->input("{$field}_lines"))]);
+                $this->request->remove("{$field}_lines");
+            }
+        }
+
         if ($this->has('what_to_bring_lines')) {
             $this->merge(['what_to_bring' => collect((array) $this->input('what_to_bring_lines'))
                 ->map(fn ($text): array => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $text) ?: []), fn (string $line): bool => $line !== '')))
@@ -146,6 +168,17 @@ class TripRequest extends FormRequest
             'faq.*' => ['array', 'max:30'],
             'faq.*.*.question' => ['required', 'string', 'max:255'],
             'faq.*.*.answer' => ['required', 'string', 'max:2000'],
+            'highlights' => ['nullable', 'array'],
+            'highlights.*' => ['array', 'max:30'],
+            'highlights.*.*' => ['string', 'max:300'],
+            'included' => ['nullable', 'array'],
+            'included.*' => ['array', 'max:30'],
+            'included.*.*' => ['string', 'max:300'],
+            'excluded' => ['nullable', 'array'],
+            'excluded.*' => ['array', 'max:30'],
+            'excluded.*.*' => ['string', 'max:300'],
+            ...MediaService::rules('cover_image'),
+            ...MediaService::galleryRules(),
             'what_to_bring' => ['nullable', 'array'],
             'what_to_bring.*' => ['array', 'max:30'],
             'what_to_bring.*.*' => ['string', 'max:200'],
@@ -275,7 +308,8 @@ class TripRequest extends FormRequest
      */
     public function tripPayload(): array
     {
-        $data = $this->validated();
+        // Uploads are applied by MediaService after the save.
+        $data = $this->safe()->except(['cover_image_file', 'remove_cover_image', ...MediaService::galleryKeys()]);
         $data['featured'] = $this->boolean('featured');
         $data['private_enabled'] = $this->boolean('private_enabled');
         $data['group_enabled'] = $this->boolean('group_enabled');

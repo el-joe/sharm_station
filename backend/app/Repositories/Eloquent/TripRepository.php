@@ -116,7 +116,7 @@ class TripRepository extends BaseRepository implements TripRepositoryInterface
     public function findForEditor(int $id): Trip
     {
         return $this->query()
-            ->with(['destination', 'unitOptions', 'privateTiers', 'availabilityRules', 'tripDays.items', 'addons', 'seasonPrices', 'productPrices'])
+            ->with(['destination', 'unitOptions', 'privateTiers', 'availabilityRules', 'tripDays.items', 'addons', 'seasonPrices', 'productPrices', 'media'])
             ->findOrFail($id);
     }
 

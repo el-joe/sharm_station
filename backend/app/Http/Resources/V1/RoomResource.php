@@ -5,6 +5,7 @@ namespace App\Http\Resources\V1;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\ChildAgeBand;
 use App\Models\Room;
+use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,6 +28,7 @@ class RoomResource extends JsonResource
         return [
             ...(new RoomCardResource($this->resource))->toArray($request),
             'description' => $this->description,
+            'media' => MediaService::present($this->gallery),
             'extra_bed_price' => $this->money($this->extra_bed_price),
             'price_list' => $this->priceList($this->resource),
             'child_policy' => $policy ? [

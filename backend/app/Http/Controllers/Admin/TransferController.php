@@ -21,6 +21,7 @@ use App\Models\TransferHub;
 use App\Models\TransferRequest;
 use App\Models\VehicleType;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
+use App\Services\MediaService;
 use App\Services\PriceMatrixService;
 use App\Services\Pricing\TransferPricingService;
 use App\Services\TransferService;
@@ -39,6 +40,7 @@ class TransferController extends Controller
         private readonly TransferService $transfers,
         private readonly TransferDataTables $tables,
         private readonly DestinationRepositoryInterface $destinations,
+        private readonly MediaService $media,
     ) {}
 
     public function requests(): View
@@ -163,7 +165,8 @@ class TransferController extends Controller
 
     public function storeVehicle(VehicleTypeRequest $request): RedirectResponse
     {
-        $this->transfers->saveVehicle(null, VehicleTypeData::fromRequest($request)->attributes);
+        $vehicle = $this->transfers->saveVehicle(null, VehicleTypeData::fromRequest($request)->attributes);
+        $this->media->syncImage($request, $vehicle, 'image', 'vehicles');
 
         return redirect()->route('admin.transfers.vehicles.index')->with('success', 'Vehicle created.');
     }
@@ -178,6 +181,7 @@ class TransferController extends Controller
     public function updateVehicle(VehicleTypeRequest $request, VehicleType $vehicle): RedirectResponse
     {
         $this->transfers->saveVehicle($vehicle, VehicleTypeData::fromRequest($request)->attributes);
+        $this->media->syncImage($request, $vehicle, 'image', 'vehicles');
 
         return redirect()->route('admin.transfers.vehicles.index')->with('success', 'Vehicle saved.');
     }

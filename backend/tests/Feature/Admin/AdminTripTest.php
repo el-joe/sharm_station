@@ -9,6 +9,8 @@ use App\Models\Addon;
 use App\Models\Destination;
 use App\Models\SeasonPrice;
 use App\Models\Trip;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -255,4 +257,47 @@ test('the trip editor saves the unit label, FAQ, what to bring, guide languages 
         'slug' => $trip->slug, 'faq_present' => '1', 'faq_rows' => ['n1' => ['question' => ['en' => 'Only a question'], 'answer' => ['en' => '']]],
         'guide_languages_present' => '1', 'guide_languages' => ['xx'],
     ]))->assertSessionHasErrors(['faq.en.0.answer', 'guide_languages.0']);
+});
+
+test('trip photos, highlights and included lists are managed from the editor and served by the API', function () {
+    Storage::fake('public');
+    $this->actingAs($this->admin)->post(route('admin.trips.store'), perUnitTripPayload($this->destination, [
+        'highlights_lines' => ['en' => "Sunset ride\n\nBedouin tea", 'it' => ''],
+        'included_lines' => ['en' => 'Helmet'],
+        'cover_image_file' => UploadedFile::fake()->image('cover.jpg', 1200, 800),
+        'gallery_files' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.png')],
+    ]))->assertSessionHasNoErrors();
+
+    $trip = Trip::query()->firstOrFail();
+    expect($trip->cover_image)->toStartWith('/storage/trips/')
+        ->and($trip->getTranslations('highlights'))->toBe(['en' => ['Sunset ride', 'Bedouin tea']])
+        ->and($trip->getTranslations('included'))->toBe(['en' => ['Helmet']])
+        ->and($trip->media)->toHaveCount(2);
+    Storage::disk('public')->assertExists(substr($trip->cover_image, strlen('/storage/')));
+
+    $this->getJson("/api/v1/trips/{$trip->slug}")->assertOk()
+        ->assertJsonPath('data.media.0.path', $trip->media[0]->path)
+        ->assertJsonPath('data.highlights', ['Sunset ride', 'Bedouin tea']);
+
+    // A save without the gallery editor keeps the photos.
+    $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, ['slug' => $trip->slug]))->assertSessionHasNoErrors();
+    expect($trip->media()->count())->toBe(2);
+
+    // Posted rows set order and alt text; a row left out is deleted with its file.
+    [$first, $second] = $trip->media->all();
+    $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [
+        'slug' => $trip->slug, 'remove_cover_image' => '1',
+        'gallery_present' => '1', 'gallery' => [['key' => $second->id, 'alt' => ['en' => 'Camp at dusk']]],
+        'gallery_files' => [UploadedFile::fake()->image('c.jpg')],
+    ]))->assertSessionHasNoErrors();
+
+    $media = $trip->media()->get();
+    expect($trip->fresh()->cover_image)->toBeNull()
+        ->and($media->pluck('id')->first())->toBe($second->id)
+        ->and($media)->toHaveCount(2)
+        ->and($media->first()->getTranslations('alt'))->toBe(['en' => 'Camp at dusk']);
+    Storage::disk('public')->assertMissing(substr($first->path, strlen('/storage/')));
+
+    $this->actingAs($this->admin)->post(route('admin.trips.update', $trip), [...perUnitTripPayload($this->destination), '_method' => 'PUT', 'gallery_files' => [UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')]])
+        ->assertSessionHasErrors('gallery_files.0');
 });

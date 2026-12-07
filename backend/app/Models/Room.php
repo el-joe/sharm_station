@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'building_id', 'name', 'number', 'room_type', 'max_adults', 'max_children', 'max_total', 'beds', 'size_m2', 'view',
-    'description', 'amenities', 'cover_image', 'pricing_mode', 'base_price', 'extra_bed_price', 'max_extra_beds', 'cot_price', 'max_cots', 'from_price',
+    'description', 'amenities', 'cover_image', 'gallery', 'pricing_mode', 'base_price', 'extra_bed_price', 'max_extra_beds', 'cot_price', 'max_cots', 'from_price',
     'min_nights', 'max_nights', 'status', 'sort', 'seo', 'ical_token',
 ])]
 class Room extends Model implements Priceable
@@ -44,6 +44,7 @@ class Room extends Model implements Priceable
     protected function casts(): array
     {
         return [
+            'gallery' => 'array',
             'room_type' => RoomType::class,
             'pricing_mode' => RoomPricingMode::class,
             'status' => RoomStatus::class,

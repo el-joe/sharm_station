@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'destination_id', 'title', 'slug', 'summary', 'description', 'days', 'nights', 'private_enabled', 'group_enabled',
     'pricing_mode', 'min_persons', 'max_persons', 'price_mode', 'base_price', 'base_child_price',
     'discount_percent', 'from_price', 'deposit_percent', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
-    'cover_image', 'status', 'seo', 'featured', 'sort', 'transfers_included', 'faq', 'what_to_bring', 'guide_languages',
+    'cover_image', 'gallery', 'status', 'seo', 'featured', 'sort', 'transfers_included', 'faq', 'what_to_bring', 'guide_languages',
     'cancellation_policy',
 ])]
 class Package extends Model implements Priceable
@@ -57,6 +57,7 @@ class Package extends Model implements Priceable
     protected function casts(): array
     {
         return [
+            'gallery' => 'array',
             'pricing_mode' => PricingMode::class,
             'price_mode' => PackagePriceMode::class,
             'status' => PublishStatus::class,

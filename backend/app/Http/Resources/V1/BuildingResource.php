@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use App\Models\Building;
 use App\Services\GoogleReviewService;
+use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,6 +25,7 @@ class BuildingResource extends JsonResource
         return [
             ...(new BuildingCardResource($this->resource))->toArray($request),
             'description' => $this->description,
+            'media' => MediaService::present($this->gallery),
             'amenities' => $this->amenities ?? [],
             'check_in_from' => $this->check_in_from ? substr((string) $this->check_in_from, 0, 5) : null,
             'check_out_until' => $this->check_out_until ? substr((string) $this->check_out_until, 0, 5) : null,

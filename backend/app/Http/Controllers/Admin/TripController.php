@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\TripRequest;
 use App\Models\Trip;
 use App\Repositories\Contracts\AddonRepositoryInterface;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
+use App\Services\MediaService;
 use App\Services\PriceMatrixService;
 use App\Services\SeasonPriceService;
 use App\Services\SettingsService;
@@ -34,6 +35,7 @@ class TripController extends Controller
         private readonly DestinationRepositoryInterface $destinations,
         private readonly AddonRepositoryInterface $addons,
         private readonly SettingsService $settings,
+        private readonly MediaService $media,
     ) {}
 
     public function index(Request $request): View
@@ -66,6 +68,7 @@ class TripController extends Controller
     public function store(TripRequest $request): RedirectResponse
     {
         $trip = $this->trips->create(TripData::fromArray($request->tripPayload()));
+        $this->syncMedia($request, $trip);
 
         return redirect()->route('admin.trips.edit', $trip)->with('success', 'Trip created. You can now add its price list.');
     }
@@ -78,6 +81,7 @@ class TripController extends Controller
     public function update(TripRequest $request, Trip $trip): RedirectResponse
     {
         $this->trips->update($trip, TripData::fromArray($request->tripPayload()));
+        $this->syncMedia($request, $trip);
 
         return redirect()->to(route('admin.trips.edit', $trip).($request->input('_tab') ? '#'.$request->input('_tab') : ''))
             ->with('success', 'Trip saved.');
@@ -89,6 +93,12 @@ class TripController extends Controller
         $this->trips->delete($trip);
 
         return redirect()->route('admin.trips.index', $nile ? ['type' => 'nile'] : [])->with('success', 'Trip deleted.');
+    }
+
+    private function syncMedia(TripRequest $request, Trip $trip): void
+    {
+        $this->media->syncImage($request, $trip, 'cover_image', "trips/{$trip->id}");
+        $this->media->syncTripGallery($request, $trip);
     }
 
     /**

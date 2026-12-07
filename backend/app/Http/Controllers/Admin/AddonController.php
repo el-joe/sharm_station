@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AddonRequest;
 use App\Models\Addon;
 use App\Services\AddonService;
+use App\Services\MediaService;
 use App\Services\SettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,7 @@ class AddonController extends Controller
     public function __construct(
         private readonly AddonService $addons,
         private readonly SettingsService $settings,
+        private readonly MediaService $media,
     ) {}
 
     public function index(): View
@@ -44,7 +46,8 @@ class AddonController extends Controller
 
     public function store(AddonRequest $request): RedirectResponse
     {
-        $this->addons->create(AddonData::fromRequest($request));
+        $addon = $this->addons->create(AddonData::fromRequest($request));
+        $this->media->syncImage($request, $addon, 'image', 'addons');
 
         return redirect()->route('admin.addons.index')->with('success', 'Add-on created.');
     }
@@ -59,6 +62,7 @@ class AddonController extends Controller
     public function update(AddonRequest $request, Addon $addon): RedirectResponse
     {
         $this->addons->update($addon, AddonData::fromRequest($request));
+        $this->media->syncImage($request, $addon, 'image', 'addons');
 
         return redirect()->route('admin.addons.index')->with('success', 'Add-on saved.');
     }

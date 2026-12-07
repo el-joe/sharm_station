@@ -130,6 +130,9 @@ export interface RawTripDetail extends RawTripCard {
   nile?: { vessel_name: string | null; itinerary_from: string | null; itinerary_to: string | null; vessel_facilities: string[] | null; meal_type: string | null } | null;
   seo: { title?: string; description?: string } | null;
   room_options?: RawRoomOption[] | null;
+  faq?: { question: string; answer: string }[] | null;
+  what_to_bring?: string[] | null;
+  cancellation_policy?: string | null;
 }
 
 export interface RawRoomOption {
@@ -217,6 +220,7 @@ export interface RawRoomDetail extends RawRoomCard {
   child_policy: RawTripDetail["child_policy"];
   building_details: { check_in_from: string | null; check_out_until: string | null; amenities: string[] | null; cancellation_policy: string | null; deposit_percent: number | null } | null;
   other_rooms: RawRoomCard[];
+  media?: RawTripDetail["media"] | null;
 }
 
 export interface RawBuildingDetail extends RawBuildingCard {
@@ -227,6 +231,7 @@ export interface RawBuildingDetail extends RawBuildingCard {
   cancellation_policy: string | null;
   deposit_percent: number | null;
   rooms: RawRoomCard[];
+  media?: RawTripDetail["media"] | null;
 }
 
 export interface RawQuote {
@@ -619,6 +624,7 @@ export interface RawPackageDetail extends Omit<RawPackageCard, "stages"> {
   guide_languages?: string[] | null;
   cancellation_policy?: string | null;
   seo: { title?: string; description?: string } | null;
+  media?: RawTripDetail["media"] | null;
 }
 
 export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDetail {
@@ -645,7 +651,7 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
       description: d.accommodation,
       items: d.items.map((i) => ({ time_from: i.time, time_to: null, title: i.title, description: null, place: null })),
     })),
-    media: [],
+    media: raw.media ?? [],
     nile: null,
   };
   const detail = mapTripDetail(asTrip, locale);
@@ -709,7 +715,7 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
     highlights: raw.highlights ?? [],
     included: raw.included ?? [],
     excluded: raw.excluded ?? [],
-    what_to_bring: [],
+    what_to_bring: raw.what_to_bring ?? [],
     timeline: (raw.itinerary ?? []).map((d) => ({
       day_number: d.day_number,
       title: d.title,
@@ -756,8 +762,8 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
     child_age_bands: childBands(raw.child_policy),
     deposit_percent: deposit,
     free_cancellation_hours: raw.free_cancellation_hours ?? 0,
-    policies: { cancellation: cancellationText(raw.free_cancellation_hours, deposit, locale), children: childPolicyText(raw.child_policy, locale) },
-    faq: [],
+    policies: { cancellation: raw.cancellation_policy || cancellationText(raw.free_cancellation_hours, deposit, locale), children: childPolicyText(raw.child_policy, locale) },
+    faq: raw.faq ?? [],
     guide_languages: [],
     vessel:
       raw.type === "nile" && raw.nile?.vessel_name
@@ -922,7 +928,9 @@ export function mapRoomDetail(raw: RawRoomDetail, locale: Locale): RoomDetail {
     ...card,
     free_cancellation: /free cancellation|cancellazione gratuita/i.test(details?.cancellation_policy ?? ""),
     description: raw.description ?? `${card.type_label} · ${raw.beds ?? ""}${raw.size_m2 ? ` · ${raw.size_m2} m²` : ""}`,
-    gallery: [
+    gallery: raw.media?.length
+      ? raw.media.map((m, i) => ({ url: roomImage(m.path, raw.room_type, i), alt: m.alt ?? `${raw.name} ${i + 1}` }))
+      : [
       { url: roomImage(raw.cover_image, raw.room_type, 0), alt: raw.name },
       { url: roomImage(null, raw.room_type, 1), alt: `${raw.name} 2` },
       { url: building.image.url, alt: raw.building.name },
@@ -937,7 +945,11 @@ export function mapRoomDetail(raw: RawRoomDetail, locale: Locale): RoomDetail {
 }
 
 export function mapBuildingDetail(raw: RawBuildingDetail, locale: Locale): Building & { rooms: RoomSummary[] } {
-  return { ...mapBuilding(raw, raw, locale), rooms: (raw.rooms ?? []).map((r) => mapRoomCard(r, locale)) };
+  return {
+    ...mapBuilding(raw, raw, locale),
+    rooms: (raw.rooms ?? []).map((r) => mapRoomCard(r, locale)),
+    gallery: (raw.media ?? []).map((m, i) => ({ url: buildingImage(m.path, raw.slug, raw.destination?.slug), alt: m.alt ?? `${raw.name} ${i + 1}` })),
+  };
 }
 
 export function mapReviews(raw: RawReviews): GoogleReviews {

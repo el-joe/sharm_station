@@ -23,7 +23,6 @@ final readonly class VehicleTypeData
             'luggage' => (int) $data['luggage'],
             'multiplier' => (float) $data['multiplier'],
             'min_fare' => filled($data['min_fare'] ?? null) ? (float) $data['min_fare'] : null,
-            'image' => $data['image'] ?? null,
             'is_enabled' => (bool) ($data['is_enabled'] ?? false),
             'sort' => (int) ($data['sort'] ?? 0),
         ]);

@@ -48,7 +48,7 @@
             @endforeach
         </div>
 
-        <form id="package-form" method="POST" action="{{ $package->exists ? route('admin.packages.update', $package) : route('admin.packages.store') }}" novalidate>
+        <form id="package-form" method="POST" enctype="multipart/form-data" action="{{ $package->exists ? route('admin.packages.update', $package) : route('admin.packages.store') }}" novalidate>
             @csrf
             @if ($package->exists) @method('PUT') @endif
             <input type="hidden" name="_tab" value="tab-basics">
@@ -67,9 +67,13 @@
                     <x-admin.input name="days" label="Days" type="number" min="1" :value="$package->days" span="md:col-span-1" required />
                     <x-admin.input name="nights" label="Nights" type="number" min="0" :value="$package->nights" span="md:col-span-1" />
                     <x-admin.select name="status" label="Status" :options="PublishStatus::options()" :selected="$package->status ?? PublishStatus::Draft" :select2="false" span="md:col-span-2" />
-                    <x-admin.input name="cover_image" label="Cover image path" :value="$package->cover_image" placeholder="/images/placeholders/package-1.jpg" span="md:col-span-3" />
-                    <x-admin.input name="free_cancellation_hours" label="Free cancellation (h)" type="number" min="0" :value="$package->free_cancellation_hours" span="md:col-span-1" />
+                    <x-admin.input name="free_cancellation_hours" label="Free cancellation (h)" type="number" min="0" :value="$package->free_cancellation_hours" span="md:col-span-2" />
                     <x-admin.switch name="featured" label="Featured" description="Shown on the home page" :checked="$package->featured" span="md:col-span-2" />
+                </x-admin.form-section>
+
+                <x-admin.form-section title="Photos" description="The cover is used on package cards and at the top of the package page; the gallery fills the photo section, in this order.">
+                    <x-admin.image-upload name="cover_image" label="Cover image" :value="$package->cover_image" />
+                    <x-admin.gallery-upload :rows="\App\Services\MediaService::editorRows($package)" />
                 </x-admin.form-section>
 
                 <x-admin.form-section title="Highlights, included and excluded" description="One item per line. Transfers are always listed as included.">
@@ -77,6 +81,11 @@
                     <x-admin.translatable name="included" label="Included" type="textarea" :rows="3" :value="$lines('included')" span="md:col-span-2" />
                     <x-admin.translatable name="excluded" label="Excluded" type="textarea" :rows="3" :value="$lines('excluded')" span="md:col-span-2" />
                     <x-admin.translatable name="cancellation_policy" label="Cancellation policy" type="textarea" :rows="2" :value="$package->getTranslations('cancellation_policy')" />
+                </x-admin.form-section>
+
+                <x-admin.form-section title="SEO" description="Search result title and description. Defaults to the package title and summary.">
+                    <x-admin.input name="seo[title]" label="Meta title" :value="$package->seo['title'] ?? null" maxlength="70" span="md:col-span-6" />
+                    <x-admin.textarea name="seo[description]" label="Meta description" :value="$package->seo['description'] ?? null" :rows="3" maxlength="170" />
                 </x-admin.form-section>
             </div>
 

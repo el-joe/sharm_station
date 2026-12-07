@@ -25,7 +25,7 @@
             @endif
         </div>
 
-        <form id="room-form" method="POST" action="{{ $room->exists ? route('admin.rooms.update', $room) : route('admin.rooms.store') }}" novalidate>
+        <form id="room-form" method="POST" enctype="multipart/form-data" action="{{ $room->exists ? route('admin.rooms.update', $room) : route('admin.rooms.store') }}" novalidate>
             @csrf
             @if ($room->exists) @method('PUT') @endif
 
@@ -49,6 +49,10 @@
                 <x-admin.form-section title="Description and amenities">
                     <x-admin.translatable name="description" label="Description" type="textarea" :rows="4" :value="$room->getTranslations('description')" />
                     <x-admin.select name="amenities[]" label="Amenities" :options="$amenities" :selected="$room->amenities ?? []" multiple tags placeholder="Add amenities" span="md:col-span-6" />
+                </x-admin.form-section>
+                <x-admin.form-section title="Photos" description="The room photo is used on room cards and at the top of the room page; the gallery fills the photo section, in this order.">
+                    <x-admin.image-upload name="cover_image" label="Room photo" :value="$room->cover_image" />
+                    <x-admin.gallery-upload :rows="\App\Services\MediaService::editorRows($room)" />
                 </x-admin.form-section>
             </div>
 

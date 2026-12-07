@@ -62,7 +62,7 @@
             @endforeach
         </div>
 
-        <form id="trip-form" method="POST" action="{{ $trip->exists ? route('admin.trips.update', $trip) : route('admin.trips.store') }}" novalidate>
+        <form id="trip-form" method="POST" action="{{ $trip->exists ? route('admin.trips.update', $trip) : route('admin.trips.store') }}" enctype="multipart/form-data" novalidate>
             @csrf
             @if ($trip->exists) @method('PUT') @endif
             <input type="hidden" name="_tab" value="tab-basics">
@@ -76,6 +76,20 @@
                     <x-admin.input name="slug" label="Slug" :value="$trip->slug" hint="Leave empty to generate from the English title." span="md:col-span-2" />
                     <x-admin.translatable name="summary" label="Summary" type="textarea" :rows="2" :value="$trip->getTranslations('summary')" />
                     <x-admin.translatable name="description" label="Description" type="textarea" :rows="6" :value="$trip->getTranslations('description')" />
+                </x-admin.form-section>
+
+                @php
+                    $lines = fn (string $key): array => collect($trip->getTranslations($key))->map(fn ($items) => implode("\n", (array) $items))->all();
+                @endphp
+                <x-admin.form-section title="Photos" description="The cover is used on cards and at the top of the trip page; the gallery fills the photo section, in this order. Without a gallery the cover is shown alone.">
+                    <x-admin.image-upload name="cover_image" label="Cover image" :value="$trip->cover_image" />
+                    <x-admin.gallery-upload :rows="\App\Services\MediaService::editorRows($trip)" />
+                </x-admin.form-section>
+
+                <x-admin.form-section title="Highlights, included and excluded" description="One item per line. Shown on the trip page.">
+                    <x-admin.translatable name="highlights_lines" label="Highlights" type="textarea" :rows="4" :value="$lines('highlights')" span="md:col-span-2" />
+                    <x-admin.translatable name="included_lines" label="Included" type="textarea" :rows="4" :value="$lines('included')" span="md:col-span-2" />
+                    <x-admin.translatable name="excluded_lines" label="Excluded" type="textarea" :rows="4" :value="$lines('excluded')" span="md:col-span-2" />
                 </x-admin.form-section>
 
                 <x-admin.form-section title="Classification">

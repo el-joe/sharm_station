@@ -8,13 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DestinationRequest;
 use App\Models\Destination;
 use App\Services\DestinationService;
+use App\Services\MediaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class DestinationController extends Controller
 {
-    public function __construct(private readonly DestinationService $destinations) {}
+    public function __construct(private readonly DestinationService $destinations, private readonly MediaService $media) {}
 
     public function index(): View
     {
@@ -33,7 +34,8 @@ class DestinationController extends Controller
 
     public function store(DestinationRequest $request): RedirectResponse
     {
-        $this->destinations->create(DestinationData::fromRequest($request));
+        $destination = $this->destinations->create(DestinationData::fromRequest($request));
+        $this->media->syncImage($request, $destination, 'image', 'destinations');
 
         return redirect()->route('admin.destinations.index')->with('success', 'Destination created.');
     }
@@ -46,6 +48,7 @@ class DestinationController extends Controller
     public function update(DestinationRequest $request, Destination $destination): RedirectResponse
     {
         $this->destinations->update($destination, DestinationData::fromRequest($request));
+        $this->media->syncImage($request, $destination, 'image', 'destinations');
 
         return redirect()->route('admin.destinations.index')->with('success', 'Destination saved.');
     }

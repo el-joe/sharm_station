@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\BuildingType;
 use App\Enums\PublishStatus;
 use App\Models\Building;
+use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -50,6 +51,8 @@ class BuildingRequest extends FormRequest
         $building = $this->route('building');
 
         return [
+            ...MediaService::rules('cover_image'),
+            ...MediaService::galleryRules(),
             'name' => ['required', 'array'],
             'name.en' => ['required', 'string', 'max:160'],
             'name.it' => ['nullable', 'string', 'max:160'],
@@ -95,7 +98,8 @@ class BuildingRequest extends FormRequest
      */
     public function payload(): array
     {
-        $data = $this->validated();
+        // Uploads are applied by MediaService after the save.
+        $data = $this->safe()->except(['cover_image_file', 'remove_cover_image', ...MediaService::galleryKeys()]);
         $data['cancellation_policy'] = array_filter($data['cancellation_policy'] ?? [], fn ($value): bool => filled($value)) ?: null;
 
         return $data;

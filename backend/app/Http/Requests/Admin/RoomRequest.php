@@ -6,6 +6,7 @@ use App\Enums\RoomPricingMode;
 use App\Enums\RoomStatus;
 use App\Enums\RoomType;
 use App\Models\Room;
+use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -57,6 +58,8 @@ class RoomRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...MediaService::rules('cover_image'),
+            ...MediaService::galleryRules(),
             'building_id' => ['required', 'integer', 'exists:buildings,id'],
             'name' => ['required', 'array'],
             'name.en' => ['required', 'string', 'max:160'],
@@ -105,7 +108,8 @@ class RoomRequest extends FormRequest
      */
     public function payload(): array
     {
-        $data = $this->validated();
+        // Uploads are applied by MediaService after the save.
+        $data = $this->safe()->except(['cover_image_file', 'remove_cover_image', ...MediaService::galleryKeys()]);
 
         foreach (['beds', 'view', 'description'] as $field) {
             $data[$field] = array_filter($data[$field] ?? [], fn ($value): bool => filled($value)) ?: null;

@@ -15,7 +15,7 @@
     </x-admin.page-header>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <form id="building-form" method="POST" action="{{ $building->exists ? route('admin.buildings.update', $building) : route('admin.buildings.store') }}" class="space-y-4" novalidate>
+        <form id="building-form" method="POST" enctype="multipart/form-data" action="{{ $building->exists ? route('admin.buildings.update', $building) : route('admin.buildings.store') }}" class="space-y-4" novalidate>
             @csrf
             @if ($building->exists) @method('PUT') @endif
 
@@ -27,6 +27,11 @@
                 <x-admin.select name="status" label="Status" :options="PublishStatus::options()" :selected="$building->status" :select2="false" span="md:col-span-2" />
                 <x-admin.select name="stars" label="Stars" :options="[1 => '★', 2 => '★★', 3 => '★★★', 4 => '★★★★', 5 => '★★★★★']" :selected="$building->stars" placeholder="—" :select2="false" span="md:col-span-2" />
                 <x-admin.switch name="featured" label="Featured" description="Shown on the home page" :checked="$building->featured" span="md:col-span-6" />
+            </x-admin.form-section>
+
+            <x-admin.form-section title="Photos" description="The cover is used on property cards and at the top of the property page. The page gallery shows the cover, these photos in this order, then the room photos.">
+                <x-admin.image-upload name="cover_image" label="Cover image" :value="$building->cover_image" />
+                <x-admin.gallery-upload :rows="\App\Services\MediaService::editorRows($building)" />
             </x-admin.form-section>
 
             <x-admin.form-section title="Location">

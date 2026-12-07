@@ -305,6 +305,8 @@ export interface QuoteResult {
 }
 
 export interface Building {
+  /** Photos uploaded in the admin, in display order (detail only). */
+  gallery?: MediaImage[];
   id: number;
   slug: string;
   name: string;

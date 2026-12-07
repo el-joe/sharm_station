@@ -11,6 +11,7 @@ use App\Models\Package;
 use App\Models\PackageIncludedTransfer;
 use App\Models\PackageStage;
 use App\Models\PackageStageTrip;
+use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -102,6 +103,7 @@ class PackageResource extends JsonResource
                 $type->value => ['enabled' => $this->supportsBookingType($type), 'lead_time_hours' => 24],
             ])->all(),
             ...$this->practicalInfo($this->resource),
+            'media' => MediaService::present($this->gallery),
             'seo' => $this->seo,
         ];
     }

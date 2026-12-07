@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'name', 'slug', 'type', 'destination_id', 'address', 'lat', 'lng', 'stars', 'description', 'amenities', 'cover_image',
+    'name', 'slug', 'type', 'destination_id', 'address', 'lat', 'lng', 'stars', 'description', 'amenities', 'cover_image', 'gallery',
     'check_in_from', 'check_out_until', 'deposit_percent', 'cancellation_policy', 'free_cancellation_hours', 'taxes_included', 'tax_per_night',
     'google_place_id', 'phone', 'email', 'status', 'featured', 'seo',
 ])]
@@ -38,6 +38,7 @@ class Building extends Model
     protected function casts(): array
     {
         return [
+            'gallery' => 'array',
             'type' => BuildingType::class,
             'status' => PublishStatus::class,
             'amenities' => 'array',
