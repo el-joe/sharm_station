@@ -63,6 +63,8 @@ export interface DestinationSummary {
   slug: string;
   name: string;
   image: string;
+  /** Wide photo behind "Hotels in …" (admin banner image, else the destination image, else a stock banner). */
+  banner?: string;
   trips_count: number;
 }
 
@@ -74,6 +76,8 @@ export interface Meta {
   currencies: Currency[];
   locales: Locale[];
   destinations: DestinationSummary[];
+  /** Active amenities (Facilities filter of the Accommodation page). */
+  amenities?: { code: string; label: string; icon: string }[];
   settings: {
     phone: string;
     whatsapp: string;
@@ -437,7 +441,15 @@ export interface PropertySummary {
   from_price: number | null;
   room_types: { room_type: string; label: string; count: number; from_price: number | null }[];
   rooms: RoomSummary[];
+  /** Admin "Listing badge" on the photo. */
+  card_badge?: PropertyBadge | null;
+  /** Amenities with their icon keys (AmenityIcon), in the admin's order. */
+  amenity_items?: { label: string; icon: string }[];
+  /** Photo carousel of the card: the cover, then the gallery. */
+  photos?: MediaImage[];
 }
+
+export type PropertyBadge = "best_seller" | "popular" | "great_value";
 
 export interface PropertyFilters {
   destination?: string;
@@ -451,6 +463,10 @@ export interface PropertyFilters {
   price_max?: number;
   free_cancellation?: boolean;
   only_available?: boolean;
+  /** Amenity codes the property must all have (Facilities). */
+  amenities?: string[];
+  /** Minimum Google rating (Guest rating). */
+  rating_min?: number;
   sort?: PropertySort;
   page?: number;
   per_page?: number;

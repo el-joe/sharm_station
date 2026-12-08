@@ -12,7 +12,7 @@
  *  - Images are placeholder paths, resolved by ./images.ts.
  */
 import { CHILD_BANDS } from "./mock-data";
-import { addonImage, buildingImage, destinationImage, roomImage, tripImage } from "./images";
+import { addonImage, buildingImage, destinationBanner, destinationImage, roomImage, tripImage } from "./images";
 import type {
   AmenityItem,
   BookingCancellation,
@@ -26,6 +26,7 @@ import type {
   Destination,
   PartnerStatus,
   PaymentStatus,
+  PropertyBadge,
   PropertySummary,
   Building,
   ChildAgeBand,
@@ -510,7 +511,8 @@ function season(raw: RawSeason, pricingMode: "per_person" | "per_unit" | "room")
 export function mapMeta(raw: {
   locales: Locale[];
   currencies: { code: CurrencyCode; symbol: string; rate: number }[];
-  destinations: { name: string; slug: string }[];
+  destinations: { name: string; slug: string; image?: string | null; banner_image?: string | null }[];
+  amenities?: { code: string; label: string; icon: string }[];
   settings?: Record<string, unknown>;
   google?: { rating: number; total: number } | null;
   contact?: { address?: string | null; lat?: number | null; lng?: number | null; phone?: string | null; email?: string | null; whatsapp?: string | null } | null;
@@ -520,7 +522,8 @@ export function mapMeta(raw: {
   return {
     currencies: raw.currencies.map((c): Currency => ({ code: c.code, symbol: c.symbol, rate_to_eur: c.rate, is_enabled: true })),
     locales: raw.locales,
-    destinations: raw.destinations.map((d, i) => ({ id: i + 1, slug: d.slug, name: d.name, image: destinationImage(null, d.slug), trips_count: 0 })),
+    destinations: raw.destinations.map((d, i) => ({ id: i + 1, slug: d.slug, name: d.name, image: destinationImage(null, d.slug), banner: destinationBanner(d.banner_image, d.slug, d.image), trips_count: 0 })),
+    amenities: raw.amenities ?? [],
     settings: {
       phone: String(s["site.phone"] ?? ""),
       whatsapp: String(s["site.whatsapp"] ?? ""),
@@ -907,6 +910,9 @@ export interface RawBuildingListing extends RawBuildingCard {
   type_label?: string | null;
   summary?: string | null;
   amenity_labels?: string[] | null;
+  amenity_details?: { label: string; icon: string }[] | null;
+  card_badge?: PropertyBadge | null;
+  media?: { path: string; alt: string | null }[] | null;
   free_cancellation_hours?: number | null;
   rooms_count?: number;
   available_count?: number;
@@ -941,6 +947,12 @@ export function mapPropertyCard(raw: RawBuildingListing, locale: Locale): Proper
     from_price: raw.from_price ? eur(raw.from_price) : null,
     room_types: (raw.room_types ?? []).map((t) => ({ room_type: t.room_type, label: t.label, count: t.count, from_price: t.from_price ? eur(t.from_price) : null })),
     rooms,
+    card_badge: raw.card_badge ?? null,
+    amenity_items: raw.amenity_details ?? (raw.amenity_labels ?? []).map((l) => ({ label: l, icon: "check" })),
+    photos: [
+      { url: buildingImage(raw.cover_image, raw.slug, raw.destination?.slug), alt: raw.name },
+      ...(raw.media ?? []).map((m, i) => ({ url: buildingImage(m.path, raw.slug, raw.destination?.slug), alt: m.alt ?? `${raw.name} ${i + 1}` })),
+    ],
   };
 }
 

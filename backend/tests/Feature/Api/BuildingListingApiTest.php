@@ -8,6 +8,7 @@ use App\Models\Destination;
 use App\Models\Room;
 use App\Models\RoomAvailability;
 use App\Models\SeasonPrice;
+use App\Models\Setting;
 use Carbon\CarbonImmutable;
 
 beforeEach(function () {
@@ -57,6 +58,23 @@ test('buildings are filtered by type, destination and stars', function () {
     $this->getJson('/api/v1/buildings?stars=4')->assertOk()->assertJsonPath('data.*.id', [$this->hotel->id]);
     $this->getJson('/api/v1/buildings?destination=luxor')->assertOk()->assertJsonCount(0, 'data');
     $this->getJson('/api/v1/buildings?type=castle')->assertUnprocessable()->assertJsonValidationErrors(['type']);
+});
+
+test('buildings are filtered by facilities and guest rating and carry their badge and amenity icons', function () {
+    Setting::factory()->create(['key' => 'google_reviews.place.ChIJ-coral', 'value' => ['rating' => 4.6, 'total' => 900]]);
+    $this->hotel->update(['google_place_id' => 'ChIJ-coral', 'card_badge' => 'best_seller']);
+    $this->villa->update(['amenities' => ['wifi']]);
+
+    $this->getJson('/api/v1/buildings?amenities[]=wifi&amenities[]=pool')->assertOk()
+        ->assertJsonPath('data.*.id', [$this->hotel->id])
+        ->assertJsonPath('data.0.card_badge', 'best_seller')
+        ->assertJsonPath('data.0.amenity_details.0.label', 'Wi-Fi')
+        ->assertJsonStructure(['data' => [['amenity_details' => [['label', 'icon']], 'media']]]);
+    $this->getJson('/api/v1/buildings?amenities[]=spa')->assertOk()->assertJsonCount(0, 'data');
+    // The villa has no Google rating, so a rating filter leaves it out.
+    $this->getJson('/api/v1/buildings?rating_min=4.5')->assertOk()->assertJsonPath('data.*.id', [$this->hotel->id]);
+    $this->getJson('/api/v1/buildings?rating_min=4.7')->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/buildings?rating_min=9')->assertUnprocessable()->assertJsonValidationErrors(['rating_min']);
 });
 
 test('price bounds keep the buildings with a matching room and only those rooms', function () {

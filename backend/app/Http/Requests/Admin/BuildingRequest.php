@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\BuildingCardBadge;
 use App\Enums\BuildingType;
 use App\Enums\PublishStatus;
 use App\Models\Building;
@@ -61,6 +62,7 @@ class BuildingRequest extends FormRequest
             'destination_id' => ['required', 'integer', 'exists:destinations,id'],
             'status' => ['required', Rule::enum(PublishStatus::class)],
             'featured' => ['boolean'],
+            'card_badge' => ['nullable', Rule::enum(BuildingCardBadge::class)],
             'address' => ['nullable', 'string', 'max:255'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'numeric', 'between:-180,180'],

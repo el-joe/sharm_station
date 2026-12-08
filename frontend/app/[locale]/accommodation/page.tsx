@@ -1,9 +1,9 @@
-import { AccommodationFilters, AccommodationSearch, AccommodationSort } from "@/components/accommodation/AccommodationSearch";
-import { PROPERTY_SORTS, toAccommodationQuery, type AccommodationQuery } from "@/components/accommodation/property";
+import { AccommodationFilterBar, AccommodationSearch, AccommodationSort } from "@/components/accommodation/AccommodationSearch";
+import { StaysBanner } from "@/components/accommodation/StaysBanner";
+import { PROPERTY_SORTS, RATING_OPTIONS, toAccommodationQuery, type AccommodationQuery } from "@/components/accommodation/property";
 import { getNationality } from "@/lib/api/nationality-server";
 import { AccommodationResults } from "@/components/accommodation/AccommodationResults";
 import { Pagination } from "@/components/trips/Pagination";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ApiError } from "@/lib/api/client";
 import { getMeta, getProperties } from "@/lib/api/server";
 import { PROPERTY_TYPES, type Locale, type PropertyFilters, type PropertySort, type PropertyType } from "@/lib/api/types";
@@ -27,34 +27,27 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const iso = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const PER_PAGE = 8;
+const money = (v?: string) => (v && /^\d{1,6}$/.test(v) ? Number(v) : undefined);
 
 export default async function AccommodationPage({ searchParams }: PageProps<"/[locale]/accommodation">) {
   const locale = (await rootLocale()) as Locale;
-  const [t, tc] = await Promise.all([getTranslations("accommodation"), getTranslations("common")]);
+  const t = await getTranslations("accommodation");
   return (
-    <div className="container-page pb-16 pt-8 lg:pb-20 lg:pt-12">
-      <Breadcrumbs className="text-sm text-ink-700" label={tc("breadcrumbs")} items={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} />
-      <h1 className="text-h1 mt-6 text-ink-900 lg:mt-8">{t("title")}</h1>
-      <p className="mt-3 text-ink-700 lg:text-lg">{t("subtitle")}</p>
-      <div className="mt-8">
-        <Suspense fallback={<ResultsSkeleton finding={t("finding")} />}>
-          <Results locale={locale} searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense fallback={<ResultsSkeleton finding={t("finding")} />}>
+      <Results locale={locale} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
 /** Loading state (Figma "Accommodation listing · Loading", 126:31777): search bar, filters and three card skeletons. */
 function ResultsSkeleton({ finding }: { finding: string }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="h-[104px] animate-pulse rounded-card border border-ink-300 bg-white" aria-hidden />
-      <div className="grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)]">
-        <div className="hidden h-[640px] rounded-card border border-ink-300 bg-white p-5 lg:block" aria-hidden>
-          <div className="h-8 w-28 rounded bg-ink-100" />
-          {Array.from({ length: 4 }, (_, i) => (<div key={i} className="mt-5 h-16 rounded-control bg-ink-100" />))}
-        </div>
+    <div className="pb-16">
+      <div className="h-[220px] bg-primary-100 md:h-[260px] lg:h-[300px]" aria-hidden />
+      <div className="container-page -mt-16 flex flex-col gap-6 md:-mt-[72px] lg:-mt-20">
+      <div className="h-[80px] animate-pulse rounded-card bg-white shadow-raised" aria-hidden />
+      <div className="h-9 w-2/3 animate-pulse rounded-pill bg-ink-100" aria-hidden />
+      <div>
         <div className="flex flex-col gap-6">
           <p className="text-ink-700" role="status">{finding}</p>
           {Array.from({ length: 3 }, (_, i) => (
@@ -76,6 +69,7 @@ function ResultsSkeleton({ finding }: { finding: string }) {
           ))}
         </div>
       </div>
+      </div>
     </div>
   );
 }
@@ -94,6 +88,10 @@ async function Results({ locale, searchParams }: { locale: Locale; searchParams:
     adults: Math.min(20, Math.max(1, Number(one(raw.adults)) || 2)),
     children: Math.min(10, Math.max(0, Number(one(raw.children)) || 0)),
     free_cancellation: one(raw.free_cancellation) === "1",
+    amenities: (one(raw.amenities) ?? "").split(",").filter((c) => /^[a-z0-9_]{1,60}$/.test(c)).slice(0, 20),
+    rating_min: (RATING_OPTIONS as readonly number[]).includes(Number(one(raw.rating_min))) ? Number(one(raw.rating_min)) : undefined,
+    price_min: money(one(raw.price_min)),
+    price_max: money(one(raw.price_max)),
     // Old links: ?sort=rating (rooms listing) is the star rating now.
     sort: sort === "rating" ? "stars" : PROPERTY_SORTS.includes(sort as PropertySort) ? (sort as PropertySort) : "recommended",
   };
@@ -133,11 +131,15 @@ async function Results({ locale, searchParams }: { locale: Locale; searchParams:
     { label: t("suggest.transfers"), href: "/transfers" },
   ];
 
+  const destination = meta.destinations.find((d) => d.slug === query.destination);
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="pb-16 lg:pb-20">
+      <StaysBanner destination={destination} />
+      <div className="container-page relative z-10 -mt-16 flex flex-col gap-5 md:-mt-[72px] md:gap-6 lg:-mt-20">
       <AccommodationSearch key={JSON.stringify(query)} query={query} destinations={meta.destinations} buildings={buildings} />
-      <div className="grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)]">
-        <AccommodationFilters key={JSON.stringify(query)} query={query} destinations={meta.destinations} />
+      <AccommodationFilterBar key={`f${JSON.stringify(query)}`} query={query} destinations={meta.destinations} amenities={meta.amenities ?? []} total={result.meta.total} />
+      <div>
         <div className="min-w-0">
           <AccommodationResults
             properties={result.data}
@@ -176,6 +178,7 @@ async function Results({ locale, searchParams }: { locale: Locale; searchParams:
             }
           />
         </div>
+      </div>
       </div>
     </div>
   );

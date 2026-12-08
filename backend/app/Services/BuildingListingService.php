@@ -24,6 +24,7 @@ class BuildingListingService
         private readonly CurrencyService $currencies,
         private readonly NationalityService $nationalities,
         private readonly RoomPricingEngine $engine,
+        private readonly GoogleReviewService $reviews,
     ) {}
 
     /**
@@ -55,6 +56,7 @@ class BuildingListingService
         $items = $rooms
             ->groupBy('building_id')
             ->map(fn (Collection $buildingRooms): BuildingListingItemData => $this->item($buildingRooms, $prices))
+            ->filter(fn (BuildingListingItemData $item): bool => $this->matchesBuildingFilters($item, $filters))
             ->values();
 
         $items = $this->sort($items, $filters->sort, $checksAvailability);
@@ -104,6 +106,26 @@ class BuildingListingService
             fromPrice: $cheapest($rooms),
             roomTypes: $roomTypes,
         );
+    }
+
+    /**
+     * Facilities (every chosen amenity) and the minimum Google rating; a building with no rating fails a rating filter.
+     */
+    private function matchesBuildingFilters(BuildingListingItemData $item, BuildingFilterData $filters): bool
+    {
+        $building = $item->building;
+
+        if (array_diff($filters->amenities, $building->amenities ?? []) !== []) {
+            return false;
+        }
+
+        if ($filters->ratingMin !== null) {
+            $rating = $this->reviews->rating($building->google_place_id)['rating'] ?? null;
+
+            return $rating !== null && $rating >= $filters->ratingMin;
+        }
+
+        return true;
     }
 
     /**

@@ -344,6 +344,8 @@ function propertyQuery(f: PropertyFilters): Query {
     price_max: f.price_max,
     free_cancellation: f.free_cancellation,
     only_available: f.only_available,
+    amenities: f.amenities?.length ? f.amenities : undefined,
+    rating_min: f.rating_min,
     sort: f.sort,
     page: f.page,
     per_page: Math.min(f.per_page ?? 8, 24),

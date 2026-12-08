@@ -36,6 +36,7 @@ class DestinationController extends Controller
     {
         $destination = $this->destinations->create(DestinationData::fromRequest($request));
         $this->media->syncImage($request, $destination, 'image', 'destinations');
+        $this->media->syncImage($request, $destination, 'banner_image', 'destinations');
 
         return redirect()->route('admin.destinations.index')->with('success', 'Destination created.');
     }
@@ -49,6 +50,7 @@ class DestinationController extends Controller
     {
         $this->destinations->update($destination, DestinationData::fromRequest($request));
         $this->media->syncImage($request, $destination, 'image', 'destinations');
+        $this->media->syncImage($request, $destination, 'banner_image', 'destinations');
 
         return redirect()->route('admin.destinations.index')->with('success', 'Destination saved.');
     }

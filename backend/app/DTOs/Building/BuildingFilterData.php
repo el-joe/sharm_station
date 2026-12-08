@@ -18,6 +18,9 @@ final readonly class BuildingFilterData
         public string $sort = 'recommended',
         public int $perPage = 8,
         public int $page = 1,
+        /** @var list<string> Amenity codes every listed building must have. */
+        public array $amenities = [],
+        public ?float $ratingMin = null,
     ) {}
 
     /**
@@ -26,7 +29,7 @@ final readonly class BuildingFilterData
     public static function fromArray(array $data): self
     {
         $roomFilters = $data;
-        unset($roomFilters['type'], $roomFilters['sort'], $roomFilters['per_page'], $roomFilters['page']);
+        unset($roomFilters['type'], $roomFilters['sort'], $roomFilters['per_page'], $roomFilters['page'], $roomFilters['amenities'], $roomFilters['rating_min']);
 
         return new self(
             rooms: RoomFilterData::fromArray($roomFilters),
@@ -34,6 +37,8 @@ final readonly class BuildingFilterData
             sort: $data['sort'] ?? 'recommended',
             perPage: (int) ($data['per_page'] ?? 8),
             page: (int) ($data['page'] ?? 1),
+            amenities: array_values(array_filter((array) ($data['amenities'] ?? []), 'is_string')),
+            ratingMin: isset($data['rating_min']) ? (float) $data['rating_min'] : null,
         );
     }
 
@@ -44,6 +49,6 @@ final readonly class BuildingFilterData
 
     public function withRooms(RoomFilterData $rooms): self
     {
-        return new self($rooms, $this->buildingType, $this->sort, $this->perPage, $this->page);
+        return new self($rooms, $this->buildingType, $this->sort, $this->perPage, $this->page, $this->amenities, $this->ratingMin);
     }
 }

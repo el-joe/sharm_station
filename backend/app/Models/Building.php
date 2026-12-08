@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BuildingCardBadge;
 use App\Enums\BuildingType;
 use App\Enums\PublishStatus;
 use App\Models\Concerns\HasChildPolicy;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'name', 'slug', 'type', 'destination_id', 'address', 'lat', 'lng', 'stars', 'description', 'amenities', 'cover_image', 'gallery',
     'check_in_from', 'check_out_until', 'deposit_percent', 'cancellation_policy', 'free_cancellation_hours', 'taxes_included', 'tax_per_night',
-    'google_place_id', 'phone', 'email', 'status', 'featured', 'seo',
+    'google_place_id', 'phone', 'email', 'status', 'featured', 'card_badge', 'seo',
 ])]
 class Building extends Model
 {
@@ -49,6 +50,7 @@ class Building extends Model
             'taxes_included' => 'boolean',
             'tax_per_night' => 'decimal:2',
             'featured' => 'boolean',
+            'card_badge' => BuildingCardBadge::class,
             'lat' => 'decimal:7',
             'lng' => 'decimal:7',
         ];

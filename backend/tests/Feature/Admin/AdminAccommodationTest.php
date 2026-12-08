@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\BuildingCardBadge;
 use App\Enums\RoomAvailabilityStatus;
 use App\Enums\UserRole;
 use App\Models\Building;
@@ -60,6 +61,16 @@ test('turning taxes included off requires and stores the tax per night', functio
 
     expect($building->fresh()->taxes_included)->toBeFalse()
         ->and((float) $building->fresh()->tax_per_night)->toBe(4.5);
+});
+
+test('a building gets a listing badge and an unknown badge is rejected', function () {
+    $building = Building::factory()->for($this->destination)->create();
+    $payload = fn (string $badge): array => buildingPayload($this->destination, ['slug' => $building->slug, 'card_badge' => $badge]);
+
+    $this->actingAs($this->admin)->put(route('admin.buildings.update', $building), $payload('great_value'))->assertSessionHasNoErrors();
+    expect($building->fresh()->card_badge)->toBe(BuildingCardBadge::GreatValue);
+
+    $this->actingAs($this->admin)->put(route('admin.buildings.update', $building), $payload('cheapest'))->assertSessionHasErrors('card_badge');
 });
 
 test('an invalid Google Place ID is rejected', function () {

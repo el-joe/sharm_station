@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\TripType;
 use App\Http\Middleware\SetLocaleAndCurrency;
+use App\Models\Amenity;
 use App\Models\Currency;
 use App\Models\Destination;
 use App\Repositories\Contracts\SettingRepositoryInterface;
@@ -55,8 +56,10 @@ class MetaService
                 'name' => $destination->name,
                 'slug' => $destination->slug,
                 'image' => $destination->image,
+                'banner_image' => $destination->banner_image,
                 'trips_count' => (int) ($tripCounts[$destination->id] ?? 0),
             ])->values()->all(),
+            'amenities' => array_map(fn (array $amenity): array => ['code' => $amenity['code'], 'label' => $amenity['label'], 'icon' => $amenity['icon']], Amenity::present(array_keys(Amenity::options()))),
             'trip_types' => collect(TripType::cases())->map(fn (TripType $type): array => ['value' => $type->value, 'label' => $type->label()])->all(),
             'categories' => $this->trips->query()->published()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->all(),
             'settings' => $settings,

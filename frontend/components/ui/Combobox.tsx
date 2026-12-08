@@ -110,8 +110,8 @@ export function Combobox({
   onSelect: (option: ComboboxOption | null) => void;
   placeholder?: string;
   icon?: ReactNode;
-  /** "hero": large search-card field with an icon chip; "field": regular form control. */
-  variant?: "hero" | "field";
+  /** "hero": large search-card field with an icon chip; "field": regular form control; "bar": search-bar cell with the label inside. */
+  variant?: "hero" | "field" | "bar";
   allowFreeText?: boolean;
   freeTextLabel?: (text: string) => string;
   emptyText?: string;
@@ -268,6 +268,7 @@ export function Combobox({
   };
 
   const hero = variant === "hero";
+  const bar = variant === "bar";
   let rowIndex = freeText ? 1 : 0;
   const showLoading = loading && tokens.length > 0;
 
@@ -309,26 +310,32 @@ export function Combobox({
 
   return (
     <div ref={rootRef} className={cn("relative min-w-0", hero && "flex flex-1 flex-col gap-1.5")}>
-      <label
-        htmlFor={id}
-        className={cn(
-          hideLabel ? "sr-only" : hero ? "text-xs font-medium uppercase tracking-[0.06em] text-ink-500" : "mb-1 block text-sm text-ink-700",
-        )}
-      >
-        {label}
-      </label>
+      {!bar && (
+        <label
+          htmlFor={id}
+          className={cn(
+            hideLabel ? "sr-only" : hero ? "text-xs font-medium uppercase tracking-[0.06em] text-ink-500" : "mb-1 block text-sm text-ink-700",
+          )}
+        >
+          {label}
+        </label>
+      )}
       <div
         className={cn(
           "flex items-center gap-3 border transition-colors",
-          hero
+          bar
+            ? "h-[60px] rounded-control border-ink-300 bg-white px-3.5 hover:border-ink-500 focus-within:border-primary-500 lg:border-transparent lg:hover:border-transparent lg:hover:bg-ink-100"
+            : hero
             ? "h-14 rounded-image border-ink-300 bg-ink-100 px-4 focus-within:border-primary-500 focus-within:bg-white"
             : "h-12 rounded-control border-ink-300 bg-ink-100 ps-4 pe-2 focus-within:border-primary-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary-100",
           invalid && "border-error bg-white",
-          open && "border-primary-500 bg-white",
+          open && !bar && "border-primary-500 bg-white",
         )}
       >
         {hero && icon && <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">{icon}</span>}
-        {!hero && icon && <span className="shrink-0 text-brand-700 [&_svg]:size-4">{icon}</span>}
+        {!hero && icon && <span className={cn("shrink-0", bar ? "text-primary-700 [&_svg]:size-5" : "text-brand-700 [&_svg]:size-4")}>{icon}</span>}
+        <span className={cn("flex min-w-0 flex-1", bar ? "flex-col" : "h-full")}>
+        {bar && <label htmlFor={id} className="text-xs text-ink-500">{label}</label>}
         <input
           ref={inputRef}
           id={id}
@@ -354,8 +361,9 @@ export function Combobox({
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          className="h-full min-w-0 flex-1 bg-transparent text-base text-ink-900 placeholder:text-ink-500 focus:outline-none"
+          className={cn("min-w-0 flex-1 bg-transparent text-ink-900 placeholder:text-ink-500 focus:outline-none", bar ? "h-6 text-[15px] font-semibold placeholder:font-normal" : "h-full text-base")}
         />
+        </span>
         <span className="flex shrink-0 items-center gap-1">
           {showLoading && <Loader2 className="size-4 animate-spin text-ink-500" aria-hidden />}
           {value && (
@@ -368,12 +376,12 @@ export function Combobox({
               <X className="size-4" aria-hidden />
             </button>
           )}
-          <ChevronDown className={cn("size-5 text-ink-500 transition-transform", open && "rotate-180")} aria-hidden />
+          {!bar && <ChevronDown className={cn("size-5 text-ink-500 transition-transform", open && "rotate-180")} aria-hidden />}
         </span>
       </div>
 
       {open && (
-        <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-image border border-ink-100 bg-white text-start shadow-raised">
+        <div className={cn("absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-image border border-ink-100 bg-white text-start shadow-raised", bar && "sm:end-auto sm:min-w-[360px]")}>
           <ul ref={listRef} id={listId} role="listbox" aria-label={label} aria-busy={showLoading || undefined} className="max-h-[22rem] overflow-y-auto overscroll-contain">
             {freeText && row({ value: freeText, label: freeTextLabel(freeText), data: { freeText: true } }, 0, "free-text")}
 

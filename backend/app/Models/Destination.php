@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'slug', 'description', 'image', 'sort', 'is_active'])]
+#[Fillable(['name', 'slug', 'description', 'image', 'banner_image', 'sort', 'is_active'])]
 class Destination extends Model
 {
     /** @use HasFactory<DestinationFactory> */

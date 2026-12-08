@@ -26,7 +26,8 @@
                 <x-admin.select name="destination_id" label="Destination" :options="$destinations" :selected="$building->destination_id" placeholder="Choose a destination" required span="md:col-span-2" />
                 <x-admin.select name="status" label="Status" :options="PublishStatus::options()" :selected="$building->status" :select2="false" span="md:col-span-2" />
                 <x-admin.select name="stars" label="Stars" :options="[1 => '★', 2 => '★★', 3 => '★★★', 4 => '★★★★', 5 => '★★★★★']" :selected="$building->stars" placeholder="—" :select2="false" span="md:col-span-2" />
-                <x-admin.switch name="featured" label="Featured" description="Shown on the home page" :checked="$building->featured" span="md:col-span-6" />
+                <x-admin.switch name="featured" label="Featured" description="Shown on the home page" :checked="$building->featured" span="md:col-span-4" />
+                <x-admin.select name="card_badge" label="Listing badge" :options="\App\Enums\BuildingCardBadge::options()" :selected="$building->card_badge" placeholder="None" :select2="false" span="md:col-span-2" />
             </x-admin.form-section>
 
             <x-admin.form-section title="Photos" description="The cover is used on property cards and at the top of the property page. The page gallery shows the cover, these photos in this order, then the room photos.">

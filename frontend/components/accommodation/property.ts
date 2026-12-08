@@ -41,8 +41,18 @@ export interface AccommodationQuery {
   adults: number;
   children: number;
   free_cancellation: boolean;
+  /** Facilities: amenity codes (URL: amenities=wifi,pool). */
+  amenities: string[];
+  /** Guest rating: minimum Google rating. */
+  rating_min?: number;
+  /** Price per night (selected currency). */
+  price_min?: number;
+  price_max?: number;
   sort: PropertySort;
 }
+
+/** Guest rating options of the filter: minimum Google rating. */
+export const RATING_OPTIONS = [4.5, 4, 3.5] as const;
 
 /** Sort options of the property listing (GET /buildings ?sort=). */
 export const PROPERTY_SORTS: PropertySort[] = ["recommended", "price_asc", "price_desc", "stars"];
@@ -57,6 +67,10 @@ export function toAccommodationQuery(q: AccommodationQuery): Record<string, stri
   out.adults = String(q.adults);
   if (q.children) out.children = String(q.children);
   if (q.free_cancellation) out.free_cancellation = "1";
+  if (q.amenities.length) out.amenities = q.amenities.join(",");
+  if (q.rating_min) out.rating_min = String(q.rating_min);
+  if (q.price_min != null) out.price_min = String(q.price_min);
+  if (q.price_max != null) out.price_max = String(q.price_max);
   if (q.sort !== "recommended") out.sort = q.sort;
   return out;
 }

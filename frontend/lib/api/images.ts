@@ -87,10 +87,21 @@ export function roomImage(path: string | null | undefined, roomType: string, ind
   return list[index % list.length];
 }
 
+const RESORTS = ["/images/stays/resort-1.webp", "/images/stays/resort-2.webp", "/images/stays/resort-3.webp"];
+
+const STOCK_BANNERS: Record<string, string> = { "sharm-el-sheikh": "/images/stays/banner-sharm-el-sheikh.webp" };
+
+/** Banner of the Accommodation page: the admin's banner, a stock wide banner, the destination photo, then a generic one. */
+export function destinationBanner(banner: string | null | undefined, slug?: string, image?: string | null): string {
+  return passthrough(banner) ?? (slug && STOCK_BANNERS[slug]) ?? passthrough(image) ?? "/images/stays/banner-default.webp";
+}
+
 export function buildingImage(path: string | null | undefined, slug: string, destinationSlug?: string): string {
   const direct = passthrough(path);
   if (direct) return direct;
   if (/nile/.test(slug)) return IMG.roomDeluxe;
+  // Red Sea hotels without photos get one of the resort shots, the same one for a given property.
+  if (destinationSlug === "sharm-el-sheikh" || destinationSlug === "hurghada" || destinationSlug === "marsa-alam") return RESORTS[[...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % RESORTS.length];
   return destinationImage(null, destinationSlug ?? slug);
 }
 

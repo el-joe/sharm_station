@@ -7,6 +7,7 @@ use App\Http\Resources\V1\Concerns\PresentsLabels;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Amenity;
 use App\Models\Room;
+use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Str;
@@ -35,6 +36,9 @@ class BuildingListingResource extends JsonResource
             'type_label' => $typeLabel === $typeKey ? $building->type->label() : $typeLabel,
             'summary' => $this->summary($building->description),
             'amenity_labels' => array_column(Amenity::present($building->amenities), 'label'),
+            'amenity_details' => array_map(fn (array $amenity): array => ['label' => $amenity['label'], 'icon' => $amenity['icon']], Amenity::present($building->amenities)),
+            'card_badge' => $building->card_badge?->value,
+            'media' => MediaService::present($building->gallery),
             'free_cancellation_hours' => $building->free_cancellation_hours,
             'rooms_count' => $item->rooms->count(),
             'available_count' => $item->availableCount,

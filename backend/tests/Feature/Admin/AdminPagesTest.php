@@ -10,6 +10,8 @@ use App\Models\Partner;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\Trip;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -82,6 +84,20 @@ test('destinations are created, updated and protected from deletion while in use
     Trip::factory()->create(['destination_id' => $destination->id]);
     $this->actingAs($this->admin)->delete(route('admin.destinations.destroy', $destination))->assertSessionHasErrors('destination');
     expect(Destination::query()->find($destination->id))->not->toBeNull();
+});
+
+test('a destination banner image is uploaded and served with the destination', function () {
+    Storage::fake('public');
+    $destination = Destination::factory()->create(['slug' => 'dahab']);
+
+    $this->actingAs($this->admin)->put(route('admin.destinations.update', $destination), [
+        'name' => ['en' => 'Dahab'], 'slug' => 'dahab', 'is_active' => '1',
+        'banner_image_file' => UploadedFile::fake()->image('banner.jpg', 1500, 500),
+    ])->assertSessionHasNoErrors();
+
+    $banner = $destination->fresh()->banner_image;
+    expect($banner)->not->toBeNull();
+    $this->getJson('/api/v1/meta')->assertOk()->assertJsonFragment(['slug' => 'dahab', 'banner_image' => $banner]);
 });
 
 test('add-ons are created with booking types and no partner price', function () {
