@@ -817,6 +817,7 @@
       "passengers": "Passeggeri",
       "seatsUpTo": "{name}: fino a {count} posti",
       "luggage": "Bagagli",
+      "luggageUpTo": "{name}: fino a {count} bagagli",
       "luggageHelper": "Bagagli standard",
       "decrease": "Meno: {label}",
       "increase": "Più: {label}",
@@ -909,6 +910,9 @@
     "privacyNote": "I tuoi dati vengono usati per organizzare questa prenotazione."
   },
   "confirmation": {
+    "transferTitle": "Aggiungi un transfer aeroportuale",
+    "transferText": "Prenotato a parte: ti veniamo a prendere in aeroporto e ti portiamo a {place}, e ritorno il giorno del check-out. Hotel, date e persone sono già compilati.",
+    "transferCta": "Prenota un transfer",
     "metaTitle": "Prenotazione ricevuta",
     "title": "Prenotazione ricevuta",
     "text": "La tua prenotazione è riservata e in attesa dell'acconto. Riceverai il voucher alla conferma del pagamento.",
@@ -1002,7 +1006,10 @@
     "signUpPanel": "Crea il tuo account cliente",
     "signUpStoryTitle": "La tua storia, un viaggio alla volta.",
     "signUpStoryText": "Dal primo giorno al Cairo a una mattina tranquilla sul Nilo, fai spazio ai momenti che contano.",
-    "signUpNote": "Puoi prenotare anche senza un account."
+    "signUpNote": "Puoi prenotare anche senza un account.",
+    "continueApple": "Continua con Apple",
+    "orEmail": "oppure con l'email",
+    "socialError": "Accesso non riuscito. Riprova o usa la tua email."
   },
   "partner": {
     "crumb": "Diventa partner",
@@ -1668,7 +1675,8 @@
       "nile": "Crociere sul Nilo",
       "packages": "Pacchetti",
       "stay": "Alloggi",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "transfers": "Transfer"
     },
     "tripsTitle": "Cosa fare a {name}",
     "tripsSubtitle": "Escursioni giornaliere e tour di più giorni con guide locali.",
@@ -1695,7 +1703,11 @@
     "whyEyebrow": "Perché andarci",
     "imageAlt": "Una feluca naviga sul Nilo tra i palmeti vicino ad Assuan",
     "routeStage": "{name} {days, plural, one {# giorno} other {# giorni}}",
-    "routeFrom": "Da"
+    "routeFrom": "Da",
+    "transfersTitle": "Transfer a {name}",
+    "transfersSubtitle": "Transfer privati da aeroporto e porto a prezzo fisso.",
+    "transferTo": "Per {place}",
+    "transferBook": "Prenota un transfer"
   },
   "legal": {
     "lastUpdated": "Ultimo aggiornamento {date}",
@@ -2279,7 +2291,8 @@
       "availability": "Camere",
       "location": "Posizione",
       "reviews": "Recensioni",
-      "book": "Prenota"
+      "book": "Prenota",
+      "amenities": "Servizi"
     },
     "eyebrows": {
       "gallery": "In foto",
@@ -2313,5 +2326,22 @@
       "rooms": "Ogni camera è riservata alla tua prenotazione. Chiedi prima dell'arrivo per camere accessibili, letti aggiuntivi o culle."
     },
     "areaPhoto": "Dintorni di {location}"
+  },
+  "amenities": {
+    "title": "Servizi più apprezzati",
+    "topFeatures": "{count, plural, one {# punto di forza} other {# punti di forza}}",
+    "showAll": "Mostra tutti i {count} servizi",
+    "showFewer": "Mostra meno servizi",
+    "categories": {
+      "internet": "Internet",
+      "transport": "Parcheggio e trasporti",
+      "food": "Cibo e bevande",
+      "wellness": "Piscina, spiaggia e benessere",
+      "activities": "Attività e intrattenimento",
+      "room": "In camera",
+      "services": "Servizi",
+      "accessibility": "Accessibilità",
+      "general": "Generale"
+    }
   }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AddonController;
 use App\Http\Controllers\Admin\AiSuggestionController;
+use App\Http\Controllers\Admin\AmenityController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\BlogPostController;
@@ -90,6 +91,10 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
     Route::post('rooms/{room}/ical-feeds/{feed}/sync', [RoomIcalController::class, 'sync'])->middleware('throttle:20,1')->name('rooms.ical.sync');
     Route::delete('rooms/{room}/ical-feeds/{feed}', [RoomIcalController::class, 'destroy'])->name('rooms.ical.destroy');
     Route::post('rooms/{room}/ical-token', [RoomIcalController::class, 'regenerate'])->name('rooms.ical.regenerate');
+    Route::get('amenities', [AmenityController::class, 'index'])->name('amenities.index');
+    Route::post('amenities', [AmenityController::class, 'store'])->name('amenities.store');
+    Route::put('amenities/{amenity}', [AmenityController::class, 'update'])->name('amenities.update');
+    Route::delete('amenities/{amenity}', [AmenityController::class, 'destroy'])->name('amenities.destroy');
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('calendar/block', [CalendarController::class, 'block'])->name('calendar.block');
 

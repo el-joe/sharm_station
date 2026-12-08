@@ -38,7 +38,7 @@ class RoomQuoteRequest extends FormRequest
             'extra_beds' => ['nullable', 'integer', 'min:0', 'max:10'],
             'cots' => ['nullable', 'integer', 'min:0', 'max:10'],
             'rooms' => ['nullable', 'array', 'min:1', 'max:'.RoomPricingEngine::MAX_ROOMS],
-            'rooms.*.room_id' => ['required', 'integer', 'distinct'],
+            'rooms.*.room_id' => ['required', 'integer'],
             'rooms.*.adults' => ['required', 'integer', 'min:0', 'max:20'],
             'rooms.*.children_ages' => ['nullable', 'array', 'max:20'],
             'rooms.*.children_ages.*' => ['integer', 'min:0', 'max:17'],
@@ -61,7 +61,6 @@ class RoomQuoteRequest extends FormRequest
     public static function stayMessages(): array
     {
         return [
-            'rooms.*.room_id.distinct' => __('allocation.shared_room', ['room' => __('allocation.this_room')]),
         ];
     }
 }

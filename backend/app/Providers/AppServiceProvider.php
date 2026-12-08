@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Addon;
 use App\Models\AiSuggestion;
+use App\Models\Amenity;
 use App\Models\BlogPost;
 use App\Models\Booking;
 use App\Models\Building;
@@ -101,6 +102,7 @@ class AppServiceProvider extends ServiceProvider
             'payment_proof' => PaymentProof::class,
             'vehicle_type' => VehicleType::class,
             'nationality_group' => NationalityGroup::class,
+            'amenity' => Amenity::class,
             'currency' => Currency::class,
             'setting' => Setting::class,
             'partner' => Partner::class,

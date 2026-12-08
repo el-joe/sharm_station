@@ -36,6 +36,8 @@ class SettingsRequest extends FormRequest
             'hold_warning_minutes' => ['nullable', 'integer', 'min:1', 'max:720'],
             'exchange_rate_refresh_hours' => ['nullable', 'integer', 'min:0', 'max:168'],
             'require_two_factor' => ['nullable', 'boolean'],
+            'google_client_id' => ['nullable', 'string', 'max:255', 'regex:/^[\w.\-]+$/'],
+            'apple_client_id' => ['nullable', 'string', 'max:255', 'regex:/^[\w.\-]+$/'],
         ];
     }
 

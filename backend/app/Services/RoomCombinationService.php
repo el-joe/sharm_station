@@ -21,7 +21,8 @@ use Illuminate\Support\Collection;
  * suggestions never add cots (always 0; the guest can add them in the quote).
  *
  * Identical rooms (same type, capacity, extra beds, pricing and stay price) are grouped so a building with many
- * equal rooms does not flood the list with the same combination.
+ * equal rooms does not flood the list with the same combination; a room with several free units (rooms.units) counts
+ * as that many rooms, so a combination can take two units of the same room.
  */
 class RoomCombinationService
 {
@@ -100,7 +101,9 @@ class RoomCombinationService
         foreach ($rooms as $room) {
             $nights = $this->engine->nightlyPrices($room, $query->checkIn, $query->checkOut, $groupId);
 
-            if (collect($nights)->contains('blocked', true)) {
+            $free = min(array_column($nights, 'free'));
+
+            if ($free < 1) {
                 continue;
             }
 
@@ -108,8 +111,8 @@ class RoomCombinationService
             $key = implode('|', [$room->room_type->value, $room->max_adults, $room->max_children, $room->max_total, $room->pricing_mode->value,
                 $policy?->id, array_sum(array_column($nights, 'price')), $room->max_extra_beds, (float) $room->extra_bed_price]);
             $types[$key] ??= ['count' => 0, 'rooms' => [], 'base' => $this->engine->stayTotal($room, $nights, 1, [])];
-            $types[$key]['count']++;
-            $types[$key]['rooms'][] = ['room' => $room, 'nights' => $nights];
+            $types[$key]['count'] += $free;
+            array_push($types[$key]['rooms'], ...array_fill(0, $free, ['room' => $room, 'nights' => $nights]));
         }
 
         uasort($types, fn (array $a, array $b): int => $a['base'] <=> $b['base']);

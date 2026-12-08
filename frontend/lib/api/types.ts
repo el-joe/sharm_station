@@ -77,6 +77,9 @@ export interface Meta {
     default_deposit_percent: number;
     google_rating: number;
     google_reviews_total: number;
+    /** Sign in with Google / Apple client IDs from admin Settings; empty = button hidden. */
+    google_client_id: string;
+    apple_client_id: string;
   };
   /** Office contact details and location (GET /meta `contact`). */
   contact: MetaContact | null;
@@ -304,6 +307,17 @@ export interface QuoteResult {
   rooms?: QuoteRoom[];
 }
 
+/** An amenity as shown on the site: label in the visitor's language and an AMENITY_ICONS key. */
+export interface AmenityItem {
+  code: string;
+  label: string;
+  icon: string;
+  /** Group in the full list (internet, food, wellness...). */
+  category: string;
+  /** "Top feature": highlighted and listed first. */
+  featured: boolean;
+}
+
 export interface Building {
   /** Photos uploaded in the admin, in display order (detail only). */
   gallery?: MediaImage[];
@@ -318,6 +332,7 @@ export interface Building {
   lng: number;
   description: string;
   amenities: string[];
+  amenity_items: AmenityItem[];
   check_in_from: string;
   check_out_until: string;
   cancellation_policy: string;
@@ -348,6 +363,7 @@ export interface RoomSummary {
   size_m2: number;
   view?: string | null;
   amenities: string[];
+  amenity_items: AmenityItem[];
   price_per_night: number;
   /** CR-2: true when the building has taxes_included. */
   tax_included: boolean;
@@ -370,6 +386,9 @@ export interface RoomSummary {
   available?: boolean;
   unavailable_reason?: UnavailableReason | null;
   unavailable_reasons?: UnavailableReason[];
+  /** Identical units of this room, and how many are free for the searched stay (the whole stock without dates). */
+  units?: number;
+  free_units?: number;
   /** Extra beds / cots the room offers (price per night per bed/cot, EUR; null when none). */
   extra_beds?: { max: number; price: number | null };
   cots?: { max: number; price: number | null };
@@ -720,6 +739,8 @@ export interface BookingDetail extends CreateBookingResponse {
   travel_date?: string | null;
   check_in?: string | null;
   check_out?: string | null;
+  /** Stays: the property, offered as the drop-off of a separate airport transfer. */
+  stay_location?: { name: string; lat: number; lng: number } | null;
   adults: number;
   children: number;
   lead: { name: string; email: string; phone: string };

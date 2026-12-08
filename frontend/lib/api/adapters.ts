@@ -14,6 +14,7 @@
 import { CHILD_BANDS } from "./mock-data";
 import { addonImage, buildingImage, destinationImage, roomImage, tripImage } from "./images";
 import type {
+  AmenityItem,
   BookingCancellation,
   BookingRoom,
   RoomOption,
@@ -193,6 +194,7 @@ export interface RawRoomCard {
   size_m2: number | null;
   view: string | null;
   amenities: string[] | null;
+  amenity_details?: AmenityItem[] | null;
   cover_image: string | null;
   from_price: RawMoney | null;
   base_price: RawMoney | null;
@@ -207,6 +209,8 @@ export interface RawRoomCard {
   available?: boolean;
   unavailable_reason?: string | null;
   unavailable_reasons?: string[] | null;
+  units?: number | null;
+  free_units?: number | null;
   free_cancellation?: boolean;
   free_cancellation_hours?: number | null;
   few_left?: boolean;
@@ -218,7 +222,7 @@ export interface RawRoomDetail extends RawRoomCard {
   extra_bed_price: RawMoney | null;
   price_list: RawSeason[];
   child_policy: RawTripDetail["child_policy"];
-  building_details: { check_in_from: string | null; check_out_until: string | null; amenities: string[] | null; cancellation_policy: string | null; deposit_percent: number | null } | null;
+  building_details: { check_in_from: string | null; check_out_until: string | null; amenities: string[] | null; amenity_details?: AmenityItem[] | null; cancellation_policy: string | null; deposit_percent: number | null } | null;
   other_rooms: RawRoomCard[];
   media?: RawTripDetail["media"] | null;
 }
@@ -226,6 +230,7 @@ export interface RawRoomDetail extends RawRoomCard {
 export interface RawBuildingDetail extends RawBuildingCard {
   description: string | null;
   amenities: string[] | null;
+  amenity_details?: AmenityItem[] | null;
   check_in_from: string | null;
   check_out_until: string | null;
   cancellation_policy: string | null;
@@ -275,6 +280,7 @@ export interface RawBooking {
   start_date: string | null;
   check_in: string | null;
   check_out: string | null;
+  stay_location?: { name: string; lat: number; lng: number } | null;
   lead: { name: string; email: string; phone: string | null };
   adults: number;
   children: number;
@@ -409,6 +415,10 @@ const LABELS: Record<string, { en: string; it: string }> = {
 const humanize = (code: string) => code.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 export const label = (code: string, locale: Locale) => LABELS[code]?.[locale] ?? humanize(code);
 
+/** Amenities from the API (admin-managed label and icon); older payloads with codes only get the local label. */
+export const toAmenityItems = (details: AmenityItem[] | null | undefined, codes: string[], locale: Locale): AmenityItem[] =>
+  details ?? codes.map((code) => ({ code, label: label(code, locale), icon: code, category: "general", featured: false }));
+
 /* ------------------------------------------------------------------ helpers */
 
 /** ISO weekday (1 Mon … 7 Sun) -> JS getDay() (0 Sun … 6 Sat). */
@@ -512,6 +522,8 @@ export function mapMeta(raw: {
       default_deposit_percent: 30,
       google_rating: raw.google?.rating ?? 0,
       google_reviews_total: raw.google?.total ?? 0,
+      google_client_id: String(s["auth.google_client_id"] ?? ""),
+      apple_client_id: String(s["auth.apple_client_id"] ?? ""),
     },
     contact: c
       ? {
@@ -805,6 +817,7 @@ function mapBuildingCard(b: RawBuildingCard): RoomSummary["building"] & { destin
 
 export function mapRoomCard(raw: RawRoomCard, locale: Locale, priceFrom: "from" | "base" = "from"): RoomSummary {
   const amenities = raw.amenities ?? [];
+  const amenityItems = toAmenityItems(raw.amenity_details, amenities, locale);
   const { destination_slug: _destinationSlug, ...building } = mapBuildingCard(raw.building);
   void _destinationSlug;
   return {
@@ -821,7 +834,8 @@ export function mapRoomCard(raw: RawRoomCard, locale: Locale, priceFrom: "from" 
     bed_label: raw.beds ?? "",
     size_m2: raw.size_m2 ?? 0,
     view: raw.view,
-    amenities: amenities.map((a) => label(a, locale)),
+    amenities: amenityItems.map((a) => a.label),
+    amenity_items: amenityItems,
     price_per_night: priceFrom === "from" ? eur(raw.from_price, eur(raw.base_price)) : eur(raw.base_price, eur(raw.from_price)),
     stay_price: raw.stay_price ? eur(raw.stay_price) : null,
     tax_included: raw.tax_included,
@@ -837,6 +851,8 @@ export function mapRoomCard(raw: RawRoomCard, locale: Locale, priceFrom: "from" 
     available: raw.available !== false,
     unavailable_reason: raw.available === false ? (unavailableReason(raw.unavailable_reason ?? raw.unavailable_reasons?.[0]) ?? "booked") : null,
     unavailable_reasons: (raw.unavailable_reasons ?? []).map(unavailableReason).filter((r): r is UnavailableReason => r !== null),
+    units: raw.units ?? 1,
+    free_units: raw.available === false ? 0 : (raw.free_units ?? raw.units ?? 1),
     extra_beds: { max: raw.extra_beds?.max ?? 0, price: raw.extra_beds?.price ? eur(raw.extra_beds.price) : null },
     cots: { max: raw.cots?.max ?? 0, price: raw.cots?.price ? eur(raw.cots.price) : null },
   };
@@ -865,7 +881,7 @@ function mapBuilding(b: RawBuildingCard, details: Partial<RawBuildingDetail>, lo
     lat: b.location?.lat ?? 0,
     lng: b.location?.lng ?? 0,
     description: details.description ?? "",
-    amenities: (details.amenities ?? []).map((a) => label(a, locale)),
+    ...((items) => ({ amenities: items.map((a) => a.label), amenity_items: items }))(toAmenityItems(details.amenity_details, details.amenities ?? [], locale)),
     check_in_from: details.check_in_from ?? "14:00",
     check_out_until: details.check_out_until ?? "12:00",
     cancellation_policy: details.cancellation_policy ?? "",
@@ -1118,6 +1134,7 @@ export function mapBooking(raw: RawBooking): BookingDetail {
     travel_date: raw.start_date,
     check_in: raw.check_in,
     check_out: raw.check_out,
+    stay_location: raw.stay_location ?? null,
     adults: raw.adults,
     children: raw.children,
     lead: { name: raw.lead.name, email: raw.lead.email, phone: raw.lead.phone ?? "" },

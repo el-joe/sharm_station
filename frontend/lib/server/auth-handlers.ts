@@ -8,7 +8,7 @@ import { API_BASE, DEMO_USER, csrfFailure, fetchMe, json, readSession, unreachab
  * only. Any other answer (422, 401, 429, or a future step such as a two-factor challenge without
  * a token) is passed through unchanged.
  */
-export async function issueSession(request: NextRequest, path: "auth/login" | "auth/register") {
+export async function issueSession(request: NextRequest, path: "auth/login" | "auth/register" | `auth/social/${"google" | "apple"}`) {
   const refused = csrfFailure(request);
   if (refused) return refused;
 

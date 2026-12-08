@@ -39,7 +39,8 @@ export function TransferBooking({
   initial,
 }: {
   catalog: TransferCatalog;
-  initial?: Partial<Pick<TransferQuoteRequest, "hub" | "destination" | "date" | "vehicle" | "point">>;
+  /** `returnDate` starts the form as a round trip (e.g. check-in / check-out of a booked stay). */
+  initial?: Partial<Pick<TransferQuoteRequest, "hub" | "destination" | "date" | "vehicle" | "point" | "passengers"> & { returnDate: string }>;
 }) {
   const t = useTranslations("transfers");
   const tb = useTranslations("transfers.booking");
@@ -57,13 +58,13 @@ export function TransferBooking({
   const [hubText, setHubText] = useState(() => hubs.find((h) => h.code === initialHub)?.name ?? "");
   const [destination, setDestination] = useState(initial?.destination ?? "");
   const [point, setPoint] = useState<LatLng | null>(initial?.point ?? null);
-  const [roundTrip, setRoundTrip] = useState<"one_way" | "round_trip">("one_way");
+  const [roundTrip, setRoundTrip] = useState<"one_way" | "round_trip">(initial?.returnDate ? "round_trip" : "one_way");
   const [dateState, setDate] = useState<string | null>(initial?.date || null);
   const [time, setTime] = useState("10:00");
-  const [returnDateState, setReturnDate] = useState<string | null>(null);
+  const [returnDateState, setReturnDate] = useState<string | null>(initial?.returnDate || null);
   const [returnTime, setReturnTime] = useState("10:00");
   const [vehicle, setVehicle] = useState<string>(vehicles.some((v) => v.code === initial?.vehicle) ? initial!.vehicle! : (vehicles[0]?.code ?? ""));
-  const [passengers, setPassengers] = useState(2);
+  const [passengers, setPassengers] = useState(initial?.passengers ?? 2);
   const [luggage, setLuggage] = useState(2);
   const [extras, setExtras] = useState<string[]>([]);
   const [flight, setFlight] = useState("");
@@ -87,6 +88,7 @@ export function TransferBooking({
   const selectedVehicle = hubVehicles.find((v) => v.code === vehicle) ?? hubVehicles[0];
   const hubExtras = selectedHub?.extras ?? [];
   const capacity = selectedVehicle?.capacity ?? 60;
+  const luggageCap = selectedVehicle?.luggage ?? 60;
 
   // Google Places Autocomplete for the drop-off (with a key and consent), biased to the hub.
   const mapsConsent = useGoogleMapsConsent();
@@ -129,7 +131,7 @@ export function TransferBooking({
           round_trip: roundTrip === "round_trip",
           return_at: roundTrip === "round_trip" ? `${returnDate} ${returnTime}` : undefined,
           passengers: Math.min(passengers, capacity),
-          luggage,
+          luggage: Math.min(luggage, luggageCap),
           extras: extras.filter((code) => hubExtras.some((x) => x.code === code)),
         }
       : null;
@@ -156,7 +158,7 @@ export function TransferBooking({
     }),
   });
 
-  const outside = quote.error instanceof ApiError && quote.error.status === 422 ? (quote.error.errors.destination?.[0] ?? tb("outsideField")) : null;
+  const outside = quote.error instanceof ApiError && quote.error.status === 422 ? quote.error.errors.destination?.[0] ?? null : null;
   const calculating = Boolean(quoteRequest) && (!settled || quote.isFetching);
   const priced: TransferBookingQuote | undefined = quoteRequest && settled && !quote.isFetching ? quote.data : undefined;
   const typedOnly = Boolean(dest) && !point;
@@ -305,7 +307,7 @@ export function TransferBooking({
                 <Clock className="size-4" aria-hidden /> {tb("held")}
               </p>
             </>
-          ) : quote.isError ? (
+          ) : quote.isError || (!catalog.live && dest) ? (
             <p className="text-sm text-error" role="alert">
               {t("error")}{" "}
               <a href={whatsappHref(whatsappText)} target="_blank" rel="noopener noreferrer" className="font-semibold underline">WhatsApp</a>
@@ -315,7 +317,7 @@ export function TransferBooking({
           )}
         </div>
         {serverError && (
-          <p className="text-sm text-error" role="alert">{serverError}</p>
+          <p className="text-sm text-error max-lg:hidden" role="alert">{serverError}</p>
         )}
         {continueButton()}
       </aside>
@@ -469,8 +471,8 @@ export function TransferBooking({
             <StepperRow label={tb("passengers")} helper={selectedVehicle?.capacity ? tb("seatsUpTo", { name: selectedVehicle.name, count: selectedVehicle.capacity }) : undefined}>
               <QuantityStepper value={Math.min(passengers, capacity)} onChange={setPassengers} min={1} max={capacity} label={tb("passengers")} decreaseLabel={tb("decrease", { label: tb("passengers") })} increaseLabel={tb("increase", { label: tb("passengers") })} />
             </StepperRow>
-            <StepperRow label={tb("luggage")} helper={tb("luggageHelper")}>
-              <QuantityStepper value={luggage} onChange={setLuggage} min={0} max={60} label={tb("luggage")} decreaseLabel={tb("decrease", { label: tb("luggage") })} increaseLabel={tb("increase", { label: tb("luggage") })} />
+            <StepperRow label={tb("luggage")} helper={selectedVehicle?.luggage != null ? tb("luggageUpTo", { name: selectedVehicle.name, count: selectedVehicle.luggage }) : tb("luggageHelper")}>
+              <QuantityStepper value={Math.min(luggage, luggageCap)} onChange={setLuggage} min={0} max={luggageCap} label={tb("luggage")} decreaseLabel={tb("decrease", { label: tb("luggage") })} increaseLabel={tb("increase", { label: tb("luggage") })} />
             </StepperRow>
           </div>
           {hubExtras.length > 0 && (
@@ -514,13 +516,15 @@ export function TransferBooking({
 
       {/* Mobile: total + Continue to payment stay in reach */}
       {priced && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-ink-100 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgb(7_10_57/0.08)] lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-ink-100 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgb(7_10_57/0.08)] lg:hidden">
           <div>
             <p className="text-xs text-ink-700">{priced.estimated ? tb("estimatedTotal") : tb("total")}</p>
             <Price amount={priced.total} className="text-2xl font-semibold text-ink-900" />
             <p className="text-xs text-ink-700">{[selectedVehicle?.name, `${Math.round(distance)} ${unit}`, tb("minutes", { minutes: priced.duration_minutes })].filter(Boolean).join(", ")}</p>
           </div>
           {continueButton("w-auto")}
+          {/* The quote card holding the desktop error is off-screen on mobile, next to this button is where the user looks. */}
+          {serverError && <p className="w-full text-sm text-error" role="alert">{serverError}</p>}
         </div>
       )}
       {routeLabel && <span className="sr-only">{routeLabel}</span>}

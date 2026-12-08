@@ -1,6 +1,6 @@
 "use client";
 
-import { assignFromRooms, autoAssign, combinationPicks, partyTravellers, validateAllocation, type PickedRoom } from "@/lib/allocation";
+import { assignFromRooms, autoAssign, combinationPicks, partyTravellers, roomIdOfKey, unitKeys, validateAllocation, type PickedRoom } from "@/lib/allocation";
 import { api, ApiError } from "@/lib/api/client";
 import type { Locale, RoomAllocation, RoomCombination, RoomSummary } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
@@ -37,12 +37,15 @@ export function useMultiRoomStay({
   const travellers = partyTravellers(adults, childAges);
   const byId = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
 
-  const boardRooms: BoardRoom[] = picked.flatMap((p): BoardRoom[] => {
+  const keys = unitKeys(picked.map((p) => p.room_id));
+  const freeUnits = (r: RoomSummary) => r.free_units ?? 1;
+  const countOf = (roomId: number) => picked.filter((p) => p.room_id === roomId).length;
+  const boardRooms: BoardRoom[] = picked.flatMap((p, i): BoardRoom[] => {
     const r = byId.get(p.room_id);
     if (!r) return [];
     return [
       {
-        key: String(r.id),
+        key: keys[i],
         name: r.name,
         number: r.number,
         capacity: { max_adults: r.max_adults, max_children: r.max_children, max_total: r.max_total },
@@ -61,7 +64,7 @@ export function useMultiRoomStay({
   const allocation: RoomAllocation[] = boardRooms.map((r) => {
     const inRoom = travellers.filter((tr) => assignment[tr.id] === r.key);
     return {
-      room_id: Number(r.key),
+      room_id: roomIdOfKey(r.key),
       adults: inRoom.filter((tr) => tr.type === "adult").length,
       children_ages: inRoom.filter((tr) => tr.type === "child" && tr.age != null).map((tr) => tr.age!),
       extra_beds: r.extra_beds,
@@ -79,14 +82,20 @@ export function useMultiRoomStay({
   };
 
   const addRoom = (roomId: number) => {
-    if (!roomId || picked.some((p) => p.room_id === roomId)) return;
+    const room = byId.get(roomId);
+    if (!room || countOf(roomId) >= freeUnits(room)) return;
     setPicked((list) => [...list, { room_id: roomId, extra_beds: 0, cots: 0 }]);
     setApplied(null);
   };
 
   const removeRoom = (key: string) => {
-    setPicked((list) => list.filter((p) => String(p.room_id) !== key));
-    setAssignment((a) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v === key ? null : v])));
+    const index = keys.indexOf(key);
+    if (index < 0) return;
+    const next = picked.filter((_, i) => i !== index);
+    // Later units of the same room shift down a key ("12#2" becomes "12"): their guests move with them.
+    const renamed = new Map(keys.filter((_, i) => i !== index).map((k, i) => [k, unitKeys(next.map((p) => p.room_id))[i]]));
+    setPicked(next);
+    setAssignment((a) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v && v !== key ? (renamed.get(v) ?? null) : null])));
     setApplied(null);
   };
 
@@ -99,12 +108,12 @@ export function useMultiRoomStay({
     clientErrors,
     applied,
     announcement,
-    available: rooms.filter((r) => !picked.some((p) => p.room_id === r.id)),
+    available: rooms.filter((r) => countOf(r.id) < freeUnits(r)),
     applyCombination,
     addRoom,
     removeRoom,
     assign: (travellerId: string, key: string | null) => setAssignment((a) => ({ ...a, [travellerId]: key })),
-    setExtras: (key: string, extras: { extra_beds?: number; cots?: number }) => setPicked((list) => list.map((p) => (String(p.room_id) === key ? { ...p, ...extras } : p))),
+    setExtras: (key: string, extras: { extra_beds?: number; cots?: number }) => setPicked((list) => list.map((p, i) => (keys[i] === key ? { ...p, ...extras } : p))),
     autoAssign: () => setAssignment(autoAssign(boardRooms, travellers)),
     /** The party changed: suggestions computed for the previous one no longer apply. */
     clearApplied: () => setApplied(null),
@@ -117,8 +126,9 @@ export function useMultiRoomStay({
     /** Start from the rooms chosen in the building's availability table, with the party auto-assigned to them. */
     pickRooms: (ids: number[]) => {
       const list = ids.map((id) => byId.get(id)).filter((r): r is RoomSummary => Boolean(r));
+      const listKeys = unitKeys(list.map((r) => r.id));
       setPicked(list.map((r) => ({ room_id: r.id, extra_beds: 0, cots: 0 })));
-      setAssignment(autoAssign(list.map((r) => ({ key: String(r.id), capacity: { max_adults: r.max_adults, max_children: r.max_children, max_total: r.max_total } })), travellers));
+      setAssignment(autoAssign(list.map((r, i) => ({ key: listKeys[i], capacity: { max_adults: r.max_adults, max_children: r.max_children, max_total: r.max_total } })), travellers));
       setApplied(null);
       setAnnouncement(t("announceApplied", { count: list.length }));
     },

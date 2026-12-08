@@ -42,7 +42,7 @@ class RoomIcalFeedRepository extends BaseRepository implements RoomIcalFeedRepos
                     : $day->delete();
             }
 
-            $existing = RoomAvailability::query()->where('room_id', $feed->room_id)->whereIn('date', $dates)->lockForUpdate()->get()
+            $existing = RoomAvailability::query()->where('room_id', $feed->room_id)->where('unit', 1)->whereIn('date', $dates)->lockForUpdate()->get()
                 ->keyBy(fn (RoomAvailability $day): string => $day->date->toDateString());
             $added = 0;
             $skipped = 0;
@@ -62,7 +62,7 @@ class RoomIcalFeedRepository extends BaseRepository implements RoomIcalFeedRepos
                 }
 
                 RoomAvailability::query()->updateOrCreate(
-                    ['room_id' => $feed->room_id, 'date' => $date],
+                    ['room_id' => $feed->room_id, 'date' => $date, 'unit' => 1],
                     ['status' => RoomAvailabilityStatus::Closed, 'booking_id' => null, 'held_until' => null, 'room_ical_feed_id' => $feed->id],
                 );
                 $added++;
@@ -80,6 +80,11 @@ class RoomIcalFeedRepository extends BaseRepository implements RoomIcalFeedRepos
             ->with('booking:id,reference')
             ->orderBy('date')
             ->get()
+            // A night is exported only when the room is closed or every unit is taken.
+            ->groupBy(fn (RoomAvailability $day): string => $day->date->toDateString())
+            ->filter(fn ($days): bool => $days->count() >= $room->units || $days->contains('status', RoomAvailabilityStatus::Closed))
+            ->map(fn ($days): RoomAvailability => $days->first())
+            ->values()
             ->map(fn (RoomAvailability $day): array => [
                 'date' => $day->date->toDateString(),
                 'status' => $day->status->value,

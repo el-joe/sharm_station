@@ -10,11 +10,11 @@ import type { NextRequest } from "next/server";
  *   Content-Type: application/json
  *   {"tags": ["content", "pages", "page:about", "blog", "blog:my-post", "faqs"]}
  *
- * Only the content tags set in lib/api/content.ts are accepted. 401 on a missing / wrong secret
+ * Only the content tags set in lib/api/content.ts (and "meta", after an admin Settings save) are accepted. 401 on a missing / wrong secret
  * (or when REVALIDATE_SECRET is not configured), 400 on a malformed body or an unknown tag.
  */
 
-const FIXED_TAGS = new Set(["content", "pages", "blog", "faqs"]);
+const FIXED_TAGS = new Set(["content", "pages", "blog", "faqs", "meta"]);
 const SLUG_TAG = /^(page|blog):[a-z0-9][a-z0-9-]{0,199}$/;
 const MAX_TAGS = 50;
 

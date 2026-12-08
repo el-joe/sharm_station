@@ -8,6 +8,7 @@ use App\Enums\BuildingType;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BuildingRequest;
+use App\Models\Amenity;
 use App\Models\Building;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
 use App\Services\BuildingService;
@@ -22,17 +23,6 @@ use Illuminate\View\View;
 
 class BuildingController extends Controller
 {
-    /**
-     * Managed amenities list (SRS 6.1); admins can add new tags in the select.
-     *
-     * @var array<string, string>
-     */
-    public const AMENITIES = [
-        'wifi' => 'Wi-Fi', 'pool' => 'Pool', 'parking' => 'Parking', 'breakfast' => 'Breakfast', 'reception_24h' => 'Reception 24/7',
-        'airport_shuttle' => 'Airport shuttle', 'restaurant' => 'Restaurant', 'beach' => 'Private beach', 'gym' => 'Gym', 'spa' => 'Spa',
-        'air_conditioning' => 'Air conditioning', 'kitchen' => 'Kitchen', 'bar' => 'Bar', 'kids_club' => 'Kids club',
-    ];
-
     public function __construct(
         private readonly BuildingService $buildings,
         private readonly DestinationRepositoryInterface $destinations,
@@ -112,7 +102,7 @@ class BuildingController extends Controller
         return [
             'building' => $building,
             'destinations' => $this->destinations->selectOptions(),
-            'amenities' => self::AMENITIES,
+            'amenities' => Amenity::options(),
             'rating' => $this->reviews->rating($building->google_place_id),
             'canPrice' => Gate::allows('manage-prices'),
         ];

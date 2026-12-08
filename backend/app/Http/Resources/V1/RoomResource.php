@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Http\Resources\V1\Concerns\PresentsPrices;
+use App\Models\Amenity;
 use App\Models\ChildAgeBand;
 use App\Models\Room;
 use App\Services\MediaService;
@@ -45,6 +46,7 @@ class RoomResource extends JsonResource
                 'check_in_from' => $this->building->check_in_from ? substr((string) $this->building->check_in_from, 0, 5) : null,
                 'check_out_until' => $this->building->check_out_until ? substr((string) $this->building->check_out_until, 0, 5) : null,
                 'amenities' => $this->building->amenities ?? [],
+                'amenity_details' => Amenity::present($this->building->amenities),
                 'cancellation_policy' => $this->building->cancellation_policy,
                 'deposit_percent' => (float) $this->building->deposit_percent,
             ],

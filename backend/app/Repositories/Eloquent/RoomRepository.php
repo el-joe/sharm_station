@@ -76,7 +76,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
             $bindings = [];
 
             if ($nights !== null) {
-                $conditions[] = 'stay_booked = 1 OR stay_closed = 1 OR rooms.min_nights > ? OR (rooms.max_nights IS NOT NULL AND rooms.max_nights < ?)';
+                $conditions[] = 'stay_units_taken >= rooms.units OR stay_closed = 1 OR rooms.min_nights > ? OR (rooms.max_nights IS NOT NULL AND rooms.max_nights < ?)';
                 array_push($bindings, $nights, $nights);
             }
 
@@ -224,7 +224,8 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
     public function setManualStatus(Room $room, array $dates, RoomAvailabilityStatus $status): int
     {
         return DB::transaction(function () use ($room, $dates, $status): int {
-            $existing = $room->availability()->whereIn('date', $dates)->lockForUpdate()->get()
+            // Closures live on unit 1 and close the whole room; extra units only carry bookings.
+            $existing = $room->availability()->where('unit', 1)->whereIn('date', $dates)->lockForUpdate()->get()
                 ->keyBy(fn (RoomAvailability $day): string => $day->date->toDateString());
             $changed = 0;
 
@@ -244,7 +245,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
                     continue;
                 }
 
-                $room->availability()->updateOrCreate(['date' => $date], ['status' => $status, 'booking_id' => null, 'held_until' => null]);
+                $room->availability()->updateOrCreate(['date' => $date, 'unit' => 1], ['status' => $status, 'booking_id' => null, 'held_until' => null]);
                 $changed++;
             }
 

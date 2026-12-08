@@ -8,10 +8,10 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { buttonClasses } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Link } from "@/i18n/navigation";
-import type { Building, Destination, DestinationSummary, PropertySummary, TripSummary } from "@/lib/api/types";
+import type { Building, Destination, DestinationSummary, PropertySummary, TransferHub, TripSummary } from "@/lib/api/types";
 import type { DestinationGuide } from "@/lib/content/destinations";
 import { whatsappHref } from "@/lib/site";
-import { CalendarDays, Compass, ExternalLink, Hotel, Star } from "lucide-react";
+import { ArrowRight, CalendarDays, Compass, ExternalLink, Hotel, MapPin, Plane, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -25,6 +25,8 @@ interface Props {
   guide: DestinationGuide;
   /** Trips of this destination that have a meeting-point location. */
   tripPlaces: { slug: string; title: string; type: string; lat: number; lng: number; price_from: number }[];
+  /** Transfer hubs (airports, ports) serving this destination. */
+  transferHubs: TransferHub[];
 }
 
 /** Figma: every section sits on white (the `tinted` flag is kept for callers but no longer paints sand). */
@@ -39,7 +41,7 @@ function Section({ id, children }: { id: string; children: ReactNode; tinted?: b
 const grid = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 /** Figma Destination / Desktop (104:20562) and Mobile (105:10118). */
-export function DestinationView({ destination: d, packages, properties, propertiesTotal, related, guide, tripPlaces }: Props) {
+export function DestinationView({ destination: d, packages, properties, propertiesTotal, related, guide, tripPlaces, transferHubs }: Props) {
   const t = useTranslations("destinations");
   const tc = useTranslations("common");
   const trips = d.trips.filter((x) => x.type === "single_day" || x.type === "multi_day");
@@ -86,6 +88,7 @@ export function DestinationView({ destination: d, packages, properties, properti
     nile.length ? { id: "nile", key: "nile" } : null,
     packages.length ? { id: "packages", key: "packages" } : null,
     properties.length ? { id: "stay", key: "stay" } : null,
+    transferHubs.length ? { id: "transfers", key: "transfers" } : null,
     { id: "faq", key: "faq" },
   ].filter(Boolean) as { id: string; key: string }[];
 
@@ -159,6 +162,37 @@ export function DestinationView({ destination: d, packages, properties, properti
         <Section id="stay" tinted>
           <div id="stay-title"><SectionHeader title={t("stayTitle", { name: d.name })} subtitle={t("staySubtitle")} link={{ href: { pathname: "/accommodation", query: { destination: d.slug } }, label: t("seeAll") }} /></div>
           <ul className={grid}>{properties.slice(0, 6).map((p) => <li key={p.id}><PropertyTile property={p} className="h-full" /></li>)}</ul>
+        </Section>
+      )}
+
+      {transferHubs.length > 0 && (
+        <Section id="transfers">
+          <div id="transfers-title"><SectionHeader title={t("transfersTitle", { name: d.name })} subtitle={t("transfersSubtitle")} link={{ href: "/transfers", label: t("seeAll") }} /></div>
+          <ul className={grid}>
+            {transferHubs.map((h) => (
+              <li key={h.code} className="flex h-full flex-col gap-4 rounded-card border border-ink-100 bg-white p-5 shadow-card">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-100 text-primary-700"><Plane className="size-5" aria-hidden /></span>
+                  <h3 className="text-lg font-semibold text-ink-900">{h.name}</h3>
+                </div>
+                {!!h.places?.length && (
+                  <ul className="flex flex-col gap-2 text-sm">
+                    {h.places.slice(0, 4).map((p) => (
+                      <li key={p.name}>
+                        <Link href={{ pathname: "/transfers", query: { hub: h.code, to: p.name, to_lat: p.lat, to_lng: p.lng } }} className="inline-flex items-center gap-2 text-ink-700 hover:text-primary-700">
+                          <MapPin className="size-4 shrink-0 text-ink-500" aria-hidden />
+                          {t("transferTo", { place: p.name })}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link href={{ pathname: "/transfers", query: { hub: h.code } }} className={`${buttonClasses("outline", "sm")} mt-auto self-start`}>
+                  {t("transferBook")} <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Section>
       )}
 

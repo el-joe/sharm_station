@@ -44,11 +44,12 @@
                     <x-admin.translatable name="beds" label="Bed configuration" :value="$room->getTranslations('beds')" span="md:col-span-3" />
                     <x-admin.translatable name="view" label="View" :value="$room->getTranslations('view')" span="md:col-span-3" />
                     <x-admin.input name="size_m2" label="Size" type="number" min="1" suffix="m²" :value="$room->size_m2" span="md:col-span-2" />
+                    <x-admin.input name="units" label="Number of units" type="number" min="1" max="500" :value="$room->units ?? 1" hint="Identical rooms of this kind. Guests can book up to this many for the same nights." span="md:col-span-2" />
                     <x-admin.input name="sort" label="Sort order" type="number" min="0" :value="$room->sort ?? 0" span="md:col-span-2" />
                 </x-admin.form-section>
                 <x-admin.form-section title="Description and amenities">
                     <x-admin.translatable name="description" label="Description" type="textarea" :rows="4" :value="$room->getTranslations('description')" />
-                    <x-admin.select name="amenities[]" label="Amenities" :options="$amenities" :selected="$room->amenities ?? []" multiple tags placeholder="Add amenities" span="md:col-span-6" />
+                    <x-admin.select name="amenities[]" label="Amenities" :options="$amenities" :selected="$room->amenities ?? []" multiple placeholder="Add amenities" :hint="'Manage the list, names and icons in Accommodation → Amenities.'" span="md:col-span-6" />
                 </x-admin.form-section>
                 <x-admin.form-section title="Photos" description="The room photo is used on room cards and at the top of the room page; the gallery fills the photo section, in this order.">
                     <x-admin.image-upload name="cover_image" label="Room photo" :value="$room->cover_image" />

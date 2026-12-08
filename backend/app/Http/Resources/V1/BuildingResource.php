@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Models\Amenity;
 use App\Models\Building;
 use App\Services\GoogleReviewService;
 use App\Services\MediaService;
@@ -27,6 +28,7 @@ class BuildingResource extends JsonResource
             'description' => $this->description,
             'media' => MediaService::present($this->gallery),
             'amenities' => $this->amenities ?? [],
+            'amenity_details' => Amenity::present($this->amenities),
             'check_in_from' => $this->check_in_from ? substr((string) $this->check_in_from, 0, 5) : null,
             'check_out_until' => $this->check_out_until ? substr((string) $this->check_out_until, 0, 5) : null,
             'cancellation_policy' => $this->cancellation_policy,

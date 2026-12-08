@@ -1,3 +1,4 @@
+import { AmenitiesPanel } from "@/components/accommodation/AmenitiesPanel";
 import { BuildingHero } from "@/components/accommodation/BuildingHero";
 import { PropertyStars } from "@/components/accommodation/PropertyCard";
 import { getNationality } from "@/lib/api/nationality-server";
@@ -55,7 +56,7 @@ async function roomsForStay(slug: string, rooms: RoomSummary[], locale: Locale, 
     const byId = new Map(res.data.map((r) => [r.id, r]));
     const marked = rooms.map((r) => {
       const found = byId.get(r.id);
-      return found ? { ...r, available: found.available, unavailable_reason: found.unavailable_reason, unavailable_reasons: found.unavailable_reasons, few_left: found.few_left, price_per_night: found.price_per_night, stay_price: found.stay_price } : r;
+      return found ? { ...r, available: found.available, unavailable_reason: found.unavailable_reason, unavailable_reasons: found.unavailable_reasons, few_left: found.few_left, free_units: found.free_units, price_per_night: found.price_per_night, stay_price: found.stay_price } : r;
     });
     return [...marked.filter((r) => r.available !== false), ...marked.filter((r) => r.available === false)];
   } catch {
@@ -100,6 +101,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/[locale]/
   const sections = [
     { id: "overview", label: t("nav.overview") },
     { id: "gallery", label: t("nav.gallery") },
+    ...(b.amenity_items.length ? [{ id: "amenities", label: t("nav.amenities") }] : []),
     { id: "availability", label: t("nav.availability") },
     ...(hasCoords(b.lat, b.lng) ? [{ id: "location", label: t("nav.location") }] : []),
     { id: "reviews", label: t("nav.reviews") },
@@ -137,13 +139,6 @@ async function Content({ params, searchParams }: { params: PageProps<"/[locale]/
           aside={<span className="text-eyebrow rounded-pill border border-ink-300 px-3 py-1.5 text-ink-700">{t("photos", { count: gallery.length })}</span>}
         >
           <TripGallery images={gallery} />
-          {b.amenities.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label={t("amenities")}>
-              {b.amenities.map((a) => (
-                <li key={a} className="rounded-pill bg-primary-100 px-3 py-1 text-sm text-primary-700">{a}</li>
-              ))}
-            </ul>
-          )}
         </DetailSection>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
@@ -168,6 +163,8 @@ async function Content({ params, searchParams }: { params: PageProps<"/[locale]/
             <p className="mt-3 text-sm text-ink-700">{t("essentials.children")}</p>
           </aside>
         </div>
+
+        {b.amenity_items.length > 0 && <AmenitiesPanel id="amenities" items={b.amenity_items} />}
 
         <BuildingAvailability
           building={{ slug: b.slug, name: b.name, location: b.location, image: b.image.url, deposit_percent: b.deposit_percent, taxes_included: b.taxes_included, tax_per_night: b.tax_per_night }}

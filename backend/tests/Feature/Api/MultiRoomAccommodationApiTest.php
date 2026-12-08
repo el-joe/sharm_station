@@ -97,6 +97,34 @@ test('a multi-room booking is rejected when a room was taken meanwhile', functio
     expect(Booking::query()->count())->toBe(0);
 });
 
+test('a room with several units is booked more than once for the same nights, up to its free units', function () {
+    $this->double->update(['units' => 2]);
+    RoomAvailability::factory()->create(['room_id' => $this->double->id, 'date' => '2026-12-02', 'status' => RoomAvailabilityStatus::Booked]);
+
+    $listed = collect($this->getJson('/api/v1/rooms?building=hotel-nile-view&check_in=2026-12-01&check_out=2026-12-03')->assertOk()->json('data'))->keyBy('id');
+    expect($listed[$this->double->id])->toMatchArray(['available' => true, 'units' => 2, 'free_units' => 1]);
+
+    $twoDoubles = multiRoomBody([['room_id' => $this->double->id, 'adults' => 2], ['room_id' => $this->double->id, 'adults' => 1, 'children_ages' => [9]]]);
+    $this->postJson('/api/v1/bookings', $twoDoubles)->assertUnprocessable()->assertJsonValidationErrors(['check_in']);
+
+    RoomAvailability::query()->delete();
+    $booking = Booking::query()->where('reference', $this->postJson('/api/v1/bookings', $twoDoubles)->assertCreated()->json('data.reference'))->sole();
+
+    expect(RoomAvailability::query()->where('booking_id', $booking->id)->orderBy('date')->orderBy('unit')->pluck('unit')->all())->toBe([1, 2, 1, 2]);
+    $this->postJson('/api/v1/rooms/quote', ['check_in' => '2026-12-01', 'check_out' => '2026-12-03', 'rooms' => [['room_id' => $this->double->id, 'adults' => 1]]])
+        ->assertUnprocessable()->assertJsonValidationErrors(['check_in']);
+});
+
+test('best combinations take two units of the same room', function () {
+    $this->double->update(['units' => 2, 'max_extra_beds' => 1, 'extra_bed_price' => 0]);
+    $this->triple->update(['base_price' => 500]);
+
+    $best = $this->getJson('/api/v1/rooms/combinations?building=hotel-nile-view&check_in=2026-12-01&check_out=2026-12-03&adults=3&child_ages[]=5&child_ages[]=7')
+        ->assertOk()->json('data.0');
+
+    expect(array_column($best['rooms'], 'room_id'))->toBe([$this->double->id, $this->double->id]);
+});
+
 test('partners quote several rooms at the customer price (no accommodation commission)', function () {
     $partner = Partner::factory()->create();
     Sanctum::actingAs($partner->user);

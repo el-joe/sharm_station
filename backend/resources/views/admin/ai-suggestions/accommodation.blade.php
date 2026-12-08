@@ -5,7 +5,7 @@
     $editable = $pending && $canApprove;
     $rooms = array_values(old('rooms', $payload['rooms'] ?? []));
     $title = 'Accommodation suggestion · '.($building['name']['en'] ?? 'Untitled');
-    $amenityOptions = collect(\App\Http\Controllers\Admin\BuildingController::AMENITIES);
+    $amenityOptions = collect(\App\Models\Amenity::options());
     foreach ((array) old('building.amenities', $building['amenities'] ?? []) as $amenity) {
         $amenityOptions[$amenity] ??= $amenity;
     }

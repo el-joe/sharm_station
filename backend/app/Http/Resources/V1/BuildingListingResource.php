@@ -5,6 +5,7 @@ namespace App\Http\Resources\V1;
 use App\DTOs\Building\BuildingListingItemData;
 use App\Http\Resources\V1\Concerns\PresentsLabels;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
+use App\Models\Amenity;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -33,7 +34,7 @@ class BuildingListingResource extends JsonResource
             ...(new BuildingCardResource($building))->toArray($request),
             'type_label' => $typeLabel === $typeKey ? $building->type->label() : $typeLabel,
             'summary' => $this->summary($building->description),
-            'amenity_labels' => array_column($this->catalogLabels('amenities', $building->amenities), 'label'),
+            'amenity_labels' => array_column(Amenity::present($building->amenities), 'label'),
             'free_cancellation_hours' => $building->free_cancellation_hours,
             'rooms_count' => $item->rooms->count(),
             'available_count' => $item->availableCount,

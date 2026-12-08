@@ -12,7 +12,7 @@ import { bookingTitleKind } from "@/lib/booking-title";
 import { SITE_NAME, whatsappHref } from "@/lib/site";
 import { cn, parseISODate, round2 } from "@/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Mail } from "lucide-react";
+import { Mail, Plane } from "lucide-react";
 import { AppImage } from "@/components/ui/AppImage";
 import { useCurrency } from "@/lib/currency";
 import { BookingProgress } from "./BookingProgress";
@@ -294,6 +294,31 @@ export function BookingConfirmation({ params }: { params: Promise<{ reference: s
           )}
 
           {b?.rooms && b.rooms.length > 0 && <BookingRooms rooms={b.rooms} pricesHidden={b.prices_hidden} />}
+
+          {b?.stay_location && b.check_in && status !== "cancelled" && (
+            <section aria-labelledby="transfer-title" className={panel} data-testid="stay-transfer">
+              <h2 id="transfer-title" className="flex items-center gap-2 font-display text-[28px] font-semibold leading-9 text-ink-900">
+                <Plane className="size-6 text-primary-700" aria-hidden /> {t("transferTitle")}
+              </h2>
+              <p className="mt-3 text-ink-700">{t("transferText", { place: b.stay_location.name })}</p>
+              <Link
+                href={{
+                  pathname: "/transfers",
+                  query: {
+                    to: b.stay_location.name,
+                    to_lat: String(b.stay_location.lat),
+                    to_lng: String(b.stay_location.lng),
+                    date: b.check_in,
+                    ...(b.check_out ? { return: b.check_out } : {}),
+                    passengers: String(Math.max(1, adults + children)),
+                  },
+                }}
+                className={buttonClasses("outline", "lg", "mt-4")}
+              >
+                {t("transferCta")}
+              </Link>
+            </section>
+          )}
 
           {b?.voucher_available && <VoucherDownload reference={reference} accessToken={accessToken} auth={hasSession} variants={[b.prices_hidden ? "client" : "prices"]} tone="cta" />}
 

@@ -561,6 +561,10 @@ export const api = {
   login: async (body: { email: string; password: string }, o: RequestOptions): Promise<AuthUser> =>
     mapUser(data(await authRequest<Envelope<RawUser>>("POST", "/login", o, body), (u) => typeof u?.id === "number")),
 
+  /** POST /api/auth/social/{provider} {token, name?} -> the user (existing account with that e-mail, or a new one). */
+  socialLogin: async (provider: "google" | "apple", body: { token: string; name?: string }, o: RequestOptions): Promise<AuthUser> =>
+    mapUser(data(await authRequest<Envelope<RawUser>>("POST", `/social/${provider}`, o, body), (u) => typeof u?.id === "number")),
+
   /** POST /api/auth/register -> the new user, signed in through the session cookie. */
   register: async (body: { name: string; email: string; password: string; password_confirmation: string }, o: RequestOptions): Promise<AuthUser> =>
     mapUser(data(await authRequest<Envelope<RawUser>>("POST", "/register", o, { ...body, locale: o.locale }), (u) => typeof u?.id === "number")),
@@ -677,14 +681,11 @@ export const api = {
 
   /**
    * POST /transfers/quote with every booking-page field (round trip, luggage, extras). A destination outside
-   * the hub's coverage throws ApiError(422) with errors.destination. Without a live catalogue: the mock quote.
+   * the hub's coverage throws ApiError(422) with errors.destination. Without a live catalogue it throws ApiError(503).
    */
   quoteTransferBooking: async (body: TransferBookingQuoteRequest, o: RequestOptions, catalog: TransferCatalog): Promise<TransferBookingQuote> => {
-    if (!catalog.live) {
-      const q = mockApi.quoteTransfer({ hub: body.hub, destination: body.destination.name, vehicle: body.vehicle, date: body.pickup_at.slice(0, 10) });
-      const legs = body.round_trip ? 2 : 1;
-      return { total: q.price * legs, deposit: q.price * legs, distance_km: q.distance_km, duration_minutes: q.duration_minutes, estimated: true, lines: [{ label: body.destination.name, quantity: legs, total: q.price * legs, type: "transfer" }] };
-    }
+    // A mock price could never be booked (POST /bookings needs the API): fail so the form offers WhatsApp instead.
+    if (!catalog.live) throw new ApiError(503, "Transfer catalogue unavailable", {});
     const raw = data(
       await request<Envelope<RawTransferBookingQuote>>("POST", "/transfers/quote", o, {}, transferQuoteBody(body)),
       (q) => typeof q.total === "number",

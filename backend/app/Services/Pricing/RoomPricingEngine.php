@@ -6,6 +6,7 @@ use App\DTOs\Pricing\QuoteLineData;
 use App\DTOs\Pricing\QuoteResultData;
 use App\DTOs\Pricing\RoomAllocationData;
 use App\DTOs\Pricing\RoomQuoteRequestData;
+use App\Enums\RoomAvailabilityStatus;
 use App\Enums\RoomPricingMode;
 use App\Enums\ServiceType;
 use App\Models\ChildPolicy;
@@ -64,6 +65,7 @@ class RoomPricingEngine
         $seasonNames = [];
         $summaries = [];
         $taxNights = 0;
+        $unitsAsked = [];
 
         foreach ($request->rooms as $index => $allocation) {
             /** @var Room|null $room */
@@ -81,7 +83,8 @@ class RoomPricingEngine
                 continue;
             }
 
-            $priced = $this->priceRoom($room, $allocation, $index, $request);
+            $unitsAsked[$room->id] = ($unitsAsked[$room->id] ?? 0) + 1;
+            $priced = $this->priceRoom($room, $allocation, $index, $request, $unitsAsked[$room->id]);
             array_push($lines, ...$priced['lines']);
             array_push($seasonNames, ...$priced['seasons']);
             $summaries[] = $priced['summary'];
@@ -122,9 +125,10 @@ class RoomPricingEngine
 
     /**
      * Customer price of each night of the stay for a room (override, else nationality/season matrix), with the
-     * nights that block the stay (booked, closed or held by another booking).
+     * units still free each night (0 when closed; bookings and holds of $ignoreBookingId do not count) and whether
+     * the night blocks a stay in one unit.
      *
-     * @return list<array{date: CarbonImmutable, price: float, season: string|null, source: string|null, blocked: bool}>
+     * @return list<array{date: CarbonImmutable, price: float, season: string|null, source: string|null, free: int, blocked: bool}>
      */
     public function nightlyPrices(Room $room, CarbonImmutable $checkIn, CarbonImmutable $checkOut, ?int $nationalityGroupId, ?int $ignoreBookingId = null): array
     {
@@ -132,22 +136,24 @@ class RoomPricingEngine
         $availability = $room->relationLoaded('availability')
             ? $room->availability
             : $room->availability()->whereBetween('date', [$checkIn->toDateString(), $checkIn->addDays($days - 1)->toDateString()])->get();
-        $availability = $availability->keyBy(fn (RoomAvailability $day): string => $day->date->toDateString());
+        $availability = $availability->groupBy(fn (RoomAvailability $day): string => $day->date->toDateString());
         $nights = [];
 
         for ($night = $checkIn; $night->lt($checkOut); $night = $night->addDay()) {
-            /** @var RoomAvailability|null $day */
-            $day = $availability->get($night->toDateString());
-            $override = $this->nullableFloat($day?->price_override);
+            $rows = $availability->get($night->toDateString(), collect());
+            $override = $this->nullableFloat($rows->firstWhere('unit', 1)?->price_override ?? $rows->whereNotNull('price_override')->first()?->price_override);
             $prices = $override === null ? $this->prices->resolve($room, $nationalityGroupId, $night) : null;
             $season = $prices?->season();
+            $taken = $rows->filter(fn (RoomAvailability $day): bool => $day->blocksBooking() && ($ignoreBookingId === null || $day->booking_id !== $ignoreBookingId));
+            $free = $taken->contains('status', RoomAvailabilityStatus::Closed) ? 0 : max(0, $room->units - $taken->count());
 
             $nights[] = [
                 'date' => $night,
                 'price' => $override ?? $prices?->night() ?? (float) $room->base_price,
                 'season' => $season !== null ? (string) $season->name : null,
                 'source' => $override !== null ? 'date_override' : $prices?->source('price_per_night')?->value,
-                'blocked' => $day !== null && $day->blocksBooking() && ($ignoreBookingId === null || $day->booking_id !== $ignoreBookingId),
+                'free' => $free,
+                'blocked' => $free < 1,
             ];
         }
 
@@ -205,7 +211,10 @@ class RoomPricingEngine
     /**
      * @return array{lines: list<QuoteLineData>, seasons: list<string>, summary: array<string, mixed>}
      */
-    private function priceRoom(Room $room, RoomAllocationData $allocation, int $index, RoomQuoteRequestData $request): array
+    /**
+     * @param  int  $unit  how many units of this room the request has taken so far, this one included
+     */
+    private function priceRoom(Room $room, RoomAllocationData $allocation, int $index, RoomQuoteRequestData $request, int $unit = 1): array
     {
         $policy = $room->childPolicy ?? $room->building->childPolicy;
         $label = $this->roomLabel($room, $index, $request);
@@ -217,7 +226,7 @@ class RoomPricingEngine
         $roomMeta = ['room_id' => $room->id, 'room_index' => $index];
 
         foreach ($nights as $night) {
-            if ($night['blocked']) {
+            if ($night['free'] < $unit) {
                 $this->addError('check_in', __('allocation.not_available_on', [
                     'room' => $request->multiRoom ? $this->subject($index, $request) : __('allocation.this_room'),
                     'date' => $night['date']->format('j M Y'),
@@ -351,11 +360,11 @@ class RoomPricingEngine
         $seen = [];
 
         foreach ($request->rooms as $index => $allocation) {
-            if (isset($seen[$allocation->roomId])) {
+            $seen[$allocation->roomId] = ($seen[$allocation->roomId] ?? 0) + 1;
+
+            if ($seen[$allocation->roomId] > ($rooms->get($allocation->roomId)->units ?? 1)) {
                 $this->addError("rooms.{$index}.room_id", __('allocation.shared_room', ['room' => $this->subject($index, $request)]));
             }
-
-            $seen[$allocation->roomId] = true;
         }
 
         $buildings = $rooms->only($request->roomIds())->pluck('building_id')->unique();

@@ -114,6 +114,20 @@ export function autoAssign(rooms: AllocRoom[], travellers: Traveller[]): Record<
   return out;
 }
 
+/**
+ * Board key of each picked unit: the room id, then "id#2", "id#3"… when several units of the same room are taken.
+ */
+export function unitKeys(roomIds: number[]): string[] {
+  const seen = new Map<number, number>();
+  return roomIds.map((id) => {
+    const n = (seen.get(id) ?? 0) + 1;
+    seen.set(id, n);
+    return n === 1 ? String(id) : `${id}#${n}`;
+  });
+}
+
+export const roomIdOfKey = (key: string) => Number(key.split("#")[0]);
+
 /** A room placed in a stay (multi-room accommodation): which room and its extra beds / cots. */
 export interface PickedRoom {
   room_id: number;
@@ -136,16 +150,17 @@ export function assignFromRooms(rooms: RoomOccupancy[], travellers: Traveller[])
   const out: Record<string, string | null> = Object.fromEntries(travellers.map((tr) => [tr.id, null]));
   const freeAdults = travellers.filter((tr) => tr.type === "adult");
   const freeChildren = travellers.filter((tr) => tr.type === "child");
-  for (const r of rooms) {
+  const keys = unitKeys(rooms.map((r) => r.room_id));
+  rooms.forEach((r, i) => {
     for (let k = 0; k < r.adults; k++) {
       const a = freeAdults.shift();
-      if (a) out[a.id] = String(r.room_id);
+      if (a) out[a.id] = keys[i];
     }
     for (const age of r.children_ages) {
       const j = freeChildren.findIndex((ch) => ch.age === age);
-      if (j >= 0) out[freeChildren.splice(j, 1)[0].id] = String(r.room_id);
+      if (j >= 0) out[freeChildren.splice(j, 1)[0].id] = keys[i];
     }
-  }
+  });
   return out;
 }
 
@@ -156,8 +171,8 @@ type Extras = { extra_beds?: number | null; cots?: number | null };
  * (on `rooms[]` and / or `request.rooms[]`); older ones send none or 0, which means none.
  */
 export function combinationPicks(c: { rooms: (Extras & { room_id: number })[]; request: { rooms: (Extras & RoomOccupancy)[] } }): PickedRoom[] {
-  return c.request.rooms.map((r) => {
-    const shown = c.rooms.find((x) => x.room_id === r.room_id);
+  return c.request.rooms.map((r, i) => {
+    const shown = c.rooms[i]?.room_id === r.room_id ? c.rooms[i] : c.rooms.find((x) => x.room_id === r.room_id);
     const count = (v: number | null | undefined) => Math.max(0, Math.trunc(Number(v ?? 0)) || 0);
     // Either place may carry them (older payloads have 0 in request.rooms): take what is set.
     return { room_id: r.room_id, extra_beds: Math.max(count(r.extra_beds), count(shown?.extra_beds)), cots: Math.max(count(r.cots), count(shown?.cots)) };

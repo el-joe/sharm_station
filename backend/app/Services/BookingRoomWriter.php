@@ -95,13 +95,23 @@ class BookingRoomWriter
     }
 
     /**
-     * Blocks the quoted nights of every room for the booking: held until the payment deadline, or booked.
+     * Blocks the quoted nights of every room for the booking: held until the payment deadline, or booked. Each
+     * booked unit of a night takes the lowest unit slot not taken by a booking or a closure (slot 1 keeps its price
+     * override); the quote has already checked that enough units are free.
      */
     public function blockNights(Booking $booking, QuoteResultData $quote, RoomAvailabilityStatus $status, ?CarbonInterface $holdUntil = null): void
     {
         foreach ($quote->linesOfType(QuoteLineData::TYPE_NIGHT) as $line) {
+            $taken = RoomAvailability::query()->where('room_id', $line->meta['room_id'])->where('date', $line->meta['date'])->lockForUpdate()->get()
+                ->filter(fn (RoomAvailability $day): bool => $day->blocksBooking())->pluck('unit')->all();
+            $unit = 1;
+
+            while (in_array($unit, $taken, true)) {
+                $unit++;
+            }
+
             RoomAvailability::query()->updateOrCreate(
-                ['room_id' => $line->meta['room_id'], 'date' => $line->meta['date']],
+                ['room_id' => $line->meta['room_id'], 'date' => $line->meta['date'], 'unit' => $unit],
                 [
                     'status' => $status,
                     'booking_id' => $booking->id,

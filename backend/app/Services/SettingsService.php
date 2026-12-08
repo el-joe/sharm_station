@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\Settings\SettingsData;
 use App\Repositories\Contracts\SettingRepositoryInterface;
+use App\Services\Content\WebsiteRevalidator;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,7 +22,10 @@ class SettingsService
 
     private ?float $previewCommission = null;
 
-    public function __construct(private readonly SettingRepositoryInterface $settings) {}
+    public function __construct(
+        private readonly SettingRepositoryInterface $settings,
+        private readonly WebsiteRevalidator $website,
+    ) {}
 
     /**
      * Current values keyed like the settings form fields.
@@ -35,6 +39,7 @@ class SettingsService
             'booking.default_deposit_percent', 'accommodation.hold_minutes', 'google_reviews.place_id', 'partners.preview_commission',
             'notifications.admin_emails', 'notifications.balance_reminder_days', 'booking.balance_due_days_before',
             'accommodation.hold_warning_minutes', 'currency.refresh_hours', 'security.require_two_factor',
+            'auth.google_client_id', 'auth.apple_client_id',
         ]);
 
         return [
@@ -55,6 +60,8 @@ class SettingsService
             'hold_warning_minutes' => $values['accommodation.hold_warning_minutes'] ?? self::DEFAULT_HOLD_WARNING_MINUTES,
             'exchange_rate_refresh_hours' => $values['currency.refresh_hours'] ?? self::DEFAULT_RATE_REFRESH_HOURS,
             'require_two_factor' => (bool) ($values['security.require_two_factor'] ?? false),
+            'google_client_id' => $values['auth.google_client_id'] ?? null,
+            'apple_client_id' => $values['auth.apple_client_id'] ?? null,
         ];
     }
 
@@ -67,6 +74,7 @@ class SettingsService
         });
 
         $this->previewCommission = null;
+        $this->website->revalidate(['meta']);
     }
 
     public function get(string $key, mixed $default = null): mixed

@@ -24,7 +24,7 @@ export interface Stay {
 
 /**
  * "Availability" section of the property page (Figma Building detail 121:325717, table 2074:36286): one row per
- * room with its stay price and conditions, a 0/1 quantity per room (rooms are individual units) and a sticky
+ * room with its stay price and conditions, a quantity per room (0 up to its free units) and a sticky
  * Reserve column. "I'll reserve" hands the chosen rooms to the multi-room flow below (MultiRoomBooking: party
  * allocation, live quote, checkout). Below lg the rows stack and the Reserve column becomes a bottom bar.
  */
@@ -44,7 +44,7 @@ export function BuildingAvailability({
   const format = useFormatter();
   const { format: money } = useCurrency();
   const sleeps = useSleepsText();
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selected, setSelected] = useState<Record<number, number>>({});
   const [handoff, setHandoff] = useState<{ ids: number[]; key: number } | null>(null);
 
   const query: Record<string, string> = { adults: String(stay.adults) };
@@ -53,13 +53,14 @@ export function BuildingAvailability({
 
   const until = freeCancellationUntil(stay.check_in, rooms.find((r) => r.free_cancellation_hours != null)?.free_cancellation_hours);
   const untilText = until ? format.dateTime(until, { day: "numeric", month: "short" }) : null;
-  const leftOfType = (r: RoomSummary) => rooms.filter((x) => x.available !== false && x.room_type === r.room_type).length;
-  const chosen = rooms.filter((r) => selected.includes(r.id));
+  const freeUnits = (r: RoomSummary) => (r.available === false ? 0 : (r.free_units ?? 1));
+  // One entry per unit: two units of a room appear twice.
+  const chosen = rooms.flatMap((r) => Array.from({ length: Math.min(selected[r.id] ?? 0, freeUnits(r)) }, () => r));
   const guests = stay.adults + stay.children;
   const total = chosen.reduce((sum, r) => sum + (nights ? stayPrice(r, nights, guests) : r.price_per_night), 0);
   const taxNote = building.taxes_included ? t("taxesIncluded") : building.tax_per_night ? t("taxExtra", { amount: money(building.tax_per_night, { decimals: true }) }) : tr("taxNotIncluded");
 
-  const toggle = (id: number, on: boolean) => setSelected((list) => (on ? [...new Set([...list, id])] : list.filter((x) => x !== id)));
+  const setQuantity = (id: number, count: number) => setSelected((list) => ({ ...list, [id]: count }));
   const reserve = () => {
     if (!chosen.length) return;
     setHandoff((prev) => ({ ids: chosen.map((r) => r.id), key: (prev?.key ?? 0) + 1 }));
@@ -84,7 +85,7 @@ export function BuildingAvailability({
       {building.deposit_percent > 0 && (
         <li className="flex items-start gap-1.5 text-ink-700"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />{t("deposit", { percent: building.deposit_percent })}</li>
       )}
-      {r.few_left && r.available !== false && <li className="font-medium text-error">{t("onlyLeft", { count: leftOfType(r) })}</li>}
+      {r.few_left && r.available !== false && <li className="font-medium text-error">{t("onlyLeft", { count: freeUnits(r) })}</li>}
     </ul>
   );
 
@@ -115,15 +116,16 @@ export function BuildingAvailability({
       <span className="text-sm text-ink-500">{t("unavailable")}</span>
     ) : (
       <Select
-        value={selected.includes(r.id) ? "1" : "0"}
-        onChange={(e) => toggle(r.id, e.target.value === "1")}
+        value={String(Math.min(selected[r.id] ?? 0, freeUnits(r)))}
+        onChange={(e) => setQuantity(r.id, Number(e.target.value))}
         aria-label={t("quantityLabel", { name: r.name })}
         searchable={false}
         className="w-20"
         data-testid="room-quantity"
       >
-        <option value="0">0</option>
-        <option value="1">1</option>
+        {Array.from({ length: freeUnits(r) + 1 }, (_, n) => (
+          <option key={n} value={n}>{n}</option>
+        ))}
       </Select>
     );
 

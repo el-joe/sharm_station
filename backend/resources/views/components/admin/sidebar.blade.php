@@ -25,6 +25,7 @@
             ['label' => 'Buildings', 'url' => route('admin.buildings.index'), 'active' => request()->routeIs('admin.buildings.*')],
             ['label' => 'Rooms', 'url' => route('admin.rooms.index'), 'active' => request()->routeIs('admin.rooms.*')],
             ['label' => 'Calendar', 'url' => route('admin.calendar.index'), 'active' => request()->routeIs('admin.calendar.*')],
+            ['label' => 'Amenities', 'url' => route('admin.amenities.index'), 'active' => request()->routeIs('admin.amenities.*')],
         ]],
         ['label' => 'Sales', 'icon' => 'sales', 'items' => array_values(array_filter([
             $finance ? ['label' => 'Bookings', 'url' => route('admin.bookings.index'), 'active' => request()->routeIs('admin.bookings.*')] : null,

@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Admin "Settings" page payload: company data, office location (fed to /meta contact), booking defaults, the Google Place ID,
- * notifications, exchange-rate refresh and two-factor enforcement. Optional fields are only saved when submitted.
+ * notifications, exchange-rate refresh, two-factor enforcement and the Google / Apple sign-in client IDs (empty = button hidden). Optional fields are only saved when submitted.
  */
 final readonly class SettingsData
 {
@@ -28,6 +28,8 @@ final readonly class SettingsData
         public ?int $holdWarningMinutes = null,
         public ?int $exchangeRateRefreshHours = null,
         public ?bool $requireTwoFactor = null,
+        public ?string $googleClientId = null,
+        public ?string $appleClientId = null,
     ) {}
 
     /**
@@ -63,6 +65,8 @@ final readonly class SettingsData
             holdWarningMinutes: isset($data['hold_warning_minutes']) ? (int) $data['hold_warning_minutes'] : null,
             exchangeRateRefreshHours: isset($data['exchange_rate_refresh_hours']) ? (int) $data['exchange_rate_refresh_hours'] : null,
             requireTwoFactor: array_key_exists('require_two_factor', $data) ? (bool) $data['require_two_factor'] : null,
+            googleClientId: filled($data['google_client_id'] ?? null) ? trim($data['google_client_id']) : null,
+            appleClientId: filled($data['apple_client_id'] ?? null) ? trim($data['apple_client_id']) : null,
         );
     }
 
@@ -90,6 +94,8 @@ final readonly class SettingsData
             'accommodation.hold_minutes' => $this->holdMinutes,
             'google_reviews.place_id' => $this->googlePlaceId,
             'partners.preview_commission' => $this->previewCommission,
+            'auth.google_client_id' => $this->googleClientId,
+            'auth.apple_client_id' => $this->appleClientId,
             ...array_filter([
                 'notifications.admin_emails' => $this->adminEmails,
                 'notifications.balance_reminder_days' => $this->balanceReminderDays,

@@ -11,7 +11,7 @@ return [
     'max_children' => ':room accetta al massimo :max bambini.',
     'child_without_adult' => 'Un bambino non può stare in una camera senza un adulto.',
     'empty_room' => ':room è vuota: ogni camera prenotata deve avere almeno un ospite.',
-    'shared_room' => ':room è selezionata due volte: le camere non possono essere condivise.',
+    'shared_room' => ':room è selezionata più volte delle unità disponibili.',
     'same_building' => 'Tutte le camere di una prenotazione devono essere nella stessa struttura.',
     'room_unavailable' => 'Questa camera non è disponibile.',
     'not_available_on' => ':room non è disponibile il :date.',

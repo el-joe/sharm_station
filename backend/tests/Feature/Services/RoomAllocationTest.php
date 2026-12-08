@@ -82,7 +82,7 @@ test('a room exceeding its capacity, a children-only room and an empty room are 
 
 test('rooms are exclusive: the same room twice, a taken room and rooms of two buildings are rejected', function () {
     expect(multiRoomQuote([['room_id' => $this->double->id, 'adults' => 1], ['room_id' => $this->double->id, 'adults' => 1]])->errors['rooms.1.room_id'])
-        ->toContain('Room 2 is selected twice: rooms cannot be shared.');
+        ->toContain('Room 2 is selected more times than it has free units.');
 
     RoomAvailability::factory()->create(['room_id' => $this->triple->id, 'date' => '2026-12-02', 'status' => RoomAvailabilityStatus::Booked]);
     expect(multiRoomQuote([['room_id' => $this->double->id, 'adults' => 1], ['room_id' => $this->triple->id, 'adults' => 1]])->errors['check_in'])

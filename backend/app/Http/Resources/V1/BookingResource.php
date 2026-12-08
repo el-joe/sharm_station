@@ -13,6 +13,7 @@ use App\Models\BookingTraveler;
 use App\Models\BookingUnit;
 use App\Models\Payment;
 use App\Models\PaymentProof;
+use App\Models\Room;
 use App\Services\VoucherService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -63,6 +64,12 @@ class BookingResource extends JsonResource
                 'id' => $this->bookable_id,
                 'title' => $this->bookable->title ?? $this->bookable->name,
                 'slug' => $this->bookable->slug ?? null,
+            ] : null,
+            // Stays: where the guest sleeps, so the site can offer a separate airport transfer to it.
+            'stay_location' => $this->bookable instanceof Room && $this->bookable->building?->lat !== null && $this->bookable->building->lng !== null ? [
+                'name' => $this->bookable->building->name,
+                'lat' => (float) $this->bookable->building->lat,
+                'lng' => (float) $this->bookable->building->lng,
             ] : null,
             'start_date' => $this->start_date?->toDateString(),
             'check_in' => $this->check_in?->toDateString(),

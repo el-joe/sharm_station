@@ -29,7 +29,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(o.value)}
             className={cn(
               "h-11 rounded-control text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-              active ? "border-2 border-primary-700 bg-white text-primary-700 shadow-sm" : "text-ink-700 hover:text-ink-900",
+              active ? "bg-primary-700 text-white shadow-sm" : "text-ink-700 hover:bg-white/70 hover:text-ink-900",
             )}
           >
             {o.label}

@@ -9,6 +9,7 @@ use App\Enums\RoomStatus;
 use App\Enums\RoomType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoomRequest;
+use App\Models\Amenity;
 use App\Models\Room;
 use App\Services\BuildingService;
 use App\Services\IcalService;
@@ -102,7 +103,7 @@ class RoomController extends Controller
         return [
             'room' => $room,
             'buildings' => $this->buildings->options(),
-            'amenities' => BuildingController::AMENITIES,
+            'amenities' => Amenity::options(),
             'matrix' => $room->exists ? $this->matrix->editorData($room) : null,
             'canPrice' => Gate::allows('manage-prices'),
             'commission' => $this->settings->previewCommission(),

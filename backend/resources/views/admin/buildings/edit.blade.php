@@ -40,7 +40,7 @@
 
             <x-admin.form-section title="Description and amenities">
                 <x-admin.translatable name="description" label="Description" type="textarea" :rows="5" :value="$building->getTranslations('description')" />
-                <x-admin.select name="amenities[]" label="Amenities" :options="$amenities" :selected="$building->amenities ?? []" multiple tags placeholder="Add amenities" hint="Pick from the list or type a new one." span="md:col-span-6" />
+                <x-admin.select name="amenities[]" label="Amenities" :options="$amenities" :selected="$building->amenities ?? []" multiple placeholder="Add amenities" :hint="'Manage the list, names and icons in Accommodation → Amenities.'" span="md:col-span-6" />
                 <x-admin.input name="check_in_from" label="Check-in from" type="time" :value="$building->check_in_from ? substr($building->check_in_from, 0, 5) : null" span="md:col-span-3" />
                 <x-admin.input name="check_out_until" label="Check-out until" type="time" :value="$building->check_out_until ? substr($building->check_out_until, 0, 5) : null" span="md:col-span-3" />
             </x-admin.form-section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { roomIdOfKey } from "@/lib/allocation";
 import { PriceSummary } from "@/components/booking/PriceSummary";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -101,7 +102,7 @@ export function MultiRoomBooking({
     saveDraft({
       service_type: "room",
       product: {
-        room_id: boardRooms[0] ? Number(boardRooms[0].key) : undefined,
+        room_id: boardRooms[0] ? roomIdOfKey(boardRooms[0].key) : undefined,
         title: t("draftTitle", { building: building.name, count: boardRooms.length }),
         image,
         href: `/buildings/${building.slug}`,

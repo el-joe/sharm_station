@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use App\Http\Resources\V1\Concerns\PresentsLabels;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
+use App\Models\Amenity;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -36,6 +37,7 @@ class RoomCardResource extends JsonResource
             'size_m2' => $this->size_m2,
             'view' => $this->view,
             'amenities' => $this->amenities ?? [],
+            'amenity_details' => Amenity::present($this->amenities),
             'cover_image' => $this->cover_image,
             'pricing_mode' => $this->pricing_mode->value,
             'from_price' => $this->groupFromPrice($this->resource, $this->from_price ?? $this->base_price),
@@ -47,12 +49,14 @@ class RoomCardResource extends JsonResource
             'extra_beds' => ['max' => $this->max_extra_beds, 'price' => $this->max_extra_beds > 0 ? $this->money($this->extra_bed_price ?? 0) : null],
             'cots' => ['max' => $this->max_cots, 'price' => $this->max_cots > 0 ? $this->money($this->cot_price ?? 0) : null],
             'available' => ($this->resource->getAttribute('unavailable_reasons') ?? []) === [],
+            'units' => $this->units,
+            'free_units' => $this->resource->freeUnits(),
             'unavailable_reason' => ($this->resource->getAttribute('unavailable_reasons') ?? [])[0] ?? null,
             'unavailable_reasons' => $this->resource->getAttribute('unavailable_reasons') ?? [],
             'max_nights' => $this->max_nights,
             'building' => new BuildingCardResource($this->building),
             'room_type_label' => $this->catalogLabel('room_types', $this->room_type->value),
-            'amenity_labels' => $this->catalogLabels('amenities', $this->amenities),
+            'amenity_labels' => array_map(fn (array $a): array => ['code' => $a['code'], 'label' => $a['label']], Amenity::present($this->amenities)),
             'free_cancellation' => $this->building->free_cancellation_hours !== null,
             'free_cancellation_hours' => $this->building->free_cancellation_hours,
             'few_left' => $this->resource->hasFewNightsLeft(),

@@ -6,15 +6,9 @@ import { Link } from "@/i18n/navigation";
 import type { RoomSummary } from "@/lib/api/types";
 import { Price } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import { Ban, BedDouble, Building2, MapPin, Star, Users, Waves, Wifi, UtensilsCrossed } from "lucide-react";
+import { Ban, BedDouble, Building2, MapPin, Star, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-
-const amenityIcon = (name: string) => {
-  const n = name.toLowerCase();
-  if (n.includes("wi")) return <Wifi className="size-4" aria-hidden />;
-  if (n.includes("break") || n.includes("colaz")) return <UtensilsCrossed className="size-4" aria-hidden />;
-  return <Waves className="size-4" aria-hidden />;
-};
+import { AmenityIcon } from "./AmenityIcon";
 
 /**
  * Figma RoomCard (22:8729): building strip + "Tax included" badge (CR-2).
@@ -67,8 +61,8 @@ export function RoomCard({ room, nights, className, query }: { room: RoomSummary
           <li className="inline-flex items-center gap-1"><BedDouble className="size-4" aria-hidden />{room.bed_label} · {room.size_m2} m²</li>
         </ul>
         <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-ink-700" aria-label={t("amenities")}>
-          {room.amenities.slice(0, 3).map((a) => (
-            <li key={a} className="inline-flex items-center gap-1">{amenityIcon(a)}{a}</li>
+          {room.amenity_items.slice(0, 3).map((a) => (
+            <li key={a.code} className="inline-flex items-center gap-1"><AmenityIcon icon={a.icon} className="size-4" />{a.label}</li>
           ))}
         </ul>
         <div className="rounded-control bg-sand-50 px-3 py-2">

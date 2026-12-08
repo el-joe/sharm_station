@@ -817,6 +817,7 @@
       "passengers": "Passengers",
       "seatsUpTo": "{name} seats up to {count}",
       "luggage": "Luggage",
+      "luggageUpTo": "{name} carries up to {count} bags",
       "luggageHelper": "Standard bags",
       "decrease": "Fewer: {label}",
       "increase": "More: {label}",
@@ -909,6 +910,9 @@
     "privacyNote": "Your information is used to arrange this booking."
   },
   "confirmation": {
+    "transferTitle": "Add an airport transfer",
+    "transferText": "Booked separately: we pick you up at the airport and drive you to {place}, and back on check-out day. The hotel, dates and party are filled in for you.",
+    "transferCta": "Book a transfer",
     "metaTitle": "Booking received",
     "title": "Booking received",
     "text": "Your booking is reserved and waiting for the deposit. You will receive the voucher once the payment is confirmed.",
@@ -1002,7 +1006,10 @@
     "signUpPanel": "Create your customer account",
     "signUpStoryTitle": "Your story, one journey at a time.",
     "signUpStoryText": "From your first day in Cairo to a quiet Nile morning, make space for the moments that matter.",
-    "signUpNote": "Booking is also available without an account."
+    "signUpNote": "Booking is also available without an account.",
+    "continueApple": "Continue with Apple",
+    "orEmail": "or with email",
+    "socialError": "Sign-in did not work. Please try again or use your email."
   },
   "partner": {
     "crumb": "Become a partner",
@@ -1668,7 +1675,8 @@
       "nile": "Nile trips",
       "packages": "Packages",
       "stay": "Accommodation",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "transfers": "Transfers"
     },
     "tripsTitle": "Things to do in {name}",
     "tripsSubtitle": "Day trips and multi-day tours with local guides.",
@@ -1695,7 +1703,11 @@
     "whyEyebrow": "Why visit",
     "imageAlt": "A felucca sailing on the Nile past palm groves near Aswan",
     "routeStage": "{name} {days, plural, one {# day} other {# days}}",
-    "routeFrom": "From"
+    "routeFrom": "From",
+    "transfersTitle": "Transfers in {name}",
+    "transfersSubtitle": "Private airport and port transfers at a fixed price.",
+    "transferTo": "To {place}",
+    "transferBook": "Book a transfer"
   },
   "legal": {
     "lastUpdated": "Last updated {date}",
@@ -2279,7 +2291,8 @@
       "availability": "Rooms",
       "location": "Location",
       "reviews": "Reviews",
-      "book": "Book"
+      "book": "Book",
+      "amenities": "Amenities"
     },
     "eyebrows": {
       "gallery": "In frame",
@@ -2313,5 +2326,22 @@
       "rooms": "Each room is private to your booking. Ask before arrival about accessible rooms, extra beds or cots."
     },
     "areaPhoto": "Around {location}"
+  },
+  "amenities": {
+    "title": "Popular amenities",
+    "topFeatures": "{count, plural, one {# top feature} other {# top features}}",
+    "showAll": "Show all {count} amenities",
+    "showFewer": "Show fewer amenities",
+    "categories": {
+      "internet": "Internet",
+      "transport": "Parking and transport",
+      "food": "Food and drink",
+      "wellness": "Pool, beach and wellness",
+      "activities": "Activities and entertainment",
+      "room": "In the room",
+      "services": "Services",
+      "accessibility": "Accessibility",
+      "general": "General"
+    }
   }
 }

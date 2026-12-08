@@ -16,7 +16,7 @@ return [
     'max_children' => ':room accepts at most :max children.',
     'child_without_adult' => 'A child cannot stay in a room without an adult.',
     'empty_room' => ':room is empty: every booked room needs at least one guest.',
-    'shared_room' => ':room is selected twice: rooms cannot be shared.',
+    'shared_room' => ':room is selected more times than it has free units.',
     'same_building' => 'All rooms of a booking must be in the same building.',
     'room_unavailable' => 'This room is not available.',
     'not_available_on' => ':room is not available on :date.',

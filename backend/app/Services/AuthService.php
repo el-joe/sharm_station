@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
@@ -55,6 +56,31 @@ class AuthService
         }
 
         return ['user' => $user, 'token' => $user->createToken($data->deviceName)->plainTextToken];
+    }
+
+    /**
+     * Sign in with a verified Google / Apple identity: the existing account with that e-mail, or a new customer.
+     *
+     * @param  array{email: string, name: ?string}  $identity
+     * @return array{user: User, token: string}
+     *
+     * @throws DomainValidationException
+     */
+    public function socialLogin(array $identity, ?string $name, string $deviceName): array
+    {
+        $user = $this->users->findByEmail($identity['email']) ?? $this->users->create([
+            'name' => $identity['name'] ?? (filled($name) ? $name : Str::before($identity['email'], '@')),
+            'email' => $identity['email'],
+            'password' => Str::random(40),
+            'locale' => app()->getLocale(),
+            'role' => UserRole::Customer,
+        ]);
+
+        if (! $user->isActive()) {
+            throw DomainValidationException::withErrors(['email' => ['This account has been deactivated. Contact us for help.']]);
+        }
+
+        return ['user' => $user, 'token' => $user->createToken($deviceName)->plainTextToken];
     }
 
     public function logout(User $user): void

@@ -73,6 +73,7 @@ test('a booking is linked to the signed in customer', function () {
 
 test('an accommodation booking can be created from a stay payload', function () {
     $room = Room::factory()->create(['base_price' => 80]);
+    $room->building->update(['lat' => 27.9158, 'lng' => 34.3299]);
 
     $this->postJson('/api/v1/bookings?currency=USD', [
         'room_id' => $room->id,
@@ -89,7 +90,9 @@ test('an accommodation booking can be created from a stay payload', function () 
         ->assertJsonPath('data.totals.total', 160)
         ->assertJsonPath('data.totals.currency', 'USD')
         ->assertJsonPath('data.totals.total_in_currency', 172.8)
-        ->assertJsonPath('data.rooms.0.nights', 2);
+        ->assertJsonPath('data.rooms.0.nights', 2)
+        ->assertJsonPath('data.stay_location.lat', 27.9158)
+        ->assertJsonPath('data.stay_location.name', $room->building->name);
 });
 
 test('a booking that breaks the pricing rules is rejected', function () {

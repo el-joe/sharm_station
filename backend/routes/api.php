@@ -87,6 +87,7 @@ Route::prefix('v1')->name('api.v1.')->middleware(SetLocaleAndCurrency::class)->g
     Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1,register')->name('register');
         Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1,login')->name('login');
+        Route::post('social/{provider}', [AuthController::class, 'social'])->whereIn('provider', ['google', 'apple'])->middleware('throttle:10,1,social-login')->name('social');
         Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1,forgot-password')->name('forgot-password');
         Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1,reset-password')->name('reset-password');
 

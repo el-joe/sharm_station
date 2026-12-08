@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+/** Party size passed from a booked stay (?passengers=), within the quote limits (1-60). */
+const count = (v?: string) => (v && Number.isInteger(Number(v)) ? Math.min(60, Math.max(1, Number(v))) : undefined);
 
 export default async function TransfersPage({ searchParams }: PageProps<"/[locale]/transfers">) {
   const [t, tc] = await Promise.all([getTranslations("transfers"), getTranslations("common")]);
@@ -40,7 +42,7 @@ export default async function TransfersPage({ searchParams }: PageProps<"/[local
       </div>
       <Suspense fallback={<TransferBooking catalog={catalog} />}>
         {searchParams.then((sp) => (
-          <TransferBooking catalog={catalog} initial={{ hub: one(sp.hub), destination: one(sp.to), date: one(sp.date), point: toPoint(one(sp.to_lat), one(sp.to_lng)) }} />
+          <TransferBooking catalog={catalog} initial={{ hub: one(sp.hub), destination: one(sp.to), date: one(sp.date), returnDate: one(sp.return), passengers: count(one(sp.passengers)), point: toPoint(one(sp.to_lat), one(sp.to_lng)) }} />
         ))}
       </Suspense>
     </div>

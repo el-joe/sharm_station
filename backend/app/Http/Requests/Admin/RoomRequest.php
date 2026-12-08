@@ -31,6 +31,7 @@ class RoomRequest extends FormRequest
             'amenities' => $this->input('amenities', []),
             'max_extra_beds' => $this->input('max_extra_beds') ?? 0,
             'max_cots' => $this->input('max_cots') ?? 0,
+            'units' => $this->input('units') ?? $this->route('room')?->units ?? 1,
         ]);
 
         if ($this->user()?->can('manage-prices')) {
@@ -70,6 +71,7 @@ class RoomRequest extends FormRequest
             'max_adults' => ['required', 'integer', 'min:1', 'max:20'],
             'max_children' => ['required', 'integer', 'min:0', 'max:20'],
             'max_total' => ['required', 'integer', 'min:1', 'max:30', 'gte:max_adults'],
+            'units' => ['required', 'integer', 'min:1', 'max:500'],
             'beds' => ['nullable', 'array'],
             'beds.*' => ['nullable', 'string', 'max:120'],
             'view' => ['nullable', 'array'],

@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'building_id', 'name', 'number', 'room_type', 'max_adults', 'max_children', 'max_total', 'beds', 'size_m2', 'view',
-    'description', 'amenities', 'cover_image', 'gallery', 'pricing_mode', 'base_price', 'extra_bed_price', 'max_extra_beds', 'cot_price', 'max_cots', 'from_price',
+    'description', 'amenities', 'cover_image', 'gallery', 'pricing_mode', 'base_price', 'extra_bed_price', 'max_extra_beds', 'cot_price', 'max_cots', 'units', 'from_price',
     'min_nights', 'max_nights', 'status', 'sort', 'seo', 'ical_token',
 ])]
 class Room extends Model implements Priceable
@@ -37,6 +37,11 @@ class Room extends Model implements Priceable
      * @var list<string>
      */
     protected array $translatable = ['name', 'beds', 'view', 'description'];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['units' => 1];
 
     /**
      * @return array<string, string>
@@ -60,6 +65,7 @@ class Room extends Model implements Priceable
             'max_extra_beds' => 'integer',
             'cot_price' => 'decimal:2',
             'max_cots' => 'integer',
+            'units' => 'integer',
             'from_price' => 'decimal:2',
         ];
     }
@@ -107,15 +113,31 @@ class Room extends Model implements Priceable
     }
 
     /**
-     * Rooms with no blocking night (booked, closed or an unexpired hold) between check-in and the night before check-out.
+     * Rooms with a free unit on every night between check-in and the night before check-out: no closed night and,
+     * on each night, fewer booked/held units than the room's stock.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function availableBetween(Builder $query, CarbonInterface $checkIn, CarbonInterface $checkOut): void
     {
-        $query->whereDoesntHave('availability', fn (Builder $days) => self::blockingDays($days)
-            ->whereBetween('date', [$checkIn->toDateString(), $checkOut->copy()->subDay()->toDateString()]));
+        $range = [$checkIn->toDateString(), $checkOut->copy()->subDay()->toDateString()];
+
+        $query->whereDoesntHave('availability', fn (Builder $days) => $days->where('status', RoomAvailabilityStatus::Closed)->whereBetween('date', $range))
+            ->whereRaw('rooms.units > COALESCE(('.self::unitsTakenSql().'), 0)', $range);
+    }
+
+    /**
+     * Most units booked or held on one night of a date range (bindings: from, to), correlated to `rooms`.
+     */
+    public static function unitsTakenSql(): string
+    {
+        $held = RoomAvailabilityStatus::Held->value;
+        $booked = RoomAvailabilityStatus::Booked->value;
+
+        return "SELECT COUNT(*) FROM room_availability ra WHERE ra.room_id = rooms.id AND ra.date BETWEEN ? AND ?
+            AND (ra.status = '{$booked}' OR (ra.status = '{$held}' AND (ra.held_until IS NULL OR ra.held_until > CURRENT_TIMESTAMP)))
+            GROUP BY ra.date ORDER BY COUNT(*) DESC LIMIT 1";
     }
 
     /**
@@ -145,7 +167,7 @@ class Room extends Model implements Priceable
     }
 
     /**
-     * Stay annotations for the listing (SRS 6.3): whether a night of the stay is booked/held or closed.
+     * Stay annotations for the listing (SRS 6.3): whether a night of the stay is closed and the most units booked/held on one night.
      *
      * @param  Builder<self>  $query
      */
@@ -155,9 +177,8 @@ class Room extends Model implements Priceable
         $range = [$checkIn->toDateString(), $checkOut->copy()->subDay()->toDateString()];
 
         $query->withExists([
-            'availability as stay_booked' => fn (Builder $days) => self::bookedDays($days)->whereBetween('date', $range),
             'availability as stay_closed' => fn (Builder $days) => $days->where('status', RoomAvailabilityStatus::Closed)->whereBetween('date', $range),
-        ]);
+        ])->selectRaw('COALESCE(('.self::unitsTakenSql().'), 0) AS stay_units_taken', $range);
     }
 
     /**
@@ -169,7 +190,7 @@ class Room extends Model implements Priceable
     {
         $reasons = [];
 
-        if ($this->getAttribute('stay_booked')) {
+        if ($this->getAttribute('stay_units_taken') !== null && (int) $this->getAttribute('stay_units_taken') >= $this->units) {
             $reasons[] = RoomUnavailableReason::Booked;
         }
 
@@ -186,6 +207,18 @@ class Room extends Model implements Priceable
         }
 
         return $reasons;
+    }
+
+    /**
+     * Units still free for the whole searched stay (needs withStayAvailability(); the full stock otherwise).
+     */
+    public function freeUnits(): int
+    {
+        if ($this->getAttribute('stay_closed')) {
+            return 0;
+        }
+
+        return max(0, $this->units - (int) $this->getAttribute('stay_units_taken'));
     }
 
     /**

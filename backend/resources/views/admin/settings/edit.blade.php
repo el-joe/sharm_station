@@ -29,6 +29,10 @@
             <x-admin.input name="exchange_rate_refresh_hours" label="Refresh rates every" type="number" min="0" max="168" suffix="hours" :value="$values['exchange_rate_refresh_hours']" hint="0 = manual only. Manual rates are never overwritten." span="md:col-span-3" />
             <x-admin.switch name="require_two_factor" label="Require two-factor authentication for super admins" :checked="$values['require_two_factor']" description="Super admins without 2FA must enrol after signing in." span="md:col-span-3" />
         </x-admin.form-section>
+        <x-admin.form-section title="Social sign-in" description="Lets customers sign in on the website with Google or Apple. Leave a field empty to hide that button.">
+            <x-admin.input name="google_client_id" label="Google OAuth client ID" :value="$values['google_client_id']" placeholder="1234…apps.googleusercontent.com" hint="Google Cloud → Credentials → OAuth client (Web). Add the website URL to Authorised JavaScript origins." span="md:col-span-3" />
+            <x-admin.input name="apple_client_id" label="Apple Services ID" :value="$values['apple_client_id']" placeholder="com.example.web" hint="Apple Developer → Identifiers → Services ID with Sign in with Apple. Add the website domain and its /sign-in URL as return URL." span="md:col-span-3" />
+        </x-admin.form-section>
         <x-admin.form-section title="Google reviews">
             <x-admin.input name="google_place_id" label="Business Google Place ID" :value="$values['google_place_id']" placeholder="ChIJ…" span="md:col-span-6" />
         </x-admin.form-section>

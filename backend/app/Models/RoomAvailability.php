@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table(name: 'room_availability')]
-#[Fillable(['room_id', 'date', 'status', 'booking_id', 'room_ical_feed_id', 'price_override', 'held_until'])]
+#[Fillable(['room_id', 'date', 'unit', 'status', 'booking_id', 'room_ical_feed_id', 'price_override', 'held_until'])]
 class RoomAvailability extends Model
 {
     /** @use HasFactory<RoomAvailabilityFactory> */
@@ -24,6 +24,7 @@ class RoomAvailability extends Model
     {
         return [
             'date' => 'immutable_date',
+            'unit' => 'integer',
             'status' => RoomAvailabilityStatus::class,
             'price_override' => 'decimal:2',
             'held_until' => 'datetime',

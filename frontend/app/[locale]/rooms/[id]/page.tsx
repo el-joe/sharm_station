@@ -1,3 +1,4 @@
+import { AmenitiesPanel } from "@/components/accommodation/AmenitiesPanel";
 import { DetailHero } from "@/components/accommodation/BuildingHero";
 import { PropertyStars } from "@/components/accommodation/PropertyCard";
 import { getNationality } from "@/lib/api/nationality-server";
@@ -105,7 +106,7 @@ async function RoomContent({ params }: { params: PageProps<"/[locale]/rooms/[id]
           <><Price amount={room.price_per_night} /> / {t("night")}</>,
         ]}
       />
-      <SectionNav sections={sections} variant="chips" />
+      <SectionNav sections={sections} variant="chips" title={room.name} />
       <div className="container-page pb-28 pt-10 lg:pb-16 lg:pt-12">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-6">
           <div className="flex min-w-0 flex-col gap-12">
@@ -136,12 +137,7 @@ async function RoomContent({ params }: { params: PageProps<"/[locale]/rooms/[id]
               <TripGallery images={room.gallery} />
             </DetailSection>
 
-            {room.amenities.length > 0 && (
-              <section aria-labelledby="amenities-title" className="rounded-card border border-ink-100 bg-white p-6 shadow-card">
-                <h2 id="amenities-title" className="text-h4 text-ink-900">{t("amenities")}</h2>
-                <p className="mt-3 text-ink-700">{room.amenities.join(" · ")}</p>
-              </section>
-            )}
+            {room.amenity_items.length > 0 && <AmenitiesPanel items={room.amenity_items} limit={6} gridClassName="grid-cols-2 sm:grid-cols-3" />}
 
             <SeasonPriceTable seasons={room.price_list} unit="night" priceKey="price_per_night" note={room.tax_included ? t("pricesNoteTax") : t("pricesNote")} />
 
