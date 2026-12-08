@@ -4,8 +4,10 @@ namespace App\Http\Resources\V1;
 
 use App\Enums\BookingType;
 use App\Enums\TripType;
+use App\Http\Resources\V1\Concerns\PresentsLabels;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Trip;
+use App\Models\TripMedia;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +16,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class TripCardResource extends JsonResource
 {
-    use PresentsPrices;
+    use PresentsLabels, PresentsPrices;
 
     /**
      * @return array<string, mixed>
@@ -47,13 +49,38 @@ class TripCardResource extends JsonResource
             'card_badge' => $this->card_badge?->value,
             'card_features' => array_values($this->card_features ?? []),
             'unit_label' => $this->unit_label,
+            'media' => $this->whenLoaded('media', fn () => $this->media->map(fn (TripMedia $media): array => ['path' => $media->path, 'alt' => $media->alt])->values()),
+            'recent_bookings' => $this->whenCounted('recent_bookings'),
+            'guide_languages' => $this->catalogLabels('languages', $this->guide_languages),
             'rating' => $this->googleRating($request)['rating'],
             'reviews_count' => $this->googleRating($request)['reviews_count'],
             'nile' => $this->when($this->type === TripType::Nile, fn (): array => [
                 'vessel_name' => $this->vessel_name,
                 'itinerary_from' => $this->itinerary_from,
                 'itinerary_to' => $this->itinerary_to,
+                'meal_type_label' => $this->catalogLabel('meal_types', $this->meal_type),
+                ...$this->bestCabin(),
             ]),
+        ];
+    }
+
+    /**
+     * The highest-rated cabin: the card's "5★ Luxury" badge and its cabin chip.
+     *
+     * @return array{stars: int|null, cabin_label: string|null}
+     */
+    private function bestCabin(): array
+    {
+        $cabin = collect($this->cabins ?? [])->sortByDesc(fn (array $cabin): int => (int) ($cabin['stars'] ?? 0))->first();
+        $label = $cabin['label'] ?? null;
+
+        return [
+            'stars' => isset($cabin['stars']) ? (int) $cabin['stars'] : null,
+            'cabin_label' => match (true) {
+                $cabin === null => null,
+                is_array($label) => $label[app()->getLocale()] ?? $label['en'] ?? reset($label),
+                default => $label ?? $this->catalogLabel('cabin_types', $cabin['type'] ?? 'standard'),
+            },
         ];
     }
 }

@@ -1,7 +1,6 @@
 import { AppImage } from "@/components/ui/AppImage";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import type { Building, MediaImage } from "@/lib/api/types";
-import { Star } from "lucide-react";
+import type { MediaImage } from "@/lib/api/types";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -26,35 +25,5 @@ export function DetailHero({ image, crumbs, pill, title, meta }: { image: MediaI
         </ul>
       </div>
     </section>
-  );
-}
-
-/** Inline white stars for the hero meta row. */
-export function HeroStars({ count }: { count: number }) {
-  const tr = useTranslations("room");
-  if (count <= 0) return null;
-  return (
-    <span className="inline-flex" role="img" aria-label={tr("stars", { count })}>
-      {Array.from({ length: count }, (_, i) => <Star key={i} className="size-4 fill-white text-white" aria-hidden />)}
-    </span>
-  );
-}
-
-/** Hero of the property page (Figma "Building detail", 121:325717 / 121:325641). */
-export function BuildingHero({ building: b, roomTypes, crumbs }: { building: Building; roomTypes: number; crumbs: { label: string; href?: string }[] }) {
-  const t = useTranslations("buildingPage");
-  return (
-    <DetailHero
-      image={b.image}
-      crumbs={crumbs}
-      pill={b.stars > 0 ? t("starType", { count: b.stars, type: b.type }) : b.type}
-      title={b.name}
-      meta={[
-        b.stars > 0 ? <HeroStars count={b.stars} /> : null,
-        b.location || null,
-        roomTypes > 0 ? t("roomTypes", { count: roomTypes }) : null,
-        b.amenities.length > 0 ? b.amenities.slice(0, 3).join(" · ") : null,
-      ]}
-    />
   );
 }

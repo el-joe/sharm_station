@@ -3,29 +3,20 @@ import { AppImage } from "@/components/ui/AppImage";
 import { Badge, BadgeIcons } from "@/components/ui/Badge";
 import { buttonClasses } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
-import type { TripFeature, TripSummary } from "@/lib/api/types";
+import type { TripSummary } from "@/lib/api/types";
 import { Price } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import { BedDouble, Bus, CalendarDays, Camera, Clock, Crown, Fish, Flame, Landmark, MapPin, Mountain, Ship, Star, UserCheck, Users, UtensilsCrossed, Waves, type LucideIcon } from "lucide-react";
+import { BedDouble, CalendarDays, Clock, Crown, Flame, MapPin, Star, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { featureIcons } from "./featureIcons";
+import { NileCard } from "./NileSummary";
 import { productHref } from "./paths";
 
-const featureIcons: Record<TripFeature, LucideIcon> = {
-  hotel_pickup: Bus,
-  snorkeling: Fish,
-  diving: Waves,
-  boat_trip: Ship,
-  museum_visit: Landmark,
-  hotel_stay: BedDouble,
-  expert_guide: UserCheck,
-  meals_included: UtensilsCrossed,
-  photo_stops: Camera,
-  desert_safari: Mountain,
-};
 
 /** Trip card v2 (Penpot "Trip cards — v2"). Also used for packages (route chips + Transfers included). */
 export function TripCard({ trip, className, priority = false }: { trip: TripSummary; className?: string; priority?: boolean }) {
   const t = useTranslations("card");
+  if (trip.type === "nile") return <NileCard trip={trip} className={className} priority={priority} />;
   const href = productHref(trip);
   const multiDay = (trip.days ?? 0) > 1;
   const duration = multiDay
@@ -35,10 +26,8 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
     : t("hours", { hours: trip.duration_hours ?? 0 });
   const location = trip.route?.length ? trip.route.map((r) => r.name).join(", ") : trip.destination.name;
 
-  // Top-left: service badge on the photo. Figma Nile cards (98:14208) carry the navy "Nile" tag.
-  const topBadge = trip.type === "nile" ? (
-    <Badge tone="navy" icon={<Waves aria-hidden />}>{t("nile")}</Badge>
-  ) : trip.badges.includes("transfers_included") ? (
+  // Top-left: service badge on the photo (Nile cruises have their own card, NileCard).
+  const topBadge = trip.badges.includes("transfers_included") ? (
     <Badge tone="neutral" icon={BadgeIcons.transfers}>{t("transfersIncluded")}</Badge>
   ) : trip.free_cancellation ? (
     <Badge tone="neutral" className="[&_svg]:text-success" icon={BadgeIcons.freeCancellation}>{t("freeCancellation")}</Badge>
@@ -49,9 +38,7 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
   const highlight = trip.card_badge ?? (trip.badges.includes("best_seller") ? "best_seller" : null);
   const HighlightIcon = highlight === "popular" ? Flame : Crown;
 
-  const tourType = trip.type === "nile"
-    ? { label: t("nileCruise"), Icon: Ship, tone: "bg-primary-100" }
-    : multiDay
+  const tourType = multiDay
       ? { label: t("multiDayTour"), Icon: BedDouble, tone: "bg-brand-100" }
       : trip.booking_types.length > 1
         ? { label: t("privateGroup"), Icon: Users, tone: "bg-ink-100" }

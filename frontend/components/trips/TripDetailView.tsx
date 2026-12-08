@@ -13,6 +13,7 @@ import { Highlights } from "./Highlights";
 import { IncludedList } from "./IncludedList";
 import { MeetingPoint } from "./MeetingPoint";
 import { NileFacts } from "./NileFacts";
+import { NileDetailSummary } from "./NileSummary";
 import { PackageRouteBanner } from "./PackageRouteBanner";
 import { PackageStages } from "./PackageStages";
 import { Policies } from "./Policies";
@@ -74,7 +75,11 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <TripHero trip={trip} duration={duration} crumbs={[{ label: tc("home"), href: "/" }, listing, { label: trip.destination.name }]} />
+      {trip.type === "nile" ? (
+        <NileDetailSummary trip={trip} crumbs={[{ label: tc("home"), href: "/" }, listing, { label: trip.destination.name }, { label: trip.title }]} />
+      ) : (
+        <TripHero trip={trip} duration={duration} crumbs={[{ label: tc("home"), href: "/" }, listing, { label: trip.destination.name }]} />
+      )}
       <SectionNav sections={sections} variant="chips" />
       {trip.type === "package" && trip.stages && trip.stages.length > 0 && (
         <div className="container-page pt-8 lg:pt-10">

@@ -301,7 +301,10 @@
       "meals_included": "Meals included",
       "photo_stops": "Photo stops",
       "desert_safari": "Desert safari"
-    }
+    },
+    "cruiseStars": "{count, plural, =5 {5★ Luxury} =4 {4★ Superior} other {#★ cruise}}",
+    "guide": "{language}-speaking guide",
+    "bookedThisMonth": "{count}+ booked this month"
   },
   "room": {
     "freeCancellation": "Free cancellation",
@@ -2378,7 +2381,14 @@
       "taxesExtra": "Local taxes are not included in the room price and are paid at the property.",
       "rooms": "Each room is private to your booking. Ask before arrival about accessible rooms, extra beds or cots."
     },
-    "areaPhoto": "Around {location}"
+    "areaPhoto": "Around {location}",
+    "summary": {
+      "stars": "{count}★",
+      "nights": "{count, plural, one {# night} other {# nights}}",
+      "nightsLabel": "Nights",
+      "guestsLabel": "Guests",
+      "freeCancellation": "Free cancellation up to {count} hours before"
+    }
   },
   "amenities": {
     "title": "Popular amenities",

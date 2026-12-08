@@ -86,6 +86,10 @@ export interface RawTripCard {
   reviews_count?: number | null;
   card_badge?: TripCardBadge | null;
   card_features?: TripFeature[] | null;
+  media?: { path: string; alt: string | null }[] | null;
+  recent_bookings?: number | null;
+  guide_languages?: { code: string; label: string }[] | null;
+  nile?: { itinerary_from: string | null; itinerary_to: string | null; stars?: number | null; cabin_label?: string | null; meal_type_label?: string | null } | null;
 }
 
 interface RawSeason {
@@ -135,7 +139,15 @@ export interface RawTripDetail extends RawTripCard {
   itinerary: { day_number: number; title: string | null; description: string | null; items: { time_from: string | null; time_to: string | null; title: string; description: string | null; place: string | null }[] }[];
   media: { path: string; alt: string | null }[];
   addons: { id: number; name: string; description: string | null; image: string | null; price: RawMoney; pricing_basis: "per_person" | "per_booking" | "per_unit"; required: boolean; max_quantity: number; booking_types: ("private" | "group")[] }[];
-  nile?: { vessel_name: string | null; itinerary_from: string | null; itinerary_to: string | null; vessel_facilities: string[] | null; meal_type: string | null } | null;
+  nile?: {
+    vessel_name: string | null;
+    itinerary_from: string | null;
+    itinerary_to: string | null;
+    vessel_facilities: string[] | null;
+    meal_type: string | null;
+    meal_type_label?: string | null;
+    cabins?: { label: string; stars: number | null }[] | null;
+  } | null;
   seo: { title?: string; description?: string } | null;
   room_options?: RawRoomOption[] | null;
   faq?: { question: string; answer: string }[] | null;
@@ -576,6 +588,14 @@ export function mapTripCard(raw: RawTripCard): TripSummary {
     card_features: raw.card_features ?? [],
     featured: raw.featured,
     created_at: "",
+    photos: raw.media?.length
+      ? raw.media.map((m, i) => ({ url: tripImage(m.path, raw.slug, i), alt: m.alt ?? `${raw.title} ${i + 1}` }))
+      : raw.cover_image
+        ? [{ url: tripImage(raw.cover_image, raw.slug), alt: raw.title }]
+        : [0, 1, 2, 3].map((i) => ({ url: tripImage(null, raw.slug, i), alt: `${raw.title} ${i + 1}` })),
+    recent_bookings: raw.recent_bookings ?? null,
+    guide_languages: (raw.guide_languages ?? []).map((l) => l.label),
+    cruise: raw.type === "nile" && raw.nile ? { from: raw.nile.itinerary_from, to: raw.nile.itinerary_to, stars: raw.nile.stars ?? null, cabin: raw.nile.cabin_label ?? null, meal: raw.nile.meal_type_label ?? null } : null,
   };
 }
 
@@ -644,7 +664,7 @@ export interface RawPackageDetail extends Omit<RawPackageCard, "stages"> {
   availability: Record<string, { enabled: boolean; lead_time_hours: number | null }> | null;
   faq?: { question: string; answer: string }[] | null;
   what_to_bring?: string[] | null;
-  guide_languages?: string[] | null;
+  guide_languages?: { code: string; label: string }[] | null;
   cancellation_policy?: string | null;
   seo: { title?: string; description?: string } | null;
   media?: RawTripDetail["media"] | null;
@@ -699,7 +719,7 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
     transfers_included: true,
     faq: raw.faq ?? [],
     what_to_bring: raw.what_to_bring ?? [],
-    guide_languages: raw.guide_languages ?? [],
+    guide_languages: (raw.guide_languages ?? []).map((l) => l.label),
     policies: raw.cancellation_policy ? { ...detail.policies, cancellation: raw.cancellation_policy } : detail.policies,
     room_options: packageRoomOptions(raw),
   };
@@ -729,12 +749,16 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
   const groupRule = raw.availability?.group;
   const media = raw.media?.length ? raw.media : [{ path: raw.cover_image ?? "", alt: raw.title }];
   const facilities = raw.nile?.vessel_facilities ?? [];
+  const bestCabin = [...(raw.nile?.cabins ?? [])].sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0))[0];
+  const gallery = media.map((m, i) => ({ url: tripImage(m.path, raw.slug, i), alt: m.alt ?? `${raw.title} ${i + 1}` }));
 
   return {
     ...card,
     image: { url: tripImage(raw.cover_image, raw.slug, 0), alt: raw.title },
     description: raw.description ?? raw.summary ?? "",
-    gallery: media.map((m, i) => ({ url: tripImage(m.path, raw.slug, i), alt: m.alt ?? `${raw.title} ${i + 1}` })),
+    gallery,
+    photos: gallery,
+    cruise: card.cruise && { ...card.cruise, stars: bestCabin?.stars ?? null, cabin: bestCabin?.label ?? null, meal: raw.nile?.meal_type_label ?? null },
     highlights: raw.highlights ?? [],
     included: raw.included ?? [],
     excluded: raw.excluded ?? [],
@@ -787,7 +811,7 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
     free_cancellation_hours: raw.free_cancellation_hours ?? 0,
     policies: { cancellation: raw.cancellation_policy || cancellationText(raw.free_cancellation_hours, deposit, locale), children: childPolicyText(raw.child_policy, locale) },
     faq: raw.faq ?? [],
-    guide_languages: [],
+    guide_languages: card.guide_languages ?? [],
     vessel:
       raw.type === "nile" && raw.nile?.vessel_name
         ? {

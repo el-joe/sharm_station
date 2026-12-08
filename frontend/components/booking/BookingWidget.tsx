@@ -19,7 +19,7 @@ import { cn, parseISODate } from "@/lib/utils";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, Info, Lock, MessageCircle, Users } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AddonOptionCard } from "./AddonOptionCard";
 import { RoomOptionsPicker, roomOptionsPayload, type PickedRoomOption } from "./RoomOptionsPicker";
 import { PriceSummary } from "./PriceSummary";
@@ -111,6 +111,18 @@ export function BookingWidget({ trip }: { trip: TripDetail }) {
   const state = useTripBooking(trip);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [attempted, setAttempted] = useState(false);
+  // "Book now" links (#book) open the sheet below lg, where the inline widget is hidden. The hash is dropped so the
+  // next click is a new hash change.
+  useEffect(() => {
+    const open = () => {
+      if (window.location.hash !== "#book" || window.matchMedia("(min-width: 1024px)").matches) return;
+      history.replaceState(history.state, "", window.location.pathname + window.location.search);
+      setSheetOpen(true);
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
 
   const debounced = useDebounced(state.request, 350);
   // The server is the source of truth for party rules (max persons, seats…): we always ask it

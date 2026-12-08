@@ -34,10 +34,24 @@ class TripRepository extends BaseRepository implements TripRepositoryInterface
      */
     private const PRICE_RELATIONS = ['unitOptions', 'privateTiers', 'seasonPrices', 'productPrices'];
 
+    /**
+     * Bookings of the last 30 days, for "50+ booked this month" on Nile cards and pages.
+     *
+     * @param  Builder<Trip>  $query
+     * @return Builder<Trip>
+     */
+    private function withRecentBookings(Builder $query): Builder
+    {
+        return $query->withCount(['bookings as recent_bookings_count' => fn (Builder $bookings) => $bookings
+            ->where('created_at', '>=', now()->subDays(30))
+            ->whereNotIn('status', BookingStatus::voided())]);
+    }
+
     public function paginatePublished(TripFilterData $filters): LengthAwarePaginator
     {
-        $query = $this->query()
+        $query = $this->withRecentBookings($this->query())
             ->published()
+            ->with('media')
             ->with(['destination', ...self::PRICE_RELATIONS])
             ->when($filters->types !== [], fn (Builder $query) => $query->whereIn('type', $filters->types))
             ->when($filters->destination, fn (Builder $query, string $slug) => $query->whereHas('destination', fn (Builder $destination) => $destination->where('slug', $slug)))
@@ -70,7 +84,7 @@ class TripRepository extends BaseRepository implements TripRepositoryInterface
 
     public function findPublishedBySlug(string $slug): ?Trip
     {
-        return $this->query()
+        return $this->withRecentBookings($this->query())
             ->published()
             ->where('slug', $slug)
             ->with([
@@ -90,10 +104,10 @@ class TripRepository extends BaseRepository implements TripRepositoryInterface
 
     public function featured(array $types, int $limit = 6): Collection
     {
-        return $this->query()
+        return $this->withRecentBookings($this->query())
             ->published()
             ->whereIn('type', $types)
-            ->with(['destination', ...self::PRICE_RELATIONS])
+            ->with(['destination', 'media', ...self::PRICE_RELATIONS])
             ->orderByDesc('featured')
             ->orderBy('sort')
             ->limit($limit)

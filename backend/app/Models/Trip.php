@@ -129,6 +129,14 @@ class Trip extends Model implements Priceable
     }
 
     /**
+     * @return MorphMany<Booking, $this>
+     */
+    public function bookings(): MorphMany
+    {
+        return $this->morphMany(Booking::class, 'bookable');
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

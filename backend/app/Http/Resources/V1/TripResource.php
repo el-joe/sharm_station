@@ -89,6 +89,7 @@ class TripResource extends JsonResource
                 ])->values(),
             ])->values(),
             'media' => $this->media->map(fn (TripMedia $media): array => ['path' => $media->path, 'alt' => $media->alt])->values(),
+            'recent_bookings' => $this->whenCounted('recent_bookings'),
             'addons' => $this->addons->map(fn (Addon $addon): array => [
                 'id' => $addon->id,
                 'name' => $addon->name,

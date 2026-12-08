@@ -1,5 +1,5 @@
 import { AmenitiesPanel } from "@/components/accommodation/AmenitiesPanel";
-import { BuildingHero } from "@/components/accommodation/BuildingHero";
+import { BuildingSummary } from "@/components/accommodation/BuildingSummary";
 import { PropertyStars } from "@/components/accommodation/PropertyCard";
 import { getNationality } from "@/lib/api/nationality-server";
 import { BuildingAvailability } from "@/components/accommodation/BuildingAvailability";
@@ -116,10 +116,13 @@ async function Content({ params, searchParams }: { params: PageProps<"/[locale]/
 
   return (
     <>
-      <BuildingHero
+      <BuildingSummary
         building={b}
-        roomTypes={roomTypes}
-        crumbs={[{ label: tc("home"), href: "/" }, { label: tn("accommodation"), href: "/accommodation" }, ...(b.location ? [{ label: b.location }] : [])]}
+        gallery={gallery}
+        rooms={rooms}
+        stay={{ ...stay, nights }}
+        cancelHours={cancelHours}
+        crumbs={[{ label: tc("home"), href: "/" }, { label: tn("accommodation"), href: "/accommodation" }, ...(b.location ? [{ label: b.location }] : []), { label: b.name }]}
       />
       <SectionNav sections={sections} variant="chips" title={b.name} />
       <div className="container-page flex flex-col gap-14 py-10 pb-28 lg:gap-16 lg:py-12">

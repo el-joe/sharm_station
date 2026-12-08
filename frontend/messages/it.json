@@ -301,7 +301,10 @@
       "meals_included": "Pasti inclusi",
       "photo_stops": "Soste fotografiche",
       "desert_safari": "Safari nel deserto"
-    }
+    },
+    "cruiseStars": "{count, plural, =5 {5★ Lusso} =4 {4★ Superior} other {#★ crociera}}",
+    "guide": "Guida in lingua: {language}",
+    "bookedThisMonth": "{count}+ prenotazioni questo mese"
   },
   "room": {
     "freeCancellation": "Cancellazione gratuita",
@@ -2378,7 +2381,14 @@
       "taxesExtra": "Le tasse locali non sono incluse nel prezzo della camera e si pagano in struttura.",
       "rooms": "Ogni camera è riservata alla tua prenotazione. Chiedi prima dell'arrivo per camere accessibili, letti aggiuntivi o culle."
     },
-    "areaPhoto": "Dintorni di {location}"
+    "areaPhoto": "Dintorni di {location}",
+    "summary": {
+      "stars": "{count}★",
+      "nights": "{count, plural, one {# notte} other {# notti}}",
+      "nightsLabel": "Notti",
+      "guestsLabel": "Ospiti",
+      "freeCancellation": "Cancellazione gratuita fino a {count} ore prima"
+    }
   },
   "amenities": {
     "title": "Servizi più apprezzati",

@@ -132,7 +132,7 @@ async function ListingResults({ kind, locale, searchParams }: { kind: ListingKin
       {result.data.length === 0 ? (
         <EmptyResults kind={kind} locale={locale} nationality={nationality} />
       ) : (
-        <ul className={kind === "packages" ? "grid gap-6 sm:grid-cols-2" : "grid gap-6 sm:grid-cols-2 xl:grid-cols-3"}>
+        <ul className={kind === "trips" ? "grid gap-6 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-6 sm:grid-cols-2"}>
           {result.data.map((trip, i) => (
             <li key={trip.slug}>
               <TripCard trip={trip} className="h-full" priority={i < 3} />

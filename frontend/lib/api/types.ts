@@ -208,6 +208,14 @@ export interface TripSummary {
   card_features?: TripFeature[];
   featured: boolean;
   created_at: string;
+  /** Photo slider of the card (cover first). */
+  photos?: MediaImage[];
+  /** Bookings of the last 30 days ("50+ booked this month"). */
+  recent_bookings?: number | null;
+  /** Guide language labels ("Italian"). */
+  guide_languages?: string[];
+  /** Nile cruises: route, best cabin (stars + name) and meal plan. */
+  cruise?: { from: string | null; to: string | null; stars: number | null; cabin: string | null; meal: string | null } | null;
 }
 
 export interface PackageStage {

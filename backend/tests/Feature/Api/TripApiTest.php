@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\BookingStatus;
 use App\Enums\TripType;
+use App\Models\Booking;
 use App\Models\Partner;
 use App\Models\SeasonPrice;
 use App\Models\Trip;
@@ -45,6 +47,26 @@ describe('listing', function () {
 
         $this->getJson('/api/v1/trips?currency=EGP&price_max=4000')->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/trips?currency=EGP&price_max=6000')->assertJsonCount(1, 'data')->assertJsonPath('data.0.from_price.currency', 'EGP');
+    });
+
+    test('nile cards carry photos, the best cabin, meals, guide languages and the bookings of the last 30 days', function () {
+        $trip = Trip::factory()->nile()->create([
+            'guide_languages' => ['it'],
+            'cabins' => [['type' => 'standard', 'stars' => 4], ['type' => 'deluxe', 'label' => ['en' => 'Deluxe cabin'], 'stars' => 5]],
+        ]);
+        $trip->media()->create(['path' => 'trips/deck.jpg', 'alt' => 'Sun deck', 'sort' => 1]);
+        Booking::factory()->count(2)->create(['bookable_id' => $trip->id]);
+        Booking::factory()->create(['bookable_id' => $trip->id, 'status' => BookingStatus::Cancelled]);
+        Booking::factory()->create(['bookable_id' => $trip->id])->forceFill(['created_at' => now()->subDays(40)])->save();
+
+        $this->getJson('/api/v1/trips?type=nile')
+            ->assertJsonPath('data.0.recent_bookings', 2)
+            ->assertJsonPath('data.0.media.0.alt', 'Sun deck')
+            ->assertJsonPath('data.0.guide_languages.0.code', 'it')
+            ->assertJsonPath('data.0.nile.stars', 5)
+            ->assertJsonPath('data.0.nile.cabin_label', 'Deluxe cabin')
+            ->assertJsonPath('data.0.nile.meal_type_label', fn ($label) => filled($label));
+        $this->getJson("/api/v1/trips/{$trip->slug}")->assertJsonPath('data.recent_bookings', 2);
     });
 
     test('there is no date filter on the trip listing', function () {

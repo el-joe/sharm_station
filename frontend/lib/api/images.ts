@@ -15,6 +15,8 @@ const IMG = {
   hurghada: "/images/hurghada.webp",
   alexandria: "/images/alexandria.webp",
   nile: "/images/nile-cruise.webp",
+  nileDeck: "/images/nile-deck.webp",
+  nileCabin: "/images/nile-cabin.webp",
   balloons: "/images/balloons.webp",
   roomDeluxe: "/images/room-deluxe.webp",
   roomFamily: "/images/room-family.webp",
@@ -41,7 +43,7 @@ function passthrough(path: string | null | undefined): string | null {
 
 /** Keyword -> photo pool, first match wins. */
 const RULES: [RegExp, string[]][] = [
-  [/nile-sun|cruise/, [IMG.nile, IMG.aswan, IMG.luxor, IMG.balloons]],
+  [/nile-sun|cruise/, [IMG.nile, IMG.nileDeck, IMG.nileCabin, IMG.luxor, IMG.aswan]],
   [/felucca|aswan|philae|abu-simbel/, [IMG.aswan, IMG.nile, IMG.luxor]],
   [/balloon/, [IMG.balloons, IMG.luxor]],
   [/luxor|valley|karnak|east-west/, [IMG.luxor, IMG.balloons, IMG.nile]],
