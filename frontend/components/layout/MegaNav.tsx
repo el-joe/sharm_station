@@ -131,7 +131,7 @@ export function MegaNav({ data }: { data?: MegaNavData }) {
                 <ul className="grid max-w-[760px] grid-cols-2 gap-6">
                   {data.properties.slice(0, 2).map((p) => (
                     <li key={p.slug}>
-                      <Link href={`/accommodation/${p.slug}`} className="group block">
+                      <Link href={`/buildings/${p.slug}`} className="group block">
                         <span className="relative block aspect-[368/180] overflow-hidden rounded-image bg-ink-100">
                           <AppImage src={p.image.url} alt={p.image.alt} fill sizes="368px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                         </span>

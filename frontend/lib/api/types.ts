@@ -14,6 +14,10 @@ export type PricingMode = "per_person" | "per_unit";
 export type BookingType = "private" | "group";
 export type AddonPricingBasis = "per_person" | "per_booking" | "per_unit";
 export type TripBadge = "best_seller" | "deposit_only" | "free_cancellation" | "transfers_included";
+/** Highlight ribbon on a trip card photo (admin "Trip card" section). */
+export type TripCardBadge = "best_seller" | "popular";
+/** Card feature chips (backend App\\Enums\\TripFeature). */
+export type TripFeature = "hotel_pickup" | "snorkeling" | "diving" | "boat_trip" | "museum_visit" | "hotel_stay" | "expert_guide" | "meals_included" | "photo_stops" | "desert_safari";
 export type TripSort = "recommended" | "price_asc" | "price_desc" | "rating" | "newest";
 
 /** Laravel API Resource envelope. */
@@ -194,6 +198,10 @@ export interface TripSummary {
   booking_types: BookingType[];
   free_cancellation: boolean;
   badges: TripBadge[];
+  /** Trips only (packages have none). */
+  card_badge?: TripCardBadge | null;
+  /** Up to two feature chips; trips only. */
+  card_features?: TripFeature[];
   featured: boolean;
   created_at: string;
 }

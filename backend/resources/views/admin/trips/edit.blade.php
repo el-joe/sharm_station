@@ -2,6 +2,8 @@
     use App\Enums\BookingType;
     use App\Enums\PricingMode;
     use App\Enums\PublishStatus;
+    use App\Enums\TripCardBadge;
+    use App\Enums\TripFeature;
     use App\Enums\TripType;
 
     $isNile = $trip->type === TripType::Nile || old('type') === TripType::Nile->value;
@@ -154,6 +156,14 @@
                     <x-admin.switch name="private_enabled" label="Private bookings" description="Own date, private tiers per person" :checked="$trip->private_enabled" span="md:col-span-2" />
                     <x-admin.switch name="group_enabled" label="Group bookings" description="Scheduled departures, adult/child prices" :checked="$trip->group_enabled" span="md:col-span-2" />
                     <x-admin.switch name="featured" label="Featured" description="Shown on the home page" :checked="$trip->featured" span="md:col-span-2" />
+                </x-admin.form-section>
+
+                <x-admin.form-section title="Trip card" description="What the trip card shows in listings and on the home page.">
+                    <x-admin.select name="card_badge" label="Photo badge" :options="TripCardBadge::options()" :selected="$trip->card_badge" placeholder="None" :select2="false" span="md:col-span-2" />
+                    <div data-field class="md:col-span-4">
+                        <input type="hidden" name="card_features_present" value="1">
+                        <x-admin.select name="card_features[]" label="Card features (up to 2)" :options="TripFeature::options()" :selected="old('card_features', $trip->card_features ?? [])" multiple placeholder="Choose features" span="" />
+                    </div>
                 </x-admin.form-section>
             </div>
 

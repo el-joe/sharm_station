@@ -280,7 +280,28 @@
     "transfersIncluded": "Transfer inclusi",
     "route": "Itinerario",
     "stageChip": "{name} {days}g",
-    "nile": "Nilo"
+    "nile": "Nilo",
+    "popular": "Popolare",
+    "groupTour": "Tour di gruppo",
+    "privateTour": "Tour privato",
+    "privateGroup": "Privato / Gruppo",
+    "multiDayTour": "Tour di più giorni",
+    "nileCruise": "Crociera sul Nilo",
+    "viewDetails": "Vedi dettagli",
+    "bookNowAria": "Prenota ora: {title}",
+    "featuresLabel": "Caratteristiche del tour",
+    "features": {
+      "hotel_pickup": "Prelievo in hotel",
+      "snorkeling": "Snorkeling",
+      "diving": "Immersioni",
+      "boat_trip": "Gita in barca",
+      "museum_visit": "Visita al museo",
+      "hotel_stay": "Soggiorno in hotel",
+      "expert_guide": "Guida esperta",
+      "meals_included": "Pasti inclusi",
+      "photo_stops": "Soste fotografiche",
+      "desert_safari": "Safari nel deserto"
+    }
   },
   "room": {
     "freeCancellation": "Cancellazione gratuita",

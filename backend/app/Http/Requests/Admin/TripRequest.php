@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\PricingMode;
 use App\Enums\PublishStatus;
+use App\Enums\TripCardBadge;
+use App\Enums\TripFeature;
 use App\Enums\TripType;
 use App\Models\Trip;
 use App\Services\MediaService;
@@ -128,6 +130,11 @@ class TripRequest extends FormRequest
             $this->merge(['guide_languages' => array_values(array_unique(array_filter((array) $this->input('guide_languages', [])))) ?: null]);
             $this->request->remove('guide_languages_present');
         }
+
+        if ($this->has('card_features_present')) {
+            $this->merge(['card_features' => array_values(array_unique(array_filter((array) $this->input('card_features', [])))) ?: null]);
+            $this->request->remove('card_features_present');
+        }
     }
 
     /**
@@ -160,6 +167,9 @@ class TripRequest extends FormRequest
             'days' => ['required', 'integer', 'min:1', 'max:60'],
             'nights' => ['required', 'integer', 'min:0', 'max:60'],
             'free_cancellation_hours' => ['nullable', 'integer', 'min:0', 'max:8760'],
+            'card_badge' => ['nullable', Rule::enum(TripCardBadge::class)],
+            'card_features' => ['nullable', 'array', 'max:'.TripFeature::CARD_LIMIT],
+            'card_features.*' => [Rule::enum(TripFeature::class)],
 
             // Trip details shown on the website (unit label, FAQ, what to bring, guide languages, cancellation text)
             'unit_label' => ['nullable', 'array'],
@@ -283,6 +293,7 @@ class TripRequest extends FormRequest
             'private_tiers.required' => 'Add at least one private price tier, or disable private bookings.',
             'base_price.required' => 'Enter the group adult price, or disable group bookings.',
             'max_persons.gte' => 'The maximum persons must be at least the minimum.',
+            'card_features.max' => 'Choose at most two card features.',
         ];
     }
 

@@ -280,7 +280,28 @@
     "transfersIncluded": "Transfers included",
     "route": "Route",
     "stageChip": "{name} {days}d",
-    "nile": "Nile"
+    "nile": "Nile",
+    "popular": "Popular",
+    "groupTour": "Group tour",
+    "privateTour": "Private tour",
+    "privateGroup": "Private / Group",
+    "multiDayTour": "Multi-day tour",
+    "nileCruise": "Nile cruise",
+    "viewDetails": "View details",
+    "bookNowAria": "Book now: {title}",
+    "featuresLabel": "Trip features",
+    "features": {
+      "hotel_pickup": "Hotel pickup",
+      "snorkeling": "Snorkeling",
+      "diving": "Diving",
+      "boat_trip": "Boat trip",
+      "museum_visit": "Museum visit",
+      "hotel_stay": "Hotel stay",
+      "expert_guide": "Expert guide",
+      "meals_included": "Meals included",
+      "photo_stops": "Photo stops",
+      "desert_safari": "Desert safari"
+    }
   },
   "room": {
     "freeCancellation": "Free cancellation",

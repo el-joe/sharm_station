@@ -45,6 +45,8 @@ import type {
   SeasonPrice,
   TripDetail,
   TripSummary,
+  TripCardBadge,
+  TripFeature,
   TripType,
 } from "./types";
 
@@ -79,6 +81,10 @@ export interface RawTripCard {
   price_unit?: string | null;
   free_cancellation_hours: number | null;
   featured: boolean;
+  rating?: number | null;
+  reviews_count?: number | null;
+  card_badge?: TripCardBadge | null;
+  card_features?: TripFeature[] | null;
 }
 
 interface RawSeason {
@@ -555,14 +561,16 @@ export function mapTripCard(raw: RawTripCard): TripSummary {
     duration_hours: raw.duration_hours,
     days: raw.days,
     nights: raw.nights,
-    rating: null,
-    reviews_count: null,
+    rating: raw.rating ?? null,
+    reviews_count: raw.reviews_count ?? null,
     price_from: eur(raw.from_price),
     pricing_mode: raw.pricing_mode,
     unit_label: null,
     booking_types: raw.booking_types ?? [],
     free_cancellation: free,
     badges: free ? ["free_cancellation"] : [],
+    card_badge: raw.card_badge ?? null,
+    card_features: raw.card_features ?? [],
     featured: raw.featured,
     created_at: "",
   };

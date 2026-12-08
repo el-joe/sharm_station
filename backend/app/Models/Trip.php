@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BookingType;
 use App\Enums\PricingMode;
 use App\Enums\PublishStatus;
+use App\Enums\TripCardBadge;
 use App\Enums\TripType;
 use App\Models\Concerns\HasAddons;
 use App\Models\Concerns\HasChildPolicy;
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'from_price', 'deposit_percent', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
     'meeting_point', 'lat', 'lng', 'vessel_name', 'itinerary_from', 'itinerary_to', 'vessel_facilities', 'meal_type',
     'cover_image', 'status', 'seo', 'featured', 'sort', 'unit_label', 'faq', 'what_to_bring', 'guide_languages',
-    'cancellation_policy', 'cabins',
+    'cancellation_policy', 'cabins', 'card_badge', 'card_features',
 ])]
 class Trip extends Model implements Priceable
 {
@@ -66,6 +67,8 @@ class Trip extends Model implements Priceable
             'seo' => 'array',
             'guide_languages' => 'array',
             'cabins' => 'array',
+            'card_badge' => TripCardBadge::class,
+            'card_features' => 'array',
         ];
     }
 

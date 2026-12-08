@@ -44,6 +44,8 @@ class TripCardResource extends JsonResource
             'price_unit' => $this->pricing_mode->value,
             'free_cancellation_hours' => $this->free_cancellation_hours,
             'featured' => $this->featured,
+            'card_badge' => $this->card_badge?->value,
+            'card_features' => array_values($this->card_features ?? []),
             'unit_label' => $this->unit_label,
             'rating' => $this->googleRating($request)['rating'],
             'reviews_count' => $this->googleRating($request)['reviews_count'],

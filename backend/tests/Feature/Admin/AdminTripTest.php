@@ -301,3 +301,29 @@ test('trip photos, highlights and included lists are managed from the editor and
     $this->actingAs($this->admin)->post(route('admin.trips.update', $trip), [...perUnitTripPayload($this->destination), '_method' => 'PUT', 'gallery_files' => [UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')]])
         ->assertSessionHasErrors('gallery_files.0');
 });
+
+test('the trip card badge and features are saved from the editor and served on the trip cards', function () {
+    $this->actingAs($this->admin)->post(route('admin.trips.store'), perUnitTripPayload($this->destination, [
+        'status' => 'published',
+        'card_badge' => 'best_seller',
+        'card_features_present' => '1',
+        'card_features' => ['hotel_pickup', 'snorkeling'],
+    ]))->assertSessionHasNoErrors();
+
+    $trip = Trip::query()->latest('id')->first();
+    expect($trip->card_badge?->value)->toBe('best_seller')->and($trip->card_features)->toBe(['hotel_pickup', 'snorkeling']);
+
+    $this->getJson('/api/v1/trips')->assertOk()
+        ->assertJsonPath('data.0.card_badge', 'best_seller')
+        ->assertJsonPath('data.0.card_features', ['hotel_pickup', 'snorkeling']);
+
+    $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [
+        'slug' => $trip->slug, 'card_badge' => 'nope', 'card_features_present' => '1', 'card_features' => ['hotel_pickup', 'snorkeling', 'diving'],
+    ]))->assertSessionHasErrors(['card_badge', 'card_features']);
+
+    $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [
+        'slug' => $trip->slug, 'card_badge' => '', 'card_features_present' => '1',
+    ]))->assertSessionHasNoErrors();
+
+    expect($trip->fresh()->card_badge)->toBeNull()->and($trip->fresh()->card_features)->toBeNull();
+});
