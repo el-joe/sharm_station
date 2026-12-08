@@ -9,6 +9,7 @@ import { addDays, cn, parseISODate, toISODate } from "@/lib/utils";
 import { BedDouble, CalendarDays, Car, Luggage, MapPin, Search, Sun, Waves } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { HeroDateRange } from "./HeroDateRange";
 import { TravellersPicker } from "./TravellersPicker";
 
 type Service = "trips" | "nile" | "packages" | "accommodation" | "transfers";
@@ -176,18 +177,9 @@ export function HeroSearchCard({ destinations, hubs, hotels = [] }: { destinatio
         {tab === "accommodation" && (
           <>
             {destinationField}
-            <div className="grid gap-4 md:grid-cols-2">
-              <FieldShell label={t("checkIn")} htmlFor={`${id}-in`} icon={<CalendarDays className="size-4" aria-hidden />}>
-                <input id={`${id}-in`} type="date" value={checkIn} min={tomorrow} onChange={(e) => { setCheckIn(e.target.value); if (e.target.value >= checkOut) setCheckOut(toISODate(addDays(parseISODate(e.target.value), 1))); }} className={inputCls} required />
-              </FieldShell>
-              <FieldShell label={t("checkOut")} htmlFor={`${id}-out`} icon={<CalendarDays className="size-4" aria-hidden />}>
-                <input id={`${id}-out`} type="date" value={checkOut} min={checkIn} onChange={(e) => setCheckOut(e.target.value)} className={inputCls} required />
-              </FieldShell>
-            </div>
-            <div className="flex flex-col gap-4 md:flex-row md:items-end">
-              <div className="flex-1">
-                <TravellersPicker adults={adults} childCount={children} label={t("guests")} onChange={(a, c) => { setAdults(a); setChildren(c); }} />
-              </div>
+            <div className="grid gap-4 md:grid-cols-[2fr_1fr_auto] md:items-end">
+              <HeroDateRange label={t("stayDates")} placeholder={t("selectDates")} checkIn={checkIn} checkOut={checkOut} min={tomorrow} onChange={(i, o) => { setCheckIn(i); setCheckOut(o); }} />
+              <TravellersPicker adults={adults} childCount={children} label={t("guests")} onChange={(a, c) => { setAdults(a); setChildren(c); }} />
               {searchButton}
             </div>
           </>

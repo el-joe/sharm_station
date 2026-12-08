@@ -1,8 +1,9 @@
 "use client";
 
-import { controlClasses, Input } from "@/components/ui/Field";
+import { controlClasses } from "@/components/ui/Field";
+import { RangeCalendar } from "@/components/ui/RangeCalendar";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { addDays, cn, nightsBetween, parseISODate, toISODate } from "@/lib/utils";
+import { cn, nightsBetween } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -70,6 +71,7 @@ export function StayDatesField({
   onChange,
   label,
   className,
+  panelClassName,
 }: {
   checkIn: string;
   checkOut: string;
@@ -78,31 +80,19 @@ export function StayDatesField({
   onChange: (checkIn: string, checkOut: string) => void;
   label?: string;
   className?: string;
+  /** e.g. "start-auto end-0" when the field sits at the right edge of the page. */
+  panelClassName?: string;
 }) {
   const t = useTranslations("accommodation");
   const format = useFormatter();
-  const id = useId();
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
   const value =
     checkIn && checkOut && nights > 0
       ? `${format.dateTimeRange(noon(checkIn), noon(checkOut), { day: "numeric", month: "short", year: "numeric" })} · ${t("nights", { count: nights })}`
       : t("chooseDates");
   return (
-    <PopoverField label={label ?? t("stayDates")} value={value} className={className}>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-in`} className="text-sm text-ink-700">{t("checkIn")}</label>
-          <Input id={`${id}-in`} type="date" value={checkIn} min={min} onChange={(e) => {
-            const v = e.target.value;
-            if (!v) return;
-            onChange(v, checkOut && checkOut > v ? checkOut : toISODate(addDays(parseISODate(v), minNights)));
-          }} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-out`} className="text-sm text-ink-700">{t("checkOut")}</label>
-          <Input id={`${id}-out`} type="date" value={checkOut} min={checkIn || min} onChange={(e) => e.target.value && onChange(checkIn, e.target.value)} />
-        </div>
-      </div>
+    <PopoverField label={label ?? t("stayDates")} value={value} className={className} panelClassName={cn("sm:w-[600px]", panelClassName)}>
+      <RangeCalendar start={checkIn} end={checkOut} min={min} minNights={minNights} onChange={onChange} />
     </PopoverField>
   );
 }

@@ -9,7 +9,7 @@ import { TrustChips } from "./TrustChips";
 export function HomeHero({ destinations, hubs, hotels, rating }: { destinations: DestinationSummary[]; hubs: TransferHub[]; hotels: HotelSuggestion[]; rating: number }) {
   const t = useTranslations("hero");
   return (
-    <section className="relative isolate overflow-hidden" aria-labelledby="hero-title">
+    <section className="relative isolate" aria-labelledby="hero-title">
       <AppImage src="/images/cairo.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-navy-900/10 to-brand-navy-900/65" aria-hidden />
       <div className="container-page pb-12 pt-4 md:py-10 lg:pb-24 lg:pt-9">

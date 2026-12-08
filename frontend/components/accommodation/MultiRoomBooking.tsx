@@ -2,7 +2,6 @@
 
 import { PriceSummary } from "@/components/booking/PriceSummary";
 import { Button } from "@/components/ui/Button";
-import { Field, Input } from "@/components/ui/Field";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { SelectMenu } from "@/components/ui/SelectMenu";
 import { useRouter } from "@/i18n/navigation";
@@ -18,6 +17,7 @@ import { Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { MultiRoomPlanner } from "./MultiRoomPlanner";
+import { StayDatesField } from "./StayFields";
 import { splitRoomErrors, useMultiRoomStay, useRoomCombinations } from "./useMultiRoomStay";
 
 const iso = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
@@ -42,7 +42,6 @@ export function MultiRoomBooking({
 }) {
   const t = useTranslations("multiRoom");
   const tb = useTranslations("booking");
-  const tr = useTranslations("roomBooking");
   const locale = useLocale() as Locale;
   const { currency } = useCurrency();
   const nationality = useNationalityCode();
@@ -134,24 +133,7 @@ export function MultiRoomBooking({
           <div className="grid gap-4 rounded-card border border-ink-100 bg-white p-5 shadow-card md:grid-cols-2 md:p-6">
             <fieldset className="flex flex-col gap-3">
               <legend className="mb-2 font-semibold text-ink-900">{t("stay")}</legend>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label={tr("checkIn")} htmlFor={`${id}-in`}>
-                  <Input
-                    id={`${id}-in`}
-                    type="date"
-                    value={checkIn}
-                    min={today ?? undefined}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setIn(v);
-                      if (v && checkOut <= v) setOut(toISODate(addDays(parseISODate(v), 1)));
-                    }}
-                  />
-                </Field>
-                <Field label={tr("checkOut")} htmlFor={`${id}-out`}>
-                  <Input id={`${id}-out`} type="date" value={checkOut} min={checkIn || undefined} onChange={(e) => setOut(e.target.value)} />
-                </Field>
-              </div>
+              <StayDatesField checkIn={checkIn} checkOut={checkOut} min={today ?? undefined} onChange={(i, o) => { setIn(i); setOut(o); }} />
             </fieldset>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 font-semibold text-ink-900">{t("party")}</legend>

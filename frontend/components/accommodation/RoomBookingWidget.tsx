@@ -18,6 +18,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertCircle, Baby, BedDouble, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { StayDatesField } from "./StayFields";
 
 /** Time the checkout draft is created (called from the Reserve handler, not during render). */
 const timestamp = () => Date.now();
@@ -108,19 +109,7 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
 
   const body = (prefix: string) => (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${prefix}-in`} className="text-sm text-ink-700">{t("checkIn")}</label>
-          <input id={`${prefix}-in`} type="date" value={checkIn} min={today ?? undefined} onChange={(e) => {
-            setIn(e.target.value);
-            if (checkOut <= e.target.value) setOut(toISODate(addDays(parseISODate(e.target.value), room.min_nights)));
-          }} className="h-12 rounded-control border border-ink-300 bg-ink-100 px-3 text-ink-900 focus:border-primary-500 focus:outline-none" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${prefix}-out`} className="text-sm text-ink-700">{t("checkOut")}</label>
-          <input id={`${prefix}-out`} type="date" value={checkOut} min={checkIn || undefined} onChange={(e) => setOut(e.target.value)} className="h-12 rounded-control border border-ink-300 bg-ink-100 px-3 text-ink-900 focus:border-primary-500 focus:outline-none" />
-        </div>
-      </div>
+      <StayDatesField checkIn={checkIn} checkOut={checkOut} min={today ?? undefined} minNights={room.min_nights} onChange={(i, o) => { setIn(i); setOut(o); }} panelClassName="start-auto end-0" />
       <p className="text-sm text-ink-700" aria-live="polite">{t("nights", { count: nights })}</p>
       <div className="flex items-center justify-between gap-3 rounded-image border border-ink-300 px-4 py-3">
         <div><p className="font-medium text-ink-900">{tb("adults")}</p><p className="text-sm text-ink-700">{t("maxAdults", { count: room.max_adults })}</p></div>

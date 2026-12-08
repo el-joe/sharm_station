@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  * In-page anchor navigation (Overview, Gallery, …, Book). Labels come from `trip.nav.{key}` unless a section passes
  * its own `label`. `chips` (property page) shows pill chips below md instead of underlined tabs.
  */
-export function SectionNav({ sections, variant = "tabs" }: { sections: { id: string; key?: string; label?: string }[]; variant?: "tabs" | "chips" }) {
+export function SectionNav({ sections, variant = "tabs", title }: { sections: { id: string; key?: string; label?: string }[]; variant?: "tabs" | "chips"; /** Kept in view while scrolling (property name). */ title?: string }) {
   const t = useTranslations("trip.nav");
   const chips = variant === "chips";
   // Scroll-spy: the section nearest the top of the viewport is marked current (Figma: orange underline).
@@ -29,7 +29,9 @@ export function SectionNav({ sections, variant = "tabs" }: { sections: { id: str
   }, [ids]);
   return (
     <nav aria-label={t("label")} className="sticky top-[var(--header-h,65px)] z-20 border-b border-ink-100 bg-white">
-      <ul className={cn("container-page no-scrollbar flex gap-1 overflow-x-auto md:justify-center md:gap-4", chips && "max-md:gap-2 max-md:py-3")}>
+      <div className={cn("container-page", title && "md:flex md:items-center md:gap-6")}>
+      {title && <p className="truncate pt-3 font-display text-lg font-semibold text-ink-900 md:max-w-[40%] md:pt-0">{title}</p>}
+      <ul className={cn("no-scrollbar flex gap-1 overflow-x-auto md:gap-4", title ? "md:ms-auto" : "md:justify-center", chips && "max-md:gap-2 max-md:py-3")}>
         {sections.map((s) => (
           <li key={s.id} className="shrink-0">
             <a
@@ -47,6 +49,7 @@ export function SectionNav({ sections, variant = "tabs" }: { sections: { id: str
           </li>
         ))}
       </ul>
+      </div>
     </nav>
   );
 }

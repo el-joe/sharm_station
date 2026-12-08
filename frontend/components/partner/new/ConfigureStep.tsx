@@ -7,6 +7,7 @@ import { UnitOptionCard } from "@/components/booking/UnitOptionCard";
 import { NationalityCombobox } from "@/components/nationality/NationalityCombobox";
 import { AppImage } from "@/components/ui/AppImage";
 import { Button } from "@/components/ui/Button";
+import { StayDatesField } from "@/components/accommodation/StayFields";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { api, ApiError } from "@/lib/api/client";
@@ -580,25 +581,7 @@ function RoomConfig({
               ))}
             </Select>
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("checkIn")} htmlFor="cfg-in" required>
-              <Input
-                id="cfg-in"
-                type="date"
-                value={inDate}
-                min={today ?? undefined}
-                onChange={(e) => {
-                  const v = e.target.value || null;
-                  setCheckIn(v);
-                  if (v && outDate <= v) setCheckOut(toISODate(addDays(parseISODate(v), 1)));
-                }}
-                required
-              />
-            </Field>
-            <Field label={t("checkOut")} htmlFor="cfg-out" required error={outDate && inDate && outDate <= inDate ? t("checkOutAfter") : undefined}>
-              <Input id="cfg-out" type="date" value={outDate} min={inDate || undefined} onChange={(e) => setCheckOut(e.target.value || null)} required />
-            </Field>
-          </div>
+          <StayDatesField checkIn={inDate} checkOut={outDate} min={today ?? undefined} onChange={(i, o) => { setCheckIn(i); setCheckOut(o); }} />
           <div className="divide-y divide-ink-100">
             <Counter label={tb("adults")} value={adults} min={1} max={20} onChange={(n) => setParty(n, childAges)} />
             <Counter label={tb("children")} value={childAges.length} min={0} max={10} onChange={(n) => setParty(adults, Array.from({ length: n }, (_, i) => childAges[i] ?? null))} />
