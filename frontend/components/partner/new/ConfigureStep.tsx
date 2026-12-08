@@ -270,7 +270,7 @@ function TripConfig({
   const { format: money } = useCurrency();
   const today = useToday();
   const init = initial?.request;
-  const [bookingType, setBookingType] = useState<BookingType>(init?.booking_type ?? trip.booking_types[0] ?? "group");
+  const [bookingType, setBookingType] = useState<BookingType>(init?.booking_type ?? (trip.booking_types.includes("group") ? "group" : (trip.booking_types[0] ?? "group")));
   const [dateState, setDate] = useState<string | null>(init?.travel_date ?? null);
   const [adults, setAdults] = useState(initial?.adults ?? 2);
   const [childAges, setChildAges] = useState<(number | null)[]>(initial?.childAges ?? []);

@@ -27,7 +27,7 @@ import { UnitOptionCard } from "./UnitOptionCard";
 
 function useTripBooking(trip: TripDetail) {
   const today = useToday();
-  const [bookingType, setBookingType] = useState<BookingType>(trip.booking_types[0] ?? "group");
+  const [bookingType, setBookingType] = useState<BookingType>(trip.booking_types.includes("group") ? "group" : (trip.booking_types[0] ?? "group"));
   const [dateState, setDate] = useState<string | null>(null);
   const [adults, setAdults] = useState(trip.pricing_mode === "per_unit" ? 3 : 2);
   const [children, setChildrenCount] = useState(0);
