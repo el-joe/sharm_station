@@ -2,14 +2,19 @@
 
 use App\DTOs\Pricing\QuoteLineData;
 use App\Enums\CommissionCategory;
+use App\Enums\RoomAvailabilityStatus;
 use App\Enums\RoomOptionUnitType;
+use App\Enums\RoomStatus;
 use App\Enums\TripType;
 use App\Enums\UserRole;
 use App\Models\Booking;
+use App\Models\Building;
 use App\Models\Destination;
 use App\Models\Package;
 use App\Models\Partner;
 use App\Models\ProductPrice;
+use App\Models\Room;
+use App\Models\RoomAvailability;
 use App\Models\RoomOption;
 use App\Models\Trip;
 use App\Services\Pricing\TripPricingEngine;
@@ -129,24 +134,63 @@ test('the trip detail lists its optional rooms with the base price', function ()
         ->assertJsonPath('data.room_options.1.pricing_mode', 'per_person');
 });
 
-test('package rooms belong to a stage and use its nights; every guest needs a room in that stage', function () {
+test('package stage hotels are accommodation rooms: priced per night with taxes, stock checked, guests allocated per stage', function () {
     $package = Package::factory()->create(['slug' => 'nile-and-sea', 'days' => 5, 'nights' => 4, 'base_price' => 500, 'base_child_price' => 300]);
     $destination = Destination::factory()->create();
-    $package->stages()->create(['destination_id' => $destination->id, 'position' => 1, 'days' => 3, 'nights' => 3]);
+    $stage = $package->stages()->create(['destination_id' => $destination->id, 'position' => 1, 'days' => 3, 'nights' => 3]);
     $package->stages()->create(['destination_id' => $destination->id, 'position' => 2, 'days' => 2, 'nights' => 1]);
-    $stageRoom = RoomOption::factory()->create(['owner_type' => 'package', 'owner_id' => $package->id, 'stage_position' => 1, 'price' => 50, 'max_adults' => 2, 'max_total' => 2]);
+    $room = Room::factory()->for(Building::factory()->taxesExcluded(5)->create(['destination_id' => $destination->id, 'name' => 'Nile Hotel']))
+        ->create(['name' => ['en' => 'Double'], 'base_price' => 50, 'max_adults' => 2, 'max_total' => 2, 'units' => 1]);
+    $offer = $stage->stageRooms()->create(['room_id' => $room->id]);
+    $quote = fn (array $body) => $this->postJson('/api/v1/packages/nile-and-sea/quote', ['booking_type' => 'group', 'travel_date' => '2026-11-25', ...$body]);
 
-    $this->postJson('/api/v1/packages/nile-and-sea/quote', ['booking_type' => 'group', 'travel_date' => '2026-11-25', 'adults' => 2, 'room_options' => [['room_option_id' => $stageRoom->id, 'adults' => 2]]])
+    // 3 nights × €50 + 3 × €5 tax on top of 2 × €500.
+    $quote(['adults' => 2, 'room_options' => [['room_option_id' => $offer->id, 'adults' => 2]]])
         ->assertOk()
-        ->assertJsonPath('data.total', 1150)
-        ->assertJsonPath('data.lines.1.meta.stage_position', 1)
-        ->assertJsonPath('data.lines.1.meta.nights', 3);
+        ->assertJsonPath('data.total', 1165)
+        ->assertJsonPath('data.lines.1.label', 'Nile Hotel · Double · Stage 1 · '.$destination->name.' (2 ad.)')
+        ->assertJsonPath('data.lines.1.meta.room_id', $room->id)
+        ->assertJsonPath('data.lines.1.meta.dates', ['2026-11-25', '2026-11-26', '2026-11-27']);
 
-    $this->postJson('/api/v1/packages/nile-and-sea/quote', ['booking_type' => 'group', 'travel_date' => '2026-11-25', 'adults' => 3, 'room_options' => [['room_option_id' => $stageRoom->id, 'adults' => 2]]])
+    $quote(['adults' => 3, 'room_options' => [['room_option_id' => $offer->id, 'adults' => 2]]])
         ->assertUnprocessable()
         ->assertJsonPath('errors.room_options.0', 'Stage 1: these rooms cannot fit 3 guests, add a room.');
 
-    $this->getJson('/api/v1/packages/nile-and-sea')->assertOk()->assertJsonPath('data.room_options.0.stage_position', 1)->assertJsonPath('data.room_options.0.nights', 3);
+    $quote(['adults' => 4, 'room_options' => [['room_option_id' => $offer->id, 'adults' => 2], ['room_option_id' => $offer->id, 'adults' => 2]]])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['room_options.1.room_option_id' => 'Nile Hotel · Double: This room is not available.']);
+
+    $this->getJson('/api/v1/packages/nile-and-sea')->assertOk()
+        ->assertJsonPath('data.room_options.0.id', $offer->id)
+        ->assertJsonPath('data.room_options.0.name', 'Nile Hotel')
+        ->assertJsonPath('data.room_options.0.room_name', 'Double')
+        ->assertJsonPath('data.room_options.0.stage_position', 1)
+        ->assertJsonPath('data.room_options.0.nights', 3)
+        ->assertJsonPath('data.stages.0.accommodation', fn (string $hotel): bool => str_starts_with($hotel, 'Nile Hotel'))
+        ->assertJsonPath('data.stages.1.accommodation', null);
+
+    $room->update(['status' => RoomStatus::Inactive]);
+    $this->getJson('/api/v1/packages/nile-and-sea')->assertOk()->assertJsonCount(0, 'data.room_options');
+});
+
+test('a package booking with a stage hotel holds the room nights and stores the room', function () {
+    $package = Package::factory()->create(['slug' => 'nile-and-sea', 'days' => 3, 'nights' => 2, 'base_price' => 500]);
+    $destination = Destination::factory()->create();
+    $stage = $package->stages()->create(['destination_id' => $destination->id, 'position' => 1, 'days' => 3, 'nights' => 2]);
+    $room = Room::factory()->for(Building::factory()->create(['destination_id' => $destination->id]))->create(['units' => 1]);
+    $offer = $stage->stageRooms()->create(['room_id' => $room->id]);
+
+    $this->postJson('/api/v1/bookings', [
+        'service' => 'package', 'package_slug' => 'nile-and-sea', 'booking_type' => 'group', 'travel_date' => '2026-11-25', 'adults' => 2,
+        'nationality_code' => 'IT', 'lead' => ['name' => 'Giulia Rossi', 'email' => 'giulia@example.com'],
+        'travelers' => [['first_name' => 'Giulia', 'last_name' => 'Rossi', 'type' => 'adult'], ['first_name' => 'Paolo', 'last_name' => 'Rossi', 'type' => 'adult']],
+        'room_options' => [['room_option_id' => $offer->id, 'adults' => 2]],
+    ])->assertCreated();
+
+    $booking = Booking::query()->latest('id')->firstOrFail();
+    expect($booking->rooms()->value('room_id'))->toBe($room->id)
+        ->and(RoomAvailability::query()->where('room_id', $room->id)->where('booking_id', $booking->id)->where('status', RoomAvailabilityStatus::Held)->pluck('date')->map->toDateString()->all())
+        ->toBe(['2026-11-25', '2026-11-26']);
 });
 
 describe('admin', function () {
@@ -161,7 +205,7 @@ describe('admin', function () {
         ])->assertRedirect();
 
         $tent = RoomOption::query()->latest('id')->firstOrFail();
-        expect($tent->owner->is($this->trip))->toBeTrue()->and($tent->stage_position)->toBeNull();
+        expect($tent->owner->is($this->trip))->toBeTrue();
 
         $this->get(route('admin.room-options.edit', $tent))->assertOk()->assertSee('Price matrix');
         $this->put(route('admin.room-options.seasons.update', $tent), [
@@ -179,18 +223,16 @@ describe('admin', function () {
         expect(RoomOption::query()->find($tent->id))->toBeNull();
     });
 
-    test('package rooms need a stage and single-day trips cannot get rooms', function () {
-        $package = Package::factory()->create();
-        $package->stages()->create(['destination_id' => Destination::factory()->create()->id, 'position' => 1, 'days' => 2, 'nights' => 2]);
-        $fields = ['name' => ['en' => 'Room'], 'unit_type' => 'room', 'pricing_mode' => 'per_room', 'price_period' => 'per_night', 'price' => 50, 'max_adults' => 2, 'max_children' => 0, 'max_total' => 2, 'max_quantity' => 5];
+    test('package stages offer accommodation rooms of their destination; single-day trips cannot get rooms', function () {
+        $destination = Destination::factory()->create();
+        $package = Package::factory()->create(['days' => 2]);
+        $package->stages()->create(['destination_id' => $destination->id, 'position' => 1, 'days' => 2, 'nights' => 2]);
+        Room::factory()->for(Building::factory()->create(['destination_id' => $destination->id, 'name' => 'Nile Hotel']))->create(['name' => ['en' => 'Double']]);
 
-        $this->post(route('admin.packages.room-options.store', $package), $fields)->assertSessionHasErrors('stage_position');
-        $this->post(route('admin.packages.room-options.store', $package), [...$fields, 'stage_position' => 1])->assertRedirect();
-        $this->get(route('admin.packages.room-options', $package))->assertOk()
-            ->assertSee('Hotels by stage')->assertSee('1 · '.$package->stages->first()->destination->name);
-        $this->get(route('admin.packages.edit', $package))->assertOk()->assertSee('Hotels the customer can add per stage');
+        $this->get(route('admin.packages.edit', $package))->assertOk()->assertSee('Hotel rooms the customer can add')->assertSee('Nile Hotel');
 
         $dayTrip = Trip::factory()->create();
+        $fields = ['name' => ['en' => 'Room'], 'unit_type' => 'room', 'pricing_mode' => 'per_room', 'price_period' => 'per_night', 'price' => 50, 'max_adults' => 2, 'max_children' => 0, 'max_total' => 2, 'max_quantity' => 5];
         $this->get(route('admin.trips.room-options', $dayTrip))->assertOk()->assertSee('only on multi-day products');
         $this->post(route('admin.trips.room-options.store', $dayTrip), $fields)->assertStatus(422);
     });

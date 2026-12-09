@@ -115,7 +115,7 @@ export function StageHotelControl({ stage, name, nights, options, variant }: { s
     setPicks(copy);
   };
   const choose = (o: RoomOption) => set({ option_id: o.id, rooms: minRooms(o, party.adults, childCount) ?? 1 });
-  const hotelLabel = (o: RoomOption) => (o.stars > 0 ? t("hotelStars", { name: o.name, stars: o.stars }) : o.name);
+  const hotelLabel = (o: RoomOption) => [o.stars > 0 ? t("hotelStars", { name: o.name, stars: o.stars }) : o.name, o.room_name].filter(Boolean).join(" · ");
   const price = (o: RoomOption) => (o.price_period === "per_night" ? tr("pricePerNight", { price: money(o.price) }) : tr("pricePerStay", { price: money(o.price) })) + " · " + (o.pricing_mode === "per_person" ? tr("perPerson") : tr("perRoom"));
 
   const title = variant === "card" ? t("stageNights", { name, nights }) : t("optional");

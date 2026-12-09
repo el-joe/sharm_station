@@ -110,8 +110,6 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
         // Optional rooms of multi-day trips, Nile trips and package stages (SRS 7.1)
         Route::get('trips/{trip}/room-options', [RoomOptionController::class, 'trip'])->name('trips.room-options');
         Route::post('trips/{trip}/room-options', [RoomOptionController::class, 'storeForTrip'])->name('trips.room-options.store');
-        Route::get('packages/{package}/room-options', [RoomOptionController::class, 'package'])->name('packages.room-options');
-        Route::post('packages/{package}/room-options', [RoomOptionController::class, 'storeForPackage'])->name('packages.room-options.store');
         Route::get('room-options/{roomOption}/edit', [RoomOptionController::class, 'edit'])->name('room-options.edit');
         Route::put('room-options/{roomOption}', [RoomOptionController::class, 'update'])->name('room-options.update');
         Route::delete('room-options/{roomOption}', [RoomOptionController::class, 'destroy'])->name('room-options.destroy');

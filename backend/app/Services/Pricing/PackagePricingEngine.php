@@ -5,16 +5,19 @@ namespace App\Services\Pricing;
 use App\DTOs\Pricing\QuoteLineData;
 use App\DTOs\Pricing\QuoteRequestData;
 use App\DTOs\Pricing\QuoteResultData;
+use App\DTOs\Pricing\RoomOptionSelectionData;
 use App\Enums\BookingType;
 use App\Enums\CommissionCategory;
 use App\Enums\PackagePriceMode;
 use App\Enums\PricingMode;
+use App\Enums\RoomPricePeriod;
 use App\Enums\ServiceType;
 use App\Models\ChildAgeBand;
 use App\Models\ChildPolicy;
 use App\Models\Package;
 use App\Models\PackageIncludedTransfer;
 use App\Models\PackageStage;
+use App\Models\PackageStageRoom;
 use App\Models\PackageStageTrip;
 use App\Models\Trip;
 use App\Models\TripPrivateTier;
@@ -37,6 +40,7 @@ class PackagePricingEngine
         private readonly CommissionResolver $commissions,
         private readonly NationalityService $nationalities,
         private readonly CurrencyService $currencies,
+        private readonly RoomPricingEngine $roomPricing,
     ) {}
 
     public function quote(Package $package, QuoteRequestData $request): QuoteResultData
@@ -44,7 +48,8 @@ class PackagePricingEngine
         $package->loadMissing([
             'stages.destination', 'stages.stageTrips.trip.privateTiers', 'stages.stageTrips.trip.unitOptions',
             'stages.stageTrips.trip.seasonPrices', 'stages.stageTrips.trip.productPrices', 'includedTransfers', 'childPolicy.bands',
-            'addons', 'seasonPrices', 'productPrices', 'roomOptions.seasonPrices', 'roomOptions.productPrices',
+            'addons', 'seasonPrices', 'productPrices',
+            'stages.stageRooms.room' => fn ($query) => $query->with(['building.childPolicy.bands', 'childPolicy.bands', 'seasonPrices', 'productPrices']),
         ]);
 
         $this->beginQuote($request->partner, CommissionCategory::Packages, $request->nationalityGroupId, $request->nationalityCode);
@@ -74,7 +79,7 @@ class PackagePricingEngine
         }
 
         $lines = [...$lines, ...$this->productAddonLines($package->addons, $request, $persons, 0, 'package')];
-        $lines = [...$lines, ...$this->roomOptionLines($package->roomOptions, $request, $this->stageStays($package, $request->travelDate), $package->childPolicy, 'package')];
+        $lines = [...$lines, ...$this->stageRoomLines($package, $request)];
 
         return $this->buildResult(
             serviceType: ServiceType::Package,
@@ -116,7 +121,100 @@ class PackagePricingEngine
     }
 
     /**
-     * Stay of every stage with nights (stage position => first night, nights), for its optional rooms.
+     * Hotel rooms of the package stages, from the accommodation catalogue: every night priced like a stay (date
+     * override, else the room's nationality/season matrix), the building's taxes added, free units checked on every
+     * night and the allocation rules of SRS 7.2 applied per stage. Not commissionable (accommodation, CR-11).
+     *
+     * @return list<QuoteLineData>
+     */
+    private function stageRoomLines(Package $package, QuoteRequestData $request): array
+    {
+        if ($request->roomOptions === []) {
+            return [];
+        }
+
+        $offers = $package->stageRoomOffers()->keyBy('id');
+        $stays = $this->stageStays($package, $request->travelDate);
+        $lines = [];
+        $byStage = [];
+        $unitsAsked = [];
+
+        foreach ($request->roomOptions as $index => $selection) {
+            /** @var PackageStageRoom|null $offer */
+            $offer = $offers->get($selection->roomOptionId);
+            $position = (int) $offer?->stage->position;
+            $field = "room_options.{$index}.room_option_id";
+
+            if ($offer === null || ! isset($stays[$position])) {
+                $this->addError($field, __('allocation.option_unavailable', ['id' => $selection->roomOptionId, 'product' => 'package']));
+
+                continue;
+            }
+
+            $room = $offer->room;
+            $stay = $stays[$position];
+            $key = $position.':'.$room->id;
+            $unitsAsked[$key] = ($unitsAsked[$key] ?? 0) + 1;
+            $this->validateOccupancy($room->max_adults, $room->max_children, $room->max_total, $selection, $index);
+
+            if ($stay['nights'] < $room->min_nights) {
+                $this->addError($field, __('allocation.min_stay', ['room' => $offer->label(), 'nights' => $room->min_nights]));
+            }
+
+            $nights = $this->roomPricing->nightlyPrices($room, $stay['start'], $stay['start']->addDays($stay['nights']), $this->nationalityGroup?->id, $request->ignoreBookingId);
+
+            if (array_filter($nights, fn (array $night): bool => $night['free'] < $unitsAsked[$key]) !== []) {
+                $this->addError($field, $offer->label().': '.__('allocation.room_unavailable'));
+            }
+
+            $byStage[$position][] = [$room->max_total, $selection];
+            $lines[] = $this->stageRoomLine($offer, $selection, $stay, $nights);
+        }
+
+        foreach ($byStage as $position => $selected) {
+            $this->validateStageAllocation($request, $selected, $position);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param  array{start: CarbonImmutable, nights: int, label: string|null}  $stay
+     * @param  list<array{date: CarbonImmutable, price: float, source: string|null}>  $nights
+     */
+    private function stageRoomLine(PackageStageRoom $offer, RoomOptionSelectionData $selection, array $stay, array $nights): QuoteLineData
+    {
+        $room = $offer->room;
+        $building = $room->building;
+        $total = $this->roomPricing->stayTotal($room, $nights, $selection->adults, $selection->childAges);
+
+        if (! $building->taxes_included && $building->tax_per_night !== null) {
+            $total += $stay['nights'] * (float) $building->tax_per_night;
+        }
+
+        $occupants = $selection->adults.' ad.'.($selection->childAges !== [] ? ' + '.count($selection->childAges).' ch.' : '');
+
+        return $this->line(QuoteLineData::TYPE_ROOM, $offer->label().' · '.$stay['label'].' ('.$occupants.')', 1, round($total, 2), [
+            'room_id' => $room->id,
+            'package_stage_room_id' => $offer->id,
+            'stage_position' => (int) $offer->stage->position,
+            'unit_type' => 'room',
+            'stars' => $building->stars,
+            'pricing_mode' => $room->pricing_mode->value,
+            'price_period' => RoomPricePeriod::PerNight->value,
+            'price' => round((float) ($nights[0]['price'] ?? $room->base_price), 2),
+            'nights' => $stay['nights'],
+            'start_date' => $stay['start']->toDateString(),
+            'dates' => array_map(fn (array $night): string => $night['date']->toDateString(), $nights),
+            'adults' => $selection->adults,
+            'children_ages' => $selection->childAges,
+            'guests' => [],
+            'price_source' => $nights[0]['source'] ?? null,
+        ], commissionable: false);
+    }
+
+    /**
+     * Stay of every stage with nights (stage position => first night, nights), for its hotel rooms.
      *
      * @return array<int, array{start: CarbonImmutable, nights: int, label: string}>
      */

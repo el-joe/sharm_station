@@ -7,7 +7,6 @@ use App\Enums\RoomPricePeriod;
 use App\Enums\RoomPricingMode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoomOptionRequest;
-use App\Models\Package;
 use App\Models\RoomOption;
 use App\Models\Trip;
 use App\Services\PriceMatrixService;
@@ -16,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Optional rooms of multi-day trips, Nile trips (cabins) and package stages (SRS 7.1), with their price matrix.
+ * Optional rooms of multi-day trips and Nile trips (cabins) (SRS 7.1), with their price matrix.
  */
 class RoomOptionController extends Controller
 {
@@ -30,19 +29,9 @@ class RoomOptionController extends Controller
         return $this->index($trip);
     }
 
-    public function package(Package $package): View
-    {
-        return $this->index($package->load('stages.destination'));
-    }
-
     public function storeForTrip(RoomOptionRequest $request, Trip $trip): RedirectResponse
     {
         return $this->store($request, $trip);
-    }
-
-    public function storeForPackage(RoomOptionRequest $request, Package $package): RedirectResponse
-    {
-        return $this->store($request, $package);
     }
 
     public function edit(RoomOption $roomOption): View
@@ -51,7 +40,7 @@ class RoomOptionController extends Controller
 
         return view('admin.room-options.edit', [
             'option' => $roomOption,
-            'owner' => $owner instanceof Package ? $owner->load('stages.destination') : $owner,
+            'owner' => $owner,
             'indexUrl' => $this->indexUrl($owner),
             'matrix' => $this->matrix->editorData($roomOption),
         ]);
@@ -72,19 +61,19 @@ class RoomOptionController extends Controller
         return redirect()->to($url)->with('success', 'Room removed.');
     }
 
-    private function index(Trip|Package $owner): View
+    private function index(Trip $owner): View
     {
         return view('admin.room-options.index', [
             'owner' => $owner,
             'supported' => $this->options->supports($owner),
             'options' => $this->options->forOwner($owner),
-            'storeUrl' => $owner instanceof Package ? route('admin.packages.room-options.store', $owner) : route('admin.trips.room-options.store', $owner),
-            'editUrl' => $owner instanceof Package ? route('admin.packages.edit', $owner) : route('admin.trips.edit', $owner),
+            'storeUrl' => route('admin.trips.room-options.store', $owner),
+            'editUrl' => route('admin.trips.edit', $owner),
             'blank' => new RoomOption(['pricing_mode' => RoomPricingMode::PerRoom, 'price_period' => RoomPricePeriod::PerNight, 'max_adults' => 2, 'max_children' => 1, 'max_total' => 3, 'max_quantity' => 10, 'is_active' => true]),
         ]);
     }
 
-    private function store(RoomOptionRequest $request, Trip|Package $owner): RedirectResponse
+    private function store(RoomOptionRequest $request, Trip $owner): RedirectResponse
     {
         abort_unless($this->options->supports($owner), 422, 'Rooms can only be added to multi-day products.');
         $option = $this->options->create($owner, RoomOptionData::fromRequest($request));
@@ -94,6 +83,6 @@ class RoomOptionController extends Controller
 
     private function indexUrl(mixed $owner): string
     {
-        return $owner instanceof Package ? route('admin.packages.room-options', $owner) : route('admin.trips.room-options', $owner);
+        return route('admin.trips.room-options', $owner);
     }
 }

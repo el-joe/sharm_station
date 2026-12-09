@@ -287,7 +287,8 @@ class BookingService
     }
 
     /**
-     * Package booking (SRS 4.2): per person, no inventory; one included-transfer task per template, without price.
+     * Package booking (SRS 4.2): per person; the hotel rooms added to its stages hold their nights in the room
+     * calendars like a stay. One included-transfer task per template, without price.
      */
     private function createPackageBooking(CreateBookingData $data): Booking
     {
@@ -315,6 +316,7 @@ class BookingService
 
             $this->storeAddons($booking, $quote);
             $this->roomWriter->storeRoomOptions($booking, $quote, $this->storeTravelers($booking, $data->travelers));
+            $this->roomWriter->blockNights($booking, $quote, RoomAvailabilityStatus::Held, $booking->payment_due_at);
 
             foreach ($package->includedTransfers as $template) {
                 $booking->includedTransfers()->create([

@@ -168,7 +168,10 @@ export function BookingWidget({ trip }: { trip: TripDetail }) {
       child_ages: state.request.child_ages,
       units: state.request.units.map((u) => ({ ...u, name: trip.unit_options.find((o) => o.id === u.unit_option_id)?.name ?? "" })),
       addons: state.request.addons.map((a) => ({ ...a, name: trip.addons.find((x) => x.id === a.addon_id)?.name ?? "" })),
-      room_options: state.request.room_options?.map((r) => ({ ...r, name: trip.room_options.find((o) => o.id === r.room_option_id)?.name ?? "" })),
+      room_options: state.request.room_options?.map((r) => {
+        const o = trip.room_options.find((x) => x.id === r.room_option_id);
+        return { ...r, name: [o?.name, o?.room_name].filter(Boolean).join(" · ") };
+      }),
       quote: quote.data,
       season_note: quote.data.season?.name ?? null,
       created_at: Date.now(),

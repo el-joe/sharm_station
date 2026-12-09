@@ -207,6 +207,6 @@ class Trip extends Model implements Priceable
      */
     public function roomOptions(): MorphMany
     {
-        return $this->morphMany(RoomOption::class, 'owner')->orderBy('stage_position')->orderBy('sort')->orderBy('id');
+        return $this->morphMany(RoomOption::class, 'owner')->orderBy('sort')->orderBy('id');
     }
 }

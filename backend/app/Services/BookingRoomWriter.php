@@ -60,7 +60,8 @@ class BookingRoomWriter
     }
 
     /**
-     * Optional rooms of a trip or package (quote lines of type "room"); travellers are allocated per stage.
+     * Optional rooms of a trip, or hotel rooms of package stages (quote lines of type "room"); travellers are
+     * allocated per stage. Package stage rooms keep the accommodation room (room_id) for its calendar.
      *
      * @param  list<BookingTraveler>  $travelers
      */
@@ -77,7 +78,8 @@ class BookingRoomWriter
 
             foreach ($lines as $position => $line) {
                 $bookingRoom = $booking->rooms()->create([
-                    'room_option_id' => $line->meta['room_option_id'],
+                    'room_id' => $line->meta['room_id'] ?? null,
+                    'room_option_id' => $line->meta['room_option_id'] ?? null,
                     'stage_position' => $line->meta['stage_position'],
                     'room_name' => $line->label,
                     'pricing_method' => $line->meta['pricing_mode'],
@@ -101,8 +103,8 @@ class BookingRoomWriter
      */
     public function blockNights(Booking $booking, QuoteResultData $quote, RoomAvailabilityStatus $status, ?CarbonInterface $holdUntil = null): void
     {
-        foreach ($quote->linesOfType(QuoteLineData::TYPE_NIGHT) as $line) {
-            $taken = RoomAvailability::query()->where('room_id', $line->meta['room_id'])->where('date', $line->meta['date'])->lockForUpdate()->get()
+        foreach ($this->roomNights($quote) as [$roomId, $date]) {
+            $taken = RoomAvailability::query()->where('room_id', $roomId)->where('date', $date)->lockForUpdate()->get()
                 ->filter(fn (RoomAvailability $day): bool => $day->blocksBooking())->pluck('unit')->all();
             $unit = 1;
 
@@ -111,7 +113,7 @@ class BookingRoomWriter
             }
 
             RoomAvailability::query()->updateOrCreate(
-                ['room_id' => $line->meta['room_id'], 'date' => $line->meta['date'], 'unit' => $unit],
+                ['room_id' => $roomId, 'date' => $date, 'unit' => $unit],
                 [
                     'status' => $status,
                     'booking_id' => $booking->id,
@@ -120,6 +122,25 @@ class BookingRoomWriter
                 ],
             );
         }
+    }
+
+    /**
+     * Every accommodation room night of a quote, one entry per unit: stay nights, and the nights of the hotel
+     * rooms of package stages.
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    private function roomNights(QuoteResultData $quote): array
+    {
+        $nights = array_map(fn (QuoteLineData $line): array => [(int) $line->meta['room_id'], (string) $line->meta['date']], $quote->linesOfType(QuoteLineData::TYPE_NIGHT));
+
+        foreach ($quote->linesOfType(QuoteLineData::TYPE_ROOM) as $line) {
+            foreach (isset($line->meta['room_id']) ? $line->meta['dates'] ?? [] : [] as $date) {
+                $nights[] = [(int) $line->meta['room_id'], (string) $date];
+            }
+        }
+
+        return $nights;
     }
 
     /**

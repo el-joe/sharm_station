@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Collection;
 
 #[Fillable([
     'destination_id', 'title', 'slug', 'summary', 'description', 'days', 'nights', 'private_enabled', 'group_enabled',
@@ -159,12 +159,17 @@ class Package extends Model implements Priceable
     }
 
     /**
-     * Optional rooms the customer can add (SRS 7.1), in display order.
+     * Accommodation rooms the customer can add, every stage in order (each with its stage set), bookable ones only.
+     * Needs stages.stageRooms.room.building loaded.
      *
-     * @return MorphMany<RoomOption, $this>
+     * @return Collection<int, PackageStageRoom>
      */
-    public function roomOptions(): MorphMany
+    public function stageRoomOffers(): Collection
     {
-        return $this->morphMany(RoomOption::class, 'owner')->orderBy('stage_position')->orderBy('sort')->orderBy('id');
+        return $this->stages
+            ->flatMap(fn (PackageStage $stage) => $stage->stageRooms->each(fn (PackageStageRoom $offer) => $offer->setRelation('stage', $stage)))
+            ->filter(fn (PackageStageRoom $offer): bool => $offer->isBookable())
+            ->values()
+            ->toBase();
     }
 }

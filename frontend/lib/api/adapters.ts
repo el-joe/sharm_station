@@ -168,6 +168,9 @@ export interface RawRoomOption {
   nights: number | null;
   capacity: { max_adults: number; max_children: number; max_total: number };
   max_quantity: number | null;
+  /** Package stage hotels: the accommodation room type and its hotel page. */
+  room_name?: string | null;
+  building_slug?: string | null;
 }
 
 export function mapRoomOption(r: RawRoomOption): RoomOption {
@@ -184,6 +187,8 @@ export function mapRoomOption(r: RawRoomOption): RoomOption {
     nights: r.nights ?? 0,
     capacity: r.capacity,
     max_quantity: Math.max(1, r.max_quantity ?? 10),
+    room_name: r.room_name ?? null,
+    building_slug: r.building_slug ?? null,
   };
 }
 

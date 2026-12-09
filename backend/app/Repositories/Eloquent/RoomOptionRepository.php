@@ -23,7 +23,6 @@ class RoomOptionRepository extends BaseRepository implements RoomOptionRepositor
             ->where('owner_type', $owner->getMorphClass())
             ->where('owner_id', $owner->getKey())
             ->withCount(['seasonPrices', 'productPrices'])
-            ->orderBy('stage_position')
             ->orderBy('sort')
             ->orderBy('id')
             ->get();

@@ -40,26 +40,25 @@ class PackageSeeder extends Seeder
             'deposit_percent' => 30,
             'free_cancellation_hours' => 336,
             'highlights' => ['en' => ['Pyramids of Giza', 'Valley of the Kings', 'Red Sea snorkelling'], 'it' => ['Piramidi di Giza', 'Valle dei Re', 'Snorkeling nel Mar Rosso']],
-            'included' => ['en' => ['7 nights in 4-star hotels', 'Airport and inter-stage transfers', 'Guided visits'], 'it' => ['7 notti in hotel 4 stelle', 'Transfer aeroporto e tra le tappe', 'Visite guidate']],
-            'excluded' => ['en' => ['International flights', 'Tips'], 'it' => ['Voli internazionali', 'Mance']],
+            'included' => ['en' => ['Airport and inter-stage transfers', 'Guided visits'], 'it' => ['Transfer aeroporto e tra le tappe', 'Visite guidate']],
+            'excluded' => ['en' => ['International flights', 'Hotels (optional, bookable per stage)', 'Tips'], 'it' => ['Voli internazionali', 'Hotel (facoltativi, prenotabili per tappa)', 'Mance']],
             'cover_image' => '/images/placeholders/package-1.jpg',
             'status' => PublishStatus::Published,
             'featured' => true,
         ]);
 
         $stages = [
-            ['cairo', 3, 3, [[2, 'pyramids-egyptian-museum-day-tour']], 'Cairo Pyramids Hotel 4★', 'Cairo Pyramids Hotel 4★'],
-            ['luxor', 2, 2, [[1, 'luxor-east-west-bank-day-tour']], 'Hotel Nile View 4★', 'Hotel Nile View 4★'],
-            ['marsa-alam', 3, 2, [[2, 'wadi-el-gamal-safari']], 'Marsa Alam beach resort 4★', 'Resort sul mare a Marsa Alam 4★'],
+            ['cairo', 3, 3, [[2, 'pyramids-egyptian-museum-day-tour']]],
+            ['luxor', 2, 2, [[1, 'luxor-east-west-bank-day-tour']]],
+            ['marsa-alam', 3, 2, [[2, 'wadi-el-gamal-safari']]],
         ];
 
-        foreach ($stages as $position => [$destination, $days, $nights, $stageTrips, $hotelEn, $hotelIt]) {
+        foreach ($stages as $position => [$destination, $days, $nights, $stageTrips]) {
             $stage = $package->stages()->create([
                 'destination_id' => $destinations[$destination],
                 'position' => $position + 1,
                 'days' => $days,
                 'nights' => $nights,
-                'accommodation' => ['en' => $hotelEn, 'it' => $hotelIt],
             ]);
 
             foreach ($stageTrips as $sort => [$dayNumber, $tripSlug]) {

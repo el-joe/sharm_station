@@ -18,11 +18,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * Optional room inside a multi-day trip, Nile trip (cabin) or package stage (SRS 7.1): a priced add-on without
+ * Optional room inside a multi-day trip or Nile trip (cabin) (SRS 7.1): a priced add-on without
  * an availability calendar. Its customer price ("price" field) goes through the nationality/season price matrix.
  */
 #[Fillable([
-    'owner_type', 'owner_id', 'stage_position', 'unit_type', 'name', 'stars', 'pricing_mode', 'price_period', 'price',
+    'owner_type', 'owner_id', 'unit_type', 'name', 'stars', 'pricing_mode', 'price_period', 'price',
     'max_adults', 'max_children', 'max_total', 'max_quantity', 'is_active', 'sort',
 ])]
 class RoomOption extends Model implements Priceable
@@ -46,7 +46,6 @@ class RoomOption extends Model implements Priceable
             'price_period' => RoomPricePeriod::class,
             'price' => 'decimal:2',
             'stars' => 'integer',
-            'stage_position' => 'integer',
             'max_adults' => 'integer',
             'max_children' => 'integer',
             'max_total' => 'integer',

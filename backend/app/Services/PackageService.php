@@ -83,7 +83,7 @@ class PackageService
     }
 
     /**
-     * Stages are rewritten in order; included transfers are linked to the stage that contains their day.
+     * Stages are rewritten in order (with their trips and hotel rooms); included transfers are linked to the stage that contains their day.
      */
     private function syncRelations(Package $package, PackageData $data): void
     {
@@ -95,11 +95,14 @@ class PackageService
                 'position' => $position + 1,
                 'days' => $stageData->days,
                 'nights' => $stageData->nights,
-                'accommodation' => $stageData->accommodation === [] ? null : $stageData->accommodation,
             ]);
 
             foreach ($stageData->trips as $sort => $trip) {
                 $stage->stageTrips()->create(['trip_id' => $trip['trip_id'], 'day_number' => $trip['day_number'], 'sort' => $sort]);
+            }
+
+            foreach ($stageData->roomIds as $sort => $roomId) {
+                $stage->stageRooms()->create(['room_id' => $roomId, 'sort' => $sort]);
             }
         }
 

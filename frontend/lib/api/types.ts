@@ -602,6 +602,9 @@ export interface RoomOption {
   nights: number;
   capacity: { max_adults: number; max_children: number; max_total: number };
   max_quantity: number;
+  /** Package stage hotels (accommodation rooms): the room type, and the hotel's page slug. */
+  room_name?: string | null;
+  building_slug?: string | null;
 }
 
 /** room_options[] item of a trip / package quote or booking. */

@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get_package')]
 #[IsReadOnly]
-#[Description('Full details of one package by id: texts, stages (destination, days, nights, accommodation, linked trips), included transfers, price matrix (EUR adult/child price per nationality group and seasons) and current SEO per locale.')]
+#[Description('Full details of one package by id: texts, stages (destination, days, nights, hotels the customer can add, linked trips), included transfers, price matrix (EUR adult/child price per nationality group and seasons) and current SEO per locale.')]
 class GetPackageTool extends Tool
 {
     use ReadsCatalogue;

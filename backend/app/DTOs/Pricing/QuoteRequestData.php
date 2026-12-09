@@ -13,7 +13,9 @@ final readonly class QuoteRequestData
      * @param  list<int>  $childAges
      * @param  list<UnitSelectionData>  $units
      * @param  list<AddonSelectionData>  $addons
-     * @param  list<RoomOptionSelectionData>  $roomOptions  optional rooms of multi-day trips and packages (SRS 7.1)
+     * @param  list<RoomOptionSelectionData>  $roomOptions  optional rooms (SRS 7.1): trip room options, or for
+     *                                                      packages the stage hotel rooms (package_stage_rooms ids)
+     * @param  int|null  $ignoreBookingId  booking whose own held/booked room nights do not count (modifications)
      */
     public function __construct(
         public BookingType $bookingType,
@@ -28,6 +30,7 @@ final readonly class QuoteRequestData
         public ?string $nationalityCode = null,
         public ?int $nationalityGroupId = null,
         public array $roomOptions = [],
+        public ?int $ignoreBookingId = null,
     ) {}
 
     /**

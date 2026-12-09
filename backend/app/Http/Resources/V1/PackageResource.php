@@ -10,6 +10,7 @@ use App\Models\ChildAgeBand;
 use App\Models\Package;
 use App\Models\PackageIncludedTransfer;
 use App\Models\PackageStage;
+use App\Models\PackageStageRoom;
 use App\Models\PackageStageTrip;
 use App\Services\MediaService;
 use Illuminate\Http\Request;
@@ -51,7 +52,7 @@ class PackageResource extends JsonResource
                 'nights' => $stage->nights,
                 'start_day' => $startDays[$stage->id] ?? null,
                 'end_day' => isset($startDays[$stage->id]) ? $startDays[$stage->id] + max(1, $stage->days) - 1 : null,
-                'accommodation' => $stage->accommodation,
+                'accommodation' => $stage->hotelNames(),
                 'trips' => $stage->stageTrips->map(fn (PackageStageTrip $stageTrip): array => [
                     'stage_day' => $stageTrip->day_number,
                     'day_number' => ($startDays[$stage->id] ?? 1) + $stageTrip->day_number - 1,
@@ -98,7 +99,7 @@ class PackageResource extends JsonResource
                 'max_quantity' => $addon->max_quantity,
                 'booking_types' => $addon->booking_types ?? [],
             ])->values(),
-            'room_options' => $this->roomOptionsPayload($this->roomOptions, $this->stages->mapWithKeys(fn ($stage): array => [(int) $stage->position => (int) $stage->nights])->all()),
+            'room_options' => $this->stageRoomsPayload(),
             'availability' => collect(BookingType::cases())->mapWithKeys(fn (BookingType $type): array => [
                 $type->value => ['enabled' => $this->supportsBookingType($type), 'lead_time_hours' => 24],
             ])->all(),
@@ -168,11 +169,41 @@ class PackageResource extends JsonResource
                 'day_number' => $day,
                 'stage_position' => $stage?->position,
                 'destination' => $stage?->destination?->name,
-                'accommodation' => $stage?->accommodation,
+                'accommodation' => $stage?->hotelNames(),
                 'items' => $items,
             ];
         }
 
         return $days;
+    }
+
+    /**
+     * Hotel rooms the customer can add per stage, from the accommodation catalogue (same shape as trip room
+     * options): the hotel, the room, its capacity, stock and the group's base price per night.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function stageRoomsPayload(): array
+    {
+        if (! $this->relationLoaded('stages') || $this->stages->contains(fn (PackageStage $stage): bool => ! $stage->relationLoaded('stageRooms'))) {
+            return [];
+        }
+
+        return $this->resource->stageRoomOffers()->map(fn (PackageStageRoom $offer): array => [
+            'id' => $offer->id,
+            'stage_position' => (int) $offer->stage->position,
+            'unit_type' => 'room',
+            'unit_type_label' => 'Room',
+            'name' => (string) $offer->room->building->name,
+            'room_name' => (string) $offer->room->name,
+            'building_slug' => $offer->room->building->slug,
+            'stars' => (int) $offer->room->building->stars,
+            'pricing_mode' => $offer->room->pricing_mode->value,
+            'price_period' => 'per_night',
+            'price' => $this->groupBasePrice($offer->room, 'price_per_night'),
+            'nights' => (int) $offer->stage->nights,
+            'capacity' => ['max_adults' => $offer->room->max_adults, 'max_children' => $offer->room->max_children, 'max_total' => $offer->room->max_total],
+            'max_quantity' => $offer->room->units,
+        ])->values()->all();
     }
 }

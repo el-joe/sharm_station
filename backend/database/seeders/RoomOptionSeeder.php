@@ -12,8 +12,9 @@ use App\Models\Trip;
 use Illuminate\Database\Seeder;
 
 /**
- * Plan v2.4 phase 2 demo data: optional rooms of the multi-day trip, the Nile cruise cabins and the package stages
- * (SRS 7.1), extra beds and cots on family rooms (SRS 6.2). Safe to run more than once.
+ * Plan v2.4 phase 2 demo data: optional rooms of the multi-day trip and the Nile cruise cabins (SRS 7.1), the
+ * accommodation rooms offered on the package stages, extra beds and cots on family rooms (SRS 6.2). Safe to run
+ * more than once.
  */
 class RoomOptionSeeder extends Seeder
 {
@@ -29,29 +30,17 @@ class RoomOptionSeeder extends Seeder
             ['name' => ['en' => 'Royal suite', 'it' => 'Suite reale'], 'unit_type' => RoomOptionUnitType::Suite, 'stars' => 5, 'pricing_mode' => RoomPricingMode::PerRoom, 'price_period' => RoomPricePeriod::PerNight, 'price' => 150, 'max_adults' => 2, 'max_children' => 2, 'max_total' => 4],
         ]);
 
-        $package = Package::query()->where('slug', 'classic-egypt-8-days')->with('stages')->first();
+        // Package stage hotels are accommodation rooms: the Luxor stage offers rooms of Hotel Nile View.
+        $package = Package::query()->where('slug', 'classic-egypt-8-days')->with('stages.destination')->first();
 
-        // Hotels the customer can add per stage (Figma "Package states": hotel select + rooms needed).
-        $hotels = [
-            'cairo' => [['Hotel Cairo Pyramids View', 4, 85], ['Mena House Palace', 5, 160]],
-            'luxor' => [['Hotel Nile View', 4, 70], ['Winter Palace Luxor', 5, 140]],
-            'aswan' => [['Aswan Nile Corniche Hotel', 4, 65], ['Old Cataract Aswan', 5, 180]],
-            'marsa-alam' => [['Marsa Alam Beach Resort', 4, 75], ['Port Ghalib Marina Resort', 5, 150]],
-        ];
+        foreach ($package?->stages ?? [] as $stage) {
+            $rooms = $stage->nights > 0
+                ? Room::query()->bookable()->whereHas('building', fn ($building) => $building->where('destination_id', $stage->destination_id))->orderBy('base_price')->get()
+                    ->filter(fn (Room $room): bool => $room->max_adults >= 2 && $room->pricing_mode === RoomPricingMode::PerRoom)->take(3)
+                : collect();
 
-        if ($package !== null) {
-            $package->roomOptions()->where('name->en', 'Superior room upgrade')->delete();
-        }
-
-        foreach ($package?->stages->load('destination') ?? [] as $stage) {
-            if ((int) $stage->nights < 1) {
-                continue;
-            }
-
-            foreach ($hotels[$stage->destination?->slug] ?? [] as $sort => [$name, $stars, $price]) {
-                $this->upsert($package, ['name' => ['en' => $name, 'it' => $name], 'stage_position' => $stage->position, 'unit_type' => RoomOptionUnitType::Room,
-                    'stars' => $stars, 'pricing_mode' => RoomPricingMode::PerRoom, 'price_period' => RoomPricePeriod::PerNight, 'price' => $price,
-                    'max_adults' => 2, 'max_children' => 1, 'max_total' => 3, 'sort' => $sort]);
+            foreach ($rooms->values() as $sort => $room) {
+                $stage->stageRooms()->firstOrCreate(['room_id' => $room->id], ['sort' => $sort]);
             }
         }
 
@@ -78,12 +67,11 @@ class RoomOptionSeeder extends Seeder
     /**
      * @param  array<string, mixed>  $attributes
      */
-    private function upsert(Trip|Package $owner, array $attributes): void
+    private function upsert(Trip $owner, array $attributes): void
     {
         $existing = RoomOption::query()
             ->where('owner_type', $owner->getMorphClass())
             ->where('owner_id', $owner->getKey())
-            ->where('stage_position', $attributes['stage_position'] ?? null)
             ->where('name->en', $attributes['name']['en'])
             ->first();
 

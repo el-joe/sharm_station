@@ -57,8 +57,8 @@ trait PresentsPrices
     }
 
     /**
-     * Optional rooms of a multi-day trip or package (SRS 7.1) with the group's base price (the quote applies the
-     * season of the travel date). $nights maps the stage position (0 for trips) to its nights.
+     * Optional rooms of a multi-day trip (SRS 7.1) with the group's base price (the quote applies the season of the
+     * travel date). $nights maps the stage position (0 for trips) to its nights.
      *
      * @param  iterable<RoomOption>  $options
      * @param  array<int, int>  $nights
@@ -75,7 +75,7 @@ trait PresentsPrices
 
             $payload[] = [
                 'id' => $option->id,
-                'stage_position' => $option->stage_position,
+                'stage_position' => null,
                 'unit_type' => $option->unit_type->value,
                 'unit_type_label' => $option->unit_type->label(),
                 'name' => $option->name,
@@ -83,7 +83,7 @@ trait PresentsPrices
                 'pricing_mode' => $option->pricing_mode->value,
                 'price_period' => $option->price_period->value,
                 'price' => $this->groupBasePrice($option, 'price'),
-                'nights' => $nights[(int) ($option->stage_position ?? 0)] ?? null,
+                'nights' => $nights[0] ?? null,
                 'capacity' => ['max_adults' => $option->max_adults, 'max_children' => $option->max_children, 'max_total' => $option->max_total],
                 'max_quantity' => $option->max_quantity,
             ];

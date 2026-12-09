@@ -297,18 +297,18 @@ test("trip with an optional room: the room line is quoted and booked", async ({ 
   expect(booked.some((r) => r.room_option_id === options[0].room_option_id)).toBe(true);
 });
 
-test("package: a hotel switched on in the itinerary shows in the booking card, is quoted per room and booked", async ({ page }) => {
+test("package: a hotel switched on in the itinerary shows in the booking card, is quoted from the accommodation room and booked", async ({ page }) => {
   await page.goto("/en/packages/classic-egypt-8-days");
   const widget = page.getByRole("complementary", { name: "Booking" });
   await expect.poll(() => totalOf(widget)).toBeGreaterThan(0);
   const before = await totalOf(widget);
-  await page.locator("#stages").getByRole("switch", { name: "Hotel rooms in Cairo" }).click();
+  await page.locator("#stages").getByRole("switch", { name: "Hotel rooms in Luxor" }).click();
   await expect(page.locator("#stages").getByText("Hotel added")).toBeVisible();
-  await expect(widget.getByRole("switch", { name: "Hotel rooms in Cairo" }).filter({ visible: true })).toHaveAttribute("aria-checked", "true");
+  await expect(widget.getByRole("switch", { name: "Hotel rooms in Luxor" }).filter({ visible: true })).toHaveAttribute("aria-checked", "true");
   await expect.poll(() => totalOf(widget)).toBeGreaterThan(before);
   // A second room splits the two adults: one room line each.
   await widget.getByRole("button", { name: "One room more" }).filter({ visible: true }).click();
-  await expect(widget.getByRole("listitem").filter({ hasText: "Hotel Cairo Pyramids View" }).filter({ visible: true })).toHaveCount(2);
+  await expect(widget.getByRole("listitem").filter({ hasText: BUILDING.name }).filter({ visible: true })).toHaveCount(2);
 
   await widget.getByRole("button", { name: "Reserve now" }).click();
   await expect(page).toHaveURL(/\/en\/checkout/);

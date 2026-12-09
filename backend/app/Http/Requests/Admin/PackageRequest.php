@@ -6,6 +6,7 @@ use App\Enums\PackagePriceMode;
 use App\Enums\PublishStatus;
 use App\Enums\VehicleType;
 use App\Models\Package;
+use App\Models\Room;
 use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -31,6 +32,7 @@ class PackageRequest extends FormRequest
             'stages' => array_values(array_map(fn ($stage): array => [
                 ...(array) $stage,
                 'trips' => array_values(array_filter((array) (((array) $stage)['trips'] ?? []), fn ($trip): bool => filled(((array) $trip)['trip_id'] ?? null))),
+                'room_ids' => array_values(array_filter((array) (((array) $stage)['room_ids'] ?? []), fn ($id): bool => filled($id))),
             ], (array) $this->input('stages', []))),
             'transfers' => array_values((array) $this->input('transfers', [])),
             'featured' => $this->boolean('featured'),
@@ -89,11 +91,11 @@ class PackageRequest extends FormRequest
             'stages.*.destination_id' => ['required', 'integer', 'exists:destinations,id'],
             'stages.*.days' => ['required', 'integer', 'min:1', 'max:60'],
             'stages.*.nights' => ['nullable', 'integer', 'min:0', 'max:60'],
-            'stages.*.accommodation' => ['nullable', 'array'],
-            'stages.*.accommodation.*' => ['nullable', 'string', 'max:255'],
             'stages.*.trips' => ['nullable', 'array', 'max:40'],
             'stages.*.trips.*.trip_id' => ['required', 'integer', 'exists:trips,id'],
             'stages.*.trips.*.day_number' => ['required', 'integer', 'min:1', 'max:60'],
+            'stages.*.room_ids' => ['nullable', 'array', 'max:30'],
+            'stages.*.room_ids.*' => ['integer', 'distinct', 'exists:rooms,id'],
             'transfers' => ['nullable', 'array', 'max:40'],
             'transfers.*.day_number' => ['required', 'integer', 'min:1', 'max:60'],
             'transfers.*.time' => ['nullable', 'date_format:H:i'],
@@ -129,7 +131,23 @@ class PackageRequest extends FormRequest
                     $validator->errors()->add('private_enabled', 'Enable private or group bookings.');
                 }
 
+                $hotelRooms = Room::query()->with('building:id,name,destination_id')->whereKey(array_merge([], ...array_map(fn (array $stage): array => $stage['room_ids'] ?? [], $stages)))->get()->keyBy('id');
+
                 foreach ($stages as $index => $stage) {
+                    foreach ($stage['room_ids'] ?? [] as $roomIndex => $roomId) {
+                        $room = $hotelRooms->get((int) $roomId);
+
+                        if ((int) ($stage['nights'] ?? 0) < 1) {
+                            $validator->errors()->add("stages.{$index}.room_ids", 'Stage '.($index + 1).' has no night: it cannot offer hotel rooms.');
+
+                            break;
+                        }
+
+                        if ($room !== null && $room->building->destination_id !== (int) $stage['destination_id']) {
+                            $validator->errors()->add("stages.{$index}.room_ids.{$roomIndex}", $room->building->name.' is not in the destination of stage '.($index + 1).'.');
+                        }
+                    }
+
                     foreach ($stage['trips'] ?? [] as $tripIndex => $trip) {
                         if ((int) $trip['day_number'] > (int) $stage['days']) {
                             $validator->errors()->add("stages.{$index}.trips.{$tripIndex}.day_number", 'Day '.$trip['day_number'].' is outside stage '.($index + 1).' ('.$stage['days'].' days).');

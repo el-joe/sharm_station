@@ -186,7 +186,7 @@ class McpCatalogueService
                 'destination' => $this->destination($stage->destination, $locale),
                 'days' => $stage->days,
                 'nights' => $stage->nights,
-                'accommodation' => $stage->translate('accommodation', $locale),
+                'hotels' => $stage->hotelNames(),
                 'trips' => $stage->stageTrips->map(fn ($stageTrip): ?array => $stageTrip->trip ? [
                     'id' => $stageTrip->trip->id,
                     'slug' => $stageTrip->trip->slug,

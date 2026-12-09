@@ -242,6 +242,7 @@ class BookingModificationService
             nationalityCode: $booking->nationality_code,
             nationalityGroupId: $booking->nationality_group_id,
             roomOptions: $change->roomOptions ?? $this->currentRoomOptions($booking),
+            ignoreBookingId: $booking->id,
         );
 
         $product = $booking->bookable;
@@ -291,6 +292,12 @@ class BookingModificationService
         $this->bookingService->storeUnits($booking, $quote);
         $this->bookingService->storeAddons($booking, $quote);
         $this->roomWriter->storeRoomOptions($booking, $quote, $travelers);
+
+        if ($booking->bookable instanceof Package) {
+            $status = $this->roomWriter->statusFor($booking);
+            $this->roomWriter->releaseNights($booking);
+            $this->roomWriter->blockNights($booking, $quote, $status, $status === RoomAvailabilityStatus::Held ? $this->roomWriter->holdUntil($booking) : null);
+        }
 
         if ($booking->adults + $booking->children !== $party['adults'] + count($party['child_ages'])) {
             $booking->includedTransfers()->update(['passengers' => $party['adults'] + count($party['child_ages'])]);
@@ -521,6 +528,20 @@ class BookingModificationService
      */
     private function currentRoomOptions(Booking $booking): array
     {
+        if ($booking->bookable instanceof Package) {
+            // Package stage hotels are kept by stage and accommodation room (stage links are rewritten on save).
+            $package = $booking->bookable->loadMissing('stages.stageRooms.room.building');
+            $offers = $package->stageRoomOffers();
+
+            return $booking->rooms->filter(fn (BookingRoom $room): bool => $room->room_id !== null && $room->stage_position !== null)
+                ->map(function (BookingRoom $room) use ($offers): ?RoomOptionSelectionData {
+                    $offer = $offers->first(fn ($offer): bool => $offer->room_id === $room->room_id && (int) $offer->stage->position === $room->stage_position);
+
+                    return $offer === null ? null : new RoomOptionSelectionData($offer->id, $room->adults, $room->child_ages ?? []);
+                })
+                ->filter()->values()->all();
+        }
+
         return $booking->rooms->filter(fn (BookingRoom $room): bool => $room->room_option_id !== null)
             ->map(fn (BookingRoom $room): RoomOptionSelectionData => new RoomOptionSelectionData((int) $room->room_option_id, $room->adults, $room->child_ages ?? []))
             ->values()->all();

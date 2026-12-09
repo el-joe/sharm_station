@@ -17,6 +17,7 @@ use App\Enums\UserRole;
 use App\Exceptions\DomainValidationException;
 use App\Models\Booking;
 use App\Models\Package;
+use App\Models\PackageStageRoom;
 use App\Models\Partner;
 use App\Models\Room;
 use App\Models\RoomOption;
@@ -190,13 +191,21 @@ class AdminBookingService
             'addons' => $product->addons->where('is_active', true)->map(fn ($addon): array => ['id' => $addon->id, 'name' => (string) $addon->name, 'required' => (bool) $addon->required, 'pricing_basis' => $addon->pricing_basis->value, 'max_quantity' => $addon->max_quantity])->values()->all(),
             'min_persons' => $product->min_persons,
             'max_persons' => $product->max_persons,
-            'room_options' => $product->roomOptions->map(fn (RoomOption $option): array => [
-                'id' => $option->id,
-                'name' => $option->label().($option->stage_position ? ' · stage '.$option->stage_position : ''),
-                'max_adults' => $option->max_adults,
-                'max_children' => $option->max_children,
-                'max_total' => $option->max_total,
-            ])->values()->all(),
+            'room_options' => $product instanceof Package
+                ? $product->stageRoomOffers()->map(fn (PackageStageRoom $offer): array => [
+                    'id' => $offer->id,
+                    'name' => $offer->label().' · stage '.$offer->stage->position,
+                    'max_adults' => $offer->room->max_adults,
+                    'max_children' => $offer->room->max_children,
+                    'max_total' => $offer->room->max_total,
+                ])->values()->all()
+                : $product->roomOptions->map(fn (RoomOption $option): array => [
+                    'id' => $option->id,
+                    'name' => $option->label(),
+                    'max_adults' => $option->max_adults,
+                    'max_children' => $option->max_children,
+                    'max_total' => $option->max_total,
+                ])->values()->all(),
         ];
     }
 

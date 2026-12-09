@@ -13,8 +13,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * Optional rooms of multi-day trips, Nile trips and package stages (SRS 7.1): priced add-ons with the allocation
- * rules of SRS 7.2 (every guest in exactly one room of the stage, capacity, no child alone, no empty room).
+ * Optional rooms of multi-day trips and Nile trips (SRS 7.1): priced add-ons with the allocation rules of SRS 7.2
+ * (every guest in exactly one room, capacity, no child alone, no empty room). The occupancy and allocation checks
+ * are shared with the package stage hotels (accommodation rooms, PackagePricingEngine).
  * The customer price comes from the PriceResolver (nationality group + season of the stay's first night);
  * lines are commissionable, so partner quotes get the trip/package commission.
  *
@@ -47,7 +48,7 @@ trait PricesRoomOptions
         foreach ($request->roomOptions as $index => $selection) {
             /** @var RoomOption|null $option */
             $option = $available->get($selection->roomOptionId);
-            $stageKey = (int) ($option?->stage_position ?? 0);
+            $stageKey = 0;
 
             if ($option === null || ! isset($stages[$stageKey])) {
                 $this->addError("room_options.{$index}.room_option_id", __('allocation.option_unavailable', ['id' => $selection->roomOptionId, 'product' => $product]));
@@ -61,8 +62,8 @@ trait PricesRoomOptions
                 $this->addError("room_options.{$index}.room_option_id", __('allocation.option_quantity', ['max' => $option->max_quantity, 'name' => $option->label()]));
             }
 
-            $this->validateRoomOption($option, $selection, $index);
-            $byStage[$stageKey][] = [$option, $selection];
+            $this->validateOccupancy($option->max_adults, $option->max_children, $option->max_total, $selection, $index);
+            $byStage[$stageKey][] = [$option->max_total, $selection];
             $lines[] = $this->roomOptionLine($option, $selection, $stages[$stageKey], $stageKey, $policy);
         }
 
@@ -73,7 +74,10 @@ trait PricesRoomOptions
         return $lines;
     }
 
-    private function validateRoomOption(RoomOption $option, RoomOptionSelectionData $selection, int $index): void
+    /**
+     * One room's occupancy: not empty, an adult present, within the room's capacity.
+     */
+    private function validateOccupancy(int $maxAdults, int $maxChildren, int $maxTotal, RoomOptionSelectionData $selection, int $index): void
     {
         $room = __('allocation.room_number', ['number' => $index + 1]);
         $prefix = "room_options.{$index}.";
@@ -89,28 +93,28 @@ trait PricesRoomOptions
             $this->addError($prefix.'adults', __('allocation.child_without_adult'));
         }
 
-        if ($selection->adults > $option->max_adults) {
-            $this->addError($prefix.'adults', __('allocation.max_adults', ['room' => $room, 'max' => $option->max_adults]));
+        if ($selection->adults > $maxAdults) {
+            $this->addError($prefix.'adults', __('allocation.max_adults', ['room' => $room, 'max' => $maxAdults]));
         }
 
-        if ($children > $option->max_children) {
-            $this->addError($prefix.'children_ages', __('allocation.max_children', ['room' => $room, 'max' => $option->max_children]));
+        if ($children > $maxChildren) {
+            $this->addError($prefix.'children_ages', __('allocation.max_children', ['room' => $room, 'max' => $maxChildren]));
         }
 
-        if ($selection->guests() > $option->max_total) {
-            $this->addError($prefix.'adults', __('allocation.capacity', ['room' => $room, 'max' => $option->max_total]));
+        if ($selection->guests() > $maxTotal) {
+            $this->addError($prefix.'adults', __('allocation.capacity', ['room' => $room, 'max' => $maxTotal]));
         }
     }
 
     /**
      * Every guest of the party sleeps in exactly one room of the stage.
      *
-     * @param  list<array{0: RoomOption, 1: RoomOptionSelectionData}>  $selected
+     * @param  list<array{0: int, 1: RoomOptionSelectionData}>  $selected  room capacity (max guests) and its occupants
      */
     private function validateStageAllocation(QuoteRequestData $request, array $selected, int $stageKey): void
     {
         $party = $request->persons();
-        $capacity = array_sum(array_map(fn (array $pair): int => $pair[0]->max_total, $selected));
+        $capacity = array_sum(array_map(fn (array $pair): int => $pair[0], $selected));
         $adults = array_sum(array_map(fn (array $pair): int => $pair[1]->adults, $selected));
         $ages = array_merge([], ...array_map(fn (array $pair): array => $pair[1]->childAges, $selected));
         $expected = array_slice($request->childAges, 0, $request->children);
@@ -163,7 +167,7 @@ trait PricesRoomOptions
 
         return $this->line(QuoteLineData::TYPE_ROOM, $option->label().($stage['label'] !== null ? ' · '.$stage['label'] : '').' ('.$occupants.')', 1, $unitPrice, [
             'room_option_id' => $option->id,
-            'stage_position' => $stageKey > 0 ? $stageKey : null,
+            'stage_position' => null,
             'unit_type' => $option->unit_type->value,
             'stars' => $option->stars,
             'pricing_mode' => $option->pricing_mode->value,

@@ -5,13 +5,11 @@ namespace App\Http\Requests\Admin;
 use App\Enums\RoomOptionUnitType;
 use App\Enums\RoomPricePeriod;
 use App\Enums\RoomPricingMode;
-use App\Models\Package;
-use App\Models\RoomOption;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Optional room of a multi-day trip, Nile trip or package stage (SRS 7.1). Packages need the stage.
+ * Optional room of a multi-day trip or Nile trip (SRS 7.1).
  */
 class RoomOptionRequest extends FormRequest
 {
@@ -30,9 +28,6 @@ class RoomOptionRequest extends FormRequest
      */
     public function rules(): array
     {
-        $owner = $this->route('roomOption') instanceof RoomOption ? $this->route('roomOption')->owner : ($this->route('package') ?? $this->route('trip'));
-        $stages = $owner instanceof Package ? $owner->stages()->pluck('position')->all() : [];
-
         return [
             'name' => ['required', 'array'],
             'name.en' => ['required', 'string', 'max:120'],
@@ -48,7 +43,6 @@ class RoomOptionRequest extends FormRequest
             'max_quantity' => ['required', 'integer', 'min:1', 'max:100'],
             'is_active' => ['boolean'],
             'sort' => ['nullable', 'integer', 'min:0', 'max:1000'],
-            'stage_position' => $owner instanceof Package ? ['required', 'integer', Rule::in($stages)] : ['prohibited'],
         ];
     }
 
@@ -59,7 +53,6 @@ class RoomOptionRequest extends FormRequest
     {
         return [
             'max_total.gte' => 'The total capacity must be at least the maximum adults.',
-            'stage_position.in' => 'Choose one of the package stages.',
         ];
     }
 }

@@ -28,7 +28,6 @@ final readonly class RoomOptionData
         public int $maxQuantity,
         public bool $isActive,
         public int $sort = 0,
-        public ?int $stagePosition = null,
     ) {}
 
     /**
@@ -49,7 +48,6 @@ final readonly class RoomOptionData
             maxQuantity: (int) ($data['max_quantity'] ?? 10),
             isActive: (bool) ($data['is_active'] ?? false),
             sort: (int) ($data['sort'] ?? 0),
-            stagePosition: filled($data['stage_position'] ?? null) ? (int) $data['stage_position'] : null,
         );
     }
 
@@ -76,7 +74,6 @@ final readonly class RoomOptionData
             'max_quantity' => $this->maxQuantity,
             'is_active' => $this->isActive,
             'sort' => $this->sort,
-            'stage_position' => $this->stagePosition,
         ];
     }
 }

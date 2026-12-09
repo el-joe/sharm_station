@@ -6,7 +6,7 @@
         <button type="button" data-repeater-remove class="ml-auto rounded-control p-2 text-ink-500 hover:bg-error/10 hover:text-error" aria-label="Remove stage"><x-admin.icon name="trash" size="18" /></button>
     </div>
     <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-12">
-        <div class="col-span-2 md:col-span-4">
+        <div class="col-span-2 md:col-span-6">
             <label class="form-label text-xs" for="stage-{{ $stageIndex }}-destination">Destination</label>
             <select id="stage-{{ $stageIndex }}-destination" name="stages[{{ $stageIndex }}][destination_id]" data-s2 data-placeholder="Choose" @class(['form-control', 'is-invalid' => $err('destination_id')])>
                 <option value=""></option>
@@ -16,22 +16,32 @@
             </select>
             @if ($err('destination_id'))<p class="form-error">{{ $err('destination_id') }}</p>@endif
         </div>
-        <div class="md:col-span-2">
+        <div class="md:col-span-3">
             <label class="form-label text-xs">Days</label>
             <input type="number" min="1" name="stages[{{ $stageIndex }}][days]" value="{{ $stage['days'] ?? 1 }}" @class(['form-control', 'is-invalid' => $err('days')])>
         </div>
-        <div class="md:col-span-2">
+        <div class="md:col-span-3">
             <label class="form-label text-xs">Nights</label>
             <input type="number" min="0" name="stages[{{ $stageIndex }}][nights]" value="{{ $stage['nights'] ?? 0 }}" class="form-control">
         </div>
-        <div class="col-span-2 md:col-span-2">
-            <label class="form-label text-xs">Accommodation (EN)</label>
-            <input type="text" name="stages[{{ $stageIndex }}][accommodation][en]" value="{{ $stage['accommodation']['en'] ?? '' }}" placeholder="Hotel 4★" class="form-control">
-        </div>
-        <div class="col-span-2 md:col-span-2">
-            <label class="form-label text-xs">Accommodation (IT)</label>
-            <input type="text" name="stages[{{ $stageIndex }}][accommodation][it]" value="{{ $stage['accommodation']['it'] ?? '' }}" class="form-control">
-        </div>
+    </div>
+
+    <div class="mt-4">
+        <label class="form-label text-xs" for="stage-{{ $stageIndex }}-rooms">Hotel rooms the customer can add (optional extra)</label>
+        <select id="stage-{{ $stageIndex }}-rooms" name="stages[{{ $stageIndex }}][room_ids][]" multiple data-s2 data-placeholder="Choose rooms from accommodation" @class(['form-control', 'is-invalid' => $err('room_ids')])>
+            @foreach ($hotelRooms as $hotel => $rooms)
+                <optgroup label="{{ $hotel }}">
+                    @foreach ($rooms as $roomId => $roomName)
+                        <option value="{{ $roomId }}" @selected(in_array((string) $roomId, array_map('strval', $stage['room_ids'] ?? []), true))>{{ $roomName }}</option>
+                    @endforeach
+                </optgroup>
+            @endforeach
+        </select>
+        @if ($err('room_ids'))<p class="form-error">{{ $err('room_ids') }}</p>@endif
+        @foreach (array_keys($stage['room_ids'] ?? []) as $roomIndex)
+            @if ($err("room_ids.{$roomIndex}"))<p class="form-error">{{ $err("room_ids.{$roomIndex}") }}</p>@endif
+        @endforeach
+        <p class="form-hint">Rooms of published hotels in this stage's destination. Price, capacity, child policy and availability come from the accommodation; the customer picks the hotel and the number of rooms, paid on top of the package price.</p>
     </div>
 
     <div class="mt-4" data-repeater data-placeholder="__TRIP__">

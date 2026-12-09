@@ -2,8 +2,10 @@
 
 use App\Enums\PackagePriceMode;
 use App\Enums\UserRole;
+use App\Models\Building;
 use App\Models\Destination;
 use App\Models\Package;
+use App\Models\Room;
 use App\Models\SeasonPrice;
 use App\Models\Trip;
 use Illuminate\Http\UploadedFile;
@@ -36,7 +38,7 @@ function packagePayload(array $overrides = []): array
         'base_child_price' => 690,
         'deposit_percent' => 30,
         'stages' => [
-            ['destination_id' => test()->cairo->id, 'days' => 3, 'nights' => 3, 'accommodation' => ['en' => 'Cairo hotel'], 'trips' => [['day_number' => 2, 'trip_id' => test()->pyramids->id]]],
+            ['destination_id' => test()->cairo->id, 'days' => 3, 'nights' => 3, 'trips' => [['day_number' => 2, 'trip_id' => test()->pyramids->id]]],
             ['destination_id' => test()->luxor->id, 'days' => 2, 'nights' => 1, 'trips' => [['day_number' => 1, 'trip_id' => test()->karnak->id], ['day_number' => 1, 'trip_id' => '']]],
         ],
         'transfers' => [
@@ -69,6 +71,22 @@ test('a package is created with stages, trips per day, included transfers and a 
         ->and($package->includedTransfers)->toHaveCount(2)
         ->and($package->includedTransfers[1]->package_stage_id)->toBe($package->stages[1]->id)
         ->and((float) $package->from_price)->toBe(990.0);
+});
+
+test('a stage offers accommodation rooms of its own destination as hotels', function () {
+    $luxorRoom = Room::factory()->for(Building::factory()->create(['destination_id' => $this->luxor->id]))->create();
+    $cairoRoom = Room::factory()->for(Building::factory()->create(['destination_id' => $this->cairo->id]))->create();
+    $payload = packagePayload();
+
+    $payload['stages'][1]['room_ids'] = [$cairoRoom->id];
+    $this->actingAs($this->admin)->post(route('admin.packages.store'), $payload)->assertSessionHasErrors('stages.1.room_ids.0');
+
+    $payload['stages'][1]['room_ids'] = [$luxorRoom->id];
+    $this->actingAs($this->admin)->post(route('admin.packages.store'), $payload)->assertSessionHasNoErrors();
+
+    $package = Package::query()->where('slug', 'classic-egypt')->sole();
+    expect($package->stages[1]->stageRooms->pluck('room_id')->all())->toBe([$luxorRoom->id])
+        ->and($package->stages[0]->stageRooms)->toHaveCount(0);
 });
 
 test('stage days must add up to the package duration and trips must fit their stage', function () {

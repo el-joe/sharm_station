@@ -9,8 +9,10 @@ use App\Enums\PublishStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PackageRequest;
 use App\Models\Package;
+use App\Models\Room;
 use App\Repositories\Contracts\AddonRepositoryInterface;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
+use App\Repositories\Contracts\RoomRepositoryInterface;
 use App\Repositories\Contracts\TripRepositoryInterface;
 use App\Services\MediaService;
 use App\Services\PackageService;
@@ -35,6 +37,7 @@ class PackageController extends Controller
         private readonly DestinationRepositoryInterface $destinations,
         private readonly TripRepositoryInterface $trips,
         private readonly AddonRepositoryInterface $addons,
+        private readonly RoomRepositoryInterface $rooms,
         private readonly SettingsService $settings,
         private readonly MediaService $media,
     ) {}
@@ -104,11 +107,25 @@ class PackageController extends Controller
     /**
      * @return array<string, mixed>
      */
+    /**
+     * Accommodation rooms a stage can offer, grouped by hotel ("Hotel Nile View ★★★★ · Luxor" => [id => room]).
+     *
+     * @return array<string, array<int, string>>
+     */
+    private function hotelRoomOptions(): array
+    {
+        return $this->rooms->bookableWithBuilding()
+            ->groupBy(fn (Room $room): string => $room->building->name.($room->building->stars ? ' '.str_repeat('★', $room->building->stars) : '').' · '.($room->building->destination?->name ?? ''))
+            ->map(fn ($rooms) => $rooms->mapWithKeys(fn (Room $room): array => [$room->id => $room->name.' (up to '.$room->max_total.')'])->all())
+            ->all();
+    }
+
     private function formData(Package $package): array
     {
         return [
             'package' => $package,
             'destinations' => $this->destinations->selectOptions(),
+            'hotelRooms' => $this->hotelRoomOptions(),
             'trips' => $this->trips->selectOptions('title'),
             'addons' => $this->addons->selectOptions(),
             'matrix' => $package->exists ? $this->matrix->editorData($package) : null,
