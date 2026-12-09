@@ -186,6 +186,9 @@ describe('admin', function () {
 
         $this->post(route('admin.packages.room-options.store', $package), $fields)->assertSessionHasErrors('stage_position');
         $this->post(route('admin.packages.room-options.store', $package), [...$fields, 'stage_position' => 1])->assertRedirect();
+        $this->get(route('admin.packages.room-options', $package))->assertOk()
+            ->assertSee('Hotels by stage')->assertSee('1 · '.$package->stages->first()->destination->name);
+        $this->get(route('admin.packages.edit', $package))->assertOk()->assertSee('Hotels the customer can add per stage');
 
         $dayTrip = Trip::factory()->create();
         $this->get(route('admin.trips.room-options', $dayTrip))->assertOk()->assertSee('only on multi-day products');

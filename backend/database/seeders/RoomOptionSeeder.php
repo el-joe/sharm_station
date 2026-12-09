@@ -31,13 +31,28 @@ class RoomOptionSeeder extends Seeder
 
         $package = Package::query()->where('slug', 'classic-egypt-8-days')->with('stages')->first();
 
-        foreach ($package?->stages ?? [] as $stage) {
+        // Hotels the customer can add per stage (Figma "Package states": hotel select + rooms needed).
+        $hotels = [
+            'cairo' => [['Hotel Cairo Pyramids View', 4, 85], ['Mena House Palace', 5, 160]],
+            'luxor' => [['Hotel Nile View', 4, 70], ['Winter Palace Luxor', 5, 140]],
+            'aswan' => [['Aswan Nile Corniche Hotel', 4, 65], ['Old Cataract Aswan', 5, 180]],
+            'marsa-alam' => [['Marsa Alam Beach Resort', 4, 75], ['Port Ghalib Marina Resort', 5, 150]],
+        ];
+
+        if ($package !== null) {
+            $package->roomOptions()->where('name->en', 'Superior room upgrade')->delete();
+        }
+
+        foreach ($package?->stages->load('destination') ?? [] as $stage) {
             if ((int) $stage->nights < 1) {
                 continue;
             }
 
-            $this->upsert($package, ['name' => ['en' => 'Superior room upgrade', 'it' => 'Upgrade camera superior'], 'stage_position' => $stage->position, 'unit_type' => RoomOptionUnitType::Room,
-                'stars' => 5, 'pricing_mode' => RoomPricingMode::PerRoom, 'price_period' => RoomPricePeriod::PerNight, 'price' => 40, 'max_adults' => 2, 'max_children' => 1, 'max_total' => 3]);
+            foreach ($hotels[$stage->destination?->slug] ?? [] as $sort => [$name, $stars, $price]) {
+                $this->upsert($package, ['name' => ['en' => $name, 'it' => $name], 'stage_position' => $stage->position, 'unit_type' => RoomOptionUnitType::Room,
+                    'stars' => $stars, 'pricing_mode' => RoomPricingMode::PerRoom, 'price_period' => RoomPricePeriod::PerNight, 'price' => $price,
+                    'max_adults' => 2, 'max_children' => 1, 'max_total' => 3, 'sort' => $sort]);
+            }
         }
 
         Room::query()->where('max_total', '>=', 3)->where('max_extra_beds', 0)->whereNull('cot_price')

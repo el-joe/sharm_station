@@ -8,7 +8,7 @@
         : null;
 @endphp
 <x-admin.form-section title="Room">
-    <x-admin.translatable name="name" label="Name" :value="$option->getTranslations('name')" required-locale="en" span="md:col-span-4" />
+    <x-admin.translatable name="name" :label="$stageOptions !== null ? 'Hotel name' : 'Name'" :value="$option->getTranslations('name')" required-locale="en" span="md:col-span-4" />
     <x-admin.select name="unit_type" label="Unit type" :options="RoomOptionUnitType::options()" :selected="$option->unit_type" :select2="false" span="md:col-span-1" />
     <x-admin.select name="stars" label="Stars" :options="[1 => '1 ★', 2 => '2 ★', 3 => '3 ★', 4 => '4 ★', 5 => '5 ★']" :selected="$option->stars" placeholder="None" :select2="false" span="md:col-span-1" />
     @if ($stageOptions !== null)

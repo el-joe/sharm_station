@@ -22,6 +22,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { AddonOptionCard } from "./AddonOptionCard";
 import { RoomOptionsPicker, roomOptionsPayload, type PickedRoomOption } from "./RoomOptionsPicker";
+import { StageHotelsPicker, stageHotelsPayload, useStageHotels } from "./StageHotels";
 import { PriceSummary } from "./PriceSummary";
 import { UnitOptionCard } from "./UnitOptionCard";
 
@@ -40,7 +41,14 @@ function useTripBooking(trip: TripDetail) {
   });
   const [addons, setAddons] = useState<number[]>(() => trip.addons.filter((a) => a.required).map((a) => a.id));
   const [roomPicks, setRoomPicks] = useState<PickedRoomOption[]>([]);
-  const roomOptions = roomOptionsPayload(roomPicks, trip.room_options, adults, childAges);
+  // Packages pick one hotel per stage, shared with the itinerary (StageHotelsProvider); other trips pick rooms.
+  const stageHotelsCtx = useStageHotels();
+  const stageHotels = trip.type === "package" ? stageHotelsCtx : null;
+  const setParty = stageHotels?.setParty;
+  useEffect(() => setParty?.({ adults, childAges }), [setParty, adults, childAges]);
+  const roomOptions = stageHotels
+    ? stageHotelsPayload(stageHotels.picks, trip.room_options, adults, childAges)
+    : roomOptionsPayload(roomPicks, trip.room_options, adults, childAges);
 
   // Date defaults to the first open day once the browser clock is known (never during prerender).
   const now = today ? parseISODate(today) : null;
@@ -89,6 +97,7 @@ function useTripBooking(trip: TripDetail) {
     setAddons,
     roomPicks,
     setRoomPicks,
+    stageHotels: Boolean(stageHotels),
     request,
     validation,
   };
@@ -261,6 +270,7 @@ function WidgetBody({
   const t = useTranslations("booking");
   const te = useTranslations("booking.errors");
   const tr = useTranslations("roomOptions");
+  const th = useTranslations("stageHotels");
   const format = useFormatter();
   const { format: money } = useCurrency();
   const id = (s: string) => `${prefix}-${s}`;
@@ -414,8 +424,12 @@ function WidgetBody({
 
       {trip.room_options.length > 0 && (
         <section className="flex flex-col gap-3" aria-labelledby={id("rooms-title")}>
-          <h3 id={id("rooms-title")} className="text-[22px] font-semibold leading-[30px] text-ink-900">{tr("title")}</h3>
-          <RoomOptionsPicker options={trip.room_options} adults={state.adults} childAges={state.childAges} value={state.roomPicks} onChange={state.setRoomPicks} idPrefix={id("ro")} />
+          <h3 id={id("rooms-title")} className="text-[22px] font-semibold leading-[30px] text-ink-900">{state.stageHotels ? th("title") : tr("title")}</h3>
+          {state.stageHotels ? (
+            <StageHotelsPicker options={trip.room_options} stageNames={Object.fromEntries((trip.stages ?? []).map((s, i) => [s.position ?? i + 1, s.destination]))} />
+          ) : (
+            <RoomOptionsPicker options={trip.room_options} adults={state.adults} childAges={state.childAges} value={state.roomPicks} onChange={state.setRoomPicks} idPrefix={id("ro")} />
+          )}
         </section>
       )}
 

@@ -2194,6 +2194,24 @@
     "allAssigned": "Every traveller is in a room.",
     "noRooms": "No room added: the standard accommodation is included."
   },
+  "stageHotels": {
+    "title": "Hotel rooms by stage (optional)",
+    "stageNights": "{name}, {nights, plural, one {# night} other {# nights}}",
+    "noRooms": "No rooms added",
+    "optional": "Optional hotel rooms",
+    "optionalText": "Add rooms for this stage, prices update in the booking card",
+    "toggle": "Hotel rooms in {name}",
+    "hotel": "Hotel",
+    "hotelStars": "{name}, {stars} stars",
+    "rooms": "Rooms",
+    "roomsNeeded": "Rooms needed",
+    "roomsAria": "Rooms in {name}",
+    "fewer": "One room fewer",
+    "more": "One room more",
+    "cannotFit": "This hotel cannot take your party. Choose another hotel or change the travellers.",
+    "priceNote": "Rooms from {price}, added to the package price",
+    "added": "Hotel added"
+  },
   "bookingRooms": {
     "title": "Rooms",
     "room": "Room {n} · {name}",

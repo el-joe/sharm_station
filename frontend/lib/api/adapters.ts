@@ -710,6 +710,7 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
       items: day.items.map((item, ii) => ({ ...item, transfer_included: Boolean(raw.itinerary?.[di]?.items?.[ii]?.transfer_included) || item.transfer_included })),
     })),
     stages: raw.stages.map((s) => ({
+      position: s.position,
       destination: s.destination?.name ?? "",
       days: s.days,
       nights: s.nights,

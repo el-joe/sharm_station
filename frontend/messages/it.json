@@ -2194,6 +2194,24 @@
     "allAssigned": "Ogni viaggiatore ha una camera.",
     "noRooms": "Nessuna camera aggiunta: è inclusa la sistemazione standard."
   },
+  "stageHotels": {
+    "title": "Camere d'hotel per tappa (facoltative)",
+    "stageNights": "{name}, {nights, plural, one {# notte} other {# notti}}",
+    "noRooms": "Nessuna camera aggiunta",
+    "optional": "Camere d'hotel facoltative",
+    "optionalText": "Aggiungi camere per questa tappa, i prezzi si aggiornano nel riquadro di prenotazione",
+    "toggle": "Camere d'hotel a {name}",
+    "hotel": "Hotel",
+    "hotelStars": "{name}, {stars} stelle",
+    "rooms": "Camere",
+    "roomsNeeded": "Camere necessarie",
+    "roomsAria": "Camere a {name}",
+    "fewer": "Una camera in meno",
+    "more": "Una camera in più",
+    "cannotFit": "Questo hotel non può ospitare il gruppo. Scegli un altro hotel o modifica i viaggiatori.",
+    "priceNote": "Camere da {price}, aggiunte al prezzo del pacchetto",
+    "added": "Hotel aggiunto"
+  },
   "bookingRooms": {
     "title": "Camere",
     "room": "Camera {n} · {name}",

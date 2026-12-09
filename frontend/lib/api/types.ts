@@ -219,6 +219,8 @@ export interface TripSummary {
 }
 
 export interface PackageStage {
+  /** 1-based stage position (matches RoomOption.stage_position). */
+  position?: number;
   destination: string;
   days: number;
   nights: number;

@@ -31,7 +31,7 @@
                          :subtitle="$package->exists ? $package->days.' days · '.$package->stages->count().' stages · '.$package->status->label() : 'Build the programme from existing trips. The price list is available after the first save.'">
         <x-slot:actions>
             @if ($package->exists)
-                @can('manage-prices')<a href="{{ route('admin.packages.room-options', $package) }}" class="btn-ghost">Rooms</a>@endcan
+                @can('manage-prices')<a href="{{ route('admin.packages.room-options', $package) }}" class="btn-ghost">Hotels by stage</a>@endcan
                 <form method="POST" action="{{ route('admin.packages.destroy', $package) }}" data-confirm="Delete “{{ $title }}”? This cannot be undone.">
                     @csrf @method('DELETE')
                     <button type="submit" class="btn-ghost text-error">Delete</button>
@@ -92,6 +92,11 @@
             {{-- Stages --}}
             <div role="tabpanel" id="tab-programme" aria-labelledby="tab-programme-tab" hidden>
                 <x-admin.card title="Stages" subtitle="Consecutive stages; their days must add up to the package days. Place existing trips on the days of each stage (more than one per day is allowed).">
+                    @if ($package->exists)
+                        @can('manage-prices')
+                            <x-slot:actions><a href="{{ route('admin.packages.room-options', $package) }}" class="btn-ghost">Hotels the customer can add per stage</a></x-slot:actions>
+                        @endcan
+                    @endif
                     <div data-repeater data-placeholder="__STAGE__" data-sortable>
                         <div data-repeater-list class="space-y-3">
                             @foreach ($stageRows as $stageIndex => $stage)

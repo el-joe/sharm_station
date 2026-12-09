@@ -1,4 +1,5 @@
 import { BookingWidget } from "@/components/booking/BookingWidget";
+import { StageHotelsProvider } from "@/components/booking/StageHotels";
 import { AddonOptionCard } from "@/components/booking/AddonOptionCard";
 import { SeasonPriceTable } from "@/components/booking/SeasonPriceTable";
 import { GoogleReviewsSection } from "@/components/reviews/GoogleReviewsSection";
@@ -86,6 +87,7 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
           <PackageRouteBanner stages={trip.stages} />
         </div>
       )}
+      <StageHotelsProvider>
       <div className="container-page grid gap-10 py-10 pb-28 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-6 lg:py-16 xl:gap-6">
         <div className="flex min-w-0 flex-col gap-14 lg:gap-16">
           <DetailSection id="overview" eyebrow={t("eyebrows.overview")} title={trip.type === "package" ? t("aboutPackage") : t("about")}>
@@ -102,7 +104,7 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
 
           {trip.stages && trip.stages.length > 0 && (
             <DetailSection id="stages" eyebrow={t("eyebrows.stages")} title={t("stages")}>
-              <PackageStages stages={trip.stages} />
+              <PackageStages stages={trip.stages} roomOptions={trip.room_options} />
             </DetailSection>
           )}
 
@@ -182,6 +184,7 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
           <BookingWidget trip={trip} />
         </aside>
       </div>
+      </StageHotelsProvider>
 
       {similar.length > 0 && (
         <section className="section-y bg-sand-50" aria-labelledby="similar-title">
