@@ -75,7 +75,7 @@ export function destinationImage(path: string | null | undefined, slug: string):
     aswan: IMG.aswan,
     "sharm-el-sheikh": IMG.sharm,
     hurghada: IMG.hurghada,
-    "marsa-alam": IMG.hurghada,
+    "marsa-alam": "/images/marsa-alam.webp",
     alexandria: IMG.alexandria,
   };
   return map[slug] ?? pool(slug)[0];

@@ -195,10 +195,12 @@
       "transfers": "Transfers"
     },
     "destinations": {
+      "eyebrow": "Trending now",
       "title": "Top destinations",
-      "subtitle": "From the pyramids to the Red Sea, pick your next stop.",
+      "subtitle": "From the pyramids to the Red Sea: the places our travellers are booking right now.",
       "all": "All destinations",
-      "count": "{count} trips and tours"
+      "count": "{count, plural, one {# trip and tour} other {# trips and tours}}",
+      "explore": "Explore"
     },
     "featured": {
       "title": "Featured trips",

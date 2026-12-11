@@ -195,10 +195,12 @@
       "transfers": "Transfer"
     },
     "destinations": {
+      "eyebrow": "Di tendenza",
       "title": "Destinazioni top",
-      "subtitle": "Dalle piramidi al Mar Rosso, scegli la tua prossima tappa.",
+      "subtitle": "Dalle piramidi al Mar Rosso: i luoghi che i nostri viaggiatori stanno prenotando adesso.",
       "all": "Tutte le destinazioni",
-      "count": "{count} escursioni e tour"
+      "count": "{count, plural, one {# escursione e tour} other {# escursioni e tour}}",
+      "explore": "Scopri"
     },
     "featured": {
       "title": "Escursioni in evidenza",
