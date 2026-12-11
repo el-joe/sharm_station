@@ -634,8 +634,29 @@ export interface GoogleReviews {
   reviews: GoogleReview[];
 }
 
+export interface HeroSlide {
+  id: number;
+  image: string;
+  alt: string;
+}
+
+export type OfferTheme = "ocean" | "navy" | "sunset";
+
+export interface Offer {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  cta_label: string;
+  link: string;
+  theme: OfferTheme;
+  badge: string | null;
+  image: string | null;
+}
+
 export interface HomeData {
   hero_stats: { rating: number; reviews_total: number; deposit_percent: number };
+  hero_slides: HeroSlide[];
+  offers: Offer[];
   featured_trips: TripSummary[];
   packages: TripSummary[];
   rooms: RoomSummary[];

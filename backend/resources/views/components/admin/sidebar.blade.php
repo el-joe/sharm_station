@@ -45,7 +45,9 @@
             ['label' => 'Pricing simulator', 'url' => route('admin.transfers.simulator'), 'active' => request()->routeIs('admin.transfers.simulator')],
         ] : []],
         ['label' => 'Content', 'icon' => 'pen', 'items' => [
-            ['label' => 'Pages, blog and FAQ', 'url' => route('admin.content.index'), 'active' => request()->routeIs('admin.content.*')],
+            ['label' => 'Pages, blog and FAQ', 'url' => route('admin.content.index'), 'active' => request()->routeIs('admin.content.*') && ! request()->routeIs('admin.content.hero-slides.*', 'admin.content.offers.*')],
+            ['label' => 'Hero slides', 'url' => route('admin.content.hero-slides.index'), 'active' => request()->routeIs('admin.content.hero-slides.*')],
+            ['label' => 'Offers', 'url' => route('admin.content.offers.index'), 'active' => request()->routeIs('admin.content.offers.*')],
             ['label' => 'AI suggestions', 'url' => route('admin.ai-suggestions.index'), 'active' => request()->routeIs('admin.ai-suggestions.*'), 'badge' => $pendingSuggestions],
         ]],
         ['label' => 'Settings', 'icon' => 'settings', 'items' => array_values(array_filter([

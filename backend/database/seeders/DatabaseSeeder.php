@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PartnerSeeder::class,
             DestinationSeeder::class,
+            HomeContentSeeder::class,
             TripSeeder::class,
             PackageSeeder::class,
             AccommodationSeeder::class,

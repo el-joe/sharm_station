@@ -128,7 +128,8 @@
       "deposit": "Paghi il 30% oggi",
       "secure": "Pagamento sicuro",
       "google": "Valutato {rating} su Google"
-    }
+    },
+    "goToSlide": "Vai alla foto {n}"
   },
   "search": {
     "services": "Cosa stai cercando?",
@@ -264,6 +265,12 @@
         "title": "Assistenza 24/7",
         "text": "Scrivi al nostro team su WhatsApp prima e durante il viaggio."
       }
+    },
+    "offers": {
+      "title": "Offerte per te",
+      "upTo": "Fino al",
+      "off": "Sconto",
+      "discount": "Sconto fino al {value}"
     }
   },
   "card": {

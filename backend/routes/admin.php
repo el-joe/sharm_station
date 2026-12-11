@@ -24,9 +24,11 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\GoogleReviewController;
+use App\Http\Controllers\Admin\HeroSlideController;
 use App\Http\Controllers\Admin\McpAccessController;
 use App\Http\Controllers\Admin\NationalityGroupController;
 use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\OfferController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -128,6 +130,9 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
         Route::get('pages/{slug}', [ContentController::class, 'editPage'])->name('pages.edit');
         Route::put('pages/{slug}', [ContentController::class, 'updatePage'])->name('pages.update');
         Route::resource('posts', BlogPostController::class)->except(['index', 'show']);
+        Route::post('hero-slides/reorder', [HeroSlideController::class, 'reorder'])->name('hero-slides.reorder');
+        Route::resource('hero-slides', HeroSlideController::class)->except('show');
+        Route::resource('offers', OfferController::class)->except('show');
         Route::controller(FaqController::class)->prefix('faq')->name('faq.')->group(function (): void {
             Route::post('reorder', 'reorder')->name('reorder');
             Route::post('categories', 'storeCategory')->name('categories.store');

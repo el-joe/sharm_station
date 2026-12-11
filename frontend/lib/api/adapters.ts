@@ -12,7 +12,7 @@
  *  - Images are placeholder paths, resolved by ./images.ts.
  */
 import { CHILD_BANDS } from "./mock-data";
-import { addonImage, buildingImage, destinationBanner, destinationImage, roomImage, tripImage } from "./images";
+import { addonImage, buildingImage, contentImage, destinationBanner, destinationImage, roomImage, tripImage } from "./images";
 import type {
   AmenityItem,
   BookingCancellation,
@@ -35,6 +35,7 @@ import type {
   DestinationSummary,
   GoogleReviews,
   HomeData,
+  Offer,
   Locale,
   Meta,
   Paginated,
@@ -1047,11 +1048,18 @@ export function mapHome(
     rooms: RawRoomCard[];
     destinations: Parameters<typeof mapDestination>[0][];
     google_reviews: RawReviews | null;
+    hero_slides?: { id: number; image: string | null; alt: string | null }[];
+    offers?: (Omit<Offer, "image" | "subtitle"> & { image: string | null; subtitle: string | null })[];
   },
   locale: Locale,
 ): HomeData {
   return {
     hero_stats: { rating: raw.stats.google_rating, reviews_total: raw.stats.google_reviews, deposit_percent: 30 },
+    hero_slides: (raw.hero_slides ?? []).flatMap((s) => {
+      const image = contentImage(s.image);
+      return image ? [{ id: s.id, image, alt: s.alt ?? "" }] : [];
+    }),
+    offers: (raw.offers ?? []).map((o) => ({ ...o, image: contentImage(o.image) })),
     featured_trips: raw.featured_trips.map(mapTripCard),
     packages: raw.packages.map(mapPackageCard),
     rooms: raw.rooms.map((r) => mapRoomCard(r, locale)),

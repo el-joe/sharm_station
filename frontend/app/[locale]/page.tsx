@@ -2,6 +2,7 @@ import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { DestinationGrid } from "@/components/home/DestinationGrid";
 import { FeaturedTrips } from "@/components/home/FeaturedTrips";
 import { HomeHero } from "@/components/home/HomeHero";
+import { OffersSection } from "@/components/home/OffersSection";
 import { NileBanner } from "@/components/home/NileBanner";
 import { PackageRouteBand } from "@/components/home/PackageRouteBand";
 import { TransfersSection } from "@/components/home/TransfersSection";
@@ -49,8 +50,9 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <HomeHero destinations={home.destinations} hubs={hubs} hotels={hotels} rating={home.hero_stats.rating} />
+      <HomeHero destinations={home.destinations} hubs={hubs} hotels={hotels} rating={home.hero_stats.rating} slides={home.hero_slides} />
       <CategoryTiles />
+      <OffersSection offers={home.offers} />
       <DestinationGrid destinations={home.destinations} />
       <Suspense fallback={<PricedSkeleton />}>
         <PricedSections locale={locale} />

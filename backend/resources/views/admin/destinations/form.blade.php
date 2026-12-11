@@ -11,7 +11,7 @@
             <x-admin.input name="slug" label="Slug" :value="$destination->slug" hint="Generated from the English name when empty." span="md:col-span-2" />
             <x-admin.translatable name="description" label="Description" type="textarea" :value="$destination->getTranslations('description')" />
             <x-admin.image-upload name="image" label="Image" :value="$destination->image" />
-            <x-admin.image-upload name="banner_image" label="Banner image" :value="$destination->banner_image" hint="Wide photo (about 3:1) behind &quot;Hotels in …&quot; on the Stays page. The image above is used when empty." />
+            <x-admin.image-upload name="banner_image" label="Banner image" :value="$destination->banner_image" hint="Wide photo (about 3:1) behind “Hotels in …” on the Stays page. The image above is used when empty." />
             <x-admin.input name="sort" label="Sort order" type="number" min="0" :value="$destination->sort ?? 0" span="md:col-span-1" />
             <x-admin.switch name="is_active" label="Active" :checked="$destination->is_active" span="md:col-span-1" />
         </x-admin.form-section>

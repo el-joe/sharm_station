@@ -13,9 +13,11 @@ use App\Models\Currency;
 use App\Models\Destination;
 use App\Models\FaqCategory;
 use App\Models\FaqItem;
+use App\Models\HeroSlide;
 use App\Models\NationalityGroup;
 use App\Models\NotificationLog;
 use App\Models\NotificationTemplate;
+use App\Models\Offer;
 use App\Models\Package;
 use App\Models\Page;
 use App\Models\Partner;
@@ -115,6 +117,8 @@ class AppServiceProvider extends ServiceProvider
             'notification_template' => NotificationTemplate::class,
             'notification_log' => NotificationLog::class,
             'slug_redirect' => SlugRedirect::class,
+            'hero_slide' => HeroSlide::class,
+            'offer' => Offer::class,
         ]);
 
         Gate::define('manage-prices', fn (User $user): bool => $user->role?->canManagePrices() ?? false);

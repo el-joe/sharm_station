@@ -53,6 +53,8 @@ class StatusChip extends Component
         'rejected' => 'error',
         'enabled' => 'success',
         'disabled' => 'neutral',
+        'scheduled' => 'warning',
+        'expired' => 'neutral',
     ];
 
     /**

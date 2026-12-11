@@ -43,6 +43,16 @@ class WebsiteRevalidator
     }
 
     /**
+     * Home page blocks (hero slides, offers).
+     *
+     * @return list<string>
+     */
+    public static function homeTags(): array
+    {
+        return ['home'];
+    }
+
+    /**
      * Queues the call for after the response.
      *
      * @param  list<string>  $tags

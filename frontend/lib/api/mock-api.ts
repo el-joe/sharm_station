@@ -258,6 +258,8 @@ export const mockApi = {
   home(locale: Locale): HomeData {
     return {
       hero_stats: { rating: MOCK_GOOGLE.rating, reviews_total: MOCK_GOOGLE.total, deposit_percent: 30 },
+      hero_slides: [1, 2, 3].map((n) => ({ id: n, image: `/images/hero/slide-${n}.webp`, alt: "" })),
+      offers: [],
       featured_trips: [
         "pyramids-giza-sphinx-egyptian-museum",
         "ras-mohammed-snorkelling",

@@ -128,7 +128,8 @@
       "deposit": "Pay 30% today",
       "secure": "Secure payment",
       "google": "Rated {rating} on Google"
-    }
+    },
+    "goToSlide": "Go to slide {n}"
   },
   "search": {
     "services": "What are you looking for?",
@@ -264,6 +265,12 @@
         "title": "24/7 support",
         "text": "Chat with our team on WhatsApp before and during your trip."
       }
+    },
+    "offers": {
+      "title": "Offers for you",
+      "upTo": "Up to",
+      "off": "Off",
+      "discount": "Up to {value} off"
     }
   },
   "card": {

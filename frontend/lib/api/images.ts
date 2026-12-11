@@ -61,6 +61,11 @@ function pool(key: string): string[] {
   return RULES.find(([re]) => re.test(k))?.[1] ?? [IMG.cairo, IMG.luxor, IMG.sharm];
 }
 
+/** Admin-managed home content: uploads from the API, or seeded photos shipped in this app's /public/images. */
+export function contentImage(path: string | null | undefined): string | null {
+  return passthrough(path) ?? (path?.startsWith("/images/") && !isPlaceholder(path) ? path : null);
+}
+
 /** Trip / Nile / package images; `index` rotates through the pool for galleries. */
 export function tripImage(path: string | null | undefined, slug: string, index = 0): string {
   return passthrough(path) ?? pool(slug)[index % pool(slug).length];

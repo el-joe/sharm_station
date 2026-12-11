@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\V1\DestinationResource;
 use App\Http\Resources\V1\GoogleReviewResource;
+use App\Http\Resources\V1\HeroSlideResource;
+use App\Http\Resources\V1\OfferResource;
 use App\Http\Resources\V1\PackageCardResource;
 use App\Http\Resources\V1\RoomCardResource;
 use App\Http\Resources\V1\TripCardResource;
@@ -24,6 +26,8 @@ class HomeController extends ApiController
             'packages' => PackageCardResource::collection($data['packages'])->resolve($request),
             'rooms' => RoomCardResource::collection($data['rooms'])->resolve($request),
             'destinations' => DestinationResource::collection($data['destinations'])->resolve($request),
+            'hero_slides' => HeroSlideResource::collection($data['hero_slides'])->resolve($request),
+            'offers' => OfferResource::collection($data['offers'])->resolve($request),
             'google_reviews' => [
                 'rating' => $data['reviews']['rating'],
                 'total' => $data['reviews']['total'],

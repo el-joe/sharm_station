@@ -15,11 +15,13 @@ use App\Repositories\Contracts\CurrencyRepositoryInterface;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
 use App\Repositories\Contracts\FaqRepositoryInterface;
 use App\Repositories\Contracts\GoogleReviewRepositoryInterface;
+use App\Repositories\Contracts\HeroSlideRepositoryInterface;
 use App\Repositories\Contracts\McpTokenRepositoryInterface;
 use App\Repositories\Contracts\NationalityGroupRepositoryInterface;
 use App\Repositories\Contracts\NewsletterSubscriberRepositoryInterface;
 use App\Repositories\Contracts\NotificationLogRepositoryInterface;
 use App\Repositories\Contracts\NotificationTemplateRepositoryInterface;
+use App\Repositories\Contracts\OfferRepositoryInterface;
 use App\Repositories\Contracts\PackageRepositoryInterface;
 use App\Repositories\Contracts\PageRepositoryInterface;
 use App\Repositories\Contracts\PartnerRepositoryInterface;
@@ -53,11 +55,13 @@ use App\Repositories\Eloquent\CurrencyRepository;
 use App\Repositories\Eloquent\DestinationRepository;
 use App\Repositories\Eloquent\FaqRepository;
 use App\Repositories\Eloquent\GoogleReviewRepository;
+use App\Repositories\Eloquent\HeroSlideRepository;
 use App\Repositories\Eloquent\McpTokenRepository;
 use App\Repositories\Eloquent\NationalityGroupRepository;
 use App\Repositories\Eloquent\NewsletterSubscriberRepository;
 use App\Repositories\Eloquent\NotificationLogRepository;
 use App\Repositories\Eloquent\NotificationTemplateRepository;
+use App\Repositories\Eloquent\OfferRepository;
 use App\Repositories\Eloquent\PackageRepository;
 use App\Repositories\Eloquent\PageRepository;
 use App\Repositories\Eloquent\PartnerRepository;
@@ -91,6 +95,8 @@ class RepositoryServiceProvider extends ServiceProvider
         BuildingRepositoryInterface::class => BuildingRepository::class,
         CurrencyRepositoryInterface::class => CurrencyRepository::class,
         DestinationRepositoryInterface::class => DestinationRepository::class,
+        HeroSlideRepositoryInterface::class => HeroSlideRepository::class,
+        OfferRepositoryInterface::class => OfferRepository::class,
         GoogleReviewRepositoryInterface::class => GoogleReviewRepository::class,
         PackageRepositoryInterface::class => PackageRepository::class,
         PartnerRepositoryInterface::class => PartnerRepository::class,

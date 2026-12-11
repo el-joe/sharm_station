@@ -19,6 +19,7 @@ class HomeService
         private readonly GoogleReviewService $reviews,
         private readonly PackageRepositoryInterface $packages,
         private readonly SettingRepositoryInterface $settings,
+        private readonly HomeContentService $content,
     ) {}
 
     /**
@@ -43,6 +44,8 @@ class HomeService
             'rooms' => $this->rooms->featured(6),
             'destinations' => $destinations,
             'reviews' => $reviews,
+            'hero_slides' => $this->content->slides(activeOnly: true)->filter(fn ($slide): bool => filled($slide->image))->values(),
+            'offers' => $this->content->liveOffers(),
         ];
     }
 }
