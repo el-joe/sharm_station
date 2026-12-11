@@ -18,6 +18,8 @@ export interface CheckoutDraft {
   /** Single room: extra beds / cots. */
   extra_beds?: number;
   cots?: number;
+  /** Single room: chosen meal plan (null: the room's included plan). */
+  meal_plan_id?: number | null;
   /** Multi-room stay (B2.1): the allocation sent as rooms[] to POST /bookings. */
   rooms?: (RoomAllocation & { name: string; number?: string | null })[];
   /** Trips / packages: optional rooms (B2.3). */

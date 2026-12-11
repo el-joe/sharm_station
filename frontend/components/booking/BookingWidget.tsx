@@ -12,7 +12,7 @@ import { api, ApiError } from "@/lib/api/client";
 import type { BookingType, Locale, QuoteResult, TripDetail, TripQuoteRequest } from "@/lib/api/types";
 import { saveDraft } from "@/lib/checkout";
 import { Price, useCurrency } from "@/lib/currency";
-import { useDebounced, useToday } from "@/lib/hooks";
+import { useDebounced, useLocationSearch, useToday } from "@/lib/hooks";
 import { firstAvailableDate, isDateAvailable, seasonForDate, seasonRange, validateParty } from "@/lib/pricing";
 import { whatsappHref } from "@/lib/site";
 import { cn, parseISODate } from "@/lib/utils";
@@ -30,9 +30,19 @@ function useTripBooking(trip: TripDetail) {
   const today = useToday();
   const [bookingType, setBookingType] = useState<BookingType>(trip.booking_types.includes("group") ? "group" : (trip.booking_types[0] ?? "group"));
   const [dateState, setDate] = useState<string | null>(null);
-  const [adults, setAdults] = useState(trip.pricing_mode === "per_unit" ? 3 : 2);
-  const [children, setChildrenCount] = useState(0);
-  const [childAges, setChildAges] = useState<(number | null)[]>([]);
+  // Links from "Complete your trip" carry the booking's date and party (?date=&adults=&children=).
+  const search = new URLSearchParams(useLocationSearch());
+  const urlCount = (key: string, min: number, max: number) => {
+    const n = Number(search.get(key));
+    return search.has(key) && Number.isInteger(n) ? Math.min(max, Math.max(min, n)) : null;
+  };
+  const [adultsState, setAdults] = useState<number | null>(null);
+  const adults = adultsState ?? urlCount("adults", 1, trip.max_persons ?? 60) ?? (trip.pricing_mode === "per_unit" ? 3 : 2);
+  const [childrenState, setChildrenCount] = useState<number | null>(null);
+  const children = childrenState ?? urlCount("children", 0, 10) ?? 0;
+  const [agesState, setAgesState] = useState<(number | null)[] | null>(null);
+  const childAges = useMemo(() => agesState ?? Array.from({ length: children }, () => null), [agesState, children]);
+  const setChildAges = (update: (prev: (number | null)[]) => (number | null)[]) => setAgesState((prev) => update(prev ?? childAges));
   const [units, setUnits] = useState<Record<number, number>>(() => {
     if (trip.pricing_mode !== "per_unit" || !trip.unit_options.length) return {};
     // Figma default: 1 Single + 1 Double buggy for 3 riders.
@@ -52,7 +62,8 @@ function useTripBooking(trip: TripDetail) {
 
   // Date defaults to the first open day once the browser clock is known (never during prerender).
   const now = today ? parseISODate(today) : null;
-  const travelDate = dateState ?? (now ? firstAvailableDate(trip, bookingType, now) : "");
+  const urlDate = search.get("date");
+  const travelDate = dateState ?? (now ? (urlDate && isDateAvailable(trip, bookingType, urlDate, now) ? urlDate : firstAvailableDate(trip, bookingType, now)) : "");
   const dateOk = travelDate && now ? isDateAvailable(trip, bookingType, travelDate, now) : false;
 
   const setChildren = (n: number) => {

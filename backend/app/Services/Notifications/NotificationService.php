@@ -69,7 +69,11 @@ class NotificationService
                 event: $event,
                 recipient: $recipient,
                 locale: $locale,
-                vars: [...$this->context->booking($booking, $locale, NotificationAudience::Customer), ...$extra],
+                vars: [
+                    ...$this->context->booking($booking, $locale, NotificationAudience::Customer),
+                    ...($event === NotificationEvent::DepositConfirmed ? ['recommendations' => $this->context->recommendations($booking, $locale)] : []),
+                    ...$extra,
+                ],
                 related: $booking,
                 dedupeKey: $dedupeKey,
                 attachments: $event->attachesVoucher() ? ['voucher' => $booking->id, 'voucher_prices' => true] : [],
@@ -371,7 +375,10 @@ class NotificationService
             'refund_amount' => $money(75), 'hold_expires_at' => $this->context->dateTime(now()->addMinutes(10), $locale),
             'transfer_status' => 'Confirmed', 'transfer_details' => "Sharm El Sheikh Airport → Rixos Premium Seagate\n".$this->context->dateTime(now()->addDays(14), $locale)."\nMinivan · 4 pax",
             'driver_name' => 'Ahmed', 'driver_phone' => '+20 100 000 0000', 'car_plate' => 'ABC 123',
-            'review_url' => 'https://search.google.com/local/writereview?placeid=sample', 'overdue_count' => '2',
+            'review_url' => 'https://search.google.com/local/writereview?placeid=sample',
+            'recommendations' => __('notifications.recommendations.title', [], $locale)."\n".__('notifications.recommendations.transfer', ['from' => 'Sharm El Sheikh Airport', 'to' => 'Rixos Premium Seagate'], $locale)."\n"
+                .__('notifications.recommendations.trips', ['destination' => 'Sharm El Sheikh', 'names' => 'Ras Mohammed snorkelling, Desert buggy safari'], $locale)."\n"
+                .__('notifications.recommendations.link', [], $locale).' '.$this->context->frontend($locale.'/booking/BK-2041', ['token' => 'sample']).'#recommendations', 'overdue_count' => '2',
             'overdue_list' => '• BK-2041 · Maria Rossi · '.$money(175).' · due '.$date(-2)."\n• BK-2050 · John Smith · ".$money(90).' · due '.$date(-5),
             'partner_company' => 'Blue Sea Travel', 'partner_contact' => 'Luca Bianchi', 'partner_email' => 'luca@example.com',
             'partner_phone' => '+39 333 000 0000', 'partner_country' => 'Italy', 'partner_panel_url' => $this->context->frontend($locale.'/partner'),

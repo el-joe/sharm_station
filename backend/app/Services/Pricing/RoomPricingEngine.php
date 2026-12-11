@@ -12,6 +12,7 @@ use App\Enums\ServiceType;
 use App\Models\ChildPolicy;
 use App\Models\Room;
 use App\Models\RoomAvailability;
+use App\Models\RoomMealPlan;
 use App\Services\CurrencyService;
 use App\Services\NationalityService;
 use Carbon\CarbonImmutable;
@@ -51,7 +52,7 @@ class RoomPricingEngine
      */
     public function quoteRooms(Collection $rooms, RoomQuoteRequestData $request): QuoteResultData
     {
-        $rooms->loadMissing(['building.childPolicy.bands', 'childPolicy.bands', 'seasonPrices', 'productPrices']);
+        $rooms->loadMissing(['building.childPolicy.bands', 'childPolicy.bands', 'seasonPrices', 'productPrices', 'mealPlans']);
         $rooms = $rooms->keyBy('id');
 
         // Accommodation has no partner commission (CR-11): partners pay the customer price.
@@ -276,6 +277,19 @@ class RoomPricingEngine
             $extras += round($cotPrice * $allocation->cots * $count, 2);
         }
 
+        $plan = $this->mealPlan($room, $allocation, $index, $request);
+
+        if ($plan !== null && $count > 0) {
+            $planName = (string) $plan->mealPlan->name;
+            $children = $allocation->children();
+            foreach ([[$allocation->adults, $plan->adultSupplement(), 'adults'], [$children, $plan->childSupplement(), 'children']] as [$guests, $price, $kind]) {
+                if ($guests > 0 && $price > 0) {
+                    $lines[] = $this->line(QuoteLineData::TYPE_MEAL_PLAN, ($request->multiRoom ? $label.' · ' : '').$planName.' ('.$kind.')', $guests * $count, $price, [...$roomMeta, 'meal_plan_id' => $plan->meal_plan_id, 'meal_plan_name' => $planName, 'guest_type' => $kind, 'guests' => $guests, 'nights' => $count]);
+                    $extras += round($price * $guests * $count, 2);
+                }
+            }
+        }
+
         return [
             'lines' => $lines,
             'seasons' => $seasons,
@@ -290,6 +304,7 @@ class RoomPricingEngine
                 'children_ages' => $allocation->childAges,
                 'extra_beds' => $allocation->extraBeds,
                 'cots' => $allocation->cots,
+                'meal_plan' => $plan === null ? null : ['id' => $plan->meal_plan_id, 'code' => $plan->mealPlan->code, 'name' => (string) $plan->mealPlan->name],
                 'nights' => $count,
                 'room_total' => round($roomTotal, 2),
                 'extras_total' => round($extras, 2),
@@ -297,6 +312,27 @@ class RoomPricingEngine
                 'guests' => $room->pricing_mode === RoomPricingMode::PerPerson ? array_values($guestTotals) : [],
             ],
         ];
+    }
+
+    /**
+     * The meal plan of the room: the one asked for, else the room's default (included) plan; null when the room offers
+     * none. A plan the room does not offer is an error of that room.
+     */
+    private function mealPlan(Room $room, RoomAllocationData $allocation, int $index, RoomQuoteRequestData $request): ?RoomMealPlan
+    {
+        $plans = $room->mealPlans;
+
+        if ($allocation->mealPlanId === null) {
+            return $plans->firstWhere('is_default', true) ?? $plans->first();
+        }
+
+        $plan = $plans->firstWhere('meal_plan_id', $allocation->mealPlanId);
+
+        if ($plan === null) {
+            $this->addError($request->multiRoom ? "rooms.{$index}.meal_plan_id" : 'meal_plan_id', __('allocation.meal_plan_unavailable'));
+        }
+
+        return $plan;
     }
 
     /**

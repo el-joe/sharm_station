@@ -14,6 +14,7 @@ use App\Models\Destination;
 use App\Models\FaqCategory;
 use App\Models\FaqItem;
 use App\Models\HeroSlide;
+use App\Models\MealPlan;
 use App\Models\NationalityGroup;
 use App\Models\NotificationLog;
 use App\Models\NotificationTemplate;
@@ -105,6 +106,7 @@ class AppServiceProvider extends ServiceProvider
             'vehicle_type' => VehicleType::class,
             'nationality_group' => NationalityGroup::class,
             'amenity' => Amenity::class,
+            'meal_plan' => MealPlan::class,
             'currency' => Currency::class,
             'setting' => Setting::class,
             'partner' => Partner::class,

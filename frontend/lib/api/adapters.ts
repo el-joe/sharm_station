@@ -240,6 +240,7 @@ export interface RawRoomCard {
   free_cancellation_hours?: number | null;
   few_left?: boolean;
   breakfast_included?: boolean;
+  meal_plans?: { id: number; code: string; name: string; description: string | null; included: boolean; adult_price: Maybe<RawMoney>; child_price: Maybe<RawMoney> }[] | null;
 }
 
 export interface RawRoomDetail extends RawRoomCard {
@@ -275,7 +276,7 @@ export interface RawQuote {
   tax_included?: boolean;
   tax_per_night?: number | null;
   season_name: string | null;
-  rooms?: { index: number; room_id: number; name: string; number: string | null; adults: number; children_ages: number[]; extra_beds: number; cots: number; nights: number; room_total: number; extras_total: number; total: number }[] | null;
+  rooms?: { index: number; room_id: number; name: string; number: string | null; adults: number; children_ages: number[]; extra_beds: number; cots: number; meal_plan?: { id: number; code: string; name: string } | null; nights: number; room_total: number; extras_total: number; total: number }[] | null;
   lines: { type: string; label: string; quantity: number; unit_price: number; total: number; meta?: Record<string, unknown> }[];
   total: number;
   deposit_percent: number;
@@ -342,6 +343,7 @@ export interface RawBookingRoom {
   children_ages: number[] | null;
   extra_beds: number | null;
   cots: number | null;
+  meal_plan?: { id: number | null; name: string } | null;
   nights: number | null;
   total: number | string | null;
 }
@@ -358,6 +360,7 @@ export function mapBookingRooms(raw: RawBookingRoom[] | null | undefined): Booki
     children_ages: r.children_ages ?? [],
     extra_beds: Number(r.extra_beds ?? 0),
     cots: Number(r.cots ?? 0),
+    meal_plan: r.meal_plan ?? null,
     nights: Number(r.nights ?? 0),
     total: Number(r.total ?? 0),
   }));
@@ -897,6 +900,7 @@ export function mapRoomCard(raw: RawRoomCard, locale: Locale, priceFrom: "from" 
     free_units: raw.available === false ? 0 : (raw.free_units ?? raw.units ?? 1),
     extra_beds: { max: raw.extra_beds?.max ?? 0, price: raw.extra_beds?.price ? eur(raw.extra_beds.price) : null },
     cots: { max: raw.cots?.max ?? 0, price: raw.cots?.price ? eur(raw.cots.price) : null },
+    meal_plans: (raw.meal_plans ?? []).map((p) => ({ id: p.id, code: p.code, name: p.name, description: p.description ?? null, included: Boolean(p.included), adult_price: eur(p.adult_price), child_price: eur(p.child_price) })),
   };
 }
 
@@ -1116,6 +1120,10 @@ export function mapQuote(raw: RawQuote): QuoteResult & { nights?: number; tax_in
       case "room":
         lines.push({ kind: "room", label: l.label, quantity: l.quantity, unit_price: l.unit_price, total: l.total });
         break;
+      case "meal_plan":
+        // Localised by the UI ("Half board · adults · 4 × €15"); per guest and per night.
+        lines.push({ kind: "meal_plan", name: String(l.meta?.meal_plan_name ?? l.label), age: l.meta?.guest_type === "children" ? 0 : null, quantity: l.quantity, unit_price: l.unit_price, total: l.total, room_index: multiRoom ? ri : null });
+        break;
       default:
         lines.push({ kind: "unit", name: l.label, quantity: l.quantity, unit_price: l.unit_price, total: l.total });
     }
@@ -1151,6 +1159,7 @@ export function mapQuote(raw: RawQuote): QuoteResult & { nights?: number; tax_in
           children_ages: r.children_ages ?? [],
           extra_beds: r.extra_beds ?? 0,
           cots: r.cots ?? 0,
+          meal_plan: r.meal_plan ?? null,
           nights: r.nights,
           room_total: r.room_total,
           extras_total: r.extras_total,

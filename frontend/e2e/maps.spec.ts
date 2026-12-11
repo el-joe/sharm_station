@@ -147,7 +147,7 @@ test("accommodation: List / Map toggle, ?view=map is shareable, map + property r
 test("room page: building address map with Google links", async ({ page }) => {
   // The listing selects a property only; rooms are opened from the property's availability table.
   await page.goto("/en/buildings/hotel-nile-view");
-  const href = await page.getByRole("region", { name: "Availability", exact: true }).locator('a[href*="/rooms/"]').first().getAttribute("href");
+  const href = await page.getByRole("region", { name: "Available rooms", exact: true }).locator('a[href*="/rooms/"]').first().getAttribute("href");
   await page.goto(href!);
   const card = page.locator("#building");
   const map = await mapRegion(page, /^Map of /);

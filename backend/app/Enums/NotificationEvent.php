@@ -161,6 +161,7 @@ enum NotificationEvent: string
             self::ProofRejected, self::CancellationDeclined => ['reason'],
             self::CancellationApproved, self::RefundIssued => ['refund_amount'],
             self::ReviewInvitation => ['review_url'],
+            self::DepositConfirmed => ['recommendations'],
             self::PartnerApplicationAdmin => ['admin_url', 'partner_company', 'partner_contact', 'partner_email', 'partner_phone', 'partner_country'],
             self::PartnerApproved => ['partner_company', 'partner_contact', 'partner_panel_url'],
             self::PartnerRejected => ['partner_company', 'partner_contact', 'reason'],

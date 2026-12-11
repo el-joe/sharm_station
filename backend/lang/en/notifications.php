@@ -15,6 +15,14 @@ return [
         'voucher_attached' => 'Your voucher is attached to this email as a PDF.',
     ],
 
+    'recommendations' => [
+        'title' => 'Complete your trip',
+        'transfer' => 'Airport transfer: :from → :to',
+        'stays' => 'Where to stay in :destination: :names',
+        'trips' => 'Things to do in :destination: :names',
+        'link' => 'Book them with your dates already filled in:',
+    ],
+
     'events' => [
         'booking_created' => [
             'subject' => 'Booking {{reference}} received',
@@ -28,7 +36,7 @@ return [
         ],
         'deposit_confirmed' => [
             'subject' => 'Booking {{reference}} confirmed',
-            'body' => "Hello {{customer_name}},\n\nwe have received your payment: booking **{{reference}}** for **{{service}}** on {{service_date}} is confirmed.\n\nPaid: **{{paid}}**\nBalance due: {{balance}} (by {{balance_due_on}})\n\nYour voucher is attached. See you soon!",
+            'body' => "Hello {{customer_name}},\n\nwe have received your payment: booking **{{reference}}** for **{{service}}** on {{service_date}} is confirmed.\n\nPaid: **{{paid}}**\nBalance due: {{balance}} (by {{balance_due_on}})\n\nYour voucher is attached. See you soon!\n\n{{recommendations}}",
             'action' => 'View your booking',
         ],
         'deposit_confirmed_admin' => [

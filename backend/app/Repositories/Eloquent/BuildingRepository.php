@@ -31,7 +31,7 @@ class BuildingRepository extends BaseRepository implements BuildingRepositoryInt
             ->with([
                 'destination',
                 'childPolicy.bands',
-                'rooms' => fn ($query) => $query->where('status', RoomStatus::Active)->with(['seasonPrices' => fn ($seasons) => $seasons->where('is_active', true), 'productPrices']),
+                'rooms' => fn ($query) => $query->where('status', RoomStatus::Active)->with(['seasonPrices' => fn ($seasons) => $seasons->where('is_active', true), 'productPrices', 'mealPlans']),
             ])
             ->first();
     }

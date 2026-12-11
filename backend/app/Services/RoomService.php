@@ -8,8 +8,10 @@ use App\Enums\ActivityAction;
 use App\Enums\RoomAvailabilityStatus;
 use App\Enums\RoomUnavailableReason;
 use App\Exceptions\DomainValidationException;
+use App\Models\MealPlan;
 use App\Models\Room;
 use App\Models\RoomAvailability;
+use App\Repositories\Contracts\MealPlanRepositoryInterface;
 use App\Repositories\Contracts\RoomRepositoryInterface;
 use App\Services\Pricing\RoomPricingEngine;
 use Carbon\CarbonImmutable;
@@ -26,6 +28,7 @@ class RoomService
         private readonly ActivityLogger $activity,
         private readonly RoomPricingEngine $engine,
         private readonly NationalityService $nationalities,
+        private readonly MealPlanRepositoryInterface $mealPlans,
     ) {}
 
     public function paginate(RoomFilterData $filters): LengthAwarePaginator
@@ -101,6 +104,34 @@ class RoomService
         $this->seasons->refreshFromPrice($room);
 
         return $room;
+    }
+
+    /**
+     * Replace the meal plans a room offers.
+     *
+     * @param  array<int, array{adult_price: float, child_price: float, is_default: bool}>  $plans  keyed by meal plan id
+     */
+    public function syncMealPlans(Room $room, array $plans): void
+    {
+        $this->rooms->syncMealPlans($room, $plans);
+    }
+
+    /**
+     * Room editor rows: every active catalogue plan with the room's offer (or not offered).
+     *
+     * @return list<array{plan: MealPlan, offered: bool, adult_price: float|null, child_price: float|null, is_default: bool}>
+     */
+    public function mealPlanEditorRows(Room $room): array
+    {
+        $offers = $room->exists ? $this->rooms->mealPlanOffers($room)->keyBy('meal_plan_id') : collect();
+
+        return $this->mealPlans->active()->map(fn (MealPlan $plan): array => [
+            'plan' => $plan,
+            'offered' => $offers->has($plan->id),
+            'adult_price' => $offers->has($plan->id) ? (float) $offers[$plan->id]->adult_price : null,
+            'child_price' => $offers->has($plan->id) ? (float) $offers[$plan->id]->child_price : null,
+            'is_default' => (bool) ($offers[$plan->id]->is_default ?? false),
+        ])->values()->all();
     }
 
     public function delete(Room $room): void

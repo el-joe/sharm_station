@@ -67,6 +67,7 @@ class RoomController extends Controller
     public function store(RoomRequest $request): RedirectResponse
     {
         $room = $this->rooms->create(RoomData::fromArray($request->payload()));
+        $this->syncMealPlans($request, $room);
         $this->media->syncImage($request, $room, 'cover_image', "rooms/{$room->id}");
         $this->media->syncGallery($request, $room, "rooms/{$room->id}");
 
@@ -81,6 +82,7 @@ class RoomController extends Controller
     public function update(RoomRequest $request, Room $room): RedirectResponse
     {
         $this->rooms->update($room, RoomData::fromArray($request->payload()));
+        $this->syncMealPlans($request, $room);
         $this->media->syncImage($request, $room, 'cover_image', "rooms/{$room->id}");
         $this->media->syncGallery($request, $room, "rooms/{$room->id}");
 
@@ -96,6 +98,16 @@ class RoomController extends Controller
     }
 
     /**
+     * Meal plans are prices: only users who manage prices change them (the section is not sent otherwise).
+     */
+    private function syncMealPlans(RoomRequest $request, Room $room): void
+    {
+        if (Gate::allows('manage-prices') && $request->has('meal_plans')) {
+            $this->rooms->syncMealPlans($room, $request->mealPlans());
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function formData(Room $room): array
@@ -104,6 +116,7 @@ class RoomController extends Controller
             'room' => $room,
             'buildings' => $this->buildings->options(),
             'amenities' => Amenity::options(),
+            'mealPlans' => $this->rooms->mealPlanEditorRows($room),
             'matrix' => $room->exists ? $this->matrix->editorData($room) : null,
             'canPrice' => Gate::allows('manage-prices'),
             'commission' => $this->settings->previewCommission(),

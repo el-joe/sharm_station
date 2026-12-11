@@ -83,6 +83,7 @@ final readonly class RoomQuoteRequestData
                 childAges: array_slice($childAges, 0, $children),
                 extraBeds: (int) ($data['extra_beds'] ?? 0),
                 cots: (int) ($data['cots'] ?? 0),
+                mealPlanId: isset($data['meal_plan_id']) ? (int) $data['meal_plan_id'] : null,
             )],
             ignoreBookingId: $ignoreBookingId,
         );
@@ -117,7 +118,7 @@ final readonly class RoomQuoteRequestData
 
         $room = $this->rooms[0];
 
-        return $this->withRooms([new RoomAllocationData($roomId, $room->adults, $room->childAges, $room->extraBeds, $room->cots)], false);
+        return $this->withRooms([new RoomAllocationData($roomId, $room->adults, $room->childAges, $room->extraBeds, $room->cots, $room->mealPlanId)], false);
     }
 
     /**

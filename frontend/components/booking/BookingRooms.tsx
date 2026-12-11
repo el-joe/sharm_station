@@ -28,6 +28,7 @@ export function BookingRooms({ rooms, pricesHidden, className }: { rooms: Bookin
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
+                {r.meal_plan && <p className="mt-0.5 text-sm font-medium text-success" data-testid="booked-meal-plan">{r.meal_plan.name}</p>}
               </div>
               {!pricesHidden && r.total > 0 && <p className="font-semibold tabular-nums text-ink-900">{money(r.total)}</p>}
             </li>

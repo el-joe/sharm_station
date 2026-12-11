@@ -114,6 +114,20 @@ class TripRepository extends BaseRepository implements TripRepositoryInterface
             ->get();
     }
 
+    public function recommendable(array $destinationIds, array $excludeIds, array $types, int $limit): Collection
+    {
+        return $this->withRecentBookings($this->query())
+            ->published()
+            ->whereIn('destination_id', $destinationIds)
+            ->whereIn('type', $types)
+            ->whereNotIn('id', $excludeIds)
+            ->with(['destination', 'media', ...self::PRICE_RELATIONS])
+            ->orderByDesc('featured')
+            ->orderBy('sort')
+            ->limit($limit)
+            ->get();
+    }
+
     public function adminQuery(TripAdminFilterData $filters): Builder
     {
         return $this->query()

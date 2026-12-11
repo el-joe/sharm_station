@@ -134,3 +134,16 @@ test('every event renders its default template in both languages', function (Not
         expect($html)->toContain('Sharm Station Viaggi')->not->toContain('{{');
     }
 })->with(NotificationEvent::cases());
+
+test('the booking confirmation email suggests what to book next, linking to the booking page', function () {
+    Mail::fake();
+    $booking = notifiedBooking(['status' => BookingStatus::AwaitingPayment]);
+    $other = Trip::factory()->create(['destination_id' => $booking->bookable->destination_id, 'title' => ['en' => 'Desert buggy safari', 'it' => 'Safari in buggy']]);
+
+    app(NotificationService::class)->booking(NotificationEvent::DepositConfirmed, $booking);
+
+    Mail::assertQueued(NotificationMail::class, fn (NotificationMail $mail): bool => $mail->event === NotificationEvent::DepositConfirmed
+        && str_contains($mail->content->text, 'Complete your trip')
+        && str_contains($mail->content->text, $other->title)
+        && str_contains($mail->content->text, "/booking/{$booking->reference}?token={$booking->access_token}#recommendations"));
+});

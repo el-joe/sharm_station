@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             TripSeeder::class,
             PackageSeeder::class,
             AccommodationSeeder::class,
+            MealPlanSeeder::class,
             GoogleReviewSeeder::class,
             ContentSeeder::class,
             TransferSeeder::class,

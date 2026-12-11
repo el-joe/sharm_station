@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { occupants, roomCapacity, type AllocationError, type AllocRoom, type Traveller } from "@/lib/allocation";
+import type { MealPlanOption } from "@/lib/api/types";
+import { MealPlanSelect } from "./MealPlanSelect";
 import { useCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { AlertCircle, Baby, Check, CheckCircle2, CircleCheck, MoveDown, User, Users, Wand2, X } from "lucide-react";
@@ -19,6 +21,9 @@ export interface BoardRoom extends AllocRoom {
   /** EUR per night per bed / cot (null: not offered). */
   extra_bed_price: number | null;
   cot_price: number | null;
+  /** Meal plans of the room (admin) and the chosen one (null: included plan). */
+  meal_plans?: MealPlanOption[];
+  meal_plan_id?: number | null;
 }
 
 const DRAG_TYPE = "application/x-ssv-traveller";
@@ -54,7 +59,7 @@ export function RoomAllocationBoard({
   /** Server 422 messages about the whole stay (rooms, check_in, check_out…). */
   serverErrors?: string[];
   onAssign: (travellerId: string, roomKey: string | null) => void;
-  onExtras: (roomKey: string, extras: { extra_beds?: number; cots?: number }) => void;
+  onExtras: (roomKey: string, extras: { extra_beds?: number; cots?: number; meal_plan_id?: number | null }) => void;
   onRemoveRoom: (roomKey: string) => void;
   onAutoAssign: () => void;
   footer?: ReactNode;
@@ -237,6 +242,12 @@ export function RoomAllocationBoard({
                   <Button variant="outline" size="sm" className="h-11" onClick={() => move(selectedTraveller.id, r.key)} aria-label={t("moveHereAria", { name: name(selectedTraveller), room: roomLabel(i) })} icon={<MoveDown className="size-4" aria-hidden />}>
                     {t("moveHere", { name: name(selectedTraveller) })}
                   </Button>
+                )}
+                {(r.meal_plans?.length ?? 0) > 1 && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className="text-sm font-semibold text-ink-700">{t("mealPlan")}</span>
+                    <MealPlanSelect room={r} value={r.meal_plan_id} onChange={(id) => onExtras(r.key, { meal_plan_id: id })} roomName={`${roomLabel(i)} · ${r.name}`} className="min-w-0 flex-1 sm:max-w-[320px]" />
+                  </div>
                 )}
                 {(r.max_extra_beds > 0 || r.max_cots > 0) && (
                   <div className="flex flex-col gap-2 border-t border-ink-100 pt-3">

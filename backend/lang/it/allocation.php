@@ -14,6 +14,7 @@ return [
     'shared_room' => ':room è selezionata più volte delle unità disponibili.',
     'same_building' => 'Tutte le camere di una prenotazione devono essere nella stessa struttura.',
     'room_unavailable' => 'Questa camera non è disponibile.',
+    'meal_plan_unavailable' => 'Questo trattamento non è disponibile per questa camera.',
     'not_available_on' => ':room non è disponibile il :date.',
     'children_not_accepted' => ':room non accetta bambini.',
     'min_child_age' => ':room accetta bambini da :age anni.',

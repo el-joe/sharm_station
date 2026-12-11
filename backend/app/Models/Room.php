@@ -71,6 +71,20 @@ class Room extends Model implements Priceable
     }
 
     /**
+     * Meal plans the room offers, in the catalogue order (active plans only).
+     *
+     * @return HasMany<RoomMealPlan, $this>
+     */
+    public function mealPlans(): HasMany
+    {
+        return $this->hasMany(RoomMealPlan::class)
+            ->whereHas('mealPlan', fn (Builder $query) => $query->where('is_active', true))
+            ->with('mealPlan')
+            ->orderByDesc('is_default')
+            ->orderBy('adult_price');
+    }
+
+    /**
      * @return BelongsTo<Building, $this>
      */
     public function building(): BelongsTo

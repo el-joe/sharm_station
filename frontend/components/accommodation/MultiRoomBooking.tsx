@@ -39,7 +39,7 @@ export function MultiRoomBooking({
   rooms: RoomSummary[];
   image: string;
   /** Rooms chosen in the availability table ("I'll reserve"); a new `key` applies them to the board. */
-  handoff?: { ids: number[]; key: number } | null;
+  handoff?: { ids: number[]; key: number; plans?: Record<number, number | null> } | null;
 }) {
   const t = useTranslations("multiRoom");
   const tb = useTranslations("booking");
@@ -70,7 +70,7 @@ export function MultiRoomBooking({
   const [handled, setHandled] = useState<number | null>(null);
   if (handoff && handoff.key !== handled) {
     setHandled(handoff.key);
-    stay.pickRooms(handoff.ids);
+    stay.pickRooms(handoff.ids, handoff.plans);
   }
   const { boardRooms, allocation, clientErrors } = stay;
   const combos = useRoomCombinations({ building: building.slug, checkIn, checkOut, adults, childAges: knownAges, nationality, enabled: datesOk && agesOk });

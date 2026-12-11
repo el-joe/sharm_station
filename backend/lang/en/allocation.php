@@ -19,6 +19,7 @@ return [
     'shared_room' => ':room is selected more times than it has free units.',
     'same_building' => 'All rooms of a booking must be in the same building.',
     'room_unavailable' => 'This room is not available.',
+    'meal_plan_unavailable' => 'This meal plan is not offered for this room.',
     'not_available_on' => ':room is not available on :date.',
     'children_not_accepted' => ':room does not accept children.',
     'min_child_age' => ':room accepts children from :age years.',

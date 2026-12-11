@@ -144,6 +144,20 @@ class BookingRepository extends BaseRepository implements BookingRepositoryInter
         return $this->query()->with('partner:id,company')->latest('id')->limit($limit)->get();
     }
 
+    public function customerBookingsBetween(Booking $booking, CarbonInterface $from, CarbonInterface $to): Collection
+    {
+        return $this->query()
+            ->whereKeyNot($booking->id)
+            ->where(fn (Builder $query) => $query
+                ->where('lead_email', $booking->lead_email)
+                ->when($booking->user_id, fn (Builder $query, int $userId) => $query->orWhere('user_id', $userId)))
+            ->whereNotIn('status', BookingStatus::voided())
+            ->whereDate('start_date', '<=', $to)
+            ->whereDate('end_date', '>=', $from)
+            ->with(['bookable', 'rooms.room:id,building_id'])
+            ->get();
+    }
+
     public function oldestWithPaymentStatus(PaymentStatus $status): ?Booking
     {
         return $this->query()

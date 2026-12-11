@@ -109,6 +109,7 @@ class BookingResource extends JsonResource
                 'children_ages' => $room->child_ages ?? [],
                 'extra_beds' => $room->extra_beds,
                 'cots' => $room->cots,
+                'meal_plan' => $room->meal_plan_name !== null ? ['id' => $room->meal_plan_id, 'name' => $room->meal_plan_name] : null,
                 'nights' => $room->nights,
                 'price' => (float) $room->price,
                 'extras_total' => (float) $room->extras_total,

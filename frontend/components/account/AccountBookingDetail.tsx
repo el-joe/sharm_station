@@ -23,6 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FileSearch, MessageCircle } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { use } from "react";
+import { BookingRecommendations } from "@/components/booking/BookingRecommendations";
 import { AccountNav } from "./AccountNav";
 import { bookingDate, bookingImage } from "./bookingVisuals";
 
@@ -176,6 +177,9 @@ export function AccountBookingDetail({ params }: { params: Promise<{ reference: 
           </a>
         </aside>
       </div>
+      {b.status !== "cancelled" && b.status !== "refunded" && (
+        <BookingRecommendations reference={b.reference} accessToken={readBooking(reference)?.access_token ?? null} auth />
+      )}
     </div>
   );
 }

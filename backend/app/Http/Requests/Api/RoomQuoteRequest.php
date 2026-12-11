@@ -37,6 +37,7 @@ class RoomQuoteRequest extends FormRequest
             'child_ages.*' => ['integer', 'min:0', 'max:17'],
             'extra_beds' => ['nullable', 'integer', 'min:0', 'max:10'],
             'cots' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'meal_plan_id' => ['nullable', 'integer'],
             'rooms' => ['nullable', 'array', 'min:1', 'max:'.RoomPricingEngine::MAX_ROOMS],
             'rooms.*.room_id' => ['required', 'integer'],
             'rooms.*.adults' => ['required', 'integer', 'min:0', 'max:20'],
@@ -44,6 +45,7 @@ class RoomQuoteRequest extends FormRequest
             'rooms.*.children_ages.*' => ['integer', 'min:0', 'max:17'],
             'rooms.*.extra_beds' => ['nullable', 'integer', 'min:0', 'max:10'],
             'rooms.*.cots' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'rooms.*.meal_plan_id' => ['nullable', 'integer'],
         ];
     }
 

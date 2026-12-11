@@ -163,9 +163,10 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
       currency,
       nationality_code: nationality,
       coupon_code: coupon?.code,
-      rooms: draft.rooms?.map(({ room_id, adults, children_ages, extra_beds, cots }) => ({ room_id, adults, children_ages, extra_beds, cots })),
+      rooms: draft.rooms?.map(({ room_id, adults, children_ages, extra_beds, cots, meal_plan_id }) => ({ room_id, adults, children_ages, extra_beds, cots, ...(meal_plan_id ? { meal_plan_id } : {}) })),
       extra_beds: draft.extra_beds || undefined,
       cots: draft.cots || undefined,
+      meal_plan_id: draft.meal_plan_id ?? undefined,
       room_options: draft.room_options?.map(({ room_option_id, adults, children_ages }) => ({ room_option_id, adults, children_ages })),
     };
     try {

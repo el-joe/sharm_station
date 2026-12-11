@@ -7,6 +7,7 @@ use App\Enums\BuildingType;
 use App\Enums\RoomAvailabilityStatus;
 use App\Models\Room;
 use App\Models\RoomAvailability;
+use App\Models\RoomMealPlan;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -133,4 +134,18 @@ interface RoomRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, Room>
      */
     public function forCatalogue(?string $destination, array $tokens): Collection;
+
+    /**
+     * Replace the meal plans a room offers.
+     *
+     * @param  array<int, array{adult_price: float, child_price: float, is_default: bool}>  $plans  keyed by meal plan id
+     */
+    public function syncMealPlans(Room $room, array $plans): void;
+
+    /**
+     * Every meal plan offer of the room (active or not).
+     *
+     * @return Collection<int, RoomMealPlan>
+     */
+    public function mealPlanOffers(Room $room): Collection;
 }

@@ -18,6 +18,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertCircle, Baby, BedDouble, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { MealPlanSelect } from "./MealPlanSelect";
 import { StayDatesField } from "./StayFields";
 
 /** Time the checkout draft is created (called from the Reserve handler, not during render). */
@@ -40,7 +41,9 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
   const [adultsState, setAdults] = useState<number | null>(null);
   const [childrenState, setChildren] = useState<number | null>(null);
   const [extraBeds, setExtraBeds] = useState(0);
+  const tm = useTranslations("mealPlan");
   const [cots, setCots] = useState(0);
+  const [mealPlanId, setMealPlanId] = useState<number | null>(null);
   const maxExtraBeds = room.extra_beds?.max ?? 0;
   const maxCots = room.cots?.max ?? 0;
   const adults = adultsState ?? Math.min(Math.max(1, Number(search.get("adults")) || 2), room.max_adults);
@@ -73,6 +76,7 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
     child_ages: knownAges,
     ...(extraBeds ? { extra_beds: extraBeds } : {}),
     ...(cots ? { cots } : {}),
+    ...(mealPlanId ? { meal_plan_id: mealPlanId } : {}),
   };
   const debounced = useDebounced(request, 300);
   const quote = useQuery({
@@ -100,6 +104,7 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
       addons: [],
       extra_beds: extraBeds,
       cots,
+      meal_plan_id: mealPlanId,
       quote: quote.data,
       season_note: quote.data.season?.name ?? null,
       created_at: timestamp(),
@@ -137,6 +142,12 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
               </SelectMenu>
             </div>
           ))}
+        </div>
+      )}
+      {(room.meal_plans?.length ?? 0) > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <p className="font-medium text-ink-900">{tm("label")}</p>
+          <MealPlanSelect room={room} value={mealPlanId} onChange={setMealPlanId} roomName={room.name} />
         </div>
       )}
       {maxExtraBeds > 0 && (

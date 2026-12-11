@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\BookingPaymentController;
+use App\Http\Controllers\Api\V1\BookingRecommendationController;
 use App\Http\Controllers\Api\V1\BookingVoucherController;
 use App\Http\Controllers\Api\V1\BuildingController;
 use App\Http\Controllers\Api\V1\CancellationRequestController;
@@ -73,6 +74,7 @@ Route::prefix('v1')->name('api.v1.')->middleware(SetLocaleAndCurrency::class)->g
 
     Route::post('bookings', [BookingController::class, 'store'])->middleware('throttle:20,1,bookings')->name('bookings.store');
     Route::get('bookings/{reference}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::get('bookings/{reference}/recommendations', BookingRecommendationController::class)->middleware('throttle:60,1,recommendations')->name('bookings.recommendations');
     Route::get('bookings/{reference}/voucher.pdf', BookingVoucherController::class)->middleware('throttle:30,1,vouchers')->name('bookings.voucher');
     Route::get('bookings/{reference}/payment-methods', [BookingPaymentController::class, 'methods'])->name('bookings.payment-methods');
     Route::post('bookings/{reference}/proofs', [BookingPaymentController::class, 'storeProof'])->middleware('throttle:10,1,payment-proofs')->name('bookings.proofs.store');

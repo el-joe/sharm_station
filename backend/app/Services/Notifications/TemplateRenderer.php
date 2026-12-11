@@ -50,7 +50,7 @@ class TemplateRenderer
         return new RenderedNotificationData(
             subject: trim(preg_replace('/\s+/', ' ', $this->replace($subject, $vars, false))),
             html: $this->toHtml($body, $vars),
-            text: $this->replace(str_replace('**', '', $body), $vars, false),
+            text: str_replace('**', '', $this->replace($body, $vars, false)),
             actionLabel: $actionUrl !== null && $actionLabel !== '' ? $actionLabel : null,
             actionUrl: $actionUrl,
         );
@@ -90,6 +90,9 @@ class TemplateRenderer
         return collect($paragraphs)
             ->map(function (string $paragraph) use ($vars): string {
                 $html = $this->replace(e($paragraph), $vars, true);
+                if (trim($html) === '') {
+                    return ''; // a paragraph that is only an empty placeholder ({{recommendations}})
+                }
                 $html = (string) preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html);
                 $html = (string) preg_replace('~(?<![="\'])(https?://[^\s<]+)~', '<a href="$1" style="color:#101a5c;">$1</a>', $html);
 

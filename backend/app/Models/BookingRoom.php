@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'booking_id', 'room_id', 'room_option_id', 'stage_position', 'room_name', 'room_number', 'pricing_method', 'adults', 'child_ages',
+    'booking_id', 'room_id', 'room_option_id', 'meal_plan_id', 'meal_plan_name', 'stage_position', 'room_name', 'room_number', 'pricing_method', 'adults', 'child_ages',
     'extra_beds', 'cots', 'nights', 'price', 'total', 'extras_total', 'partner_total',
 ])]
 class BookingRoom extends Model

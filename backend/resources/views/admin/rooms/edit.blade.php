@@ -75,6 +75,45 @@
                         <x-admin.input name="max_cots" label="Max cots" type="number" min="0" max="5" :value="$room->max_cots ?? 0" span="md:col-span-2" />
                         <x-admin.money name="cot_price" label="Cot per night" :value="$room->cot_price" span="md:col-span-2" />
                     </x-admin.form-section>
+                    <x-admin.form-section title="Meal plans" description="Plans guests can choose for this room. The included plan is part of the room price; the others add their supplement per guest per night to the stay. Manage the list in Accommodation → Meal plans.">
+                        @php $defaultPlan = old('meal_plan_default', collect($mealPlans)->firstWhere('is_default', true)['plan']->id ?? null); @endphp
+                        <div class="md:col-span-6">
+                            @if ($mealPlans === [])
+                                <p class="text-sm text-ink-500">No meal plans yet. <a href="{{ route('admin.meal-plans.index', ['new' => 1]) }}" class="btn-link">Add them in Accommodation → Meal plans</a>.</p>
+                            @else
+                                <div class="overflow-x-auto">
+                                    <table class="admin-table" data-testid="room-meal-plans">
+                                        <thead><tr><th scope="col">Offered</th><th scope="col">Meal plan</th><th scope="col">Included in the room price</th><th scope="col">Adult supplement / night</th><th scope="col">Child supplement / night</th></tr></thead>
+                                        <tbody>
+                                            @foreach ($mealPlans as $row)
+                                                @php
+                                                    $id = $row['plan']->id;
+                                                    $offered = (bool) old("meal_plans.$id.offered", $row['offered']);
+                                                    $adult = old("meal_plans.$id.adult_price", $row['adult_price']);
+                                                    $child = old("meal_plans.$id.child_price", $row['child_price']);
+                                                @endphp
+                                                <tr>
+                                                    <td>
+                                                        <input type="hidden" name="meal_plans[{{ $id }}][offered]" value="0">
+                                                        <input type="checkbox" name="meal_plans[{{ $id }}][offered]" value="1" class="size-4 rounded border-ink-300 accent-primary-700" @checked($offered) aria-label="Offer {{ $row['plan']->name }}">
+                                                    </td>
+                                                    <td><span class="font-medium">{{ $row['plan']->name }}</span> <span class="text-xs text-ink-500">· {{ $row['plan']->code }}</span>@if ($row['plan']->description)<div class="text-xs text-ink-500">{{ $row['plan']->description }}</div>@endif</td>
+                                                    <td><label class="inline-flex items-center gap-2 text-sm"><input type="radio" name="meal_plan_default" value="{{ $id }}" class="size-4 accent-primary-700" @checked((int) $defaultPlan === $id)> Included</label></td>
+                                                    <td class="w-44"><div class="relative"><span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-500">€</span><input type="number" step="0.01" min="0" inputmode="decimal" name="meal_plans[{{ $id }}][adult_price]" value="{{ is_null($adult) ? '' : number_format((float) $adult, 2, '.', '') }}" class="form-control pl-7" aria-label="{{ $row['plan']->name }}: adult supplement per night"></div></td>
+                                                    <td class="w-44"><div class="relative"><span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-500">€</span><input type="number" step="0.01" min="0" inputmode="decimal" name="meal_plans[{{ $id }}][child_price]" value="{{ is_null($child) ? '' : number_format((float) $child, 2, '.', '') }}" class="form-control pl-7" aria-label="{{ $row['plan']->name }}: child supplement per night"></div></td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                                @error('meal_plan_default')<p class="form-error">{{ $message }}</p>@enderror
+                                <p class="mt-3 flex items-start gap-2 rounded-lg bg-sand-50 p-3 text-sm text-ink-700">
+                                    <x-admin.icon name="info" size="16" class="mt-0.5 shrink-0 text-primary-700" />
+                                    The included plan’s supplements are ignored. Example: 2 adults + 1 child for 3 nights on a plan at €15 / €8 adds (2 × €15 + 1 × €8) × 3 = €114. Child supplement 0 = children eat free.
+                                </p>
+                            @endif
+                        </div>
+                    </x-admin.form-section>
                 @else
                     <x-admin.form-section title="Stay rules" description="Prices are managed by agents and super admins.">
                         <x-admin.input name="min_nights" label="Minimum nights" type="number" min="1" :value="$room->min_nights" span="md:col-span-2" />

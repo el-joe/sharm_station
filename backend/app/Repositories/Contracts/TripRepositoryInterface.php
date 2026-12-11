@@ -30,6 +30,16 @@ interface TripRepositoryInterface extends BaseRepositoryInterface
     public function featured(array $types, int $limit = 6): Collection;
 
     /**
+     * Published trips at the destinations, featured first, without the excluded ids (post-booking recommendations).
+     *
+     * @param  list<int>  $destinationIds
+     * @param  list<int>  $excludeIds
+     * @param  list<TripType>  $types
+     * @return Collection<int, Trip>
+     */
+    public function recommendable(array $destinationIds, array $excludeIds, array $types, int $limit): Collection;
+
+    /**
      * @return Builder<Trip>
      */
     public function adminQuery(TripAdminFilterData $filters): Builder;

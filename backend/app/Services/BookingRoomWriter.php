@@ -48,6 +48,8 @@ class BookingRoomWriter
                 'child_ages' => $summary['children_ages'],
                 'extra_beds' => $summary['extra_beds'],
                 'cots' => $summary['cots'],
+                'meal_plan_id' => $summary['meal_plan']['id'] ?? null,
+                'meal_plan_name' => $summary['meal_plan']['name'] ?? null,
                 'nights' => $summary['nights'],
                 'price' => $summary['nights'] > 0 ? round($summary['room_total'] / $summary['nights'], 2) : 0,
                 'total' => $summary['total'],

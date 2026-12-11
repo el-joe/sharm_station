@@ -7,6 +7,7 @@ use App\Enums\BuildingType;
 use App\Enums\RoomAvailabilityStatus;
 use App\Models\Room;
 use App\Models\RoomAvailability;
+use App\Models\RoomMealPlan;
 use App\Repositories\Contracts\RoomRepositoryInterface;
 use App\Repositories\Eloquent\Concerns\MatchesSearchTokens;
 use Carbon\CarbonInterface;
@@ -49,7 +50,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
         $query = $this->query()
             ->bookable()
             ->select('rooms.*')
-            ->with(['building.destination', 'seasonPrices' => fn ($query) => $query->where('is_active', true), 'productPrices'])
+            ->with(['building.destination', 'mealPlans', 'seasonPrices' => fn ($query) => $query->where('is_active', true), 'productPrices'])
             ->when($filters->destination, fn (Builder $query, string $slug) => $query->whereHas('building.destination', fn (Builder $destination) => $destination->where('slug', $slug)))
             ->when($filters->building, fn (Builder $query, string $slug) => $query->whereHas('building', fn (Builder $building) => $building->where('slug', $slug)))
             ->when($filters->roomType, fn (Builder $query, $type) => $query->where('room_type', $type))
@@ -101,7 +102,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
     {
         return $this->query()
             ->bookable()
-            ->with(['building.destination', 'building.childPolicy.bands', 'childPolicy.bands', 'seasonPrices' => fn ($query) => $query->where('is_active', true), 'productPrices'])
+            ->with(['building.destination', 'mealPlans', 'building.childPolicy.bands', 'childPolicy.bands', 'seasonPrices' => fn ($query) => $query->where('is_active', true), 'productPrices'])
             ->withAvailabilitySummary()
             ->find($id);
     }
@@ -110,7 +111,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
     {
         return $this->query()
             ->bookable()
-            ->with(['building.destination', 'seasonPrices', 'productPrices'])
+            ->with(['building.destination', 'mealPlans', 'seasonPrices', 'productPrices'])
             ->withAvailabilitySummary()
             ->orderBy('from_price')
             ->limit($limit)
@@ -123,7 +124,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
             ->bookable()
             ->where('building_id', $room->building_id)
             ->whereKeyNot($room->getKey())
-            ->with(['building.destination', 'seasonPrices', 'productPrices'])
+            ->with(['building.destination', 'mealPlans', 'seasonPrices', 'productPrices'])
             ->withAvailabilitySummary()
             ->orderBy('sort')
             ->limit($limit)
@@ -168,7 +169,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
     {
         return $this->query()
             ->bookable()
-            ->with(['building.destination', 'building.childPolicy.bands', 'childPolicy.bands', 'seasonPrices' => fn ($query) => $query->where('is_active', true), 'productPrices'])
+            ->with(['building.destination', 'mealPlans', 'building.childPolicy.bands', 'childPolicy.bands', 'seasonPrices' => fn ($query) => $query->where('is_active', true), 'productPrices'])
             ->whereKey($ids)
             ->get();
     }
@@ -267,7 +268,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
     {
         $query = $this->query()
             ->bookable()
-            ->with(['building.destination', 'seasonPrices', 'productPrices'])
+            ->with(['building.destination', 'mealPlans', 'seasonPrices', 'productPrices'])
             ->when($destination, fn (Builder $query, string $slug) => $query->whereHas('building.destination', fn (Builder $destination) => $destination->where('slug', $slug)));
 
         if ($tokens !== []) {
@@ -275,5 +276,20 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
         }
 
         return $query->orderBy('building_id')->orderBy('sort')->get();
+    }
+
+    public function syncMealPlans(Room $room, array $plans): void
+    {
+        DB::transaction(function () use ($room, $plans): void {
+            RoomMealPlan::query()->where('room_id', $room->id)->whereNotIn('meal_plan_id', array_keys($plans))->delete();
+            foreach ($plans as $planId => $plan) {
+                RoomMealPlan::query()->updateOrCreate(['room_id' => $room->id, 'meal_plan_id' => $planId], $plan);
+            }
+        });
+    }
+
+    public function mealPlanOffers(Room $room): Collection
+    {
+        return RoomMealPlan::query()->where('room_id', $room->id)->get();
     }
 }

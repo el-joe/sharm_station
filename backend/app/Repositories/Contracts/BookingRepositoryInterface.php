@@ -60,6 +60,13 @@ interface BookingRepositoryInterface extends BaseRepositoryInterface
     public function recent(int $limit = 5): Collection;
 
     /**
+     * The customer's other live bookings (same account or lead email) whose service dates overlap the window.
+     *
+     * @return Collection<int, Booking>
+     */
+    public function customerBookingsBetween(Booking $booking, CarbonInterface $from, CarbonInterface $to): Collection;
+
+    /**
      * Oldest booking waiting in the given payment status.
      */
     public function oldestWithPaymentStatus(PaymentStatus $status): ?Booking;

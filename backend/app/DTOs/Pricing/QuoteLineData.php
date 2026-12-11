@@ -24,6 +24,8 @@ final readonly class QuoteLineData
 
     public const TYPE_ROOM = 'room';
 
+    public const TYPE_MEAL_PLAN = 'meal_plan';
+
     /**
      * @param  array<string, mixed>  $meta
      */

@@ -128,23 +128,23 @@ test.describe("Public website", () => {
     // The listing selects the property; the room is opened from the property's availability table.
     await card.getByRole("link", { name: "See availability" }).click();
     await expect(page).toHaveURL(/\/en\/buildings\/[^/?#]+.*#availability$/);
-    await page.getByRole("region", { name: "Availability", exact: true }).getByRole("link", { name: "Standard double room" }).filter({ visible: true }).first().click();
+    await page.getByRole("region", { name: "Available rooms", exact: true }).getByRole("link", { name: "Standard double room" }).filter({ visible: true }).first().click();
     await expect(page).toHaveURL(/\/en\/rooms\/2/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Standard double room");
     await expect(page.getByText("Tax included").first()).toBeVisible();
     await page.waitForLoadState("networkidle");
   });
 
-  test("property page: review score and availability table", async ({ page }) => {
+  test("property page: review score and room list", async ({ page }) => {
     await open(page, "/en/buildings/hotel-nile-view", /Hotel Nile View/);
-    const availability = page.getByRole("region", { name: "Availability", exact: true });
+    const availability = page.getByRole("region", { name: "Available rooms", exact: true });
     await expect(availability).toBeVisible();
     // Without dates: the stay prompt and per-night prices only.
     await expect(availability.getByText("Choose your dates to see the price of your stay")).toBeVisible();
     await expect(availability.getByTestId("availability-row").filter({ visible: true }).first()).toBeVisible();
-    // Desktop: the Reserve column (disabled until a room is picked); mobile: the bottom bar appears only after picking.
-    const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
-    await expect(availability.getByRole("button", { name: "I'll reserve" }).filter({ visible: true })).toHaveCount(desktop ? 1 : 0);
+    // The reservation bar appears only once a room is selected.
+    await expect(page.getByTestId("availability-bar")).toHaveCount(0);
+    await expect(availability.getByTestId("select-room").first()).toBeVisible();
   });
 
   // Lists select a property only: rooms are chosen in the property's Availability table.

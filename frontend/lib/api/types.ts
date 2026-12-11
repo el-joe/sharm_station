@@ -295,7 +295,7 @@ export interface TripQuoteRequest {
   room_options?: RoomOptionSelection[];
 }
 
-export type QuoteLineKind = "adult" | "child" | "child_free" | "unit" | "addon" | "night" | "tier" | "tax" | "room" | "extra_bed" | "cot";
+export type QuoteLineKind = "adult" | "child" | "child_free" | "unit" | "addon" | "night" | "tier" | "tax" | "room" | "extra_bed" | "cot" | "meal_plan";
 
 export interface QuoteLine {
   kind: QuoteLineKind;
@@ -414,6 +414,18 @@ export interface RoomSummary {
   /** Extra beds / cots the room offers (price per night per bed/cot, EUR; null when none). */
   extra_beds?: { max: number; price: number | null };
   cots?: { max: number; price: number | null };
+  /** Meal plans the room offers (admin): the included one first, the others with a supplement per guest per night (EUR). */
+  meal_plans?: MealPlanOption[];
+}
+
+export interface MealPlanOption {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  included: boolean;
+  adult_price: number;
+  child_price: number;
 }
 
 export type UnavailableReason = "booked" | "closed" | "min_stay" | "capacity";
@@ -521,6 +533,8 @@ export interface RoomAllocation {
   children_ages: number[];
   extra_beds: number;
   cots: number;
+  /** Chosen meal plan (null: the room's included plan). */
+  meal_plan_id?: number | null;
 }
 
 export interface RoomQuoteRequest {
@@ -533,6 +547,7 @@ export interface RoomQuoteRequest {
   child_ages: number[];
   extra_beds?: number;
   cots?: number;
+  meal_plan_id?: number | null;
   /** Several rooms of one building (B2.1). */
   rooms?: RoomAllocation[];
 }
@@ -547,6 +562,7 @@ export interface QuoteRoom {
   children_ages: number[];
   extra_beds: number;
   cots: number;
+  meal_plan?: { id: number; code: string; name: string } | null;
   nights: number;
   room_total: number;
   extras_total: number;
@@ -702,6 +718,7 @@ export interface CreateBookingRequest {
   /** Single room: extra beds / cots. */
   extra_beds?: number;
   cots?: number;
+  meal_plan_id?: number | null;
   /** Trips / packages: optional rooms (B2.3). */
   room_options?: RoomOptionSelection[];
 }
@@ -717,6 +734,7 @@ export interface BookingRoom {
   children_ages: number[];
   extra_beds: number;
   cots: number;
+  meal_plan?: { id: number | null; name: string } | null;
   nights: number;
   total: number;
 }
@@ -1297,3 +1315,13 @@ export interface ContactRequest {
   booking_reference?: string;
   message: string;
 }
+
+/** GET /bookings/{reference}/recommendations: "Complete your trip" sections, ranked, with the booking's dates and party. */
+export type BookingRecommendation =
+  | {
+      kind: "transfer";
+      destination: { slug: string; name: string };
+      transfer: { hub_id: number; hub_name: string; to: { name: string; lat: number; lng: number } | null; date: string; return_date: string | null; passengers: number };
+    }
+  | { kind: "stays"; destination: { slug: string; name: string }; prefill: { check_in: string; check_out: string; adults: number; children: number }; items: PropertySummary[] }
+  | { kind: "trips"; destination: { slug: string; name: string }; prefill: { date: string; adults: number; children: number }; items: TripSummary[] };

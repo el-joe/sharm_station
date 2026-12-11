@@ -16,10 +16,11 @@ final readonly class RoomAllocationData
         public array $childAges = [],
         public int $extraBeds = 0,
         public int $cots = 0,
+        public ?int $mealPlanId = null,
     ) {}
 
     /**
-     * @param  array<string, mixed>  $data  {room_id, adults, children_ages[] (or child_ages[]), extra_beds?, cots?}
+     * @param  array<string, mixed>  $data  {room_id, adults, children_ages[] (or child_ages[]), extra_beds?, cots?, meal_plan_id?}
      */
     public static function fromArray(array $data): self
     {
@@ -29,6 +30,7 @@ final readonly class RoomAllocationData
             childAges: array_values(array_map('intval', $data['children_ages'] ?? $data['child_ages'] ?? [])),
             extraBeds: (int) ($data['extra_beds'] ?? 0),
             cots: (int) ($data['cots'] ?? 0),
+            mealPlanId: isset($data['meal_plan_id']) ? (int) $data['meal_plan_id'] : null,
         );
     }
 
@@ -43,7 +45,7 @@ final readonly class RoomAllocationData
     }
 
     /**
-     * @return array{room_id: int, adults: int, children_ages: list<int>, extra_beds: int, cots: int}
+     * @return array{room_id: int, adults: int, children_ages: list<int>, extra_beds: int, cots: int, meal_plan_id: int|null}
      */
     public function toArray(): array
     {
@@ -53,6 +55,7 @@ final readonly class RoomAllocationData
             'children_ages' => $this->childAges,
             'extra_beds' => $this->extraBeds,
             'cots' => $this->cots,
+            'meal_plan_id' => $this->mealPlanId,
         ];
     }
 }

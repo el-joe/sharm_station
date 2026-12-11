@@ -517,10 +517,10 @@ class BookingModificationService
         if ($rooms->count() === 1 && $rooms[0]->occupants() === 0) {
             $party = $this->party($booking);
 
-            return [new RoomAllocationData((int) $rooms[0]->room_id, $party['adults'], $party['child_ages'], $rooms[0]->extra_beds, $rooms[0]->cots)];
+            return [new RoomAllocationData((int) $rooms[0]->room_id, $party['adults'], $party['child_ages'], $rooms[0]->extra_beds, $rooms[0]->cots, $rooms[0]->meal_plan_id)];
         }
 
-        return $rooms->map(fn (BookingRoom $room): RoomAllocationData => new RoomAllocationData((int) $room->room_id, $room->adults, $room->child_ages ?? [], $room->extra_beds, $room->cots))->all();
+        return $rooms->map(fn (BookingRoom $room): RoomAllocationData => new RoomAllocationData((int) $room->room_id, $room->adults, $room->child_ages ?? [], $room->extra_beds, $room->cots, $room->meal_plan_id))->all();
     }
 
     /**

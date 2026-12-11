@@ -26,6 +26,8 @@ export function lineLabel(line: QuoteLine, t: Translate, money: (n: number) => s
       return t("extraBed", { count: line.quantity, price: money(line.unit_price) });
     case "cot":
       return t("cot", { count: line.quantity, price: money(line.unit_price) });
+    case "meal_plan":
+      return t(line.age === 0 ? "mealPlanChildren" : "mealPlanAdults", { name: line.name ?? "", count: line.quantity, price: money(line.unit_price) });
     default:
       return line.name ?? "";
   }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifications;
 
+use App\DTOs\Building\BuildingListingItemData;
 use App\Enums\NotificationAudience;
 use App\Models\Booking;
 use App\Models\BookingIncludedTransfer;
@@ -12,6 +13,7 @@ use App\Models\TransferHub;
 use App\Models\Trip;
 use App\Models\User;
 use App\Repositories\Contracts\SettingRepositoryInterface;
+use App\Services\BookingRecommendationService;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Number;
 
@@ -23,7 +25,10 @@ class NotificationContextFactory
 {
     public const DEFAULT_BALANCE_DUE_DAYS_BEFORE = 0;
 
-    public function __construct(private readonly SettingRepositoryInterface $settings) {}
+    public function __construct(
+        private readonly SettingRepositoryInterface $settings,
+        private readonly BookingRecommendationService $recommendations,
+    ) {}
 
     /**
      * @return array<string, string>
@@ -172,6 +177,29 @@ class NotificationContextFactory
         }
 
         return $this->frontend("{$locale}/booking/{$booking->reference}", ['token' => $booking->access_token, ...$query]);
+    }
+
+    /**
+     * "Complete your trip" lines of the booking confirmation email (empty when there is nothing to suggest); the
+     * prefilled links live on the booking page.
+     */
+    public function recommendations(Booking $booking, string $locale): string
+    {
+        $lines = [];
+        foreach ($this->recommendations->forBooking($booking) as $section) {
+            $destination = (string) $section['destination']->translate('name', $locale);
+            $lines[] = match ($section['kind']) {
+                'transfer' => __('notifications.recommendations.transfer', ['from' => $section['transfer']['hub_name'], 'to' => $section['transfer']['to']['name'] ?? $destination], $locale),
+                'stays' => __('notifications.recommendations.stays', ['destination' => $destination, 'names' => $section['items']->map(fn (BuildingListingItemData $item): string => (string) $item->building->translate('name', $locale))->implode(', ')], $locale),
+                default => __('notifications.recommendations.trips', ['destination' => $destination, 'names' => $section['items']->map(fn (Trip $trip): string => (string) $trip->translate('title', $locale))->implode(', ')], $locale),
+            };
+        }
+
+        return $lines === [] ? '' : implode("\n", [
+            '**'.__('notifications.recommendations.title', [], $locale).'**',
+            ...$lines,
+            __('notifications.recommendations.link', [], $locale).' '.$this->bookingUrl($booking, $locale).'#recommendations',
+        ]);
     }
 
     public function serviceName(Booking $booking, string $locale): string

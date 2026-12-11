@@ -133,6 +133,8 @@ export interface PickedRoom {
   room_id: number;
   extra_beds: number;
   cots: number;
+  /** Chosen meal plan (null / unset: the room's included plan). */
+  meal_plan_id?: number | null;
 }
 
 /** Occupancy of one room as the API sends / returns it (`rooms[]` of quotes, bookings and combinations). */

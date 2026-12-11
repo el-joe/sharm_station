@@ -6,6 +6,7 @@ use App\Http\Resources\V1\Concerns\PresentsLabels;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Amenity;
 use App\Models\Room;
+use App\Models\RoomMealPlan;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -61,6 +62,16 @@ class RoomCardResource extends JsonResource
             'free_cancellation_hours' => $this->building->free_cancellation_hours,
             'few_left' => $this->resource->hasFewNightsLeft(),
             'breakfast_included' => $this->resource->includesBreakfast(),
+            // Board types the room offers: the included one first, then supplements per guest per night.
+            'meal_plans' => $this->resource->relationLoaded('mealPlans') ? $this->mealPlans->map(fn (RoomMealPlan $plan): array => [
+                'id' => $plan->meal_plan_id,
+                'code' => $plan->mealPlan->code,
+                'name' => (string) $plan->mealPlan->name,
+                'description' => $plan->mealPlan->description,
+                'included' => $plan->is_default,
+                'adult_price' => $this->money($plan->adultSupplement()),
+                'child_price' => $this->money($plan->childSupplement()),
+            ])->values()->all() : [],
             'badges' => array_values(array_filter([
                 $this->building->taxes_included ? 'tax_included' : null,
                 $this->building->free_cancellation_hours !== null ? 'free_cancellation' : null,

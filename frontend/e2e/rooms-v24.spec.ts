@@ -83,17 +83,17 @@ test("the listing selects a property only; unavailable rooms are greyed there an
     expect(states).toEqual([...states].sort((a, b) => (a === b ? 0 : a === "true" ? -1 : 1)));
   }
 
-  // Rooms are chosen inside the property: its availability table keeps the stay and offers no quantity for the
+  // Rooms are chosen inside the property: its room list keeps the stay and offers no Select button for the
   // room that cannot be booked.
   const room = unavailable.filter({ hasText: "Stay too short or too long" }).first();
   const roomName = (await room.locator("th span, p").first().innerText()).trim();
   const owner = page.getByTestId("property-card").filter({ visible: true }).filter({ has: page.getByText(roomName, { exact: true }) }).first();
   await owner.getByTestId("choose-rooms").filter({ visible: true }).first().click();
   await expect(page).toHaveURL(new RegExp(`/en/buildings/[^?]+\\?.*check_in=${check_in}.*#availability$`));
-  const availability = page.getByRole("region", { name: "Availability", exact: true });
+  const availability = page.getByRole("region", { name: "Available rooms", exact: true });
   const row = availability.getByTestId("availability-row").filter({ visible: true }).filter({ hasText: roomName }).first();
   await expect(row).toHaveAttribute("data-available", "false");
-  await expect(row.getByRole("combobox")).toHaveCount(0);
+  await expect(row.getByTestId("select-room")).toHaveCount(0);
 });
 
 test("properties list their rooms grouped, link to the property availability and show on the map", async ({ page }) => {
@@ -126,20 +126,22 @@ test("properties list their rooms grouped, link to the property availability and
   await expect(page.getByTestId("property-row").filter({ hasText: BUILDING.name })).toBeVisible();
 });
 
-test("availability table: rooms picked with the quantity are handed to the multi-room booking", async ({ page }) => {
+test("room list: selected rooms are handed to the multi-room booking, one room per guest at most", async ({ page }) => {
   const { check_in, check_out } = await freeStay(["Twin room", "Triple room"]);
   await page.goto(`/en/buildings/${BUILDING.slug}?check_in=${check_in}&check_out=${check_out}&adults=2`);
-  const availability = page.getByRole("region", { name: "Availability", exact: true });
-  await expect(availability.getByRole("columnheader", { name: "Price for 2 nights" })).toBeVisible();
-  const reserve = availability.getByTestId("availability-reserve");
-  await expect(reserve).toBeDisabled();
+  const availability = page.getByRole("region", { name: "Available rooms", exact: true });
+  await expect(availability.getByTestId("stay-summary")).toContainText("2 nights");
+  const reserve = page.getByTestId("availability-reserve");
+  await expect(reserve).toHaveCount(0);
   for (const name of ["Twin room", "Triple room"]) {
-    await availability.getByRole("combobox", { name: `Rooms: ${name}` }).filter({ visible: true }).click();
-    await page.getByRole("option", { name: "1", exact: true }).click();
+    await availability.getByRole("button", { name: `Select room: ${name}` }).click();
   }
-  await expect(availability.getByRole("complementary")).toContainText("2 rooms for");
-  await expect(reserve).toBeEnabled();
+  // 2 guests: no third room.
+  await expect(availability.getByTestId("rooms-cap")).toBeVisible();
+  await expect(availability.getByTestId("select-room").first()).toBeDisabled();
+  await expect(page.getByTestId("availability-bar")).toContainText("2 rooms for 2 nights");
   await reserve.click();
+  await expect(page.getByTestId("availability-bar")).toHaveCount(0);
   const section = page.getByRole("region", { name: "Book several rooms" }).first();
   await expect(section.getByTestId("allocation-board").locator("li[data-room]")).toHaveCount(2);
   await expect(section.getByTestId("allocation-board").getByTestId("allocation-status")).toContainText("All 2 guests are in a room");

@@ -15,6 +15,14 @@ return [
         'voucher_attached' => 'Il voucher è allegato a questa email in PDF.',
     ],
 
+    'recommendations' => [
+        'title' => 'Completa il tuo viaggio',
+        'transfer' => 'Transfer aeroporto: :from → :to',
+        'stays' => 'Dove dormire a :destination: :names',
+        'trips' => 'Cosa fare a :destination: :names',
+        'link' => 'Prenotali con le tue date già inserite:',
+    ],
+
     'events' => [
         'booking_created' => [
             'subject' => 'Prenotazione {{reference}} ricevuta',
@@ -28,7 +36,7 @@ return [
         ],
         'deposit_confirmed' => [
             'subject' => 'Prenotazione {{reference}} confermata',
-            'body' => "Ciao {{customer_name}},\n\nabbiamo ricevuto il tuo pagamento: la prenotazione **{{reference}}** per **{{service}}** il {{service_date}} è confermata.\n\nPagato: **{{paid}}**\nSaldo da pagare: {{balance}} (entro il {{balance_due_on}})\n\nIn allegato trovi il voucher. A presto!",
+            'body' => "Ciao {{customer_name}},\n\nabbiamo ricevuto il tuo pagamento: la prenotazione **{{reference}}** per **{{service}}** il {{service_date}} è confermata.\n\nPagato: **{{paid}}**\nSaldo da pagare: {{balance}} (entro il {{balance_due_on}})\n\nIn allegato trovi il voucher. A presto!\n\n{{recommendations}}",
             'action' => 'Vedi la prenotazione',
         ],
         'deposit_confirmed_admin' => [

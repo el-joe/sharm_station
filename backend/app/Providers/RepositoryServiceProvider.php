@@ -17,6 +17,7 @@ use App\Repositories\Contracts\FaqRepositoryInterface;
 use App\Repositories\Contracts\GoogleReviewRepositoryInterface;
 use App\Repositories\Contracts\HeroSlideRepositoryInterface;
 use App\Repositories\Contracts\McpTokenRepositoryInterface;
+use App\Repositories\Contracts\MealPlanRepositoryInterface;
 use App\Repositories\Contracts\NationalityGroupRepositoryInterface;
 use App\Repositories\Contracts\NewsletterSubscriberRepositoryInterface;
 use App\Repositories\Contracts\NotificationLogRepositoryInterface;
@@ -57,6 +58,7 @@ use App\Repositories\Eloquent\FaqRepository;
 use App\Repositories\Eloquent\GoogleReviewRepository;
 use App\Repositories\Eloquent\HeroSlideRepository;
 use App\Repositories\Eloquent\McpTokenRepository;
+use App\Repositories\Eloquent\MealPlanRepository;
 use App\Repositories\Eloquent\NationalityGroupRepository;
 use App\Repositories\Eloquent\NewsletterSubscriberRepository;
 use App\Repositories\Eloquent\NotificationLogRepository;
@@ -96,6 +98,7 @@ class RepositoryServiceProvider extends ServiceProvider
         CurrencyRepositoryInterface::class => CurrencyRepository::class,
         DestinationRepositoryInterface::class => DestinationRepository::class,
         HeroSlideRepositoryInterface::class => HeroSlideRepository::class,
+        MealPlanRepositoryInterface::class => MealPlanRepository::class,
         OfferRepositoryInterface::class => OfferRepository::class,
         GoogleReviewRepositoryInterface::class => GoogleReviewRepository::class,
         PackageRepositoryInterface::class => PackageRepository::class,

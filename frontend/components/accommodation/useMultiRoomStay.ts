@@ -29,7 +29,7 @@ export function useMultiRoomStay({
   initial?: RoomAllocation[] | null;
 }) {
   const t = useTranslations("multiRoom");
-  const [picked, setPicked] = useState<PickedRoom[]>(() => (initial ?? []).map((r) => ({ room_id: r.room_id, extra_beds: r.extra_beds ?? 0, cots: r.cots ?? 0 })));
+  const [picked, setPicked] = useState<PickedRoom[]>(() => (initial ?? []).map((r) => ({ room_id: r.room_id, extra_beds: r.extra_beds ?? 0, cots: r.cots ?? 0, meal_plan_id: r.meal_plan_id ?? null })));
   const [assignment, setAssignment] = useState<Record<string, string | null>>(() => (initial?.length ? assignFromRooms(initial, partyTravellers(adults, childAges)) : {}));
   const [applied, setApplied] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -55,6 +55,8 @@ export function useMultiRoomStay({
         max_cots: r.cots?.max ?? 0,
         extra_bed_price: r.extra_beds?.price ?? null,
         cot_price: r.cots?.price ?? null,
+        meal_plans: r.meal_plans ?? [],
+        meal_plan_id: p.meal_plan_id ?? null,
       },
     ];
   });
@@ -69,6 +71,7 @@ export function useMultiRoomStay({
       children_ages: inRoom.filter((tr) => tr.type === "child" && tr.age != null).map((tr) => tr.age!),
       extra_beds: r.extra_beds,
       cots: r.cots,
+      ...(r.meal_plan_id ? { meal_plan_id: r.meal_plan_id } : {}),
     };
   });
 
@@ -113,7 +116,7 @@ export function useMultiRoomStay({
     addRoom,
     removeRoom,
     assign: (travellerId: string, key: string | null) => setAssignment((a) => ({ ...a, [travellerId]: key })),
-    setExtras: (key: string, extras: { extra_beds?: number; cots?: number }) => setPicked((list) => list.map((p, i) => (keys[i] === key ? { ...p, ...extras } : p))),
+    setExtras: (key: string, extras: { extra_beds?: number; cots?: number; meal_plan_id?: number | null }) => setPicked((list) => list.map((p, i) => (keys[i] === key ? { ...p, ...extras } : p))),
     autoAssign: () => setAssignment(autoAssign(boardRooms, travellers)),
     /** The party changed: suggestions computed for the previous one no longer apply. */
     clearApplied: () => setApplied(null),
@@ -124,10 +127,10 @@ export function useMultiRoomStay({
       setApplied(null);
     },
     /** Start from the rooms chosen in the building's availability table, with the party auto-assigned to them. */
-    pickRooms: (ids: number[]) => {
+    pickRooms: (ids: number[], plans?: Record<number, number | null>) => {
       const list = ids.map((id) => byId.get(id)).filter((r): r is RoomSummary => Boolean(r));
       const listKeys = unitKeys(list.map((r) => r.id));
-      setPicked(list.map((r) => ({ room_id: r.id, extra_beds: 0, cots: 0 })));
+      setPicked(list.map((r) => ({ room_id: r.id, extra_beds: 0, cots: 0, meal_plan_id: plans?.[r.id] ?? null })));
       setAssignment(autoAssign(list.map((r, i) => ({ key: listKeys[i], capacity: { max_adults: r.max_adults, max_children: r.max_children, max_total: r.max_total } })), travellers));
       setApplied(null);
       setAnnouncement(t("announceApplied", { count: list.length }));

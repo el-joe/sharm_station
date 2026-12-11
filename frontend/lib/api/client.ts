@@ -89,6 +89,7 @@ import type {
   ProfileUpdate,
   ProofUpload,
   BookingDetail,
+  BookingRecommendation,
   BookingType,
   Building,
   CreateBookingRequest,
@@ -371,7 +372,7 @@ function bookingBody(b: CreateBookingRequest) {
     return { ...common, service: "accommodation", rooms: b.rooms, check_in: b.check_in, check_out: b.check_out };
   }
   if (b.service_type === "room") {
-    return { ...common, room_id: b.room_id, check_in: b.check_in, check_out: b.check_out, ...(b.extra_beds ? { extra_beds: b.extra_beds } : {}), ...(b.cots ? { cots: b.cots } : {}) };
+    return { ...common, room_id: b.room_id, check_in: b.check_in, check_out: b.check_out, ...(b.extra_beds ? { extra_beds: b.extra_beds } : {}), ...(b.cots ? { cots: b.cots } : {}), ...(b.meal_plan_id ? { meal_plan_id: b.meal_plan_id } : {}) };
   }
   if (b.product_type === "package") return { ...common, package_slug: b.product_slug, booking_type: b.booking_type, travel_date: b.travel_date, addons: b.addons, ...roomOptions };
   return { ...common, trip_slug: b.product_slug, booking_type: b.booking_type, travel_date: b.travel_date, units: b.units, addons: b.addons, ...roomOptions };
@@ -557,6 +558,20 @@ export const api = {
     } catch {
       return null;
     }
+  },
+
+  /** GET /bookings/{reference}/recommendations: what to book next (empty when nothing fits or not visible). */
+  bookingRecommendations: async (reference: string, o: RequestOptions & { accessToken?: string | null }): Promise<BookingRecommendation[]> => {
+    if (USE_MOCKS) return [];
+    type RawSection = { kind: BookingRecommendation["kind"]; destination: { slug: string; name: string }; transfer?: unknown; prefill?: unknown; items: unknown[] };
+    const sections = data(await request<Envelope<RawSection[]>>("GET", `/bookings/${encodeURIComponent(reference)}/recommendations`, o, { token: o.accessToken ?? undefined }), isArray);
+    return sections.map((s) =>
+      s.kind === "trips"
+        ? ({ ...s, items: (s.items as RawTripCard[]).map(mapTripCard) } as BookingRecommendation)
+        : s.kind === "stays"
+          ? ({ ...s, items: (s.items as RawBuildingListing[]).map((b) => mapPropertyCard(b, o.locale)) } as BookingRecommendation)
+          : (s as BookingRecommendation),
+    );
   },
 
   /** POST /api/auth/login -> the user; the route handler keeps the token in the httpOnly session cookie. */

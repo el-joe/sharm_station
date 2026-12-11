@@ -85,7 +85,7 @@
             <table class="rows">
                 <tbody>
                     @foreach ($booking->rooms as $room)
-                        <tr><td>{{ $room->room_name }}@if ($room->room_number) #{{ $room->room_number }}@endif</td><td class="num">{{ $t('nights', ['count' => $room->nights]) }}</td></tr>
+                        <tr><td>{{ $room->room_name }}@if ($room->room_number) #{{ $room->room_number }}@endif @if ($room->meal_plan_name)<br><span class="muted">{{ $room->meal_plan_name }}</span>@endif</td><td class="num">{{ $t('nights', ['count' => $room->nights]) }}</td></tr>
                     @endforeach
                 </tbody>
             </table>

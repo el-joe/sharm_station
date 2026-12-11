@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\GoogleReviewController;
 use App\Http\Controllers\Admin\HeroSlideController;
 use App\Http\Controllers\Admin\McpAccessController;
+use App\Http\Controllers\Admin\MealPlanController;
 use App\Http\Controllers\Admin\NationalityGroupController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OfferController;
@@ -97,6 +98,10 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
     Route::post('amenities', [AmenityController::class, 'store'])->name('amenities.store');
     Route::put('amenities/{amenity}', [AmenityController::class, 'update'])->name('amenities.update');
     Route::delete('amenities/{amenity}', [AmenityController::class, 'destroy'])->name('amenities.destroy');
+    Route::get('meal-plans', [MealPlanController::class, 'index'])->name('meal-plans.index');
+    Route::post('meal-plans', [MealPlanController::class, 'store'])->name('meal-plans.store');
+    Route::put('meal-plans/{mealPlan}', [MealPlanController::class, 'update'])->name('meal-plans.update');
+    Route::delete('meal-plans/{mealPlan}', [MealPlanController::class, 'destroy'])->name('meal-plans.destroy');
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('calendar/block', [CalendarController::class, 'block'])->name('calendar.block');
 
