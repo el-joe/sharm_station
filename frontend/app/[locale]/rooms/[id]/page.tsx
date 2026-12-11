@@ -106,7 +106,19 @@ async function RoomContent({ params }: { params: PageProps<"/[locale]/rooms/[id]
           <><Price amount={room.price_per_night} /> / {t("night")}</>,
         ]}
       />
-      <SectionNav sections={sections} variant="chips" title={room.name} />
+      <SectionNav
+        sections={sections}
+        variant="chips"
+        title={room.name}
+        meta={
+          <>
+            <span className="truncate">{room.building.name}</span>
+            <PropertyStars stars={room.building.stars} />
+            <span aria-hidden>·</span>
+            <span className="shrink-0">{capacity}</span>
+          </>
+        }
+      />
       <div className="container-page pb-28 pt-10 lg:pb-16 lg:pt-12">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-6">
           <div className="flex min-w-0 flex-col gap-12">

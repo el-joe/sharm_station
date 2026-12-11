@@ -124,7 +124,23 @@ async function Content({ params, searchParams }: { params: PageProps<"/[locale]/
         cancelHours={cancelHours}
         crumbs={[{ label: tc("home"), href: "/" }, { label: tn("accommodation"), href: "/accommodation" }, ...(b.location ? [{ label: b.location }] : []), { label: b.name }]}
       />
-      <SectionNav sections={sections} variant="chips" title={b.name} />
+      <SectionNav
+        sections={sections}
+        variant="chips"
+        title={b.name}
+        meta={
+          <>
+            {b.location && (
+              <>
+                <MapPin aria-hidden />
+                <span className="truncate">{b.location}</span>
+              </>
+            )}
+            {b.location && b.stars > 0 && <span aria-hidden>·</span>}
+            <PropertyStars stars={b.stars} />
+          </>
+        }
+      />
       <div className="container-page flex flex-col gap-14 py-10 pb-28 lg:gap-16 lg:py-12">
         <section id="overview" aria-label={t("nav.overview")} className="flex scroll-mt-40 flex-col gap-4 border-b border-ink-100 pb-8 md:flex-row md:items-center md:justify-between">
           <p className="text-ink-700 lg:text-lg">

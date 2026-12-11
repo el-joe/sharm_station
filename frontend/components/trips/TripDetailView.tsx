@@ -6,7 +6,7 @@ import { GoogleReviewsSection } from "@/components/reviews/GoogleReviewsSection"
 import { getGoogleReviews, getTrips, getPackages } from "@/lib/api/server";
 import type { Locale, TripDetail } from "@/lib/api/types";
 import { SITE_URL } from "@/lib/site";
-import { Clock, CreditCard, MapPin, Users } from "lucide-react";
+import { Clock, CreditCard, MapPin, Star, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { DetailSection } from "./DetailSection";
 import { Faq } from "./Faq";
@@ -81,7 +81,26 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
       ) : (
         <TripHero trip={trip} duration={duration} crumbs={[{ label: tc("home"), href: "/" }, listing, { label: trip.destination.name }]} />
       )}
-      <SectionNav sections={sections} variant="chips" />
+      <SectionNav
+        sections={sections}
+        variant="chips"
+        title={trip.title}
+        meta={
+          <>
+            <MapPin aria-hidden />
+            <span className="truncate">{trip.route?.length ? trip.route.map((r) => r.name).join(" · ") : trip.destination.name}</span>
+            <span aria-hidden>·</span>
+            <span className="shrink-0">{duration}</span>
+            {trip.rating != null && (
+              <>
+                <span aria-hidden>·</span>
+                <Star className="fill-gold-500 text-gold-500" aria-hidden />
+                <span className="shrink-0">{t("rating", { rating: trip.rating, count: trip.reviews_count ?? 0 })}</span>
+              </>
+            )}
+          </>
+        }
+      />
       {trip.type === "package" && trip.stages && trip.stages.length > 0 && (
         <div className="container-page pt-8 lg:pt-10">
           <PackageRouteBanner stages={trip.stages} />
