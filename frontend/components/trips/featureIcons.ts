@@ -1,5 +1,5 @@
 import type { TripFeature } from "@/lib/api/types";
-import { BedDouble, Bus, Camera, Fish, Landmark, Mountain, Ship, UserCheck, UtensilsCrossed, Waves, type LucideIcon } from "lucide-react";
+import { BedDouble, Bus, Camera, CarFront, Fish, Landmark, Mountain, Ship, Ticket, UserCheck, UtensilsCrossed, Waves, type LucideIcon } from "lucide-react";
 
 /** Icons of the admin "Trip card" feature chips. */
 export const featureIcons: Record<TripFeature, LucideIcon> = {
@@ -13,4 +13,6 @@ export const featureIcons: Record<TripFeature, LucideIcon> = {
   meals_included: UtensilsCrossed,
   photo_stops: Camera,
   desert_safari: Mountain,
+  private_vehicle: CarFront,
+  entry_fees: Ticket,
 };

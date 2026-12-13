@@ -139,7 +139,7 @@ export interface RawTripDetail extends RawTripCard {
   availability: { private: RawAvailabilityRule | null; group: RawAvailabilityRule | null } | null;
   itinerary: { day_number: number; title: string | null; description: string | null; items: { time_from: string | null; time_to: string | null; title: string; description: string | null; place: string | null }[] }[];
   media: { path: string; alt: string | null }[];
-  addons: { id: number; name: string; description: string | null; image: string | null; price: RawMoney; pricing_basis: "per_person" | "per_booking" | "per_unit"; required: boolean; max_quantity: number; booking_types: ("private" | "group")[] }[];
+  addons: { id: number; name: string; description: string | null; image: string | null; price: RawMoney; child_price?: RawMoney | null; child_max_age?: number | null; child_free_max_age?: number | null; pricing_basis: "per_person" | "per_booking" | "per_unit"; required: boolean; max_quantity: number; booking_types: ("private" | "group")[] }[];
   nile?: {
     vessel_name: string | null;
     itinerary_from: string | null;
@@ -805,6 +805,9 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
       description: a.description ?? "",
       image: addonImage(a.image, a.name, raw.slug),
       price: eur(a.price),
+      child_price: a.child_price ? eur(a.child_price) : null,
+      child_max_age: a.child_max_age ?? null,
+      child_free_max_age: a.child_free_max_age ?? null,
       pricing_basis: a.pricing_basis,
       required: a.required,
       max_quantity: a.max_quantity,

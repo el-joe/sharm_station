@@ -8,6 +8,7 @@
         ['data' => 'name', 'name' => 'name', 'title' => 'Name'],
         ['data' => 'pricing_basis', 'name' => 'pricing_basis', 'title' => 'Pricing basis', 'searchable' => false],
         ['data' => 'price', 'name' => 'price', 'title' => 'Price', 'searchable' => false, 'className' => 'text-right tabular-nums'],
+        ['data' => 'children', 'name' => 'children', 'title' => 'Children', 'orderable' => false, 'searchable' => false],
         ['data' => 'trips_count', 'name' => 'trips_count', 'title' => 'Trips', 'searchable' => false],
         ['data' => 'is_active', 'name' => 'is_active', 'title' => 'Status', 'searchable' => false],
         ['data' => 'actions', 'name' => 'actions', 'title' => '', 'orderable' => false, 'searchable' => false, 'className' => 'text-right'],

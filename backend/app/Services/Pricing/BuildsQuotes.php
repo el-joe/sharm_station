@@ -198,11 +198,34 @@ trait BuildsQuotes
                 continue;
             }
 
-            $lines[] = $this->line(QuoteLineData::TYPE_ADDON, (string) $addon->name, $quantity, (float) $addon->price, [
-                'addon_id' => $addon->id,
-                'pricing_basis' => $addon->pricing_basis->value,
-                'required' => $addon->required,
-            ]);
+            $meta = ['addon_id' => $addon->id, 'pricing_basis' => $addon->pricing_basis->value, 'required' => $addon->required];
+
+            // Per-person fees with a children policy: each age band (free / child rate) gets its own line, everyone else the adult price.
+            if ($addon->pricing_basis === AddonPricingBasis::PerPerson) {
+                /** @var array<string, int> $bands */
+                $bands = [];
+                foreach ($request->childAges as $age) {
+                    $price = $addon->childPriceFor($age);
+                    if ($price !== null) {
+                        $bands[(string) $price] = ($bands[(string) $price] ?? 0) + 1;
+                    }
+                }
+
+                if ($bands !== []) {
+                    $adults = $quantity - array_sum($bands);
+                    if ($adults > 0) {
+                        $lines[] = $this->line(QuoteLineData::TYPE_ADDON, (string) $addon->name, $adults, (float) $addon->price, $meta);
+                    }
+                    foreach ($bands as $price => $count) {
+                        $label = (float) $price === 0.0 ? "{$addon->name} (child, free)" : "{$addon->name} (child ≤ {$addon->child_max_age})";
+                        $lines[] = $this->line(QuoteLineData::TYPE_ADDON, $label, $count, (float) $price, [...$meta, 'child_rate' => true]);
+                    }
+
+                    continue;
+                }
+            }
+
+            $lines[] = $this->line(QuoteLineData::TYPE_ADDON, (string) $addon->name, $quantity, (float) $addon->price, $meta);
         }
 
         return $lines;

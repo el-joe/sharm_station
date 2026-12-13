@@ -125,9 +125,10 @@ class SearchSuggestService
 
         $hotels = $this->hotelItems($query->tokens, $query->limit, $hub->destination_id);
 
+        // Guests search for their hotel first; coverage areas follow.
         return [
-            $this->group('places', $places),
             $this->group('hotels', $hotels),
+            $this->group('places', $places),
         ];
     }
 

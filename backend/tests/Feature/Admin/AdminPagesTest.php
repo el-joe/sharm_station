@@ -113,6 +113,22 @@ test('add-ons are created with booking types and no partner price', function () 
     $this->actingAs($this->admin)->get(route('admin.addons.edit', $addon))->assertOk()->assertDontSee('Partner price');
 });
 
+test('the children policy of an add-on is saved, validated and listed', function () {
+    $payload = ['name' => ['en' => 'Marine park fee'], 'price' => 5, 'pricing_basis' => 'per_person', 'max_quantity' => 1, 'is_active' => '1'];
+
+    $this->actingAs($this->admin)->post(route('admin.addons.store'), [...$payload, 'child_free_max_age' => 8, 'child_price' => 2, 'child_max_age' => 8])
+        ->assertSessionHasErrors('child_max_age');
+
+    $this->actingAs($this->admin)->post(route('admin.addons.store'), [...$payload, 'child_free_max_age' => 3, 'child_price' => 2, 'child_max_age' => 8])
+        ->assertRedirect(route('admin.addons.index'));
+
+    $addon = Addon::query()->latest('id')->firstOrFail();
+    expect($addon->child_free_max_age)->toBe(3)->and((float) $addon->child_price)->toBe(2.0)->and($addon->child_max_age)->toBe(8);
+
+    $this->actingAs($this->admin)->get(route('admin.addons.edit', $addon))->assertOk()->assertSee('Children policy');
+    $this->actingAs($this->admin)->getJson(route('admin.addons.data'))->assertOk()->assertJsonFragment(['children' => 'Free up to 3 · 2.00 up to 8']);
+});
+
 test('currencies and settings are saved through their services', function () {
     seedCurrencies();
     $eur = Currency::query()->where('code', 'EUR')->firstOrFail();

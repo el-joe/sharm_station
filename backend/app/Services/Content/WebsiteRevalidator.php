@@ -53,6 +53,16 @@ class WebsiteRevalidator
     }
 
     /**
+     * Trip and package pages (they embed their add-ons).
+     *
+     * @return list<string>
+     */
+    public static function catalogueTags(): array
+    {
+        return ['trips', 'packages'];
+    }
+
+    /**
      * Queues the call for after the response.
      *
      * @param  list<string>  $tags

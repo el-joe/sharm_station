@@ -224,6 +224,20 @@ describe('add-ons', function () {
             ->and($quote->retailTotal)->toBe(75.0 + 111.0);
     });
 
+    test('a per-person add-on follows its children policy: free band, child price, then adult price', function () {
+        $trip = snorkellingTrip();
+        $parkFee = Addon::factory()->basis(AddonPricingBasis::PerPerson, 5)->required()->create(['child_free_max_age' => 3, 'child_price' => 2, 'child_max_age' => 8]);
+        $trip->addons()->attach($parkFee->id);
+
+        $quote = $this->engine->quote($trip->fresh(), quoteRequest(['adults' => 2, 'children' => 3, 'child_ages' => [2, 6, 12]]));
+
+        $lines = collect($quote->linesOfType('addon'));
+
+        expect($quote->isValid())->toBeTrue()
+            ->and($lines->map(fn ($line) => [$line->quantity, $line->unitPrice])->all())->toEqual([[3, 5.0], [1, 0.0], [1, 2.0]])
+            ->and($lines->sum('total'))->toEqual(17.0);
+    });
+
     test('add-ons not attached to the trip or above their maximum quantity are rejected', function () {
         $trip = buggyTrip();
         $gopro = Addon::factory()->basis(AddonPricingBasis::PerUnit, 10)->create(['max_quantity' => 2]);

@@ -293,7 +293,7 @@ class TripRequest extends FormRequest
             'private_tiers.required' => 'Add at least one private price tier, or disable private bookings.',
             'base_price.required' => 'Enter the group adult price, or disable group bookings.',
             'max_persons.gte' => 'The maximum persons must be at least the minimum.',
-            'card_features.max' => 'Choose at most two card features.',
+            'card_features.max' => 'Choose at most '.TripFeature::CARD_LIMIT.' card features.',
         ];
     }
 

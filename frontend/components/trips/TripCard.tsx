@@ -47,7 +47,7 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
           : trip.booking_types[0] === "group"
             ? { label: t("groupTour"), Icon: Users, tone: "bg-ink-100" }
             : null;
-  const features = (trip.card_features ?? []).slice(0, 2);
+  const features = (trip.card_features ?? []).slice(0, 3);
 
   return (
     <article className={cn("group relative flex flex-col rounded-card border border-ink-100 bg-white p-2 shadow-card transition-shadow hover:shadow-raised", className)}>
@@ -110,12 +110,12 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
           </p>
         )}
         {features.length > 0 && (
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-700" aria-label={t("featuresLabel")}>
+          <ul className="flex flex-wrap gap-1.5" aria-label={t("featuresLabel")}>
             {features.map((key) => {
               const Icon = featureIcons[key];
               return (
-                <li key={key} className="inline-flex items-center gap-1.5">
-                  {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
+                <li key={key} className="inline-flex items-center gap-1.5 rounded-lg bg-ink-100 px-2.5 py-1 text-[13px] font-medium text-ink-900">
+                  {Icon && <Icon className="size-3.5 shrink-0 text-primary-700" aria-hidden />}
                   {t(`features.${key}`)}
                 </li>
               );

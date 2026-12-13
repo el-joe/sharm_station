@@ -7,6 +7,7 @@ use App\Enums\BookingType;
 use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class AddonRequest extends FormRequest
 {
@@ -37,6 +38,9 @@ class AddonRequest extends FormRequest
             'description' => ['nullable', 'array'],
             'description.*' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:0'],
+            'child_price' => ['nullable', 'numeric', 'min:0', 'required_with:child_max_age'],
+            'child_max_age' => ['nullable', 'integer', 'min:0', 'max:17', 'required_with:child_price'],
+            'child_free_max_age' => ['nullable', 'integer', 'min:0', 'max:17'],
             'pricing_basis' => ['required', Rule::enum(AddonPricingBasis::class)],
             'required' => ['boolean'],
             'max_quantity' => ['required', 'integer', 'min:1', 'max:999'],
@@ -44,5 +48,19 @@ class AddonRequest extends FormRequest
             'booking_types.*' => [Rule::enum(BookingType::class)],
             'is_active' => ['boolean'],
         ];
+    }
+
+    /**
+     * @return list<callable>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $free = $this->input('child_free_max_age');
+            $paid = $this->input('child_max_age');
+            if (is_numeric($free) && is_numeric($paid) && (int) $paid <= (int) $free) {
+                $validator->errors()->add('child_max_age', 'The child price age must be above the free age.');
+            }
+        }];
     }
 }

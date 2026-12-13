@@ -15,7 +15,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, Lock, ShoppingBag } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { PhoneField } from "@/components/ui/PhoneField";
 import { z } from "zod";
 import { CouponField, type AppliedCoupon } from "./CouponField";
 import { PriceSummary } from "./PriceSummary";
@@ -220,7 +221,13 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
               <Input id="email" type="email" autoComplete="email" invalid={Boolean(e.email)} aria-describedby={e.email ? "email-error" : "email-hint"} {...register("email")} />
             </Field>
             <Field label={t("phone")} htmlFor="phone" error={e.phone?.message} required hint={t("phoneHint")} className="md:col-span-2">
-              <Input id="phone" type="tel" autoComplete="tel" placeholder="+39 333 123 4567" invalid={Boolean(e.phone)} aria-describedby={e.phone ? "phone-error" : "phone-hint"} {...register("phone")} />
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field }) => (
+                  <PhoneField id="phone" codeLabel={t("phoneCode")} invalid={Boolean(e.phone)} describedBy={e.phone ? "phone-error" : "phone-hint"} onChange={field.onChange} onBlur={field.onBlur} />
+                )}
+              />
             </Field>
             <Field label={t("country")} htmlFor="country" error={e.country?.message} required>
               <Select id="country" autoComplete="country" invalid={Boolean(e.country)} {...register("country")}>

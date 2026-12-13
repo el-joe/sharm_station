@@ -5,7 +5,7 @@ import { useNationalityCode } from "@/lib/nationality";
 import { RoutePreview } from "@/components/map/RoutePreview";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/ui/Combobox";
 import { Field, Input, Select } from "@/components/ui/Field";
-import { useLocationGroups } from "@/components/ui/locationGroups";
+import { useLocationGroups, useTransferToInitialGroups } from "@/components/ui/locationGroups";
 import { api, ApiError } from "@/lib/api/client";
 import type { Locale, TransferCatalog, TransferQuoteRequest } from "@/lib/api/types";
 import { Price } from "@/lib/currency";
@@ -67,6 +67,7 @@ export function TransferMiniForm({
   const googlePlaces = useGooglePlaces({ enabled: mapsConsent === "allowed", locale, bias: hubPoint, radiusKm: selectedHub?.radius_km, groupLabel: tm("googlePlaces"), icon: <Globe aria-hidden /> });
   const remotePlaces = live && selectedHub?.id ? groups.remote("transfer_to", selectedHub.id) : undefined;
   const placesGroup = groups.places(selectedHub);
+  const toGroups = useTransferToInitialGroups(selectedHub, live);
   const loadDestinations = useCallback(
     async (query: string, signal: AbortSignal): Promise<ComboboxGroup[]> => {
       const [own, google] = await Promise.allSettled([remotePlaces ? remotePlaces(query, signal) : Promise.resolve([placesGroup]), googlePlaces.search(query, signal)]);
@@ -163,7 +164,7 @@ export function TransferMiniForm({
                 if (error) setError(null);
               }}
               onSelect={pickDestination}
-              groups={[placesGroup]}
+              groups={toGroups}
               loadGroups={remotePlaces || googlePlaces.active ? loadDestinations : undefined}
               allowFreeText
               freeTextLabel={groups.labels.useTyped}

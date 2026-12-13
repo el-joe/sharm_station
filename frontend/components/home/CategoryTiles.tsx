@@ -14,7 +14,7 @@ const ITEMS = [
 export function CategoryTiles() {
   const t = useTranslations("home.categories");
   return (
-    <section className="section-y" aria-labelledby="categories-title">
+    <section className="pb-6 pt-12 lg:pb-8 lg:pt-24" aria-labelledby="categories-title">
       <div className="container-page">
         <h2 id="categories-title" className="text-h2 text-ink-900">{t("title")}</h2>
         <p className="mt-2 text-ink-700 lg:text-lg">{t("subtitle")}</p>

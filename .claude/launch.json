@@ -44,6 +44,20 @@
         "3102"
       ],
       "port": 3102
+    },
+    {
+      "name": "frontend-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3103"
+      ],
+      "port": 3103
     }
   ]
 }

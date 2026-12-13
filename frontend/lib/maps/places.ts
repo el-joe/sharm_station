@@ -29,7 +29,8 @@ export function useGooglePlaces({ enabled, locale, bias, radiusKm, groupLabel, i
       if (!active || query.trim().length < 2) return null;
       const { AutocompleteSuggestion, AutocompleteSessionToken } = await loadGoogleMaps("places", locale);
       token.current ??= new AutocompleteSessionToken();
-      const request: google.maps.places.AutocompleteRequest = { input: query, sessionToken: token.current, language: locale, region: "eg", includedRegionCodes: ["eg"] };
+      // Transfer drop-offs are searched by hotel (client request), not by area.
+      const request: google.maps.places.AutocompleteRequest = { input: query, sessionToken: token.current, language: locale, region: "eg", includedRegionCodes: ["eg"], includedPrimaryTypes: ["lodging"] };
       if (typeof biasLat === "number" && typeof biasLng === "number") {
         request.locationBias = { center: { lat: biasLat, lng: biasLng }, radius: Math.min(MAX_BIAS_M, Math.max(5_000, (radiusKm ?? 50) * 1000)) };
       }

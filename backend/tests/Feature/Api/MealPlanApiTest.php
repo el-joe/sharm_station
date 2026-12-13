@@ -20,7 +20,7 @@ beforeEach(function () {
     RoomMealPlan::query()->create(['room_id' => $this->room->id, 'meal_plan_id' => $this->ai->id, 'adult_price' => 40]);
 });
 
-function stay(array $room): array
+function mealPlanStay(array $room): array
 {
     return ['check_in' => '2026-12-01', 'check_out' => '2026-12-03', 'rooms' => [$room]];
 }
@@ -36,13 +36,13 @@ test('rooms list the active meal plans they offer, the included one first and fr
 });
 
 test('the included plan costs nothing; another plan adds its supplement per guest and night', function () {
-    $this->postJson('/api/v1/rooms/quote', stay(['room_id' => $this->room->id, 'adults' => 2, 'children_ages' => [6]]))
+    $this->postJson('/api/v1/rooms/quote', mealPlanStay(['room_id' => $this->room->id, 'adults' => 2, 'children_ages' => [6]]))
         ->assertOk()
         ->assertJsonPath('data.total', 160)
         ->assertJsonPath('data.rooms.0.meal_plan.code', 'BB');
 
     // 2 nights: 160 room + 2 adults × 15 × 2 + 1 child × 8 × 2 = 236.
-    $this->postJson('/api/v1/rooms/quote', stay(['room_id' => $this->room->id, 'adults' => 2, 'children_ages' => [6], 'meal_plan_id' => $this->hb->id]))
+    $this->postJson('/api/v1/rooms/quote', mealPlanStay(['room_id' => $this->room->id, 'adults' => 2, 'children_ages' => [6], 'meal_plan_id' => $this->hb->id]))
         ->assertOk()
         ->assertJsonPath('data.total', 236)
         ->assertJsonPath('data.rooms.0.extras_total', 76)
@@ -53,7 +53,7 @@ test('a plan the room does not offer, or an inactive one, is rejected', function
     $other = MealPlan::factory()->create();
 
     foreach ([$other->id, $this->ai->id] as $planId) {
-        $this->postJson('/api/v1/rooms/quote', stay(['room_id' => $this->room->id, 'adults' => 2, 'meal_plan_id' => $planId]))
+        $this->postJson('/api/v1/rooms/quote', mealPlanStay(['room_id' => $this->room->id, 'adults' => 2, 'meal_plan_id' => $planId]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['rooms.0.meal_plan_id']);
     }
@@ -61,7 +61,7 @@ test('a plan the room does not offer, or an inactive one, is rejected', function
 
 test('the booked room keeps its meal plan for the confirmation and the voucher', function () {
     $reference = $this->postJson('/api/v1/bookings', [
-        ...stay(['room_id' => $this->room->id, 'adults' => 2, 'meal_plan_id' => $this->hb->id]),
+        ...mealPlanStay(['room_id' => $this->room->id, 'adults' => 2, 'meal_plan_id' => $this->hb->id]),
         'nationality_code' => 'IT',
         'lead' => ['name' => 'Anna Rossi', 'email' => 'anna@example.com'],
         'travelers' => [['first_name' => 'Anna', 'last_name' => 'Rossi', 'type' => 'adult'], ['first_name' => 'Marco', 'last_name' => 'Rossi', 'type' => 'adult']],
@@ -75,7 +75,7 @@ test('the booked room keeps its meal plan for the confirmation and the voucher',
 test('rooms without meal plans price as before', function () {
     $plain = Room::factory()->for($this->room->building)->create(['max_adults' => 2, 'base_price' => 50]);
 
-    $this->postJson('/api/v1/rooms/quote', stay(['room_id' => $plain->id, 'adults' => 2]))
+    $this->postJson('/api/v1/rooms/quote', mealPlanStay(['room_id' => $plain->id, 'adults' => 2]))
         ->assertOk()
         ->assertJsonPath('data.total', 100)
         ->assertJsonPath('data.rooms.0.meal_plan', null);

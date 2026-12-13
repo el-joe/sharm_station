@@ -22,6 +22,9 @@ final readonly class AddonData
         public int $maxQuantity = 1,
         public array $bookingTypes = [],
         public bool $isActive = true,
+        public ?float $childPrice = null,
+        public ?int $childMaxAge = null,
+        public ?int $childFreeMaxAge = null,
     ) {}
 
     /**
@@ -38,6 +41,9 @@ final readonly class AddonData
             maxQuantity: (int) ($data['max_quantity'] ?? 1),
             bookingTypes: array_values(array_map(BookingType::from(...), $data['booking_types'] ?? [])),
             isActive: (bool) ($data['is_active'] ?? false),
+            childPrice: isset($data['child_price']) && $data['child_price'] !== '' ? (float) $data['child_price'] : null,
+            childMaxAge: isset($data['child_max_age']) && $data['child_max_age'] !== '' ? (int) $data['child_max_age'] : null,
+            childFreeMaxAge: isset($data['child_free_max_age']) && $data['child_free_max_age'] !== '' ? (int) $data['child_free_max_age'] : null,
         );
     }
 
@@ -55,6 +61,9 @@ final readonly class AddonData
             'name' => $this->name,
             'description' => $this->description === [] ? null : $this->description,
             'price' => $this->price,
+            'child_price' => $this->childPrice,
+            'child_max_age' => $this->childMaxAge,
+            'child_free_max_age' => $this->childFreeMaxAge,
             'pricing_basis' => $this->pricingBasis,
             'required' => $this->required,
             'max_quantity' => $this->maxQuantity,

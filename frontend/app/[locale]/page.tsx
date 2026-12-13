@@ -65,7 +65,7 @@ export default async function HomePage() {
   );
 }
 
-/** Featured trips, properties, Nile cruise and packages, priced for the visitor's nationality. */
+/** The popular trips, packages and stays (right after destinations), then the Nile cruise; priced for the visitor's nationality. */
 async function PricedSections({ locale }: { locale: Locale }) {
   const nationality = await getNationality();
   const [home, properties, t] = await Promise.all([getHome(locale, nationality), getProperties({ sort: "recommended", per_page: 4 }, locale, nationality), getTranslations("home")]);
@@ -82,24 +82,7 @@ async function PricedSections({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="section-y bg-sand-50" aria-labelledby="stay-title">
-        <div className="container-page">
-          <div id="stay-title">
-            <SectionHeader title={t("stay.title")} subtitle={t("stay.subtitle")} link={{ href: "/accommodation", label: t("stay.all") }} />
-          </div>
-          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
-            {properties.data.slice(0, 4).map((p) => (
-              <li key={p.id} className="w-[280px] shrink-0 snap-start md:w-auto">
-                <PropertyTile property={p} className="h-full" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <NileBanner cruise={cruise} />
-
-      <section className="section-y" aria-labelledby="packages-title">
+      <section className="section-y bg-sand-50" aria-labelledby="packages-title">
         <div className="container-page">
           <div id="packages-title">
             <SectionHeader title={t("packages.title")} subtitle={t("packages.subtitle")} link={{ href: "/packages", label: t("packages.all") }} />
@@ -118,6 +101,24 @@ async function PricedSections({ locale }: { locale: Locale }) {
           </ul>
         </div>
       </section>
+
+      <section className="section-y" aria-labelledby="stay-title">
+        <div className="container-page">
+          <div id="stay-title">
+            <SectionHeader title={t("stay.title")} subtitle={t("stay.subtitle")} link={{ href: "/accommodation", label: t("stay.all") }} />
+          </div>
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
+            {properties.data.slice(0, 4).map((p) => (
+              <li key={p.id} className="w-[280px] shrink-0 snap-start md:w-auto">
+                <PropertyTile property={p} className="h-full" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <NileBanner cruise={cruise} />
+
     </>
   );
 }

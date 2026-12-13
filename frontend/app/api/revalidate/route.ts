@@ -14,7 +14,8 @@ import type { NextRequest } from "next/server";
  * (or when REVALIDATE_SECRET is not configured), 400 on a malformed body or an unknown tag.
  */
 
-const FIXED_TAGS = new Set(["content", "pages", "blog", "faqs", "meta", "home"]);
+// "trips" / "packages": catalogue changes made in the admin (e.g. add-ons and their children policy).
+const FIXED_TAGS = new Set(["content", "pages", "blog", "faqs", "meta", "home", "trips", "packages"]);
 const SLUG_TAG = /^(page|blog):[a-z0-9][a-z0-9-]{0,199}$/;
 const MAX_TAGS = 50;
 

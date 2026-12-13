@@ -162,7 +162,7 @@
                     <x-admin.select name="card_badge" label="Photo badge" :options="TripCardBadge::options()" :selected="$trip->card_badge" placeholder="None" :select2="false" span="md:col-span-2" />
                     <div data-field class="md:col-span-4">
                         <input type="hidden" name="card_features_present" value="1">
-                        <x-admin.select name="card_features[]" label="Card features (up to 2)" :options="TripFeature::options()" :selected="old('card_features', $trip->card_features ?? [])" multiple placeholder="Choose features" span="" />
+                        <x-admin.select name="card_features[]" :label="'Card features — what\'s included (up to '.TripFeature::CARD_LIMIT.')'" :options="TripFeature::options()" :selected="old('card_features', $trip->card_features ?? [])" multiple placeholder="Choose features" span="" />
                     </div>
                 </x-admin.form-section>
             </div>

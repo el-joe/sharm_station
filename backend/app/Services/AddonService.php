@@ -5,6 +5,7 @@ namespace App\Services;
 use App\DTOs\Addon\AddonData;
 use App\Models\Addon;
 use App\Repositories\Contracts\AddonRepositoryInterface;
+use App\Services\Content\WebsiteRevalidator;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class AddonService
 {
-    public function __construct(private readonly AddonRepositoryInterface $addons) {}
+    public function __construct(private readonly AddonRepositoryInterface $addons, private readonly WebsiteRevalidator $website) {}
 
     /**
      * @return Builder<Addon>
@@ -24,12 +25,18 @@ class AddonService
 
     public function create(AddonData $data): Addon
     {
-        return $this->addons->create($data->toAttributes());
+        $addon = $this->addons->create($data->toAttributes());
+        $this->website->revalidate(WebsiteRevalidator::catalogueTags());
+
+        return $addon;
     }
 
     public function update(Addon $addon, AddonData $data): Addon
     {
-        return $this->addons->update($addon, $data->toAttributes());
+        $addon = $this->addons->update($addon, $data->toAttributes());
+        $this->website->revalidate(WebsiteRevalidator::catalogueTags());
+
+        return $addon;
     }
 
     /**
@@ -38,5 +45,6 @@ class AddonService
     public function delete(Addon $addon): void
     {
         $this->addons->delete($addon);
+        $this->website->revalidate(WebsiteRevalidator::catalogueTags());
     }
 }

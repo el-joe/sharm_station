@@ -11,7 +11,8 @@
     "breadcrumbs": "Percorso",
     "close": "Chiudi",
     "whatsappMessage": "Ciao Sharm Station Viaggi, ho una domanda su una prenotazione.",
-    "whatsappAria": "Scrivici su WhatsApp (si apre in una nuova scheda)"
+    "whatsappAria": "Scrivici su WhatsApp (si apre in una nuova scheda)",
+    "chatWithUs": "Scrivici"
   },
   "nav": {
     "trips": "Escursioni",
@@ -204,7 +205,7 @@
       "explore": "Scopri"
     },
     "featured": {
-      "title": "Escursioni in evidenza",
+      "title": "Tour più popolari",
       "subtitle": "Escursioni di un giorno e viaggi di più giorni selezionati, da 35 €.",
       "all": "Vedi tutte le escursioni",
       "allTab": "Tutte",
@@ -213,7 +214,7 @@
       "multiDay": "Più giorni"
     },
     "stay": {
-      "title": "Soggiorna con noi",
+      "title": "Soggiorni più popolari",
       "subtitle": "Hotel e resort con cancellazione gratuita sulla maggior parte delle camere.",
       "all": "Vedi tutti gli alloggi"
     },
@@ -309,7 +310,9 @@
       "expert_guide": "Guida esperta",
       "meals_included": "Pasti inclusi",
       "photo_stops": "Soste fotografiche",
-      "desert_safari": "Safari nel deserto"
+      "desert_safari": "Safari nel deserto",
+      "private_vehicle": "Veicolo privato",
+      "entry_fees": "Ingressi inclusi"
     },
     "cruiseStars": "{count, plural, =5 {5★ Lusso} =4 {4★ Superior} other {#★ crociera}}",
     "guide": "Guida in lingua: {language}",
@@ -625,7 +628,9 @@
       "privateDate": "Questa data non è disponibile per i tour privati. Scegli un altro giorno.",
       "groupDate": "Non ci sono partenze di gruppo in questa data. Scegli uno dei giorni indicati."
     },
-    "groupDaily": "Partenze di gruppo tutti i giorni"
+    "groupDaily": "Partenze di gruppo tutti i giorni",
+    "addonChildFree": "Gratis per bambini fino a {age} anni",
+    "addonChildPrice": "Bambini fino a {age} anni: <price></price>"
   },
   "summary": {
     "title": "Riepilogo prezzo",
@@ -815,7 +820,7 @@
     "formSubtitle": "Prezzi fissi, accoglienza agli arrivi, attesa gratuita.",
     "from": "Da",
     "to": "A",
-    "toPlaceholder": "Hotel, indirizzo o zona",
+    "toPlaceholder": "Cerca il tuo hotel",
     "toRequired": "Inserisci il tuo hotel o indirizzo",
     "date": "Data",
     "vehicle": "Veicolo",
@@ -862,8 +867,8 @@
       "routeSubtitle": "Scegli il punto di partenza e la destinazione",
       "from": "Da (punto di partenza)",
       "departurePoints": "Punti di partenza: {list}",
-      "to": "A (ricerca luogo, solo area servita)",
-      "toPlaceholder": "Cerca un hotel, un indirizzo o un luogo",
+      "to": "A (il tuo hotel)",
+      "toPlaceholder": "Cerca il tuo hotel per nome",
       "tripType": "Tipo di viaggio",
       "oneWay": "Solo andata",
       "roundTrip": "Andata e ritorno",
@@ -903,7 +908,8 @@
       "emailInvalid": "Inserisci un indirizzo email valido",
       "phoneInvalid": "Inserisci un numero di telefono con prefisso internazionale",
       "nationalityMissing": "Scegli la tua nazionalità (in alto nella pagina) per prenotare.",
-      "bookingError": "Non siamo riusciti a creare la prenotazione. Riprova o scrivici su WhatsApp."
+      "bookingError": "Non siamo riusciti a creare la prenotazione. Riprova o scrivici su WhatsApp.",
+      "phoneCode": "Prefisso internazionale"
     }
   },
   "checkout": {
@@ -922,7 +928,7 @@
     "email": "Email",
     "emailHint": "Il voucher verrà inviato qui",
     "phone": "Cellulare",
-    "phoneHint": "Con prefisso internazionale, per gli aggiornamenti WhatsApp",
+    "phoneHint": "Per aggiornamenti WhatsApp sulla prenotazione",
     "country": "Paese di residenza",
     "selectCountry": "Seleziona paese",
     "countries": {
@@ -974,7 +980,8 @@
     "requestsTitleStay": "Richieste speciali",
     "requestsNote": "Le richieste vengono inoltrate al team e non sono garantite fino alla conferma.",
     "reviewTitle": "Controlla e continua",
-    "privacyNote": "I tuoi dati vengono usati per organizzare questa prenotazione."
+    "privacyNote": "I tuoi dati vengono usati per organizzare questa prenotazione.",
+    "phoneCode": "Prefisso internazionale"
   },
   "confirmation": {
     "metaTitle": "Prenotazione ricevuta",

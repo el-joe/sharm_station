@@ -10,7 +10,7 @@ enum TripFeature: string
     use HasOptions;
 
     /** Cards show at most this many. */
-    public const CARD_LIMIT = 2;
+    public const CARD_LIMIT = 3;
 
     case HotelPickup = 'hotel_pickup';
     case Snorkeling = 'snorkeling';
@@ -22,6 +22,8 @@ enum TripFeature: string
     case MealsIncluded = 'meals_included';
     case PhotoStops = 'photo_stops';
     case DesertSafari = 'desert_safari';
+    case PrivateVehicle = 'private_vehicle';
+    case EntryFees = 'entry_fees';
 
     public function label(): string
     {
@@ -36,6 +38,8 @@ enum TripFeature: string
             self::MealsIncluded => 'Meals included',
             self::PhotoStops => 'Photo stops',
             self::DesertSafari => 'Desert safari',
+            self::PrivateVehicle => 'Private vehicle',
+            self::EntryFees => 'Entry fees included',
         };
     }
 }

@@ -3,6 +3,7 @@
 namespace App\DataTables;
 
 use App\DataTables\Concerns\RendersRowActions;
+use App\Enums\AddonPricingBasis;
 use App\Models\Addon;
 use App\Services\AddonService;
 use App\View\Components\Admin\StatusChip;
@@ -22,6 +23,7 @@ class AddonDataTable
             ->addColumn('name', fn (Addon $addon): string => $this->titleCell((string) $addon->name, $addon->required ? 'Required' : 'Optional', $showPrices ? route('admin.addons.edit', $addon) : null))
             ->editColumn('pricing_basis', fn (Addon $addon): string => e($addon->pricing_basis->label()))
             ->editColumn('price', fn (Addon $addon): string => $showPrices ? $this->money($addon->price) : '—')
+            ->addColumn('children', fn (Addon $addon): string => e($addon->pricing_basis === AddonPricingBasis::PerPerson ? ($addon->childPolicySummary() ?? 'Adult price') : '—'))
             ->editColumn('is_active', fn (Addon $addon): string => StatusChip::html($addon->is_active ? 'active' : 'inactive'))
             ->addColumn('actions', fn (Addon $addon): string => $showPrices ? $this->actions(
                 $this->editLink(route('admin.addons.edit', $addon)),

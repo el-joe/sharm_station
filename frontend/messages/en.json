@@ -11,7 +11,8 @@
     "breadcrumbs": "Breadcrumb",
     "close": "Close",
     "whatsappMessage": "Hello Sharm Station Viaggi, I have a question about a booking.",
-    "whatsappAria": "Chat with us on WhatsApp (opens in a new tab)"
+    "whatsappAria": "Chat with us on WhatsApp (opens in a new tab)",
+    "chatWithUs": "Chat with us"
   },
   "nav": {
     "trips": "Trips",
@@ -204,7 +205,7 @@
       "explore": "Explore"
     },
     "featured": {
-      "title": "Featured trips",
+      "title": "Popular trips",
       "subtitle": "Hand-picked day trips and multi-day journeys, from €35.",
       "all": "See all trips",
       "allTab": "All",
@@ -213,7 +214,7 @@
       "multiDay": "Multi-day"
     },
     "stay": {
-      "title": "Stay with us",
+      "title": "Popular stays",
       "subtitle": "Hotels and resorts with free cancellation on most rooms.",
       "all": "See all accommodation"
     },
@@ -309,7 +310,9 @@
       "expert_guide": "Expert guide",
       "meals_included": "Meals included",
       "photo_stops": "Photo stops",
-      "desert_safari": "Desert safari"
+      "desert_safari": "Desert safari",
+      "private_vehicle": "Private vehicle",
+      "entry_fees": "Entry fees included"
     },
     "cruiseStars": "{count, plural, =5 {5★ Luxury} =4 {4★ Superior} other {#★ cruise}}",
     "guide": "{language}-speaking guide",
@@ -625,7 +628,9 @@
       "privateDate": "This date is not available for private tours. Choose another day.",
       "groupDate": "There is no group departure on this date. Choose one of the listed days."
     },
-    "groupDaily": "Group departures run every day"
+    "groupDaily": "Group departures run every day",
+    "addonChildFree": "Free for children up to {age}",
+    "addonChildPrice": "Children up to {age}: <price></price>"
   },
   "summary": {
     "title": "Price summary",
@@ -815,7 +820,7 @@
     "formSubtitle": "Fixed prices, meet and greet, free waiting time.",
     "from": "From",
     "to": "To",
-    "toPlaceholder": "Hotel, address or area",
+    "toPlaceholder": "Search your hotel",
     "toRequired": "Enter your hotel or address",
     "date": "Date",
     "vehicle": "Vehicle",
@@ -862,8 +867,8 @@
       "routeSubtitle": "Pick a departure point and where you are going",
       "from": "From (departure point)",
       "departurePoints": "Departure points: {list}",
-      "to": "To (place search, coverage area only)",
-      "toPlaceholder": "Search a hotel, address or place",
+      "to": "To (your hotel)",
+      "toPlaceholder": "Search your hotel by name",
       "tripType": "Trip type",
       "oneWay": "One-way",
       "roundTrip": "Round trip",
@@ -903,7 +908,8 @@
       "emailInvalid": "Enter a valid email address",
       "phoneInvalid": "Enter a phone number with country code",
       "nationalityMissing": "Choose your nationality (top of the page) to book.",
-      "bookingError": "We could not create your booking. Please try again or chat with us on WhatsApp."
+      "bookingError": "We could not create your booking. Please try again or chat with us on WhatsApp.",
+      "phoneCode": "Country code"
     }
   },
   "checkout": {
@@ -922,7 +928,7 @@
     "email": "Email",
     "emailHint": "Your voucher is sent here",
     "phone": "Mobile phone",
-    "phoneHint": "With country code, for WhatsApp updates",
+    "phoneHint": "For WhatsApp updates about your booking",
     "country": "Country of residence",
     "selectCountry": "Select country",
     "countries": {
@@ -974,7 +980,8 @@
     "requestsTitleStay": "Special requests",
     "requestsNote": "Requests are passed to the team and are not guaranteed until confirmed.",
     "reviewTitle": "Review and continue",
-    "privacyNote": "Your information is used to arrange this booking."
+    "privacyNote": "Your information is used to arrange this booking.",
+    "phoneCode": "Country code"
   },
   "confirmation": {
     "metaTitle": "Booking received",

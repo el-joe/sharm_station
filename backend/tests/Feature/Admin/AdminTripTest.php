@@ -318,7 +318,7 @@ test('the trip card badge and features are saved from the editor and served on t
         ->assertJsonPath('data.0.card_features', ['hotel_pickup', 'snorkeling']);
 
     $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [
-        'slug' => $trip->slug, 'card_badge' => 'nope', 'card_features_present' => '1', 'card_features' => ['hotel_pickup', 'snorkeling', 'diving'],
+        'slug' => $trip->slug, 'card_badge' => 'nope', 'card_features_present' => '1', 'card_features' => ['hotel_pickup', 'snorkeling', 'diving', 'boat_trip'],
     ]))->assertSessionHasErrors(['card_badge', 'card_features']);
 
     $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [

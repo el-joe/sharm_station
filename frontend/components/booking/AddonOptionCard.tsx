@@ -33,6 +33,20 @@ export function AddonOptionCard({ addon, checked, onChange, compact }: { addon: 
           <Price amount={addon.price} className="text-lg font-bold text-ink-900" />{" "}
           <span className="text-xs text-ink-500">{t(`basis.${addon.pricing_basis}`)}</span>
         </span>
+        {(addon.child_free_max_age != null || (addon.child_price != null && addon.child_max_age != null)) && (
+          <span className="mt-0.5 block text-xs font-medium text-success">
+            {[
+              addon.child_free_max_age != null && t("addonChildFree", { age: addon.child_free_max_age }),
+              addon.child_price != null && addon.child_max_age != null && (addon.child_price === 0
+                ? t("addonChildFree", { age: addon.child_max_age })
+                : t.rich("addonChildPrice", { age: addon.child_max_age, price: () => <Price amount={addon.child_price!} /> })),
+            ]
+              .filter(Boolean)
+              .map((part, i) => (
+                <span key={i} className="block">{part}</span>
+              ))}
+          </span>
+        )}
         {addon.required && <span className="mt-1 block text-xs font-medium text-brand-700">{t("required")}</span>}
       </span>
       {interactive && (

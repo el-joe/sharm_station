@@ -17,7 +17,7 @@ export type TripBadge = "best_seller" | "deposit_only" | "free_cancellation" | "
 /** Highlight ribbon on a trip card photo (admin "Trip card" section). */
 export type TripCardBadge = "best_seller" | "popular";
 /** Card feature chips (backend App\\Enums\\TripFeature). */
-export type TripFeature = "hotel_pickup" | "snorkeling" | "diving" | "boat_trip" | "museum_visit" | "hotel_stay" | "expert_guide" | "meals_included" | "photo_stops" | "desert_safari";
+export type TripFeature = "hotel_pickup" | "snorkeling" | "diving" | "boat_trip" | "museum_visit" | "hotel_stay" | "expert_guide" | "meals_included" | "photo_stops" | "desert_safari" | "private_vehicle" | "entry_fees";
 export type TripSort = "recommended" | "price_asc" | "price_desc" | "rating" | "newest";
 
 /** Laravel API Resource envelope. */
@@ -145,6 +145,11 @@ export interface Addon {
   description: string;
   image?: string | null;
   price: number;
+  /** Per-person add-ons: what children up to child_max_age pay instead. */
+  child_price?: number | null;
+  child_max_age?: number | null;
+  /** Children up to this age pay nothing. */
+  child_free_max_age?: number | null;
   pricing_basis: AddonPricingBasis;
   required: boolean;
   max_quantity: number;

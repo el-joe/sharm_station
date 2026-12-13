@@ -6,7 +6,7 @@ import { AppImage } from "@/components/ui/AppImage";
 import { Button } from "@/components/ui/Button";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/ui/Combobox";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
-import { useLocationGroups } from "@/components/ui/locationGroups";
+import { useLocationGroups, useTransferToInitialGroups } from "@/components/ui/locationGroups";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useRouter } from "@/i18n/navigation";
@@ -17,6 +17,7 @@ import { Price, useCurrency } from "@/lib/currency";
 import { useDebounced, useToday } from "@/lib/hooks";
 import { useGooglePlaces } from "@/lib/maps/places";
 import { useNationalityCode } from "@/lib/nationality";
+import { PhoneField } from "@/components/ui/PhoneField";
 import { whatsappHref } from "@/lib/site";
 import { addDays, cn, parseISODate, toISODate } from "@/lib/utils";
 import { useQueries, useQuery } from "@tanstack/react-query";
@@ -95,6 +96,7 @@ export function TransferBooking({
   const googlePlaces = useGooglePlaces({ enabled: mapsConsent === "allowed", locale, bias: hubPoint, radiusKm: selectedHub?.radius_km, groupLabel: tm("googlePlaces"), icon: <Globe aria-hidden /> });
   const remotePlaces = live && selectedHub?.id ? groups.remote("transfer_to", selectedHub.id) : undefined;
   const placesGroup = groups.places(selectedHub);
+  const toGroups = useTransferToInitialGroups(selectedHub, live);
   const loadDestinations = async (query: string, signal: AbortSignal): Promise<ComboboxGroup[]> => {
     const [own, google] = await Promise.allSettled([remotePlaces ? remotePlaces(query, signal) : Promise.resolve([placesGroup]), googlePlaces.search(query, signal)]);
     const result = own.status === "fulfilled" ? own.value : [placesGroup];
@@ -364,7 +366,7 @@ export function TransferBooking({
                 if (errors.to) setErrors((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => k !== "to")));
               }}
               onSelect={pickDestination}
-              groups={[placesGroup]}
+              groups={toGroups}
               loadGroups={remotePlaces || googlePlaces.active ? loadDestinations : undefined}
               allowFreeText
               freeTextLabel={groups.labels.useTyped}
@@ -500,7 +502,7 @@ export function TransferBooking({
           <Field label={tb("name")} htmlFor={`${id}-name`} error={errors.name} required>
             <Input id={`${id}-name`} autoComplete="name" value={name} placeholder={tb("namePlaceholder")} invalid={Boolean(errors.name)} aria-describedby={errors.name ? `${id}-name-error` : undefined} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <Field label={tb("email")} htmlFor={`${id}-email`} error={errors.email} required>
               <div className="relative">
                 <Mail className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-500" aria-hidden />
@@ -508,7 +510,7 @@ export function TransferBooking({
               </div>
             </Field>
             <Field label={tb("phone")} htmlFor={`${id}-phone`} error={errors.phone} required>
-              <Input id={`${id}-phone`} type="tel" autoComplete="tel" value={phone} placeholder="+39 312 345 6789" invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? `${id}-phone-error` : undefined} onChange={(e) => setPhone(e.target.value)} />
+              <PhoneField id={`${id}-phone`} codeLabel={tb("phoneCode")} invalid={Boolean(errors.phone)} describedBy={errors.phone ? `${id}-phone-error` : undefined} onChange={setPhone} />
             </Field>
           </div>
         </Step>

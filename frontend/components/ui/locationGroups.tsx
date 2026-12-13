@@ -5,6 +5,7 @@ import { api } from "@/lib/api/client";
 import type { DestinationSummary, Locale, SuggestGroup, SuggestItem, SuggestScope, TransferHub } from "@/lib/api/types";
 import { Building2, Compass, Luggage, MapPin, Plane, Ship, Waves } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
 export interface HotelSuggestion {
@@ -135,4 +136,18 @@ export function useLocationGroups() {
     }),
     [t, where, country, locale, toGroups],
   );
+}
+
+/** What the transfer "To" field lists before typing: the hub's hotels first (guests search by hotel), then its fixed-price areas. */
+export function useTransferToInitialGroups(hub: TransferHub | undefined, live: boolean): ComboboxGroup[] {
+  const groups = useLocationGroups();
+  const locale = useLocale() as Locale;
+  const placesGroup = groups.places(hub);
+  const { data } = useQuery({
+    queryKey: ["suggest", "transfer_to", hub?.id, locale],
+    queryFn: ({ signal }) => groups.remote("transfer_to", hub!.id)("", signal),
+    enabled: live && Boolean(hub?.id),
+    staleTime: 5 * 60_000,
+  });
+  return data?.some((g) => g.options.length) ? data : [placesGroup];
 }
