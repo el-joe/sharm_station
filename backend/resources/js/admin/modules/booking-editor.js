@@ -1,5 +1,6 @@
 import { request, escapeHtml } from './http.js';
 import { toast } from './toast.js';
+import { clearUnsaved } from './unsaved.js';
 
 /**
  * Admin booking editor (SRS 9.4, 12.3).
@@ -90,6 +91,11 @@ class BookingEditor {
 
     async onChange(event) {
         const key = event.target.dataset?.productKey;
+
+        if (event.target.dataset?.fieldName === 'room_id') {
+            this.fillMealPlans(event.target.closest('[data-row]'));
+        }
+
         this.invalidate();
 
         if (event.target.name === 'product_type') {
@@ -106,7 +112,10 @@ class BookingEditor {
 
             if (key === 'building') {
                 this.roomList = data.rooms;
-                this.form.querySelectorAll('[data-rows="rooms"] select').forEach((select) => this.fillSelect(select, this.roomList, 'room'));
+                this.form.querySelectorAll('[data-rows="rooms"] [data-field-name="room_id"]').forEach((select) => {
+                    this.fillSelect(select, this.roomList, 'room');
+                    this.fillMealPlans(select.closest('[data-row]'));
+                });
             } else {
                 this.renderProduct(data);
             }
@@ -161,6 +170,26 @@ class BookingEditor {
                 field.value = Array.isArray(raw) ? raw.join(', ') : (raw ?? '');
             }
         });
+
+        this.fillMealPlans(row, values.meal_plan_id);
+    }
+
+    /**
+     * Meal plans of the row's room (the included one first); the plan already chosen is kept while the room offers it.
+     */
+    fillMealPlans(row, chosen = null) {
+        const holder = row?.querySelector('[data-meal-plans]');
+
+        if (!holder) {
+            return;
+        }
+
+        const select = holder.querySelector('select');
+        const current = String(chosen ?? select.value ?? '');
+        const plans = this.roomList.find((room) => String(room.id) === row.querySelector('[data-field-name="room_id"]').value)?.meal_plans ?? [];
+        holder.hidden = plans.length === 0;
+        select.innerHTML = plans.map((plan) => `<option value="${plan.id}">${escapeHtml(plan.name)}${plan.included ? ' (included)' : ` (+${money.format(plan.adult_price)} per adult / night)`}</option>`).join('');
+        select.value = plans.some((plan) => String(plan.id) === current) ? current : String(plans[0]?.id ?? '');
     }
 
     renderProduct(data) {
@@ -200,7 +229,7 @@ class BookingEditor {
             const base = { adults: Number(field('adults') || 0), children_ages: parseAges(field('children_ages')) };
 
             return type === 'rooms'
-                ? { room_id: Number(field('room_id') || 0), ...base, extra_beds: Number(field('extra_beds') || 0), cots: Number(field('cots') || 0) }
+                ? { room_id: Number(field('room_id') || 0), ...base, extra_beds: Number(field('extra_beds') || 0), cots: Number(field('cots') || 0), meal_plan_id: Number(field('meal_plan_id') || 0) || null }
                 : { room_option_id: Number(field('room_option_id') || 0), ...base };
         });
     }
@@ -296,7 +325,7 @@ class BookingEditor {
                 this.submitButton.disabled = !response.data.valid;
             }
         } catch (error) {
-            this.render(error.data?.data ?? null, error.data?.errors ?? { form: [error.message] });
+            this.render(error.data?.data ?? null, error.data?.errors ?? (error.data?.data ? {} : { form: [error.message] }));
         }
     }
 
@@ -314,6 +343,7 @@ class BookingEditor {
         try {
             const response = await request(this.form.dataset.submitUrl, { method: this.form.dataset.submitMethod, body });
             toast(response.message, 'success');
+            clearUnsaved();
             window.location.assign(response.redirect);
         } catch (error) {
             this.render(null, error.data?.errors ?? { form: [error.message] });
@@ -339,7 +369,8 @@ class BookingEditor {
                 <tr class="${row.changed ? 'bg-brand-100/40 font-medium' : ''}"><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.before)}</td><td>${escapeHtml(row.after)}</td></tr>`).join('')}</tbody></table>`;
         }
 
-        if (quote) {
+        // A price next to an error would be read as valid.
+        if (quote && !messages.length) {
             html += `<table class="admin-table"><tbody>${quote.lines.map((line) => `
                 <tr><td>${escapeHtml(line.label)}${line.quantity > 1 ? ` <span class="text-ink-500">× ${line.quantity}</span>` : ''}</td><td class="text-right tabular-nums">${money.format(line.total)}</td></tr>`).join('')}
                 <tr><td class="font-semibold">Total</td><td class="text-right text-lg font-bold tabular-nums">${money.format(quote.total)}</td></tr>

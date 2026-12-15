@@ -41,6 +41,7 @@ use App\Services\Pricing\TransferPricingService;
 use App\Services\Pricing\TripPricingEngine;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Str;
@@ -415,6 +416,8 @@ class BookingService
     private function createBookingRecord(CreateBookingData $data, QuoteResultData $quote, array $attributes): Booking
     {
         [$quote, $coupon] = $this->applyCoupon($data, $quote, $attributes['service_type']);
+        $quote = $data->payInFull ? $quote->paidInFull() : $quote;
+        $partner = $data->partner?->isActive() ? $data->partner : null;
 
         $booking = $this->bookings->create([
             ...$attributes,
@@ -422,7 +425,11 @@ class BookingService
             'access_token' => Str::random(48),
             'season_name' => $quote->seasonName,
             'user_id' => $data->userId,
-            'partner_id' => $data->partner?->isActive() ? $data->partner->id : null,
+            'partner_id' => $partner?->id,
+            // The partner's terms on the day of the booking: later changes of the terms do not move it.
+            'balance_due_on' => $partner?->balance_due_days !== null && $quote->balanceAmount > 0
+                ? $this->notificationContext->balanceDueFor(CarbonImmutable::parse($attributes['start_date']), $partner)
+                : null,
             'lead_name' => $data->leadName,
             'lead_email' => $data->leadEmail,
             'lead_phone' => $data->leadPhone,
@@ -546,11 +553,29 @@ class BookingService
                 'age' => $traveler->age,
                 'nationality' => $traveler->nationality,
                 'passport_number' => $traveler->passportNumber,
+                'email' => $traveler->email,
+                'phone' => $traveler->phone,
                 'sort' => $index,
             ]);
         }
 
         return $stored;
+    }
+
+    /**
+     * Corrects the travellers' details (staff): names, nationality, passport and contact, never the party.
+     *
+     * @param  list<array<string, mixed>>  $travelers  validated rows with their id
+     */
+    public function updateTravelers(Booking $booking, array $travelers, User $actor): void
+    {
+        DB::transaction(function () use ($booking, $travelers): void {
+            foreach ($travelers as $row) {
+                $booking->travelers()->whereKey($row['id'])->update(Arr::only($row, ['first_name', 'last_name', 'nationality', 'passport_number', 'phone', 'email']));
+            }
+        });
+
+        $this->activity->log(ActivityAction::Updated, $booking, "Travellers of {$booking->reference} updated", ['travelers' => count($travelers)], $actor);
     }
 
     private function ensureBookable(QuoteResultData $quote, CreateBookingData $data, int $adults, int $children): void
@@ -589,7 +614,7 @@ class BookingService
     public function loadForAdmin(Booking $booking): Booking
     {
         return $booking->load([
-            'travelers', 'units', 'addons', 'rooms.guests', 'bookable', 'partner.user', 'user', 'nationalityGroup',
+            'travelers', 'units', 'addons', 'rooms.guests.traveler', 'bookable', 'partner.user', 'user', 'nationalityGroup',
             'statusLogs.user:id,name', 'includedTransfers', 'transferRequest.hub', 'transferRequest.vehicleType',
             'payments.method', 'payments.recorder:id,name', 'proofs.method', 'proofs.reviewer:id,name', 'cancellationRequester:id,name,email',
         ]);

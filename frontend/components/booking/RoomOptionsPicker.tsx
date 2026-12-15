@@ -62,6 +62,7 @@ export function RoomOptionsPicker({
   onChange,
   tone = "default",
   idPrefix,
+  partnerOf,
 }: {
   options: RoomOption[];
   adults: number;
@@ -70,6 +71,8 @@ export function RoomOptionsPicker({
   onChange: (next: PickedRoomOption[]) => void;
   tone?: "default" | "partner";
   idPrefix: string;
+  /** Partner panel: partner price, with the customer price struck. */
+  partnerOf?: (amount: number) => number;
 }) {
   const t = useTranslations("roomOptions");
   const ta = useTranslations("allocation");
@@ -139,8 +142,9 @@ export function RoomOptionsPicker({
                       <p className="text-xs text-ink-500">
                         {o.unit_type_label} · {t("capacity", { total: o.capacity.max_total, adults: o.capacity.max_adults, children: o.capacity.max_children })}
                       </p>
-                      <p className="text-sm font-medium text-ink-900">
-                        {o.price_period === "per_night" ? t("pricePerNight", { price: money(o.price) }) : t("pricePerStay", { price: money(o.price) })} · {o.pricing_mode === "per_person" ? t("perPerson") : t("perRoom")}
+                      <p className={cn("text-sm font-medium", partnerOf ? "text-partner-600" : "text-ink-900")}>
+                        {partnerOf && partnerOf(o.price) !== o.price && <s className="me-1.5 text-xs font-normal text-ink-500">{money(o.price)}</s>}
+                        {o.price_period === "per_night" ? t("pricePerNight", { price: money(partnerOf ? partnerOf(o.price) : o.price) }) : t("pricePerStay", { price: money(partnerOf ? partnerOf(o.price) : o.price) })} · {o.pricing_mode === "per_person" ? t("perPerson") : t("perRoom")}
                       </p>
                     </div>
                     <Button variant="outline" size="sm" className="h-11" onClick={() => add(o)} disabled={full} aria-label={t("addAria", { name: o.name })} icon={<Plus className="size-4" aria-hidden />}>

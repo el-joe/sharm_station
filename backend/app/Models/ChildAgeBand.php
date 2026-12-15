@@ -87,12 +87,16 @@ class ChildAgeBand extends Model
 
     public function label(): string
     {
-        $range = ($this->child_position !== null ? self::ordinal($this->child_position).' child ' : '').$this->min_age.'-'.$this->max_age.' years';
+        $range = __('pricing.years', ['from' => $this->min_age, 'to' => $this->max_age]);
+
+        if ($this->child_position !== null) {
+            $range = __('pricing.nth_child', ['nth' => app()->getLocale() === 'it' ? $this->child_position.'°' : self::ordinal($this->child_position), 'range' => $range]);
+        }
 
         return match ($this->discount_type) {
-            DiscountType::Free => $range.' (free)',
-            DiscountType::Percent => $range.' ('.rtrim(rtrim((string) $this->discount_value, '0'), '.').'% off)',
-            DiscountType::FixedAmount => $range.' (-EUR '.$this->discount_value.')',
+            DiscountType::Free => __('pricing.free', ['range' => $range]),
+            DiscountType::Percent => __('pricing.percent_off', ['range' => $range, 'percent' => rtrim(rtrim((string) $this->discount_value, '0'), '.')]),
+            DiscountType::FixedAmount => __('pricing.amount_off', ['range' => $range, 'amount' => $this->discount_value]),
             DiscountType::FixedPrice => $range,
         };
     }

@@ -102,3 +102,13 @@ export function stayPrice(room: RoomSummary, nights: number, guests: number): nu
   const persons = room.pricing_mode === "per_person" ? Math.max(1, Math.min(guests, room.max_total)) : 1;
   return room.price_per_night * Math.max(1, nights) * persons;
 }
+
+/** The property's rooms marked with a dated search (free units, stay price, why a room is not bookable), bookable first. */
+export function mergeStayRooms(rooms: RoomSummary[], found: RoomSummary[]): RoomSummary[] {
+  const byId = new Map(found.map((r) => [r.id, r]));
+  const marked = rooms.map((r) => {
+    const hit = byId.get(r.id);
+    return hit ? { ...r, available: hit.available, unavailable_reason: hit.unavailable_reason, unavailable_reasons: hit.unavailable_reasons, few_left: hit.few_left, free_units: hit.free_units, price_per_night: hit.price_per_night, stay_price: hit.stay_price } : r;
+  });
+  return [...marked.filter((r) => r.available !== false), ...marked.filter((r) => r.available === false)];
+}

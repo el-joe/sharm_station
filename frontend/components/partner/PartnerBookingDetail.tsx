@@ -3,18 +3,25 @@
 import { BookingRooms } from "@/components/booking/BookingRooms";
 import { CancellationRequest } from "@/components/booking/CancellationRequest";
 import { PaymentHistory } from "@/components/booking/PaymentHistory";
-import { PaymentSection } from "@/components/booking/PaymentSection";
+import { BalancePayment, balanceDue, PaymentSection } from "@/components/booking/PaymentSection";
+import { PropertyStars } from "@/components/accommodation/PropertyCard";
 import { VoucherDownload } from "@/components/booking/VoucherDownload";
+import { AppImage } from "@/components/ui/AppImage";
 import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api/client";
+import type { PartnerBookingDetail as PartnerBookingDetailData } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
-import { parseISODate } from "@/lib/utils";
+import { useToday } from "@/lib/hooks";
+import { cn, parseISODate } from "@/lib/utils";
 import { BadgePercent, FileSearch } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { use, type ReactNode } from "react";
+import { CustomersList } from "./CustomersList";
+import { ReviewQrCard } from "./ReviewQrCard";
+import { usePickupTime, useServiceFacts } from "./serviceFacts";
 import { useServiceLabel } from "./PartnerBookings";
 import { PartnerData } from "./PartnerStates";
 import { CountryLabel, PartnerPageHeader, useCommissionSource } from "./shared";
@@ -47,11 +54,14 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
   const tp = useTranslations("paymentHistory");
   const tv = useTranslations("voucherDownload");
   const format = useFormatter();
-  const { format: money } = useCurrency();
+  const { format: money, rest } = useCurrency();
+  const today = useToday();
   const service = useServiceLabel();
   const source = useCommissionSource();
   const query = usePartnerQuery(["booking", reference], (o) => api.partnerBooking(reference, o));
   const date = (d: string | null | undefined) => (d ? format.dateTime(parseISODate(d.slice(0, 10)), { day: "numeric", month: "short", year: "numeric" }) : "");
+
+  const dateTime = usePickupTime();
 
   return (
     <PartnerData query={query} skeleton="h-[600px]">
@@ -69,7 +79,8 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
             />
           );
         const tot = b.totals;
-        const when = b.check_in ? `${date(b.check_in)} – ${date(b.check_out)}` : b.transfer ? b.transfer.pickup_at : date(b.travel_date);
+        const late = Boolean(today && b.balance_due_on && b.due > 0 && b.balance_due_on < today);
+        const when = b.check_in ? `${date(b.check_in)} – ${date(b.check_out)}` : b.transfer ? dateTime(b.transfer.pickup_at) : date(b.travel_date);
         const voucherHref = (prices: boolean) => `/partner/bookings/${encodeURIComponent(b.reference)}/voucher?prices=${prices ? 1 : 0}`;
         return (
           <div className="flex flex-col gap-6">
@@ -90,17 +101,11 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
                     <Item label={t("travellers")} value={t("party", { adults: b.adults, children: b.children })} />
                     <Item label={t("service")} value={[service(b.service_type), b.booking_type ? tbk(b.booking_type) : null].filter(Boolean).join(" · ")} />
                   </dl>
-                  {b.travellers.length > 0 && (
-                    <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-                      {b.travellers.map((tr, i) => (
-                        <li key={i} className="rounded-pill bg-sand-50 px-3 py-1 text-ink-700">
-                          {tr.first_name} {tr.last_name}
-                          {tr.type === "child" && tr.age != null ? ` (${tr.age})` : ""}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                 </Card>
+
+                <CustomersList booking={b} />
+
+                <ServiceInfo booking={b} />
 
                 {b.rooms.length > 0 && <BookingRooms rooms={b.rooms} />}
 
@@ -129,6 +134,10 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
                   </div>
                 </Card>
 
+                {balanceDue({ status: b.status, payment_status: b.payment_status, due: b.due, totals: { balance: tot.balance_amount } }) > 0 && (
+                  <BalancePayment reference={b.reference} accessToken={null} auth due={b.due} bookingCurrency={b.currency} balanceDueOn={b.balance_due_on} />
+                )}
+
                 <PaymentHistory payments={b.payments} title={t("payments")} text={t("paymentsText")} />
 
                 {b.status === "awaiting_payment" && (
@@ -139,7 +148,7 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
                     status={b.status}
                     deposit={tot.deposit_amount}
                     total={tot.total}
-                    bookingCurrency="EUR"
+                    bookingCurrency={b.currency}
                     createdAt={b.created_at}
                     fallbackOptions={b.payment_options.map((o) => ({ code: o.code ?? String(o.id ?? o.name), name: o.name, type: o.type === "online" ? "online" : "manual" }))}
                   />
@@ -165,10 +174,21 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
                       <dd className="text-[28px] font-bold leading-9 text-partner-600">{money(tot.partner_total, { decimals: true })}</dd>
                     </div>
                     <div className="mt-1 border-t border-ink-100 pt-3">
-                      <Row label={t("paid")} value={money(b.paid, { decimals: true })} />
-                      <Row label={t("balanceDue")} value={<span className="font-semibold text-warning">{money(b.due, { decimals: true })}</span>} />
-                      {b.balance_due_on && b.due > 0 && b.status !== "awaiting_payment" && (
-                        <p className="mt-1 text-xs text-ink-500">{tp("balanceDueOn", { date: date(b.balance_due_on) })}</p>
+                      {b.status === "awaiting_payment" ? (
+                        <>
+                          <Row label={tot.deposit_percent >= 100 ? ts("payNow") : ts("deposit", { percent: tot.deposit_percent })} value={<span className="font-semibold text-warning">{money(tot.deposit_amount, { decimals: true })}</span>} />
+                          {tot.deposit_percent < 100 && (
+                            <Row label={b.balance_due_on ? ts("balanceBy", { date: date(b.balance_due_on) }) : ts("balance")} value={money(rest(tot.partner_total, tot.deposit_amount), { decimals: true })} />
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <Row label={t("paid")} value={money(b.paid, { decimals: true })} />
+                          <Row label={t("balanceDue")} value={<span className={`font-semibold ${late ? "text-error" : "text-warning"}`}>{money(b.due > 0 ? rest(tot.partner_total, b.paid) : 0, { decimals: true })}</span>} />
+                          {b.balance_due_on && b.due > 0 && (
+                            <p className={`mt-1 text-xs ${late ? "font-semibold text-error" : "text-ink-500"}`}>{late ? t("overdueSince", { date: date(b.balance_due_on) }) : tp("balanceDueOn", { date: date(b.balance_due_on) })}</p>
+                          )}
+                        </>
                       )}
                     </div>
                   </dl>
@@ -199,6 +219,7 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
                     </div>
                   </Card>
                 )}
+                {b.review_invite && <ReviewQrCard invite={b.review_invite} reference={b.reference} title={b.product_title} />}
                 <CancellationRequest reference={b.reference} cancellation={b.cancellation} refunds={b.payments.filter((p) => p.type === "refund")} auth onChange={() => void query.refetch()} />
               </div>
             </div>
@@ -206,6 +227,71 @@ export function PartnerBookingDetail({ params }: { params: Promise<{ reference: 
         );
       }}
     </PartnerData>
+  );
+}
+
+/** What the clients need on the day: photo, pick-up and route, hotel times, cancellation terms. */
+function ServiceInfo({ booking: b }: { booking: PartnerBookingDetailData }) {
+  const t = useTranslations("partnerPanel.detail");
+  const tt = useTranslations("trip");
+  const tp = useTranslations("buildingPage");
+  const pickup = b.route_stops.length > 0 || Boolean(b.meeting_point);
+  const facts = useServiceFacts(b);
+  if (!pickup && !b.building && !b.cancellation_policy && !facts.length) return null;
+  return (
+    <Card id="pd-service" title={t("serviceInfo")}>
+      <div className="flex flex-col gap-5 sm:flex-row">
+        {b.product_image && (
+          <span className="relative h-40 w-full shrink-0 overflow-hidden rounded-image bg-partner-100 sm:h-36 sm:w-52">
+            <AppImage src={b.product_image} alt="" fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover" />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-4 text-sm">
+          {facts.length > 0 && (
+            <dl className="grid gap-3 sm:grid-cols-2">
+              {facts.map((f) => (
+                <Item key={f.label} label={f.label} value={f.value} />
+              ))}
+            </dl>
+          )}
+          {b.building && (
+            <div>
+              <p className="font-semibold text-ink-900">
+                {b.building.name} <PropertyStars stars={b.building.stars} className="align-[-2px]" />
+              </p>
+              <p className="text-ink-700">{b.building.address}</p>
+              {b.building.check_in_from && b.building.check_out_until && <p className="text-ink-700">{tp("rules.times", { in: b.building.check_in_from, out: b.building.check_out_until })}</p>}
+            </div>
+          )}
+          {b.route_stops.length > 0 ? (
+            <ol className="flex flex-col gap-2.5" aria-label={tt("route")}>
+              {b.route_stops.map((stop, i) => (
+                <li key={i} className="flex items-center gap-2.5">
+                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold text-white", i === 0 || i === b.route_stops.length - 1 ? "bg-cta-600" : "bg-primary-700")} aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-500">{tt(`routeKinds.${stop.kind}`)}</span>
+                    <span className="font-semibold text-ink-900">{stop.name}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : b.meeting_point ? (
+            <p>
+              <span className="block text-xs text-ink-500">{tt("meetingPoint")}</span>
+              <span className="font-medium text-ink-900">{b.meeting_point}</span>
+            </p>
+          ) : null}
+          {b.cancellation_policy && (
+            <details className="group">
+              <summary className="cursor-pointer font-semibold text-partner-600">{tt("cancellationPolicy")}</summary>
+              <p className="mt-2 whitespace-pre-line text-ink-700">{b.cancellation_policy}</p>
+            </details>
+          )}
+        </div>
+      </div>
+    </Card>
   );
 }
 

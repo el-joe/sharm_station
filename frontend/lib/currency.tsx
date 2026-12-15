@@ -31,6 +31,8 @@ interface CurrencyContextValue {
   currencies: Currency[];
   setCurrency: (code: CurrencyCode) => void;
   convert: (eur: number) => number;
+  /** What is left of `total` after `part`, so that the two shown amounts add up to the cent after conversion. */
+  rest: (total: number, part: number) => number;
   format: (eur: number, options?: { decimals?: boolean }) => string;
 }
 
@@ -49,6 +51,8 @@ export function CurrencyProvider({ currencies, children }: { currencies: Currenc
   const value = useMemo<CurrencyContextValue>(() => {
     const rate = currencies.find((c) => c.code === currency)?.rate_to_eur ?? 1;
     const convert = (eur: number) => eur * rate;
+    const cents = (eur: number) => Math.round(convert(eur) * 100);
+    const rest = (total: number, part: number) => (cents(total) - cents(part)) / 100 / rate;
     const format = (eur: number, options?: { decimals?: boolean }) => {
       const amount = convert(eur);
       const whole = Math.abs(amount - Math.round(amount)) < 0.005;
@@ -61,7 +65,7 @@ export function CurrencyProvider({ currencies, children }: { currencies: Currenc
         maximumFractionDigits: decimals ? 2 : 0,
       }).format(amount);
     };
-    return { currency, currencies: currencies.filter((c) => c.is_enabled), setCurrency, convert, format };
+    return { currency, currencies: currencies.filter((c) => c.is_enabled), setCurrency, convert, rest, format };
   }, [currencies, currency, locale, setCurrency]);
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;

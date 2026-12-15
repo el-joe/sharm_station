@@ -7,7 +7,7 @@ import { locale as rootLocale } from "next/root-params";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await rootLocale();
   const t = await getTranslations("partnerPanel.dashboard");
-  return pageMetadata({ locale, path: "/partner", title: t("metaTitle"), description: t("subtitle"), noindex: true });
+  return pageMetadata({ locale, path: "/partner", title: t("metaTitle"), description: t("metaTitle"), noindex: true });
 }
 
 export default function Page() {

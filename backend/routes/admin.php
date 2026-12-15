@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController;
+use App\Http\Controllers\Admin\DueAmountsController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\GoogleReviewController;
 use App\Http\Controllers\Admin\HeroSlideController;
@@ -198,6 +199,7 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
         Route::post('calendar/move', [CalendarController::class, 'move'])->name('calendar.move');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
         Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
+        Route::patch('bookings/{booking}/travelers', [BookingController::class, 'updateTravelers'])->name('bookings.travelers');
         Route::post('bookings/{booking}/payments', [PaymentController::class, 'recordPayment'])->name('bookings.payments.store');
         Route::get('bookings/{booking}/voucher', [BookingController::class, 'voucher'])->name('bookings.voucher');
         Route::patch('bookings/{booking}/balance-due', [BookingController::class, 'updateBalanceDue'])->name('bookings.balance-due');
@@ -216,6 +218,8 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
         Route::resource('coupons', CouponController::class)->except('show');
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/due-amounts', [DueAmountsController::class, 'index'])->name('reports.due-amounts');
+        Route::get('reports/due-amounts/export', [DueAmountsController::class, 'export'])->name('reports.due-amounts.export');
         Route::get('reports/export/{table}', [ReportController::class, 'export'])->name('reports.export');
 
         Route::get('contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');
@@ -247,6 +251,7 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
         Route::get('partners', [PartnerController::class, 'index'])->name('partners.index');
         Route::get('partners/{partner}', [PartnerController::class, 'show'])->name('partners.show');
         Route::put('partners/{partner}/commissions', [PartnerController::class, 'updateCommissions'])->name('partners.commissions.override');
+        Route::patch('partners/{partner}/payment-terms', [PartnerController::class, 'updatePaymentTerms'])->name('partners.payment-terms');
         Route::patch('partners/{partner}/coupons', [PartnerController::class, 'updateCoupons'])->name('partners.coupons');
 
         // Pricing configuration (CR-10, CR-11)

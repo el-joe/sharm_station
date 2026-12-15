@@ -39,7 +39,7 @@ class VoucherService
     public function render(Booking $booking, bool $withPrices = true, ?string $locale = null): string
     {
         $locale = TemplateRenderer::locale($locale ?? $booking->locale);
-        $booking->loadMissing(['travelers', 'units', 'addons', 'rooms', 'bookable', 'partner', 'transferRequest.hub', 'transferRequest.vehicleType', 'includedTransfers']);
+        $booking->loadMissing(['travelers', 'units', 'addons', 'rooms.guests.traveler', 'bookable', 'partner', 'transferRequest.hub', 'transferRequest.vehicleType', 'includedTransfers']);
         $money = fn (float $amountEur): string => $this->context->money($amountEur * (float) $booking->exchange_rate, $booking->currency, $locale);
         $paid = $booking->paidAmount();
         $product = $booking->bookable;
@@ -51,6 +51,9 @@ class VoucherService
             'service' => $this->context->serviceName($booking, $locale),
             'serviceDate' => $this->context->serviceDate($booking, $locale),
             'meetingPoint' => $product instanceof Trip ? $product->translate('meeting_point', $locale) : null,
+            // The partner's voucher choice ("Voucher: without prices") is for the team, not for the guest.
+            'requests' => trim((string) preg_replace('/^Voucher: with(out)? prices$/m', '', (string) $booking->notes)),
+            'route' => $product instanceof Trip ? implode(' → ', array_column($product->presentRouteStops($locale), 'name')) : '',
             'transferDetails' => $this->context->transferDetails($booking, $locale),
             'issuedOn' => $this->context->date(now(), $locale),
             'hasBalance' => (float) $booking->total - $paid > 0.01,

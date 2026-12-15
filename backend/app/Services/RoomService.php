@@ -8,6 +8,7 @@ use App\Enums\ActivityAction;
 use App\Enums\RoomAvailabilityStatus;
 use App\Enums\RoomUnavailableReason;
 use App\Exceptions\DomainValidationException;
+use App\Models\Booking;
 use App\Models\MealPlan;
 use App\Models\Room;
 use App\Models\RoomAvailability;
@@ -18,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 class RoomService
 {
@@ -150,33 +152,66 @@ class RoomService
     /**
      * Month grid for the availability calendar: weeks (Mon-Sun) of days with their status.
      *
-     * @return list<list<array{date: string, day: int, in_month: bool, past: bool, status: RoomAvailabilityStatus, booking_id: int|null}>>
+     * @return list<list<array{date: string, day: int, in_month: bool, past: bool, status: RoomAvailabilityStatus, taken: int, units: int, references: list<string>}>>
      */
     public function calendar(Room $room, CarbonImmutable $month): array
     {
         $first = $month->startOfMonth();
         $start = $first->startOfWeek(CarbonImmutable::MONDAY);
         $end = $first->endOfMonth()->endOfWeek(CarbonImmutable::SUNDAY);
-        $rows = $this->rooms->availabilityBetween($room, $start, $end);
+        $rows = $this->rooms->availabilityForRooms([$room->id], $start, $end)->groupBy(fn (RoomAvailability $day): string => $day->date->toDateString());
         $today = now()->toDateString();
         $weeks = [];
 
         for ($day = $start; $day->lte($end); $day = $day->addDay()) {
-            /** @var RoomAvailability|null $row */
-            $row = $rows->get($day->toDateString());
-            $status = $row === null ? RoomAvailabilityStatus::Open : ($row->blocksBooking() ? $row->status : RoomAvailabilityStatus::Open);
+            $night = $this->night($rows->get($day->toDateString(), collect()), $room->units);
 
             $weeks[intdiv((int) $start->diffInDays($day), 7)][] = [
                 'date' => $day->toDateString(),
                 'day' => $day->day,
                 'in_month' => $day->month === $first->month,
                 'past' => $day->toDateString() < $today,
-                'status' => $status,
-                'booking_id' => $row?->booking_id,
+                'status' => match ($night['status']) {
+                    'blocked' => RoomAvailabilityStatus::Closed,
+                    'booked' => RoomAvailabilityStatus::Booked,
+                    'held' => RoomAvailabilityStatus::Held,
+                    default => RoomAvailabilityStatus::Open,
+                },
+                'taken' => $night['taken'],
+                'units' => $room->units,
+                'references' => array_column($night['bookings'], 'reference'),
             ];
         }
 
         return array_values($weeks);
+    }
+
+    /**
+     * One night of a room over all its units: "partial" while some units are still free.
+     *
+     * @param  SupportCollection<int, RoomAvailability>  $rows  availability rows of that night, one per unit
+     * @return array{status: string, taken: int, imported: bool, bookings: list<array{id: int, reference: string, lead_name: string, check_in: string|null}>, held: list<RoomAvailability>}
+     */
+    private function night(SupportCollection $rows, int $units): array
+    {
+        $blocking = $rows->filter(fn (RoomAvailability $row): bool => $row->blocksBooking());
+        $closed = $blocking->contains('status', RoomAvailabilityStatus::Closed);
+        $taken = $closed ? $units : $blocking->count();
+
+        return [
+            'status' => match (true) {
+                $closed => 'blocked',
+                $taken === 0 => 'free',
+                $taken < $units => 'partial',
+                $blocking->contains('status', RoomAvailabilityStatus::Booked) => 'booked',
+                default => 'held',
+            },
+            'taken' => $taken,
+            'imported' => $rows->whereNotNull('room_ical_feed_id')->isNotEmpty(),
+            'bookings' => $blocking->pluck('booking')->filter()->unique('id')
+                ->map(fn (Booking $booking): array => ['id' => $booking->id, 'reference' => $booking->reference, 'lead_name' => $booking->lead_name, 'check_in' => $booking->check_in?->toDateString()])->values()->all(),
+            'held' => $blocking->filter(fn (RoomAvailability $row): bool => $row->status === RoomAvailabilityStatus::Held && $row->booking !== null)->values()->all(),
+        ];
     }
 
     /**
@@ -193,7 +228,7 @@ class RoomService
         $rooms = $this->rooms->forOccupancy($buildingId);
         $rows = $this->rooms->availabilityForRooms($rooms->pluck('id')->all(), $first, $last)
             ->groupBy('room_id')
-            ->map(fn ($days) => $days->keyBy(fn (RoomAvailability $day): string => $day->date->toDateString()));
+            ->map(fn ($days) => $days->groupBy(fn (RoomAvailability $day): string => $day->date->toDateString()));
 
         $days = [];
 
@@ -208,7 +243,7 @@ class RoomService
             ];
         }
 
-        $totals = ['free' => 0, 'held' => 0, 'booked' => 0, 'blocked' => 0];
+        $totals = ['free' => 0, 'partial' => 0, 'held' => 0, 'booked' => 0, 'blocked' => 0];
         $buildings = [];
         $holds = [];
 
@@ -216,28 +251,13 @@ class RoomService
             $cells = [];
 
             foreach ($days as $day) {
-                /** @var RoomAvailability|null $row */
-                $row = $rows->get($room->id)?->get($day['date']);
-                $status = match (true) {
-                    $row === null, ! $row->blocksBooking() => 'free',
-                    $row->status === RoomAvailabilityStatus::Booked => 'booked',
-                    $row->status === RoomAvailabilityStatus::Held => 'held',
-                    default => 'blocked',
-                };
-                $totals[$status]++;
-                $booking = in_array($status, ['booked', 'held'], true) ? $row?->booking : null;
-                $cells[] = [
-                    'date' => $day['date'],
-                    'status' => $status,
-                    'imported' => $row?->room_ical_feed_id !== null,
-                    'booking' => $booking !== null
-                        ? ['id' => $booking->id, 'reference' => $booking->reference, 'lead_name' => $booking->lead_name, 'check_in' => $booking->check_in?->toDateString()]
-                        : null,
-                ];
+                $night = $this->night($rows->get($room->id)?->get($day['date']) ?? collect(), $room->units);
+                $totals[$night['status']]++;
+                $cells[] = ['date' => $day['date'], 'booking' => $night['bookings'][0] ?? null, ...$night];
 
-                if ($status === 'held' && $booking !== null) {
-                    $holds[$booking->id] ??= ['id' => $booking->id, 'reference' => $booking->reference, 'lead_name' => $booking->lead_name, 'held_until' => $row->held_until, 'rooms' => []];
-                    $holds[$booking->id]['rooms'][$room->id] = (string) $room->name;
+                foreach ($night['held'] as $row) {
+                    $holds[$row->booking_id] ??= ['id' => $row->booking_id, 'reference' => $row->booking->reference, 'lead_name' => $row->booking->lead_name, 'held_until' => $row->held_until, 'rooms' => []];
+                    $holds[$row->booking_id]['rooms'][$room->id] = (string) $room->name;
                 }
             }
 
@@ -245,7 +265,8 @@ class RoomService
             $buildings[$room->building_id]['rooms'][] = [
                 'id' => $room->id,
                 'name' => (string) $room->name,
-                'number' => $room->number,
+                'number' => $room->unitNumber(),
+                'units' => $room->units,
                 'inactive' => $room->status?->value === 'inactive',
                 'cells' => $cells,
             ];

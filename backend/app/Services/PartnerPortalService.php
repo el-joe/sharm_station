@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\Partner\PartnerCatalogueFilterData;
 use App\DTOs\Pricing\CommissionData;
+use App\DTOs\Pricing\ResolvedPriceData;
 use App\Enums\BookingStatus;
 use App\Enums\CatalogueService;
 use App\Enums\PackagePriceMode;
@@ -49,6 +50,7 @@ class PartnerPortalService
         private readonly NationalityService $nationalities,
         private readonly CurrencyService $currencies,
         private readonly SeasonPriceService $seasons,
+        private readonly PartnerProductDetails $details,
     ) {}
 
     /**
@@ -70,7 +72,7 @@ class PartnerPortalService
                 'partner_sales_month' => $month['partner_total'],
             ],
             'commissions' => $this->commissions->effectiveFor($partner),
-            'recent_bookings' => $this->bookings->partnerQuery($partner->id)->with(['travelers', 'units', 'addons', 'rooms', 'bookable', 'nationalityGroup'])->limit(5)->get(),
+            'recent_bookings' => $this->bookings->partnerQuery($partner->id)->with(['travelers', 'units', 'addons', 'rooms', 'bookable', 'nationalityGroup', 'transferRequest.hub', 'transferRequest.vehicleType'])->limit(5)->get(),
         ];
     }
 
@@ -80,7 +82,7 @@ class PartnerPortalService
     public function bookings(Partner $partner, array $filters, int $perPage = 15): LengthAwarePaginator
     {
         return $this->bookings->partnerQuery($partner->id, $filters)
-            ->with(['travelers', 'units', 'addons', 'rooms', 'bookable', 'payments.method', 'proofs', 'includedTransfers', 'transferRequest', 'nationalityGroup'])
+            ->with(['travelers', 'units', 'addons', 'rooms', 'bookable', 'payments.method', 'proofs', 'includedTransfers', 'transferRequest.hub', 'transferRequest.vehicleType', 'nationalityGroup'])
             ->paginate($perPage)
             ->withQueryString();
     }
@@ -188,6 +190,12 @@ class PartnerPortalService
                 default => $this->trips->forCatalogue([$service->tripType()->value], $filters->destination, $tokens),
             };
 
+            if ($filters->productId !== null) {
+                $products = $products->where('id', $filters->productId)->values();
+            }
+
+            $this->details->load($products);
+
             foreach ($products as $product) {
                 $item = $this->catalogueItem($service, $product, $group->id, $commission, $filters);
 
@@ -226,13 +234,16 @@ class PartnerPortalService
                 default => $this->trips->forCatalogue([$service->tripType()->value], $filters->destination, $tokens),
             };
 
+            $this->details->load($products);
+
             foreach ($products as $product) {
                 if ($product instanceof TransferFixedRoute && ! $this->matchesRouteSearch($product, $filters)) {
                     continue;
                 }
 
                 [, , $title, , , $unit] = $this->describe($product);
-                $row = fn (string $type, ?string $season, ?CarbonImmutable $from, ?CarbonImmutable $to, ?float $customer): array => [
+                $facts = $this->details->facts($product);
+                $row = fn (string $type, ?string $season, ?CarbonImmutable $from, ?CarbonImmutable $to, ?float $customer, ?ResolvedPriceData $resolved = null): array => [
                     'service' => $service->value,
                     'service_type' => $this->serviceType($service)->value,
                     'title' => $title,
@@ -246,6 +257,9 @@ class PartnerPortalService
                     'partner_price' => $this->currencies->money($customer !== null ? $commission->apply($customer) : null),
                     'commission' => ['percent' => $commission->percent, 'source' => $commission->source->value],
                     'nationality_group' => $groupSummary,
+                    'release_days' => $facts['release_days'],
+                    'unit_label' => $facts['unit_label'],
+                    'details' => $resolved !== null ? $this->details->prices($product, $resolved, $commission) : null,
                 ];
 
                 // Computed packages are priced from their stages: one "from" row.
@@ -255,7 +269,8 @@ class PartnerPortalService
                     continue;
                 }
 
-                $rows[] = $row('base', null, null, null, $this->prices->lowestOf($this->prices->base($product, $group->id)));
+                $base = $this->prices->base($product, $group->id);
+                $rows[] = $row('base', null, null, null, $this->prices->lowestOf($base), $base);
 
                 foreach ($this->seasons->priceList($product, $today, $group->id) as $entry) {
                     $date = $entry['starts_on']->lt($today) ? $today : $entry['starts_on'];
@@ -265,7 +280,7 @@ class PartnerPortalService
                         continue; // overridden by the group's own season on these dates
                     }
 
-                    $rows[] = $row('season', (string) $entry['season']->name, $entry['starts_on'], $entry['ends_on'], $this->prices->lowestOf($resolved));
+                    $rows[] = $row('season', (string) $entry['season']->name, $entry['starts_on'], $entry['ends_on'], $this->prices->lowestOf($resolved), $resolved);
                 }
             }
         }
@@ -331,6 +346,11 @@ class PartnerPortalService
             'hub_id' => $product instanceof TransferFixedRoute ? $product->transfer_hub_id : null,
             'vehicle_type_id' => $product instanceof TransferFixedRoute ? $product->vehicle_type_id : null,
             'location' => $product instanceof TransferFixedRoute ? ['lat' => $product->lat, 'lng' => $product->lng] : null,
+            ...$this->details->facts($product),
+            // The full breakdown only for the product being booked.
+            'prices' => $filters->productId !== null && ! ($product instanceof Package && $product->price_mode === PackagePriceMode::Computed)
+                ? $this->details->prices($product, $filters->date !== null ? $this->prices->resolve($product, $groupId, $filters->date) : $this->prices->base($product, $groupId), $commission)
+                : null,
         ];
     }
 

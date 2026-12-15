@@ -13,7 +13,8 @@ export function initDatePickers(root = document) {
             return;
         }
 
-        const mode = input.dataset.datepicker || 'single';
+        // Blade prints a bare attribute as data-datepicker="data-datepicker".
+        const mode = ['range', 'multiple'].includes(input.dataset.datepicker) ? input.dataset.datepicker : 'single';
 
         const picker = flatpickr(input, {
             mode,
@@ -28,7 +29,26 @@ export function initDatePickers(root = document) {
         });
 
         labelAltInput(input, picker.altInput);
+
+        if (input.name === 'check_out') {
+            followCheckIn(input, picker);
+        }
     });
+}
+
+/**
+ * Check-out: the day after check-in at the earliest, and the calendar opens there.
+ */
+function followCheckIn(input, picker) {
+    const checkIn = input.form?.querySelector('[name="check_in"]');
+    const sync = () => {
+        const [year, month, day] = (checkIn?.value ?? '').split('-').map(Number);
+
+        picker.set('minDate', day ? new Date(year, month - 1, day + 1) : null);
+    };
+
+    checkIn?.addEventListener('change', sync);
+    sync();
 }
 
 function labelAltInput(input, altInput) {

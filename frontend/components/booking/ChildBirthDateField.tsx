@@ -26,6 +26,8 @@ export function ChildBirthDateField({
   onAge,
   invalid,
   className,
+  birthDate: typed,
+  onBirthDate,
 }: {
   id: string;
   label: string;
@@ -35,19 +37,24 @@ export function ChildBirthDateField({
   onAge: (age: number | null) => void;
   invalid?: boolean;
   className?: string;
+  /** Starting date, when the caller keeps it (multi-step forms). */
+  birthDate?: string;
+  onBirthDate?: (date: string) => void;
 }) {
   const t = useTranslations("booking");
-  const [birthDate, setBirthDate] = useState("");
+  const [birthDate, setBirthDate] = useState(typed ?? "");
   const ref = onDate || today();
   const computed = birthDate ? ageOn(birthDate, ref) : null;
   const tooOld = computed != null && computed >= 18;
   const valid = computed != null && computed >= 0 && !tooOld ? computed : null;
+  // Back from a later step: the age is known, the birth date is not typed again.
+  const shown = birthDate ? valid : age;
 
   useEffect(() => {
-    if (valid !== age) onAge(valid);
+    if (birthDate && valid !== age) onAge(valid);
     // Only the computed age drives the parent; `age` is read to avoid redundant updates.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [valid]);
+  }, [valid, birthDate]);
 
   const max = today();
   const [ry, rm, rd] = ref.split("-");
@@ -62,13 +69,17 @@ export function ChildBirthDateField({
         value={birthDate}
         min={min}
         max={max}
-        onChange={(e) => setBirthDate(e.target.value)}
+        onChange={(e) => {
+          setBirthDate(e.target.value);
+          onBirthDate?.(e.target.value);
+          if (!e.target.value) onAge(null);
+        }}
         aria-invalid={invalid || tooOld || undefined}
         aria-describedby={`${id}-hint`}
         className={cn("h-11 rounded-control border bg-white px-3 text-ink-900", invalid || tooOld ? "border-error" : "border-ink-300")}
       />
       <p id={`${id}-hint`} className={cn("text-xs", tooOld ? "text-error" : "text-ink-500")}>
-        {tooOld ? t("childTooOld") : valid != null ? t("ageOnDate", { count: valid }) : t("birthDateHint")}
+        {tooOld ? t("childTooOld") : shown != null ? t("ageOnDate", { count: shown }) : t("birthDateHint")}
       </p>
     </div>
   );

@@ -85,7 +85,7 @@ class ScheduledNotificationService
             'overdue_list' => $overdue->map(fn (Booking $booking): string => '• '.$booking->reference.' · '.$booking->lead_name
                 .($booking->partner ? ' ('.$booking->partner->company.')' : '').' · '.$this->context->money($booking->dueAmount(), 'EUR', $locale)
                 .' · '.$this->context->date($this->context->balanceDueOn($booking), $locale))->implode("\n"),
-            'admin_url' => route('admin.bookings.index'),
+            'admin_url' => route('admin.reports.due-amounts', ['show' => 'overdue']),
         ], dedupeKey: 'balance_overdue:'.$today->toDateString());
 
         return $overdue->count();

@@ -22,6 +22,9 @@ return [
     'building_types' => [
         'hotel' => 'Hotel', 'apartment' => 'Appartamenti', 'villa' => 'Villa', 'hostel' => 'Ostello',
     ],
+    'unit_types' => [
+        'room' => 'Camera', 'suite' => 'Suite', 'cabin' => 'Cabina', 'villa' => 'Villa', 'tent' => 'Tenda',
+    ],
     'cabin_types' => [
         'standard' => 'Cabina standard', 'superior' => 'Cabina superior', 'suite' => 'Suite',
     ],

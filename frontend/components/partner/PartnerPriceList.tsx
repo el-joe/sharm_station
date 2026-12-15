@@ -3,13 +3,15 @@
 import { NationalityCombobox } from "@/components/nationality/NationalityCombobox";
 import { Field, Input } from "@/components/ui/Field";
 import { api } from "@/lib/api/client";
+import type { PartnerPriceRow } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
 import { useNationality } from "@/lib/nationality";
-import { Info, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ChevronDown, Info, Search } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { PartnerData } from "./PartnerStates";
-import { CommissionPill, PartnerPageHeader, SERVICES, useCommissionSource } from "./shared";
+import { CommissionPill, PartnerPageHeader, PriceBreakdown, SERVICES, useCommissionSource } from "./shared";
 import { useClientNationality } from "./useClientNationality";
 import { usePartnerQuery } from "./usePartnerQuery";
 
@@ -18,13 +20,12 @@ export function PartnerPriceList() {
   const t = useTranslations("partnerPanel.priceList");
   const ts = useTranslations("partnerPanel.services");
   const { data } = useNationality();
-  const { format } = useCurrency();
   const formatter = useFormatter();
   const range = (from: string, to: string) => {
     const [a, b] = [from, to].map((d) => new Date(`${d}T00:00:00`));
     return formatter.dateTimeRange(a, b, { day: "numeric", month: "short", year: "numeric" });
   };
-  const source = useCommissionSource();
+  const [open, setOpen] = useState<string | null>(null);
   const [nationality, setNationality] = useClientNationality();
   const [service, setService] = useState("");
   const [q, setQ] = useState("");
@@ -85,47 +86,24 @@ export function PartnerPriceList() {
             if (!shown.length) return <p className="rounded-card bg-white p-6 text-center text-ink-700">{t("empty")}</p>;
             return (
               <>
-              <div className="overflow-x-auto rounded-card border border-ink-100 bg-white">
-                <table className="w-full min-w-[720px] text-sm">
+              <div className="relative overflow-x-auto rounded-card border border-ink-100 bg-white">
+                <table className="w-full md:min-w-[720px] text-sm">
                   <caption className="sr-only">{t("caption", { group: group?.name ?? "" })}</caption>
                   <thead>
                     <tr className="bg-ink-100 text-xs uppercase tracking-wide text-ink-500">
-                      <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.product")}</th>
-                      <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.season")}</th>
-                      <th scope="col" className="px-4 py-3 text-end font-semibold">{t("columns.retail")}</th>
-                      <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.commission")}</th>
-                      <th scope="col" className="px-4 py-3 text-end font-semibold">{t("columns.partner")}</th>
+                      <th scope="col" className="px-2 py-3 md:px-4 text-start font-semibold">{t("columns.product")}</th>
+                      <th scope="col" className="px-2 py-3 md:px-4 text-start font-semibold">{t("columns.season")}</th>
+                      <th scope="col" className="hidden px-2 py-3 md:px-4 text-end font-semibold md:table-cell">{t("columns.retail")}</th>
+                      <th scope="col" className="hidden px-2 py-3 md:px-4 text-start font-semibold md:table-cell">{t("columns.commission")}</th>
+                      <th scope="col" className="px-2 py-3 md:px-4 text-end font-semibold">{t("columns.partner")}</th>
+                      <th scope="col" className="px-2 py-3 md:px-4"><span className="sr-only">{t("details")}</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ink-100">
-                    {shown.map((r, i) => (
-                      <tr key={`${r.service}-${r.slug ?? r.title}-${i}`}>
-                        <th scope="row" className="px-4 py-3 text-start">
-                          <span className="block font-semibold text-ink-900">{r.title}</span>
-                          <span className="text-xs font-normal text-ink-500">{SERVICES.includes(r.service as never) ? ts(r.service as "packages") : r.service}</span>
-                        </th>
-                        <td className="px-4 py-3 text-ink-700">
-                          {r.row_type === "season" ? (
-                            <>
-                              <span className="block font-medium text-ink-900">{r.season}</span>
-                              {r.starts_on && r.ends_on && <span className="text-xs text-ink-500">{range(r.starts_on, r.ends_on)}</span>}
-                            </>
-                          ) : r.row_type === "from" ? (
-                            t("from")
-                          ) : (
-                            t("basePrice")
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-end text-ink-500">
-                          {format(r.retail_price, { decimals: true })}
-                        </td>
-                        <td className="px-4 py-3">
-                          <CommissionPill percent={r.commission.percent} />
-                          {r.commission.percent > 0 && <span className="ms-2 text-xs text-ink-500">{source(r.commission.source)}</span>}
-                        </td>
-                        <td className="px-4 py-3 text-end text-base font-bold text-ink-900">{format(r.partner_price, { decimals: true })}</td>
-                      </tr>
-                    ))}
+                    {shown.map((r, i) => {
+                      const key = `${r.service}-${r.slug ?? r.title}-${i}`;
+                      return <PriceRow key={key} row={r} open={open === key} onToggle={() => setOpen((k) => (k === key ? null : key))} range={range} />;
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -138,5 +116,65 @@ export function PartnerPriceList() {
         </PartnerData>
       )}
     </div>
+  );
+}
+
+/** One price row; "Details" opens every price behind it (party sizes, child ages, add-ons, meal plans). */
+function PriceRow({ row: r, open, onToggle, range }: { row: PartnerPriceRow; open: boolean; onToggle: () => void; range: (from: string, to: string) => string }) {
+  const t = useTranslations("partnerPanel.priceList");
+  const ts = useTranslations("partnerPanel.services");
+  const tc = useTranslations("partnerPanel.newBooking.catalogue");
+  const { format } = useCurrency();
+  const source = useCommissionSource();
+  const id = useId();
+  const d = r.details;
+  const more = d && (d.children.length || d.tiers.length || d.units.length || d.addons.length || d.meal_plans.length || d.extra_bed || d.cot);
+  return (
+    <>
+      <tr className={cn(open && "bg-partner-100")}>
+        <th scope="row" className="px-2 py-3 md:px-4 text-start">
+          <span className="block font-semibold text-ink-900">{r.title}</span>
+          <span className="text-xs font-normal text-ink-500">{SERVICES.includes(r.service as never) ? ts(r.service as "packages") : r.service}</span>
+          {r.release_days != null && <span className="mt-1 block text-xs font-semibold text-[#7a5600]">{tc("releaseDays", { count: r.release_days })}</span>}
+        </th>
+        <td className="px-2 py-3 md:px-4 text-ink-700">
+          {r.row_type === "season" ? (
+            <>
+              <span className="block font-medium text-ink-900">{r.season}</span>
+              {r.starts_on && r.ends_on && <span className="text-xs text-ink-500">{range(r.starts_on, r.ends_on)}</span>}
+            </>
+          ) : r.row_type === "from" ? (
+            t("from")
+          ) : (
+            t("basePrice")
+          )}
+        </td>
+        <td className="hidden px-2 py-3 md:px-4 text-end text-ink-500 md:table-cell">{format(r.retail_price, { decimals: true })}</td>
+        <td className="hidden px-2 py-3 md:px-4 md:table-cell">
+          <CommissionPill percent={r.commission.percent} />
+          {r.commission.percent > 0 && <span className="ms-2 text-xs text-ink-500">{source(r.commission.source)}</span>}
+        </td>
+        <td className="px-2 py-3 md:px-4 text-end text-base font-bold text-partner-600">
+          {format(r.partner_price, { decimals: true })}
+          {r.commission.percent > 0 && <s className="block text-xs font-normal text-ink-500 md:hidden">{format(r.retail_price, { decimals: true })}</s>}
+        </td>
+        <td className="px-2 py-3 md:px-4 text-end">
+          {more ? (
+            <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="inline-flex h-9 items-center gap-1 rounded-control px-2 text-sm font-semibold text-partner-600 hover:bg-white">
+              <span className="max-md:sr-only">{t(open ? "hide" : "details")}</span>
+              <span className="sr-only">: {r.title}</span>
+              <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
+            </button>
+          ) : null}
+        </td>
+      </tr>
+      {open && d && (
+        <tr id={id} className="bg-partner-100">
+          <td colSpan={6} className="px-2 pb-4 md:px-4">
+            <PriceBreakdown prices={d} unitLabel={r.unit_label} />
+          </td>
+        </tr>
+      )}
+    </>
   );
 }

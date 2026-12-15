@@ -17,6 +17,7 @@ import { initAjaxToggles, initAjaxActions } from './modules/ajax-actions.js';
 import { initClipboard, initDialogs, initCharCounters } from './modules/clipboard.js';
 import { initRichEditors } from './modules/rich-editor.js';
 import { initOccupancyCalendar } from './modules/occupancy-calendar.js';
+import { initUnsavedGuard } from './modules/unsaved.js';
 import { initTemplatePreview } from './modules/template-preview.js';
 
 /**
@@ -62,4 +63,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initRichEditors();
     initOccupancyCalendar();
     initTemplatePreview();
+    initUnsavedGuard();
 });

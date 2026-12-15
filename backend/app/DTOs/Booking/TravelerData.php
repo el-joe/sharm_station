@@ -13,6 +13,8 @@ final readonly class TravelerData
         public ?int $age = null,
         public ?string $nationality = null,
         public ?string $passportNumber = null,
+        public ?string $email = null,
+        public ?string $phone = null,
     ) {}
 
     /**
@@ -27,6 +29,8 @@ final readonly class TravelerData
             age: isset($data['age']) ? (int) $data['age'] : null,
             nationality: $data['nationality'] ?? null,
             passportNumber: $data['passport_number'] ?? null,
+            email: $data['email'] ?? null,
+            phone: $data['phone'] ?? null,
         );
     }
 }

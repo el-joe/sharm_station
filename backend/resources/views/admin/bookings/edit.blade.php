@@ -1,7 +1,7 @@
 @php
     $title = 'Change '.$booking->reference;
     $currentRooms = $isStay
-        ? $booking->rooms->map(fn ($room) => ['room_id' => $room->room_id, 'adults' => $room->occupants() > 0 ? $room->adults : $booking->adults, 'children_ages' => $room->occupants() > 0 ? ($room->child_ages ?? []) : $booking->travelers->where('type', \App\Enums\TravelerType::Child)->pluck('age')->filter()->values()->all(), 'extra_beds' => $room->extra_beds, 'cots' => $room->cots])->values()
+        ? $booking->rooms->map(fn ($room) => ['room_id' => $room->room_id, 'adults' => $room->occupants() > 0 ? $room->adults : $booking->adults, 'children_ages' => $room->occupants() > 0 ? ($room->child_ages ?? []) : $booking->travelers->where('type', \App\Enums\TravelerType::Child)->pluck('age')->filter()->values()->all(), 'extra_beds' => $room->extra_beds, 'cots' => $room->cots, 'meal_plan_id' => $room->meal_plan_id])->values()
         : $booking->rooms->whereNotNull('room_option_id')->map(fn ($room) => ['room_option_id' => $room->room_option_id, 'adults' => $room->adults, 'children_ages' => $room->child_ages ?? []])->values();
     $childAges = $booking->travelers->where('type', \App\Enums\TravelerType::Child)->pluck('age')->filter(fn ($age) => $age !== null)->implode(', ');
     $unitQuantities = $booking->units->pluck('quantity', 'trip_unit_option_id');
@@ -9,7 +9,7 @@
 @endphp
 <x-admin.layout :title="$title">
     <x-admin.page-header :title="$title" :breadcrumbs="['Sales' => null, 'Bookings' => route('admin.bookings.index'), $booking->reference => route('admin.bookings.show', $booking), 'Change' => null]"
-                         :subtitle="$booking->service_type->label().' · '.$booking->adults.' adults, '.$booking->children.' children'.($booking->partner ? ' · partner '.$booking->partner->company : '')" />
+                         :subtitle="$booking->service_type->label().' · '.$booking->adults.' '.str('adult')->plural($booking->adults).', '.$booking->children.' '.str('child')->plural($booking->children).($booking->partner ? ' · partner '.$booking->partner->company : '')" />
 
     <form data-booking-editor data-mode="edit" novalidate
           data-quote-url="{{ route('admin.bookings.preview', $booking) }}" data-submit-url="{{ route('admin.bookings.update', $booking) }}" data-submit-method="PUT"
@@ -28,7 +28,7 @@
                     </div>
                 </x-admin.form-section>
             @else
-                <x-admin.form-section title="Date and travellers" description="The price is recalculated for the new date, party, units and add-ons (nationality group, season and partner commission of the booking). Extra travellers are added as placeholders you can rename on the booking.">
+                <x-admin.form-section title="Date and travellers" description="The price is recalculated for the new date, party, units and add-ons (nationality group, season and partner commission of the booking). Extra travellers are added as placeholders: rename them under Travellers on the booking page.">
                     <x-admin.input name="travel_date" label="Travel date" :value="$booking->start_date?->toDateString()" data-datepicker span="md:col-span-2" />
                     <x-admin.input name="adults" label="Adults" type="number" min="1" :value="$booking->adults" span="md:col-span-1" />
                     <x-admin.input name="child_ages" label="Children ages" :value="$childAges" placeholder="e.g. 4, 9" hint="Comma separated, empty for none." span="md:col-span-2" />

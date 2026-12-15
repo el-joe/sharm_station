@@ -15,7 +15,7 @@ class MealPlanFactory extends Factory
      */
     public function definition(): array
     {
-        $code = strtoupper(fake()->unique()->lexify('??'));
+        $code = strtoupper(fake()->unique()->lexify('???'));
 
         return [
             'code' => $code,

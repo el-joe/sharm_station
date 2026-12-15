@@ -1,10 +1,9 @@
 "use client";
 
+import { StarInput } from "@/components/reviews/StarInput";
 import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api/client";
 import type { Locale } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
-import { Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -44,13 +43,7 @@ export function BookingReviewForm({ reference, review, accessToken }: { referenc
       <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
         <fieldset>
           <legend className="text-sm font-semibold text-ink-900">{t("ratingLabel")}</legend>
-          <div className="mt-2 flex gap-1" role="radiogroup">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={t("starsOption", { count: n })} onClick={() => setRating(n)} className="grid size-11 place-items-center rounded-control hover:bg-sand-50">
-                <Star className={cn("size-7", n <= rating ? "fill-gold-500 text-gold-500" : "text-ink-300")} aria-hidden />
-              </button>
-            ))}
-          </div>
+          <StarInput value={rating} onChange={setRating} label={t("ratingLabel")} />
         </fieldset>
         <label className="flex flex-col gap-1 text-sm font-semibold text-ink-900">
           {t("titleLabel")}

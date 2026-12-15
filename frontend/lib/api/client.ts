@@ -57,7 +57,7 @@ import {
   type RawTripCard,
   type RawTripDetail,
 } from "./adapters";
-import { roomImage, tripImage, vehicleImage } from "./images";
+import { buildingImage, roomImage, tripImage, vehicleImage } from "./images";
 import { mockApi } from "./mock-api";
 import type {
   BookingCancellation,
@@ -71,7 +71,14 @@ import type {
   ContactRequest,
   PartnerBooking,
   PartnerDashboard,
+  PartnerCustomer,
+  RouteStop,
   PartnerPriceRow,
+  PartnerPrices,
+  PartnerReviewInvite,
+  PartnerRoomFacts,
+  PartnerTransferInfo,
+  ReviewInvitePage,
   PartnerProfile,
   PartnerStatement,
   PasswordUpdate,
@@ -897,6 +904,9 @@ export const api = {
       partner_price: moneyEur(r.partner_price),
       commission: mapCommission(r.commission),
       nationality_group: (r.nationality_group as NationalityGroup | null) ?? null,
+      release_days: (r.release_days as number | null) || null,
+      unit_label: (r.unit_label as string | null) ?? null,
+      details: mapPartnerPrices(r.details),
     })),
 
   /** GET /partner/profile -> company data + read-only commissions per type. */
@@ -920,7 +930,7 @@ export const api = {
         r.product_type === "transfer"
           ? null
           : r.product_type === "room"
-            ? roomImage(r.cover_image as string | null, String(r.title ?? ""), Number(r.id))
+            ? roomImage(r.cover_image as string | null, (r.room as { name?: string } | null)?.name ?? String(r.title ?? ""))
             : tripImage(r.cover_image as string | null, String(r.slug ?? r.title ?? "")),
       price_unit: (r.price_unit as string | null) ?? null,
       price_basis: r.price_basis === "date" ? "date" : "from",
@@ -932,6 +942,20 @@ export const api = {
       hub_id: (r.hub_id as number | null) ?? null,
       vehicle_type_id: (r.vehicle_type_id as number | null) ?? null,
       location: (r.location as { lat: number; lng: number } | null) ?? null,
+      features: (r.features as PartnerCatalogueItem["features"] | undefined) ?? [],
+      badge: (r.badge as string | null) ?? null,
+      duration_hours: (r.duration_hours as number | null) ?? null,
+      days: (r.days as number | null) ?? null,
+      nights: (r.nights as number | null) ?? null,
+      max_persons: (r.max_persons as number | null) ?? null,
+      unit_label: (r.unit_label as string | null) ?? null,
+      booking_types: (r.booking_types as BookingType[] | undefined) ?? [],
+      route: (r.route as string[] | undefined) ?? [],
+      free_cancellation_hours: (r.free_cancellation_hours as number | null) ?? null,
+      release_days: (r.release_days as number | null) || null,
+      deposit_percent: (r.deposit_percent as number | null) ?? null,
+      room: mapPartnerRoom(r.room),
+      prices: mapPartnerPrices(r.prices),
     })),
 
   /** POST /partner/quotes -> customer lines, commission and partner totals (422 carries the invalid quote's messages). */
@@ -1026,6 +1050,24 @@ export const api = {
     return { status: res.data.status };
   },
 
+  /** GET /review-invites/{reference}/{code}: review page opened from a booking's QR code (404 = wrong link). */
+  reviewInvite: async (reference: string, code: string, o: RequestOptions): Promise<ReviewInvitePage> => {
+    const raw = data(
+      await request<Envelope<Omit<ReviewInvitePage, "product" | "image"> & { product: { type: string; slug: string | null; title: string; cover_image: string | null; destination_slug: string | null } | null }>>(
+        "GET",
+        `/review-invites/${encodeURIComponent(reference)}/${encodeURIComponent(code)}`,
+        o,
+      ),
+    );
+    const p = raw.product;
+    const image = !p ? null : p.type === "building" ? buildingImage(p.cover_image, p.slug ?? "", p.destination_slug ?? undefined) : p.type === "transfer_hub" ? vehicleImage(p.cover_image) : tripImage(p.cover_image, p.slug ?? p.title);
+    return { state: raw.state, opens_on: raw.opens_on, product: p && { title: p.title }, image };
+  },
+
+  submitReviewInvite: async (reference: string, code: string, body: { rating: number; author_name: string; body: string }, o: RequestOptions): Promise<void> => {
+    await request<unknown>("POST", `/review-invites/${encodeURIComponent(reference)}/${encodeURIComponent(code)}`, o, {}, body);
+  },
+
   /* ---------------------------------------------------------------- content */
 
   /** POST /contact {name, email, phone, subject, booking_reference, message} -> 201/202. */
@@ -1097,7 +1139,10 @@ interface RawTransferHub {
 interface RawPartnerBooking {
   reference: string;
   service_type?: string;
-  product?: { title: string } | null;
+  product?: { title: string; building?: { name: string } | null } | null;
+  rooms?: { name?: string | null }[] | null;
+  transfer?: { hub?: string | null; destination?: { name: string } } | null;
+  balance_due_on?: string | null;
   product_title?: string;
   start_date?: string | null;
   check_in?: string | null;
@@ -1124,7 +1169,8 @@ function mapPartnerBooking(r: RawPartnerBooking): PartnerBooking {
   return {
     reference: r.reference,
     service_type: r.service_type ?? "trip",
-    product_title: r.product_title ?? r.product?.title ?? r.reference,
+    product_title: r.product_title ?? partnerProductTitle(r),
+    balance_due_on: r.balance_due_on ?? null,
     travel_date: r.travel_date ?? r.start_date ?? r.check_in ?? null,
     lead_name: r.lead_name ?? r.lead?.name ?? "",
     nationality_code: r.nationality?.code ?? null,
@@ -1143,6 +1189,47 @@ function mapCommission(raw: unknown): { percent: number; source: CommissionSourc
   return { percent: Number(c.percent ?? 0), source: (c.source as CommissionSource) ?? "none" };
 }
 
+interface RawPricePair {
+  customer: unknown;
+  partner: unknown;
+}
+
+const pricePair = (p: RawPricePair) => ({ customer: moneyEur(p.customer), partner: moneyEur(p.partner) });
+
+type RawPartnerPrices = {
+  [K in "children" | "tiers" | "units" | "addons" | "meal_plans"]: (RawPricePair & Record<string, unknown>)[];
+} & { adult: RawPricePair | null; extra_bed: RawPricePair | null; cot: RawPricePair | null };
+
+/** Prices of GET /partner/catalogue (one product) and /partner/price-list rows: every money pair in EUR. */
+function mapPartnerPrices(raw: unknown): PartnerPrices | null {
+  if (!raw) return null;
+  const p = raw as RawPartnerPrices;
+  const pairs = (list: (RawPricePair & Record<string, unknown>)[]) => list.map((x) => ({ ...x, ...pricePair(x) }));
+  return {
+    adult: p.adult && pricePair(p.adult),
+    children: pairs(p.children) as PartnerPrices["children"],
+    tiers: p.tiers.map((x) => ({ ...x, ...pricePair(x), children: pairs(x.children as RawPartnerPrices["children"]) })) as unknown as PartnerPrices["tiers"],
+    units: pairs(p.units) as unknown as PartnerPrices["units"],
+    addons: p.addons.map((x) => ({ ...x, ...pricePair(x), child: x.child ? pricePair(x.child as RawPricePair) : null })) as unknown as PartnerPrices["addons"],
+    meal_plans: p.meal_plans.map((x) => ({ ...x, adult: pricePair(x.adult as RawPricePair), child: pricePair(x.child as RawPricePair) })) as unknown as PartnerPrices["meal_plans"],
+    extra_bed: p.extra_bed && pricePair(p.extra_bed),
+    cot: p.cot && pricePair(p.cot),
+  };
+}
+
+function mapPartnerRoom(raw: unknown): PartnerRoomFacts | null {
+  if (!raw) return null;
+  const r = raw as Omit<PartnerRoomFacts, "meal_plans" | "building"> & {
+    meal_plans: { name: string; included: boolean; adult_price: unknown }[];
+    building: Omit<PartnerRoomFacts["building"], "image"> & { cover_image: string | null; destination_slug: string | null };
+  };
+  return {
+    ...r,
+    meal_plans: r.meal_plans.map((m) => ({ ...m, adult_price: moneyEur(m.adult_price) })),
+    building: { ...r.building, image: buildingImage(r.building.cover_image, r.building.slug, r.building.destination_slug ?? undefined) },
+  };
+}
+
 interface RawPartnerQuote {
   valid?: boolean;
   season_name?: string | null;
@@ -1158,6 +1245,7 @@ interface RawPartnerQuote {
   deposit_percent: number;
   deposit_amount: number;
   balance_amount: number;
+  balance_due_on?: string | null;
   nights?: number;
 }
 
@@ -1185,9 +1273,18 @@ function mapPartnerQuote(q: RawPartnerQuote): PartnerQuote {
     deposit_percent: q.deposit_percent,
     deposit_amount: q.deposit_amount,
     balance_amount: q.balance_amount,
+    balance_due_on: q.balance_due_on ?? null,
     nights: q.nights,
     ...(Array.isArray(q.rooms) && q.rooms.length ? { rooms: q.rooms } : {}),
   };
+}
+
+/** "Hotel · Room" (the hotel alone for mixed rooms), "Airport → Hotel" for transfers, else the product title. */
+function partnerProductTitle(raw: { reference: string; product?: { title: string; building?: { name: string } | null } | null; rooms?: { name?: string | null }[] | null; transfer?: { hub?: string | null; destination?: { name: string } } | null }): string {
+  const title = raw.product?.title ?? raw.reference;
+  if (raw.transfer?.destination?.name) return `${raw.transfer.hub ?? title} → ${raw.transfer.destination.name}`;
+  if (!raw.product?.building) return title;
+  return new Set((raw.rooms ?? []).map((r) => r.name)).size > 1 ? raw.product.building.name : `${raw.product.building.name} · ${title}`;
 }
 
 interface RawBookingFull {
@@ -1199,14 +1296,22 @@ interface RawBookingFull {
   booking_type?: BookingType | null;
   season_name?: string | null;
   nationality?: { code: string | null; group: NationalityGroup | null } | null;
-  product?: { title: string } | null;
+  product?: {
+    title: string;
+    slug?: string | null;
+    cover_image?: string | null;
+    route_stops?: RouteStop[];
+    meeting_point?: string | null;
+    cancellation_policy?: string | null;
+    building?: (NonNullable<PartnerBookingDetail["building"]> & { slug: string; cover_image: string | null }) | null;
+  } | null;
   start_date?: string | null;
   check_in?: string | null;
   check_out?: string | null;
   lead: { name: string; email: string; phone?: string | null };
   adults: number;
   children: number;
-  travelers?: { first_name: string; last_name: string; type: string; age: number | null }[];
+  travelers?: (Pick<PartnerCustomer, "first_name" | "last_name" | "type" | "age"> & Partial<PartnerCustomer>)[];
   lines?: { label?: string; type?: string; quantity: number; unit_price: number; total: number; partner_unit_price?: number; partner_total?: number }[];
   totals: Record<string, unknown>;
   payment_options?: PartnerBookingDetail["payment_options"];
@@ -1214,7 +1319,12 @@ interface RawBookingFull {
   payments?: RawPayment[];
   balance_due_on?: string | null;
   voucher_available?: boolean;
-  transfer?: PartnerBookingDetail["transfer"];
+  transfer?: (Omit<PartnerTransferInfo, "from" | "vehicle"> & { hub?: string | null; vehicle?: string | null }) | null;
+  units?: { name: string; quantity: number }[];
+  addons?: { name: string; quantity: number }[];
+  pickup_hotel?: string | null;
+  requests?: string | null;
+  review_invite?: PartnerReviewInvite | null;
   rooms?: RawBookingRoom[] | null;
   coupon_code?: string | null;
   cancellation?: Partial<BookingCancellation> | null;
@@ -1234,14 +1344,25 @@ function mapPartnerBookingDetail(raw: RawBookingFull): PartnerBookingDetail {
     booking_type: raw.booking_type ?? null,
     season_name: raw.season_name ?? null,
     nationality: raw.nationality ?? { code: null, group: null },
-    product_title: raw.product?.title ?? raw.reference,
+    product_title: partnerProductTitle(raw),
+    product_image: raw.product?.building
+      ? buildingImage(raw.product.building.cover_image, raw.product.building.slug)
+      : raw.transfer
+        ? vehicleImage(null)
+        : raw.product
+        ? tripImage(raw.product.cover_image, raw.product.slug ?? raw.product.title)
+        : null,
+    route_stops: raw.product?.route_stops ?? [],
+    meeting_point: raw.product?.meeting_point ?? null,
+    cancellation_policy: raw.product?.cancellation_policy ?? null,
+    building: raw.product?.building ?? null,
     travel_date: raw.start_date ?? null,
     check_in: raw.check_in ?? null,
     check_out: raw.check_out ?? null,
     lead: { name: raw.lead?.name ?? "", email: raw.lead?.email ?? "", phone: raw.lead?.phone ?? "" },
     adults: raw.adults ?? 0,
     children: raw.children ?? 0,
-    travellers: raw.travelers ?? [],
+    travellers: (raw.travelers ?? []).map((c) => ({ ...c, nationality: c.nationality ?? null, passport_number: c.passport_number ?? null, email: c.email ?? null, phone: c.phone ?? null })),
     lines: (raw.lines ?? []).map((l) => ({ label: l.label ?? l.type ?? "", quantity: l.quantity, unit_price: l.unit_price, total: l.total, partner_unit_price: l.partner_unit_price, partner_total: l.partner_total })),
     totals: {
       retail_total: moneyEur(t.retail_total),
@@ -1260,7 +1381,12 @@ function mapPartnerBookingDetail(raw: RawBookingFull): PartnerBookingDetail {
     voucher_available: Boolean(raw.voucher_available),
     payments: mapPayments(raw.payments),
     payment_options: raw.payment_options ?? [],
-    transfer: raw.transfer ?? null,
+    transfer: raw.transfer ? { ...raw.transfer, from: raw.transfer.hub ?? raw.product?.title ?? null, vehicle: raw.transfer.vehicle ?? null } : null,
+    items: [...(raw.units ?? []), ...(raw.addons ?? []), ...(raw.transfer ? (raw.lines ?? []).filter((l) => l.type === "extra").map((l) => ({ name: l.label ?? "", quantity: l.quantity })) : [])].map(({ name, quantity }) => ({ name, quantity })),
+    pickup_hotel: raw.pickup_hotel ?? null,
+    requests: raw.requests ?? null,
+    currency: (t.currency as CurrencyCode | undefined) ?? "EUR",
+    review_invite: raw.review_invite ?? null,
     rooms: mapBookingRooms(raw.rooms),
     coupon_code: raw.coupon_code ?? null,
     cancellation: mapCancellation(raw.cancellation),

@@ -21,7 +21,7 @@
         <x-admin.card><p class="text-sm text-ink-700">{{ $fallbackNote }}</p></x-admin.card>
     @endif
 
-    <x-admin.form-section title="Who is a child" description="Children are priced by the age ranges below. From the &quot;adult from&quot; age they pay the adult price. Ages are worked out from each child's date of birth on the travel date.">
+    <x-admin.form-section title="Who is a child" description="Children are priced by the age ranges below. From the “adult from” age they pay the adult price. Ages are worked out from each child's date of birth on the travel date.">
         <x-admin.switch name="children_allowed" label="Children allowed" :checked="$policy?->children_allowed ?? true" span="md:col-span-2" />
         <x-admin.input name="adult_from_age" label="Pays as adult from age" type="number" min="1" max="18" :value="$policy?->adult_from_age ?? 12" span="md:col-span-2" />
         <x-admin.input name="min_child_age" label="Minimum child age" type="number" min="0" max="17" :value="$policy?->min_child_age" hint="Leave empty for no minimum" span="md:col-span-1" />
@@ -44,7 +44,7 @@
         </div>
     </x-admin.card>
 
-    <x-admin.form-section title="Notes for clients" description="Optional, shown with the policy (e.g. &quot;Cots on request&quot;).">
+    <x-admin.form-section title="Notes for clients" description="Optional, shown with the policy (e.g. “Cots on request”).">
         <x-admin.translatable name="notes" label="Notes" type="textarea" :rows="2" :value="$notes" />
     </x-admin.form-section>
 

@@ -38,6 +38,7 @@ final readonly class CreateBookingData
         public ?int $nationalityGroupId = null,
         public ?string $couponCode = null,
         public bool $sendNotifications = true,
+        public bool $payInFull = false,
     ) {}
 
     /**
@@ -72,6 +73,7 @@ final readonly class CreateBookingData
             nationalityGroupId: $nationalityGroupId,
             couponCode: filled($data['coupon_code'] ?? null) ? strtoupper(trim((string) $data['coupon_code'])) : null,
             sendNotifications: $sendNotifications,
+            payInFull: (bool) ($data['pay_in_full'] ?? false),
         );
     }
 

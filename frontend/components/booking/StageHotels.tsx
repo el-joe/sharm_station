@@ -37,8 +37,8 @@ const Ctx = createContext<StageHotelsContext | null>(null);
  * Package page (Figma "Package states: stage, hotel option, price"): the itinerary stages and the booking card
  * share the hotel picked per stage, so turning a hotel on in one shows it in the other.
  */
-export function StageHotelsProvider({ children }: { children: ReactNode }) {
-  const [picks, setPicks] = useState<StageHotelPicks>({});
+export function StageHotelsProvider({ children, initial }: { children: ReactNode; /** Back from a later step: the hotels already chosen. */ initial?: StageHotelPicks }) {
+  const [picks, setPicks] = useState<StageHotelPicks>(initial ?? {});
   const [party, setParty] = useState<Party>({ adults: 2, childAges: [] });
   return <Ctx.Provider value={{ picks, setPicks, party, setParty }}>{children}</Ctx.Provider>;
 }
@@ -94,7 +94,7 @@ export function stageHotelsPayload(picks: StageHotelPicks, options: RoomOption[]
  * One stage's optional hotel: a switch, then the hotel (one of the stage's room options) and the rooms needed.
  * `variant="card"` is the booking card row, `"stage"` the block inside the itinerary stage.
  */
-export function StageHotelControl({ stage, name, nights, options, variant }: { stage: number; name: string; nights: number; options: RoomOption[]; variant: "card" | "stage" }) {
+export function StageHotelControl({ stage, name, nights, options, variant, tone }: { stage: number; name: string; nights: number; options: RoomOption[]; variant: "card" | "stage"; tone?: "partner" }) {
   const t = useTranslations("stageHotels");
   const tr = useTranslations("roomOptions");
   const { format: money } = useCurrency();
@@ -122,7 +122,7 @@ export function StageHotelControl({ stage, name, nights, options, variant }: { s
   const subtitle = option ? hotelLabel(option) : variant === "card" ? t("noRooms") : t("optionalText");
 
   return (
-    <div className={cn("rounded-image border", option ? "border-primary-500 bg-primary-100/60" : "border-ink-100 bg-sand-50", variant === "stage" && "mt-3")} data-testid={`stage-hotel-${stage}`}>
+    <div className={cn("rounded-image border", option ? (tone === "partner" ? "border-partner-600 bg-partner-100" : "border-primary-500 bg-primary-100/60") : "border-ink-100 bg-sand-50", variant === "stage" && "mt-3")} data-testid={`stage-hotel-${stage}`}>
       <div className="flex items-center gap-3 p-3">
         <BedDouble className="size-4 shrink-0 text-ink-500" aria-hidden />
         <div className="min-w-0 flex-1">
@@ -177,13 +177,13 @@ export function StageHotelBadge({ stage }: { stage: number }) {
 }
 
 /** Booking card section: one row per stage that offers hotels. */
-export function StageHotelsPicker({ options, stageNames }: { options: RoomOption[]; stageNames: Record<number, string> }) {
+export function StageHotelsPicker({ options, stageNames, tone }: { options: RoomOption[]; stageNames: Record<number, string>; tone?: "partner" }) {
   const stages = [...new Set(options.map((o) => o.stage_position).filter((s): s is number => s != null))].sort((a, b) => a - b);
   return (
     <div className="flex flex-col gap-2" data-testid="stage-hotels">
       {stages.map((s) => {
         const stageOptions = options.filter((o) => o.stage_position === s);
-        return <StageHotelControl key={s} stage={s} name={stageNames[s] ?? String(s)} nights={stageOptions[0].nights} options={stageOptions} variant="card" />;
+        return <StageHotelControl key={s} stage={s} name={stageNames[s] ?? String(s)} nights={stageOptions[0].nights} options={stageOptions} variant="card" tone={tone} />;
       })}
     </div>
   );

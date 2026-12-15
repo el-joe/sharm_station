@@ -11,7 +11,7 @@ const STATUS_CLASSES = {
     open: 'border-ink-100 bg-white text-ink-900 hover:border-primary-500',
     closed: 'border-ink-300 bg-ink-100 text-ink-500 line-through hover:border-primary-500',
     held: 'border-brand-100 bg-brand-100 text-brand-700 cursor-not-allowed',
-    booked: 'border-primary-100 bg-primary-100 text-primary-700 cursor-not-allowed',
+    booked: 'border-primary-700 bg-primary-700 text-white cursor-not-allowed',
 };
 
 export function initRoomCalendar() {

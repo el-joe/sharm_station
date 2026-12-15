@@ -128,7 +128,7 @@ class TripPricingEngine
             $field = "tier_prices.{$tier->id}";
             $adultPrice = (float) $prices->price($field);
             $childPrice = $adultPrice;
-            $adultLabel = "Private, party of {$tier->label()} (per person)";
+            $adultLabel = __('pricing.private_party', ['size' => $tier->label()]);
         } else {
             $tier = null;
             $field = 'adult_price';
@@ -141,7 +141,7 @@ class TripPricingEngine
             }
 
             $childPrice = $prices->child() ?? $adultPrice;
-            $adultLabel = 'Adult';
+            $adultLabel = __('pricing.adult');
         }
 
         $policy = $trip->childPolicy;
@@ -167,7 +167,7 @@ class TripPricingEngine
                 $key = 'band-'.$band->id;
                 $tierChildPrice = $tier?->childPriceFor($band);
                 $childGroups[$key] ??= [
-                    'label' => 'Child '.($tierChildPrice !== null ? $band->min_age.'-'.$band->max_age.' years' : $band->label()),
+                    'label' => $tierChildPrice !== null ? __('pricing.child_years', ['from' => $band->min_age, 'to' => $band->max_age]) : __('pricing.child_of', ['range' => $band->label()]),
                     'price' => $tierChildPrice !== null ? (float) $this->prices->toBase($trip, $tierChildPrice) : $band->applyTo($adultPrice),
                     'quantity' => 0,
                     'meta' => ['child_age_band_id' => $band->id, 'age' => $age, 'ages' => []],
@@ -178,13 +178,13 @@ class TripPricingEngine
                 continue;
             }
 
-            $childGroups['child'] ??= ['label' => 'Child', 'price' => $childPrice, 'quantity' => 0, 'meta' => ['age' => $age, 'ages' => []]];
+            $childGroups['child'] ??= ['label' => __('pricing.child'), 'price' => $childPrice, 'quantity' => 0, 'meta' => ['age' => $age, 'ages' => []]];
             $childGroups['child']['quantity']++;
             $childGroups['child']['meta']['ages'][] = $age;
         }
 
         if ($request->children > 0 && $request->childAges === []) {
-            $childGroups['child'] = ['label' => 'Child', 'price' => $childPrice, 'quantity' => $request->children, 'meta' => []];
+            $childGroups['child'] = ['label' => __('pricing.child'), 'price' => $childPrice, 'quantity' => $request->children, 'meta' => []];
         }
 
         $lines = [];
@@ -258,7 +258,7 @@ class TripPricingEngine
         }
 
         if ($seats < $persons) {
-            $this->addError('units', "The selected units have {$seats} seats for {$persons} travellers. Add another unit.");
+            $this->addError('units', __('pricing.seats_short', ['seats' => trans_choice('pricing.seats', $seats, ['count' => $seats]), 'persons' => trans_choice('pricing.travellers', $persons, ['count' => $persons])]));
         }
 
         if ($units > $persons) {

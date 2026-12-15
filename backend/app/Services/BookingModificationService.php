@@ -26,6 +26,7 @@ use App\Models\BookingTraveler;
 use App\Models\BookingUnit;
 use App\Models\Package;
 use App\Models\Room;
+use App\Models\RoomMealPlan;
 use App\Models\Trip;
 use App\Models\User;
 use App\Repositories\Contracts\BookingRepositoryInterface;
@@ -81,7 +82,7 @@ class BookingModificationService
     {
         $this->ensureEditable($booking);
 
-        $diff = DB::transaction(function () use ($booking, $change): array {
+        DB::transaction(function () use ($booking, $change, $actor): void {
             /** @var Booking $locked */
             $locked = $this->bookings->query()->lockForUpdate()->findOrFail($booking->id);
             $locked->load(['rooms.guests', 'travelers', 'units', 'addons', 'bookable']);
@@ -101,10 +102,18 @@ class BookingModificationService
                 ? $this->saveStay($locked, $change, $quote)
                 : $this->saveTrip($locked, $change, $quote);
 
-            return $diff;
+            $booking->refresh();
+            $this->recordChange($booking, $diff, $change->note, $actor);
         });
 
-        $booking->refresh();
+        return $booking;
+    }
+
+    /**
+     * @param  list<array{field: string, label: string, before: string, after: string, changed: bool}>  $diff
+     */
+    private function recordChange(Booking $booking, array $diff, ?string $note, User $actor): void
+    {
         $changed = array_values(array_filter($diff, fn (array $row): bool => $row['changed']));
         $summary = implode('; ', array_map(fn (array $row): string => "{$row['label']}: {$row['before']} → {$row['after']}", $changed));
 
@@ -112,14 +121,12 @@ class BookingModificationService
             'from_status' => $booking->status,
             'to_status' => $booking->status,
             'user_id' => $actor->id,
-            'note' => trim('Booking modified. '.$summary.($change->note ? ' · '.$change->note : '')),
+            'note' => trim('Booking modified. '.$summary.($note ? ' · '.$note : '')),
         ]);
         $this->activity->log(ActivityAction::BookingModified, $booking, "Booking {$booking->reference} modified: ".($summary !== '' ? $summary : 'price recalculated'), [
             'diff' => $changed,
-            'note' => $change->note,
+            'note' => $note,
         ], $actor);
-
-        return $booking;
     }
 
     /**
@@ -149,7 +156,7 @@ class BookingModificationService
             checkOut: $move->checkIn->addDays($nights),
             rooms: array_map(
                 fn (RoomAllocationData $room): RoomAllocationData => $room->roomId === $move->fromRoomId
-                    ? new RoomAllocationData($move->toRoomId, $room->adults, $room->childAges, $room->extraBeds, $room->cots)
+                    ? new RoomAllocationData($move->toRoomId, $room->adults, $room->childAges, $room->extraBeds, $room->cots, $this->planIn($move->toRoomId, $room->mealPlanId))
                     : $room,
                 $this->currentAllocations($booking->load('travelers')),
             ),
@@ -192,9 +199,12 @@ class BookingModificationService
             ? $this->stayQuote($booking, $change, $partner)
             : $this->tripQuote($booking, $change, $partner);
 
-        return (float) $booking->discount_amount > 0
+        $quote = (float) $booking->discount_amount > 0
             ? $quote->withDiscount((float) $booking->discount_amount, 'Coupon '.$booking->coupon_code, ['coupon_code' => $booking->coupon_code])
             : $quote;
+
+        // Booked as "pay in full": still no balance after the change.
+        return (float) $booking->deposit_percent >= 100 ? $quote->paidInFull() : $quote;
     }
 
     private function stayQuote(Booking $booking, BookingChangeData $change, mixed $partner): QuoteResultData
@@ -352,9 +362,9 @@ class BookingModificationService
             $rows[] = ['check_in', 'Check-in', $booking->check_in?->toDateString(), ($change->checkIn ?? $booking->check_in)?->toDateString()];
             $rows[] = ['check_out', 'Check-out', $booking->check_out?->toDateString(), ($change->checkOut ?? $booking->check_out)?->toDateString()];
             $rows[] = ['rooms', 'Rooms', $this->describeRooms($booking->rooms->map(fn (BookingRoom $room): array => [
-                'name' => $room->room_name.($room->room_number ? ' #'.$room->room_number : ''), 'adults' => $room->adults, 'children' => count($room->child_ages ?? []), 'extra_beds' => $room->extra_beds, 'cots' => $room->cots,
+                'name' => $room->room_name.($room->room_number ? ' #'.$room->room_number : ''), 'adults' => $room->adults, 'children' => count($room->child_ages ?? []), 'extra_beds' => $room->extra_beds, 'cots' => $room->cots, 'meal_plan' => $room->meal_plan_name,
             ])->all()), $this->describeRooms(array_map(fn (array $room): array => [
-                'name' => $room['name'].($room['number'] ? ' #'.$room['number'] : ''), 'adults' => $room['adults'], 'children' => count($room['children_ages']), 'extra_beds' => $room['extra_beds'], 'cots' => $room['cots'],
+                'name' => $room['name'].($room['number'] ? ' #'.$room['number'] : ''), 'adults' => $room['adults'], 'children' => count($room['children_ages']), 'extra_beds' => $room['extra_beds'], 'cots' => $room['cots'], 'meal_plan' => $room['meal_plan']['name'] ?? null,
             ], $quote->context['rooms'] ?? []))];
         } else {
             $party = $this->targetParty($booking, $change);
@@ -393,7 +403,7 @@ class BookingModificationService
     }
 
     /**
-     * @param  list<array{name: string, adults: int, children: int, extra_beds: int, cots: int}>  $rooms
+     * @param  list<array{name: string, adults: int, children: int, extra_beds: int, cots: int, meal_plan?: string|null}>  $rooms
      */
     private function describeRooms(array $rooms): string
     {
@@ -404,7 +414,8 @@ class BookingModificationService
         return implode('; ', array_map(fn (array $room): string => $room['name'].' ('.$room['adults'].' ad.'
             .($room['children'] > 0 ? ' + '.$room['children'].' ch.' : '')
             .($room['extra_beds'] > 0 ? ', '.$room['extra_beds'].' extra bed' : '')
-            .($room['cots'] > 0 ? ', '.$room['cots'].' cot' : '').')', $rooms));
+            .($room['cots'] > 0 ? ', '.$room['cots'].' cot' : '')
+            .(filled($room['meal_plan'] ?? null) ? ', '.$room['meal_plan'] : '').')', $rooms));
     }
 
     /**
@@ -521,6 +532,14 @@ class BookingModificationService
         }
 
         return $rooms->map(fn (BookingRoom $room): RoomAllocationData => new RoomAllocationData((int) $room->room_id, $room->adults, $room->child_ages ?? [], $room->extra_beds, $room->cots, $room->meal_plan_id))->all();
+    }
+
+    /**
+     * The booked meal plan when the target room offers it, else null (its included plan).
+     */
+    private function planIn(int $roomId, ?int $mealPlanId): ?int
+    {
+        return $mealPlanId !== null && RoomMealPlan::query()->where(['room_id' => $roomId, 'meal_plan_id' => $mealPlanId])->exists() ? $mealPlanId : null;
     }
 
     /**

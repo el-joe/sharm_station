@@ -61,13 +61,13 @@ class PackagePricingEngine
 
         if ($package->price_mode === PackagePriceMode::Computed) {
             [$adultPrice, $childPrice] = $this->computedPrices($package, $request);
-            $adultLabel = $request->bookingType === BookingType::Private ? 'Adult (private)' : 'Adult';
+            $adultLabel = $request->bookingType === BookingType::Private ? __('pricing.adult_private') : __('pricing.adult');
         } else {
             $prices = $this->prices->resolve($package, $this->nationalityGroup?->id, $request->travelDate);
             $seasonName = $prices->seasonName();
             $adultPrice = $prices->adult();
             $childPrice = $prices->child() ?? $adultPrice;
-            $adultLabel = 'Adult';
+            $adultLabel = __('pricing.adult');
         }
 
         $lines = [];
@@ -370,14 +370,14 @@ class PackagePricingEngine
                 $discounted++;
                 $key = 'band-'.$band->id;
                 $childGroups[$key] ??= [
-                    'label' => 'Child '.$band->label(),
+                    'label' => __('pricing.child_of', ['range' => $band->label()]),
                     'price' => $band->applyTo($adultPrice),
                     'quantity' => 0,
                     'meta' => ['child_age_band_id' => $band->id, 'age' => $age, 'ages' => []],
                 ];
             } else {
                 $key = 'child';
-                $childGroups[$key] ??= ['label' => 'Child', 'price' => $childPrice, 'quantity' => 0, 'meta' => ['age' => $age, 'ages' => []]];
+                $childGroups[$key] ??= ['label' => __('pricing.child'), 'price' => $childPrice, 'quantity' => 0, 'meta' => ['age' => $age, 'ages' => []]];
             }
 
             $childGroups[$key]['quantity']++;

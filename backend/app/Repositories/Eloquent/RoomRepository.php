@@ -208,7 +208,7 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
     public function forOccupancy(?int $buildingId = null): Collection
     {
         return $this->query()
-            ->select(['rooms.id', 'rooms.building_id', 'rooms.name', 'rooms.number', 'rooms.status', 'rooms.sort'])
+            ->select(['rooms.id', 'rooms.building_id', 'rooms.name', 'rooms.number', 'rooms.units', 'rooms.status', 'rooms.sort'])
             ->with('building:id,name')
             ->when($buildingId, fn (Builder $query, int $id) => $query->where('rooms.building_id', $id))
             ->join('buildings', 'buildings.id', '=', 'rooms.building_id')

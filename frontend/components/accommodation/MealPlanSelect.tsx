@@ -64,9 +64,9 @@ export function MealPlanSelect({ room, value, onChange, className, roomName }: {
         aria-expanded={open}
         aria-controls={id}
         aria-label={t("chooseAria", { room: roomName, plan: current.name })}
-        className={cn("flex h-10 w-full items-center justify-between gap-2 rounded-control border bg-white px-3 text-[13px] font-semibold text-primary-700 transition-colors hover:border-primary-700", open ? "border-2 border-primary-700" : "border-ink-300")}
+        className={cn("flex min-h-10 w-full items-center justify-between gap-2 rounded-control border bg-white px-3 text-[13px] font-semibold text-primary-700 transition-colors hover:border-primary-700", open ? "border-2 border-primary-700" : "border-ink-300")}
       >
-        <span className="flex min-w-0 items-center gap-2"><Icon className="size-4 shrink-0" aria-hidden /><span className="truncate">{label}</span></span>
+        <span className="flex min-w-0 items-center gap-2"><Icon className="size-4 shrink-0" aria-hidden /><span className="line-clamp-2 text-start leading-tight">{label}</span></span>
         <ChevronDown className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (

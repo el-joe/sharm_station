@@ -11,10 +11,16 @@ use App\Models\BookingIncludedTransfer;
 use App\Models\BookingRoom;
 use App\Models\BookingTraveler;
 use App\Models\BookingUnit;
+use App\Models\Building;
+use App\Models\Package;
+use App\Models\Page;
 use App\Models\Payment;
 use App\Models\PaymentProof;
 use App\Models\Review;
 use App\Models\Room;
+use App\Models\Trip;
+use App\Services\Notifications\NotificationContextFactory;
+use App\Services\ReviewInviteService;
 use App\Services\VoucherService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -33,6 +39,9 @@ class BookingResource extends JsonResource
 
     public ?string $accessToken = null;
 
+    /** Adds the review QR code for the partner of the booking (single booking page only). */
+    public bool $withReviewInvite = false;
+
     /**
      * @return array<string, mixed>
      */
@@ -49,9 +58,16 @@ class BookingResource extends JsonResource
             'access_token' => $this->when($this->accessToken !== null, $this->accessToken),
             'status' => $this->status->value,
             'review' => $this->reviewState(),
+            'review_invite' => $this->when($this->withReviewInvite && $showPartner, fn (): array => [
+                ...app(ReviewInviteService::class)->state($this->resource),
+                'url' => app(ReviewInviteService::class)->url($this->resource),
+                'qr_code' => app(ReviewInviteService::class)->qrCode($this->resource),
+            ]),
             'payment_status' => $this->payment_status->value,
             'payment_due_at' => $this->payment_due_at?->toIso8601String(),
-            'balance_due_on' => $this->balance_due_on?->toDateString(),
+            'balance_due_on' => (float) $this->balance_amount > 0 && ! in_array($this->status, BookingStatus::voided(), true)
+                ? app(NotificationContextFactory::class)->balanceDueOn($this->resource)?->toDateString()
+                : null,
             'voucher_available' => in_array($this->status, VoucherService::AVAILABLE_FOR, true),
             'service_type' => $this->service_type->value,
             'booking_type' => $this->booking_type?->value,
@@ -66,6 +82,8 @@ class BookingResource extends JsonResource
                 'id' => $this->bookable_id,
                 'title' => $this->bookable->title ?? $this->bookable->name,
                 'slug' => $this->bookable->slug ?? null,
+                'cover_image' => $this->bookable->cover_image ?? null,
+                ...$this->serviceInfo(),
             ] : null,
             // Stays: where the guest sleeps, so the site can offer a separate airport transfer to it.
             'stay_location' => $this->bookable instanceof Room && $this->bookable->building?->lat !== null && $this->bookable->building->lng !== null ? [
@@ -85,6 +103,14 @@ class BookingResource extends JsonResource
                 'last_name' => $traveler->last_name,
                 'type' => $traveler->type->value,
                 'age' => $traveler->age,
+                // Identity and contact details only for the partner who entered them and staff.
+                ...($showPartner ? [
+                    'id' => $traveler->id,
+                    'nationality' => $traveler->nationality,
+                    'passport_number' => $traveler->passport_number,
+                    'email' => $traveler->email,
+                    'phone' => $traveler->phone,
+                ] : []),
             ])->values(),
             'units' => $this->units->map(fn (BookingUnit $unit): array => [
                 'name' => $unit->name,
@@ -179,6 +205,8 @@ class BookingResource extends JsonResource
             ])->values(),
             'transfer' => $this->transferRequest ? [
                 'hub_id' => $this->transferRequest->transfer_hub_id,
+                'hub' => $this->transferRequest->hub ? (string) $this->transferRequest->hub->name : null,
+                'vehicle' => $this->transferRequest->vehicleType ? (string) $this->transferRequest->vehicleType->name : null,
                 'vehicle_type_id' => $this->transferRequest->vehicle_type_id,
                 'direction' => $this->transferRequest->direction->value,
                 'destination' => ['name' => $this->transferRequest->destination_name, 'lat' => $this->transferRequest->destination_lat, 'lng' => $this->transferRequest->destination_lng],
@@ -199,6 +227,8 @@ class BookingResource extends JsonResource
                     'car_plate' => $this->transferRequest->car_plate,
                 ] : null,
             ] : null,
+            'pickup_hotel' => $this->when($showPartner, fn (): ?string => $this->noteLine('Pick-up hotel')),
+            'requests' => $this->when($showPartner, fn (): ?string => trim((string) preg_replace('/^(Pick-up hotel: .*|Voucher: with(out)? prices|Country: .*)$/m', '', (string) $this->notes)) ?: null),
             'coupon_code' => $this->coupon_code,
             'cancellation' => [
                 'can_request' => ! in_array($this->status, [...BookingStatus::voided(), BookingStatus::Completed], true)
@@ -211,6 +241,44 @@ class BookingResource extends JsonResource
                 'refund_amount' => $this->refund_amount !== null && ! $pricesHidden ? (float) $this->refund_amount : null,
             ],
             'created_at' => $this->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * A "Label: value" line the booking form writes into the notes.
+     */
+    private function noteLine(string $label): ?string
+    {
+        return preg_match('/^'.preg_quote($label, '/').': (.+)$/m', (string) $this->notes, $match) === 1 ? trim($match[1]) : null;
+    }
+
+    /**
+     * What the traveller needs on the day: the pick-up and route of a trip, the hotel of a stay, and the cancellation terms.
+     *
+     * @return array<string, mixed>
+     */
+    private function serviceInfo(): array
+    {
+        $product = $this->bookable;
+        $owner = $product instanceof Room ? $product->building : $product;
+        $policy = $owner instanceof Trip || $owner instanceof Package || $owner instanceof Building
+            ? ($owner->cancellation_from_page ? Page::cancellationPolicyText() : $owner->cancellation_policy)
+            : null;
+
+        return [
+            'meeting_point' => $product instanceof Trip ? $product->meeting_point : null,
+            'route_stops' => $product instanceof Trip ? $product->presentRouteStops() : [],
+            'cancellation_policy' => $policy,
+            'free_cancellation_hours' => $owner?->free_cancellation_hours,
+            'building' => $product instanceof Room && $product->building !== null ? [
+                'name' => $product->building->name,
+                'slug' => $product->building->slug,
+                'stars' => $product->building->stars,
+                'address' => $product->building->address,
+                'cover_image' => $product->building->cover_image,
+                'check_in_from' => $product->building->check_in_from ? substr((string) $product->building->check_in_from, 0, 5) : null,
+                'check_out_until' => $product->building->check_out_until ? substr((string) $product->building->check_out_until, 0, 5) : null,
+            ] : null,
         ];
     }
 

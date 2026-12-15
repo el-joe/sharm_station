@@ -33,7 +33,7 @@
     <form id="seo-approve-form" method="POST" action="{{ route('admin.ai-suggestions.approve-seo', $suggestion->id) }}" novalidate>
         @csrf
         <div data-tabs>
-            <div role="tablist" aria-label="Languages" class="mb-4 flex overflow-x-auto border-b border-ink-300/60">
+            <div role="tablist" aria-label="Languages" class="mb-4 flex overflow-x-auto overflow-y-hidden border-b border-ink-300/60">
                 @foreach ($locales as $locale => $language)
                     <button type="button" role="tab" id="seo-{{ $locale }}-tab" aria-controls="seo-{{ $locale }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" class="tab-link">
                         {{ strtoupper($locale) }} · {{ $changes[$locale] }} {{ str('change')->plural($changes[$locale]) }}

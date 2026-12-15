@@ -272,4 +272,12 @@ class Room extends Model implements Priceable
     {
         return $this->building?->priceCurrency() ?? 'EUR';
     }
+
+    /**
+     * Door number of the room; null when it stands for several identical units, which have no single number.
+     */
+    public function unitNumber(): ?string
+    {
+        return $this->units > 1 ? null : $this->number;
+    }
 }

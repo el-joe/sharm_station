@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api/client";
 import type { BookingStatus, PartnerBooking, PaymentStatus } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
+import { useToday } from "@/lib/hooks";
 import { parseISODate } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -68,7 +69,10 @@ export function PartnerBookingsTable({ rows, showCustomer = false }: { rows: Par
                 </td>
                 <td className="px-3 py-3 whitespace-nowrap">{date(r.travel_date)}</td>
                 {showCustomer && <td className="px-3 py-3 text-end whitespace-nowrap text-ink-500">{money(r.retail_total, { decimals: true })}</td>}
-                <td className="px-3 py-3 text-end font-semibold whitespace-nowrap text-ink-900">{money(r.partner_total, { decimals: true })}</td>
+                <td className="px-3 py-3 text-end font-semibold whitespace-nowrap text-ink-900">
+                  {money(r.partner_total, { decimals: true })}
+                  <BalanceDue booking={r} />
+                </td>
                 <td className="px-3 py-3">
                   <StatusBadge status={r.payment_status ?? r.status} />
                 </td>
@@ -93,6 +97,7 @@ export function PartnerBookingsTable({ rows, showCustomer = false }: { rows: Par
                 <span className="mt-1 block text-sm">
                   <span className="text-ink-500">{t("total")}: </span>
                   <span className="font-semibold text-ink-900">{money(r.partner_total, { decimals: true })}</span>
+                  <BalanceDue booking={r} />
                 </span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-ink-500 rtl:rotate-180" aria-hidden />
@@ -101,6 +106,21 @@ export function PartnerBookingsTable({ rows, showCustomer = false }: { rows: Par
         ))}
       </ul>
     </>
+  );
+}
+
+/** Balance still to pay once the deposit is in, with its due date; red when it is late. */
+function BalanceDue({ booking: r }: { booking: PartnerBooking }) {
+  const t = useTranslations("partnerPanel.bookings");
+  const format = useFormatter();
+  const { format: money } = useCurrency();
+  const today = useToday();
+  if (r.payment_status !== "deposit_paid" || r.balance <= 0 || !r.balance_due_on) return null;
+  const late = Boolean(today && r.balance_due_on < today);
+  return (
+    <span className={`block text-xs font-medium ${late ? "text-error" : "text-ink-500"}`}>
+      {t(late ? "balanceLate" : "balanceBy", { amount: money(r.balance, { decimals: true }), date: format.dateTime(parseISODate(r.balance_due_on), { day: "numeric", month: "short" }) })}
+    </span>
   );
 }
 

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PartnerApproveRequest;
 use App\Http\Requests\Admin\PartnerCommissionRequest;
 use App\Http\Requests\Admin\PartnerCouponsRequest;
+use App\Http\Requests\Admin\PartnerPaymentTermsRequest;
 use App\Http\Requests\Admin\PartnerRejectRequest;
 use App\Models\Partner;
 use App\Services\CommissionService;
@@ -74,6 +75,14 @@ class PartnerController extends Controller
             'coupons_allowed' => $partner->coupons_allowed,
             'message' => $partner->coupons_allowed ? "{$partner->company} can now use coupon codes." : "{$partner->company} can no longer use coupon codes.",
         ]);
+    }
+
+    public function updatePaymentTerms(PartnerPaymentTermsRequest $request, Partner $partner): RedirectResponse
+    {
+        $days = $request->validated('balance_due_days');
+        $this->partners->setBalanceDueDays($partner, $days === null ? null : (int) $days, $request->user());
+
+        return redirect()->route('admin.partners.show', $partner)->with('success', 'Payment terms saved. They apply to new bookings.');
     }
 
     public function suspend(Request $request, Partner $partner): RedirectResponse

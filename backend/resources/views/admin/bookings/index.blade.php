@@ -34,8 +34,8 @@
             <x-admin.select name="payment_status" label="Payment" :options="PaymentStatus::options()" :selected="$initial['payment_status'] ?? null" placeholder="Any payment status" data-s2-clear span="" />
             <x-admin.select name="cancellation" label="Cancellation" :options="['pending' => 'Pending requests', 'any' => 'All requests']" :selected="$initial['cancellation'] ?? null" placeholder="Any" data-s2-clear span="" />
             <div class="grid grid-cols-2 gap-2">
-                <x-admin.input name="date_from" label="From" data-datepicker placeholder="dd/mm/yyyy" span="" />
-                <x-admin.input name="date_to" label="To" data-datepicker placeholder="dd/mm/yyyy" span="" />
+                <x-admin.input name="date_from" label="From" data-datepicker placeholder="Any" span="" />
+                <x-admin.input name="date_to" label="To" data-datepicker placeholder="Any" span="" />
             </div>
             </div>
         </div>

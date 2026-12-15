@@ -355,6 +355,7 @@ export interface RawBookingRoom {
   meal_plan?: { id: number | null; name: string } | null;
   nights: number | null;
   total: number | string | null;
+  traveler_ids?: number[];
 }
 
 export function mapBookingRooms(raw: RawBookingRoom[] | null | undefined): BookingRoom[] {
@@ -372,6 +373,7 @@ export function mapBookingRooms(raw: RawBookingRoom[] | null | undefined): Booki
     meal_plan: r.meal_plan ?? null,
     nights: Number(r.nights ?? 0),
     total: Number(r.total ?? 0),
+    traveler_ids: r.traveler_ids ?? [],
   }));
 }
 
@@ -893,7 +895,7 @@ export function mapRoomCard(raw: RawRoomCard, locale: Locale, priceFrom: "from" 
     room_type: raw.room_type,
     type_label: [label(raw.room_type, locale), raw.view].filter(Boolean).join(", "),
     building,
-    image: { url: roomImage(raw.cover_image, raw.room_type), alt: raw.name },
+    image: { url: roomImage(raw.cover_image, `${raw.name} ${raw.room_type}`), alt: raw.name },
     max_adults: raw.capacity.max_adults,
     max_children: raw.capacity.max_children,
     max_total: raw.capacity.max_total,
@@ -1024,7 +1026,7 @@ export function mapRoomDetail(raw: RawRoomDetail, locale: Locale): RoomDetail {
     gallery: raw.media?.length
       ? raw.media.map((m, i) => ({ url: roomImage(m.path, raw.room_type, i), alt: m.alt ?? `${raw.name} ${i + 1}` }))
       : [
-      { url: roomImage(raw.cover_image, raw.room_type, 0), alt: raw.name },
+      { url: roomImage(raw.cover_image, `${raw.name} ${raw.room_type}`), alt: raw.name },
       { url: roomImage(null, raw.room_type, 1), alt: `${raw.name} 2` },
       { url: building.image.url, alt: raw.building.name },
     ],

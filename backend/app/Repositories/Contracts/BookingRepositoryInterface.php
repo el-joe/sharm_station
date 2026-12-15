@@ -72,11 +72,19 @@ interface BookingRepositoryInterface extends BaseRepositoryInterface
     public function oldestWithPaymentStatus(PaymentStatus $status): ?Booking;
 
     /**
-     * Confirmed bookings with the deposit paid and a balance still to collect, service within the last $pastDays days or later.
+     * Confirmed or completed bookings with the deposit paid and a balance still to collect, service within the last $pastDays days or later.
      *
      * @return Collection<int, Booking>
      */
     public function withOpenBalance(CarbonInterface $today, int $pastDays = 60): Collection;
+
+    /**
+     * Live bookings not fully paid, with their payments, partner and product.
+     *
+     * @param  int|null  $partnerId  one partner; 0 = bookings without a partner
+     * @return Collection<int, Booking>
+     */
+    public function withAmountDue(?int $partnerId = null): Collection;
 
     /**
      * Unpaid bookings (status awaiting payment) whose payment deadline has passed.

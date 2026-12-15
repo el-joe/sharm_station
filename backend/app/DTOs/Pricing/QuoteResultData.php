@@ -102,6 +102,20 @@ final readonly class QuoteResultData
         );
     }
 
+    /**
+     * Same quote with the whole total due now instead of the deposit.
+     */
+    public function paidInFull(): self
+    {
+        return new self(...[
+            ...get_object_vars($this),
+            'depositPercent' => 100.0,
+            'depositAmount' => $this->total,
+            'balanceAmount' => 0.0,
+            'converted' => ['total' => $this->converted['total'], 'deposit' => $this->converted['total'], 'balance' => 0.0],
+        ]);
+    }
+
     public function isValid(): bool
     {
         return $this->errors === [];

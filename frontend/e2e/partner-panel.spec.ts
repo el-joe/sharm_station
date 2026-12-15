@@ -55,14 +55,14 @@ test("new booking: EG client, buggy units, live quote arithmetic, confirmation, 
   await pickCombo(page, page.getByRole("combobox", { name: "Client nationality" }), "Egypt");
   await expect(page.getByText(/Group: Egyptian/).first()).toBeVisible();
 
+  await page.getByRole("tab", { name: "Single-day trips" }).click();
   const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: BUGGY.title }) });
   // No date chosen: "From" price, no season name; one clear label per price.
-  await expect(card.getByText(/· From$/)).toBeVisible();
   await expect(card.getByRole("paragraph").filter({ hasText: /^Customer price \D{0,2}[\d.,]+$/ })).toBeVisible();
-  await expect(card.getByRole("paragraph").filter({ hasText: /^Partner price \D{0,2}[\d.,]+$/ })).toBeVisible();
+  await expect(card.getByRole("paragraph").filter({ hasText: /^From \D{0,2}[\d.,]+$/ })).toBeVisible();
   await expect(card).not.toContainText("Customer price: Customer");
   const catalogueCustomer = money((await card.getByRole("paragraph").filter({ hasText: /^Customer price/ }).textContent()) ?? "");
-  const cataloguePartner = money((await card.getByRole("paragraph").filter({ hasText: /^Partner price/ }).textContent()) ?? "");
+  const cataloguePartner = money((await card.getByRole("paragraph").filter({ hasText: /^From/ }).textContent()) ?? "");
   const pct = Number(((await card.getByText(/% commission/).textContent()) ?? "").match(/[\d.]+/)?.[0]);
   expect(cataloguePartner).toBeCloseTo(round2(catalogueCustomer * (1 - pct / 100)), 2);
   await card.getByRole("button", { name: `Select ${BUGGY.title}` }).click();
@@ -72,7 +72,8 @@ test("new booking: EG client, buggy units, live quote arithmetic, confirmation, 
   const units = page.getByRole("region", { name: "Choose buggy" });
   await units.getByRole("button", { name: `Add one: ${BUGGY.single}` }).click();
   await units.getByRole("button", { name: `Add one: ${BUGGY.single}` }).click();
-  const shownUnitPrice = money((await units.getByText(/^\D{0,4}[\d.,]+\s?\D{0,4} per buggy$/).first().textContent()) ?? "");
+  // Customer price (struck) next to the partner price.
+  const shownUnitPrice = money((await units.locator("s").first().textContent()) ?? "");
 
   const summary = page.getByRole("region", { name: "Price summary" });
   await expect(summary.getByRole("term").filter({ hasText: "Partner price" })).toBeVisible();
@@ -98,9 +99,12 @@ test("new booking: EG client, buggy units, live quote arithmetic, confirmation, 
   await lead.getByRole("textbox", { name: "Email" }).fill("e2e.client@example.test");
   await lead.getByRole("textbox", { name: "Phone (WhatsApp)" }).fill("+20 100 000 0000");
   await expect(lead).toContainText("Egypt · Egyptian");
-  const others = page.getByRole("region", { name: "Other travellers" });
-  await others.getByRole("textbox", { name: "First name" }).fill("E2E");
-  await others.getByRole("textbox", { name: "Last name" }).fill("Second");
+  // The lead client fills the first customer.
+  const customers = page.getByTestId("customer-row");
+  await expect(customers).toHaveCount(2);
+  await expect(customers.nth(0).getByRole("textbox", { name: "First name" })).toHaveValue("E2E");
+  await customers.nth(1).getByRole("textbox", { name: "First name" }).fill("E2E");
+  await customers.nth(1).getByRole("textbox", { name: "Last name" }).fill("Second");
   await page.getByRole("radio", { name: /^Bank transfer or cash deposit/ }).check();
   await page.getByRole("radio", { name: /^Voucher without prices/ }).check();
   await page.getByRole("textbox", { name: "Notes for our team (optional)" }).fill("E2E automated partner booking, please ignore.");

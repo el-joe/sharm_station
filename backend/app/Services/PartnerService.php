@@ -114,6 +114,21 @@ class PartnerService
     }
 
     /**
+     * Days the partner has to pay the balance after a booking; null = the general rule.
+     */
+    public function setBalanceDueDays(Partner $partner, ?int $days, ?User $actor = null): Partner
+    {
+        if ($partner->balance_due_days === $days) {
+            return $partner;
+        }
+
+        $partner = $this->partners->update($partner, ['balance_due_days' => $days]);
+        $this->activity->log(ActivityAction::Updated, $partner, "Payment terms of partner “{$partner->company}”: balance ".($days === null ? 'by the general rule' : "within {$days} days of the booking"), ['balance_due_days' => $days], $actor);
+
+        return $partner;
+    }
+
+    /**
      * Whether the partner may apply coupon codes to its bookings (the coupon must also allow partners).
      */
     public function setCouponsAllowed(Partner $partner, bool $allowed, ?User $actor = null): Partner

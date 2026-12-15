@@ -22,10 +22,12 @@ class PartnerCatalogueRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'service' => ['nullable', Rule::enum(CatalogueService::class)],
+            'service' => ['nullable', 'required_with:id', Rule::enum(CatalogueService::class)],
             'nationality' => ['nullable', 'string', 'size:2'],
             'destination' => ['nullable', 'string', 'max:255'],
             'q' => ['nullable', 'string', 'max:100'],
+            // One product of the service, with its full price breakdown (booking form).
+            'id' => ['nullable', 'integer', 'min:1'],
             'date' => ['nullable', 'date_format:Y-m-d'],
         ];
     }

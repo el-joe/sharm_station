@@ -200,6 +200,12 @@ export function PartnerProfileForm() {
           ) : (
             <div className="mt-4 h-24 animate-pulse rounded-image bg-ink-100" aria-hidden />
           )}
+          {remote && (
+            <div className="mt-2 border-t border-ink-100 pt-4">
+              <h3 className="font-semibold text-ink-900">{t("termsTitle")}</h3>
+              <p className="mt-1 text-sm text-ink-700">{remote.balance_due_days != null ? t("termsDays", { count: remote.balance_due_days }) : t("termsGeneral")}</p>
+            </div>
+          )}
           <p className="mt-2 flex items-start gap-2 rounded-image bg-sand-50 p-3 text-sm text-ink-700">
             <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden /> {t("ratesNote")}
           </p>

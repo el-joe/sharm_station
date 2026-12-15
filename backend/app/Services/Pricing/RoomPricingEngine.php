@@ -96,7 +96,7 @@ class RoomPricingEngine
         $building = $rooms->first()?->building;
 
         if ($building !== null && ! $building->taxes_included && $building->tax_per_night !== null && $taxNights > 0) {
-            $lines[] = $this->line(QuoteLineData::TYPE_TAX, 'Taxes and city fees', $taxNights, (float) $this->prices->toBase($rooms->first(), $building->tax_per_night), [], commissionable: false);
+            $lines[] = $this->line(QuoteLineData::TYPE_TAX, __('pricing.taxes'), $taxNights, (float) $this->prices->toBase($rooms->first(), $building->tax_per_night), [], commissionable: false);
         }
 
         $seasonNames = array_values(array_unique($seasonNames));
@@ -251,7 +251,7 @@ class RoomPricingEngine
             }
 
             $key = $band->key().'-'.$price;
-            $supplements[$key] ??= ['label' => 'Child '.$band->min_age.'-'.$band->max_age.' years', 'price' => $price, 'quantity' => 0, 'ages' => [], 'child_age_band_id' => $band->id];
+            $supplements[$key] ??= ['label' => __('pricing.child_years', ['from' => $band->min_age, 'to' => $band->max_age]), 'price' => $price, 'quantity' => 0, 'ages' => [], 'child_age_band_id' => $band->id];
             $supplements[$key]['quantity']++;
             $supplements[$key]['ages'][] = $age;
         }
@@ -299,7 +299,7 @@ class RoomPricingEngine
 
             $lines[] = $this->line(
                 QuoteLineData::TYPE_NIGHT,
-                ($request->multiRoom ? $label.' · ' : '').$night['date']->format('D j M Y').($night['season'] !== null ? ' · '.$night['season'] : ''),
+                ($request->multiRoom ? $label.' · ' : '').$night['date']->locale(app()->getLocale())->translatedFormat('D j M Y').($night['season'] !== null ? ' · '.$night['season'] : ''),
                 1,
                 $unitPrice,
                 [
@@ -326,13 +326,13 @@ class RoomPricingEngine
 
         if ($allocation->extraBeds > 0) {
             $extraBedPrice = (float) $this->prices->toBase($room, $room->extra_bed_price);
-            $lines[] = $this->line(QuoteLineData::TYPE_EXTRA_BED, ($request->multiRoom ? $label.' · ' : '').'Extra bed', $allocation->extraBeds * $count, $extraBedPrice, [...$roomMeta, 'beds' => $allocation->extraBeds, 'nights' => $count]);
+            $lines[] = $this->line(QuoteLineData::TYPE_EXTRA_BED, ($request->multiRoom ? $label.' · ' : '').__('pricing.extra_bed'), $allocation->extraBeds * $count, $extraBedPrice, [...$roomMeta, 'beds' => $allocation->extraBeds, 'nights' => $count]);
             $extras += round($extraBedPrice * $allocation->extraBeds * $count, 2);
         }
 
         if ($allocation->cots > 0) {
             $cotPrice = (float) $this->prices->toBase($room, $room->cot_price);
-            $lines[] = $this->line(QuoteLineData::TYPE_COT, ($request->multiRoom ? $label.' · ' : '').'Cot', $allocation->cots * $count, $cotPrice, [...$roomMeta, 'cots' => $allocation->cots, 'nights' => $count]);
+            $lines[] = $this->line(QuoteLineData::TYPE_COT, ($request->multiRoom ? $label.' · ' : '').__('pricing.cot'), $allocation->cots * $count, $cotPrice, [...$roomMeta, 'cots' => $allocation->cots, 'nights' => $count]);
             $extras += round($cotPrice * $allocation->cots * $count, 2);
         }
 
@@ -343,7 +343,7 @@ class RoomPricingEngine
             $children = $allocation->children();
             foreach ([[$allocation->adults, $plan->adultSupplement(), 'adults'], [$children, $plan->childSupplement(), 'children']] as [$guests, $price, $kind]) {
                 if ($guests > 0 && $price > 0) {
-                    $lines[] = $this->line(QuoteLineData::TYPE_MEAL_PLAN, ($request->multiRoom ? $label.' · ' : '').$planName.' ('.$kind.')', $guests * $count, $price, [...$roomMeta, 'meal_plan_id' => $plan->meal_plan_id, 'meal_plan_name' => $planName, 'guest_type' => $kind, 'guests' => $guests, 'nights' => $count]);
+                    $lines[] = $this->line(QuoteLineData::TYPE_MEAL_PLAN, ($request->multiRoom ? $label.' · ' : '').__('pricing.meal_'.$kind, ['name' => $planName]), $guests * $count, $price, [...$roomMeta, 'meal_plan_id' => $plan->meal_plan_id, 'meal_plan_name' => $planName, 'guest_type' => $kind, 'guests' => $guests, 'nights' => $count]);
                     $extras += round($price * $guests * $count, 2);
                 }
             }
@@ -356,7 +356,7 @@ class RoomPricingEngine
                 'index' => $index,
                 'room_id' => $room->id,
                 'name' => (string) $room->name,
-                'number' => $room->number,
+                'number' => $room->unitNumber(),
                 'room_type' => $room->room_type->value,
                 'pricing_mode' => $room->pricing_mode->value,
                 'adults' => $allocation->adults,
@@ -561,7 +561,7 @@ class RoomPricingEngine
 
     private function roomLabel(Room $room, int $index, RoomQuoteRequestData $request): string
     {
-        return $request->multiRoom ? 'Room '.($index + 1).' · '.$room->name : (string) $room->name;
+        return $request->multiRoom ? __('pricing.room', ['number' => $index + 1, 'name' => $room->name]) : (string) $room->name;
     }
 
     /**

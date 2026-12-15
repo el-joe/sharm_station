@@ -32,6 +32,8 @@ class PartnerProfileResource extends JsonResource
             'notify_statements' => (bool) $this->notify_statements,
             'price_list_enabled' => (bool) $this->price_list_enabled,
             'show_retail_price' => (bool) $this->show_retail_price,
+            // Days after a booking to pay its balance; null: the general rule.
+            'balance_due_days' => $this->balance_due_days,
             'commissions' => app(CommissionResolver::class)->effectiveFor($this->resource),
         ];
     }

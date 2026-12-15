@@ -217,4 +217,21 @@ class Trip extends Model implements Priceable
     {
         return $this->price_currency ?? 'EUR';
     }
+
+    /**
+     * Ordered route of the trip with the stop names in the visitor's language.
+     *
+     * @return list<array{name: string, kind: string, lat: float|null, lng: float|null}>
+     */
+    public function presentRouteStops(?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+
+        return array_map(fn (array $stop): array => [
+            'name' => $stop['name'][$locale] ?? $stop['name']['en'] ?? '',
+            'kind' => $stop['kind'],
+            'lat' => $stop['lat'],
+            'lng' => $stop['lng'],
+        ], $this->route_stops ?? []);
+    }
 }

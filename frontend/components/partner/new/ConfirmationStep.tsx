@@ -8,7 +8,9 @@ import { Link } from "@/i18n/navigation";
 import type { PartnerBookingDetail } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
 import { CheckCircle2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { parseISODate } from "@/lib/utils";
+import { useFormatter, useTranslations } from "next-intl";
+import { CustomersList } from "../CustomersList";
 import { CountryLabel, useCommissionSource } from "../shared";
 
 /** Step 4 (Figma 257:36435): reference, status, totals, voucher buttons, one line per room (multi-room stays), payment. */
@@ -16,18 +18,22 @@ export function ConfirmationStep({
   booking,
   subtitle,
   voucher,
+  payBy,
   serviceLabel,
   onNew,
 }: {
   booking: PartnerBookingDetail;
   subtitle: string;
   voucher: "with_prices" | "without_prices";
+  /** Kind of payment chosen in the client step. */
+  payBy: "online" | "manual";
   serviceLabel: string;
   onNew: () => void;
 }) {
   const t = useTranslations("partnerPanel.newBooking.confirmation");
   const ts = useTranslations("partnerPanel.summary");
-  const { format } = useCurrency();
+  const { format, rest } = useCurrency();
+  const formatter = useFormatter();
   const source = useCommissionSource();
   const tot = booking.totals;
   const voucherHref = (prices: boolean) => `/partner/bookings/${encodeURIComponent(booking.reference)}/voucher?prices=${prices ? 1 : 0}`;
@@ -75,13 +81,13 @@ export function ConfirmationStep({
             <dd className="text-base font-bold text-partner-600">{format(tot.partner_total, { decimals: true })}</dd>
           </div>
           <div className="mt-2 flex justify-between gap-3">
-            <dt className="text-ink-700">{ts("deposit", { percent: tot.deposit_percent })}</dt>
+            <dt className="text-ink-700">{tot.deposit_percent >= 100 ? ts("payNow") : ts("deposit", { percent: tot.deposit_percent })}</dt>
             <dd className="font-semibold text-ink-900">{format(tot.deposit_amount, { decimals: true })}</dd>
           </div>
-          <div className="mt-1 flex justify-between gap-3">
-            <dt className="text-ink-700">{ts("balance")}</dt>
-            <dd className="font-semibold text-ink-900">{format(tot.balance_amount, { decimals: true })}</dd>
-          </div>
+          {tot.deposit_percent < 100 && <div className="mt-1 flex justify-between gap-3">
+            <dt className="text-ink-700">{booking.balance_due_on ? ts("balanceBy", { date: formatter.dateTime(parseISODate(booking.balance_due_on), { day: "numeric", month: "short", year: "numeric" }) }) : ts("balance")}</dt>
+            <dd className="font-semibold text-ink-900">{format(rest(tot.partner_total, tot.deposit_amount), { decimals: true })}</dd>
+          </div>}
         </dl>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -102,6 +108,8 @@ export function ConfirmationStep({
         </div>
       </section>
 
+      <CustomersList booking={booking} />
+
       {booking.rooms.length > 0 && <BookingRooms rooms={booking.rooms} />}
 
       {booking.status === "awaiting_payment" && (
@@ -112,7 +120,8 @@ export function ConfirmationStep({
           status={booking.status}
           deposit={tot.deposit_amount}
           total={tot.total}
-          bookingCurrency="EUR"
+          bookingCurrency={booking.currency}
+          preferType={payBy}
           createdAt={booking.created_at}
           fallbackOptions={booking.payment_options.map((o) => ({ code: o.code ?? String(o.id ?? o.name), name: o.name, type: o.type === "online" ? "online" : "manual" }))}
         />

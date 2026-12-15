@@ -1,8 +1,10 @@
 "use client";
 
+import { BookingRooms } from "@/components/booking/BookingRooms";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { api } from "@/lib/api/client";
+import type { PartnerBookingDetail } from "@/lib/api/types";
 import { useCurrency } from "@/lib/currency";
 import { useLocationSearch } from "@/lib/hooks";
 import { CONTACT_EMAIL, PHONE_DISPLAY } from "@/lib/site";
@@ -10,6 +12,8 @@ import { parseISODate } from "@/lib/utils";
 import { Printer } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { use } from "react";
+import { customerGroups } from "./CustomersList";
+import { usePickupTime, useServiceFacts } from "./serviceFacts";
 import { useServiceLabel } from "./PartnerBookings";
 import { PartnerData } from "./PartnerStates";
 import { CountryLabel } from "./shared";
@@ -29,9 +33,13 @@ const PRINT_CSS = `@media print {
 export function PartnerVoucher({ params }: { params: Promise<{ reference: string }> }) {
   const { reference } = use(params);
   const t = useTranslations("partnerPanel.voucher");
+  const tt = useTranslations("trip");
+  const tr = useTranslations("bookingRooms");
+  const tp = useTranslations("buildingPage");
   const format = useFormatter();
   const { format: money } = useCurrency();
   const service = useServiceLabel();
+  const dateTime = usePickupTime();
   const withPrices = new URLSearchParams(useLocationSearch()).get("prices") === "1";
   const query = usePartnerQuery(["booking", reference], (o) => api.partnerBooking(reference, o));
   const date = (d: string | null | undefined) => (d ? format.dateTime(parseISODate(d.slice(0, 10)), { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : "");
@@ -62,25 +70,54 @@ export function PartnerVoucher({ params }: { params: Promise<{ reference: string
               </header>
               <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
                 <Item label={t("service")} value={`${b.product_title} · ${service(b.service_type)}`} />
-                <Item label={t("date")} value={b.check_in ? `${date(b.check_in)} – ${date(b.check_out)}` : b.transfer ? b.transfer.pickup_at : date(b.travel_date)} />
+                <Item label={t("date")} value={b.check_in ? `${date(b.check_in)} – ${date(b.check_out)}` : b.transfer ? dateTime(b.transfer.pickup_at) : date(b.travel_date)} />
                 <Item label={t("client")} value={b.lead.name} />
                 <Item label={t("nationality")} value={<CountryLabel code={b.nationality.code} />} />
                 <Item label={t("travellers")} value={t("party", { adults: b.adults, children: b.children })} />
-                {b.transfer && <Item label={t("destination")} value={b.transfer.destination.name} />}
               </dl>
+              <VoucherFacts booking={b} />
+              {(b.route_stops.length > 0 || b.meeting_point) && (
+                <section className="mt-6">
+                  <h2 className="text-sm font-semibold text-ink-900">{b.route_stops.length ? tt("route") : tt("meetingPoint")}</h2>
+                  {b.route_stops.length ? (
+                    <ol className="mt-2 list-inside list-decimal text-sm text-ink-700">
+                      {b.route_stops.map((stop, i) => (
+                        <li key={i}>
+                          {tt(`routeKinds.${stop.kind}`)}: <span className="font-medium text-ink-900">{stop.name}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="mt-2 text-sm text-ink-700">{b.meeting_point}</p>
+                  )}
+                </section>
+              )}
+              {b.building && (
+                <section className="mt-6 text-sm text-ink-700">
+                  <h2 className="font-semibold text-ink-900">{b.building.name}</h2>
+                  <p>{b.building.address}</p>
+                  {b.building.check_in_from && b.building.check_out_until && <p>{tp("rules.times", { in: b.building.check_in_from, out: b.building.check_out_until })}</p>}
+                </section>
+              )}
               {b.travellers.length > 0 && (
                 <section className="mt-6">
                   <h2 className="text-sm font-semibold text-ink-900">{t("names")}</h2>
-                  <ul className="mt-2 list-inside list-disc text-sm text-ink-700">
-                    {b.travellers.map((tr, i) => (
-                      <li key={i}>
-                        {tr.first_name} {tr.last_name}
-                        {tr.type === "child" && tr.age != null ? ` (${tr.age})` : ""}
-                      </li>
-                    ))}
-                  </ul>
+                  {customerGroups(b).map((g, i) => (
+                    <div key={i} className="mt-2 text-sm text-ink-700">
+                      {g.room && <h3 className="font-medium text-ink-900">{[tr("room", { n: i + 1, name: [g.room.name, g.room.number].filter(Boolean).join(" ") }), g.room.meal_plan?.name].filter(Boolean).join(" · ")}</h3>}
+                      <ul className="list-inside list-disc">
+                        {g.customers.map((c, j) => (
+                          <li key={j}>
+                            {c.first_name} {c.last_name}
+                            {c.type === "child" && c.age != null ? ` (${c.age})` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </section>
               )}
+              {b.rooms.some((r) => r.stage_position != null) && <BookingRooms rooms={b.rooms} pricesHidden className="mt-6" />}
               {withPrices && (
                 <section className="mt-6">
                   <h2 className="text-sm font-semibold text-ink-900">{t("prices")}</h2>
@@ -104,6 +141,12 @@ export function PartnerVoucher({ params }: { params: Promise<{ reference: string
                   </table>
                 </section>
               )}
+              {b.cancellation_policy && (
+                <section className="mt-6 text-sm text-ink-700">
+                  <h2 className="font-semibold text-ink-900">{tt("cancellationPolicy")}</h2>
+                  <p className="mt-1 whitespace-pre-line">{b.cancellation_policy}</p>
+                </section>
+              )}
               <footer className="mt-8 border-t border-ink-100 pt-4 text-xs text-ink-500">
                 {t("footer", { phone: PHONE_DISPLAY, email: CONTACT_EMAIL })}
               </footer>
@@ -112,6 +155,18 @@ export function PartnerVoucher({ params }: { params: Promise<{ reference: string
         )
       }
     </PartnerData>
+  );
+}
+
+function VoucherFacts({ booking }: { booking: PartnerBookingDetail }) {
+  const facts = useServiceFacts(booking);
+  if (!facts.length) return null;
+  return (
+    <dl className="mt-4 grid gap-4 border-t border-ink-100 pt-4 text-sm sm:grid-cols-2">
+      {facts.map((f) => (
+        <Item key={f.label} label={f.label} value={f.value} />
+      ))}
+    </dl>
   );
 }
 

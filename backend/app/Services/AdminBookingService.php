@@ -20,6 +20,7 @@ use App\Models\Package;
 use App\Models\PackageStageRoom;
 use App\Models\Partner;
 use App\Models\Room;
+use App\Models\RoomMealPlan;
 use App\Models\RoomOption;
 use App\Models\Trip;
 use App\Models\User;
@@ -122,6 +123,8 @@ class AdminBookingService
             ));
         });
 
+        // The booker (partner or customer) owns the booking; staff created it.
+        $booking->statusLogs()->update(['user_id' => $actor->id]);
         $this->activity->log(ActivityAction::BookingCreated, $booking, "Booking {$booking->reference} created from the admin".($partner !== null ? " on behalf of {$partner->company}" : " for {$booking->lead_name}"), [
             'partner_id' => $partner?->id,
             'user_id' => $booking->user_id,
@@ -164,16 +167,17 @@ class AdminBookingService
     public function productOptions(string $type, string $key): array
     {
         if ($type === 'building') {
-            return ['rooms' => $this->rooms->query()->bookable()->where('building_id', (int) $key)->orderBy('sort')->orderBy('id')->get()
+            return ['rooms' => $this->rooms->query()->bookable()->where('building_id', (int) $key)->with('mealPlans')->orderBy('sort')->orderBy('id')->get()
                 ->map(fn (Room $room): array => [
                     'id' => $room->id,
-                    'name' => (string) $room->name.($room->number ? ' #'.$room->number : ''),
+                    'name' => (string) $room->name.($room->unitNumber() ? ' #'.$room->unitNumber() : ''),
                     'room_type' => $room->room_type->label(),
                     'max_adults' => $room->max_adults,
                     'max_children' => $room->max_children,
                     'max_total' => $room->max_total,
                     'max_extra_beds' => $room->max_extra_beds,
                     'max_cots' => $room->max_cots,
+                    'meal_plans' => $room->mealPlans->map(fn (RoomMealPlan $plan): array => ['id' => $plan->meal_plan_id, 'name' => (string) $plan->mealPlan->name, 'included' => $plan->is_default, 'adult_price' => $plan->adultSupplement()])->values()->all(),
                 ])->all()];
         }
 

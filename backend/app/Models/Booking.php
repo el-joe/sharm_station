@@ -192,11 +192,13 @@ class Booking extends Model
     }
 
     /**
-     * Amount still to collect (EUR).
+     * Amount still to collect (EUR). Money given back on a booking that was paid in full is not owed again.
      */
     public function dueAmount(): float
     {
-        return in_array($this->status, BookingStatus::voided(), true) ? 0.0 : round((float) $this->total - $this->paidAmount(), 2);
+        $settled = $this->payment_status === PaymentStatus::PartiallyRefunded && in_array($this->status, [BookingStatus::FullyPaid, BookingStatus::Completed], true);
+
+        return $settled || in_array($this->status, BookingStatus::voided(), true) ? 0.0 : round((float) $this->total - $this->paidAmount(), 2);
     }
 
     /**

@@ -77,7 +77,7 @@ trait PresentsPrices
                 'id' => $option->id,
                 'stage_position' => null,
                 'unit_type' => $option->unit_type->value,
-                'unit_type_label' => $option->unit_type->label(),
+                'unit_type_label' => __('catalog.unit_types.'.$option->unit_type->value),
                 'name' => $option->name,
                 'stars' => $option->stars,
                 'pricing_mode' => $option->pricing_mode->value,

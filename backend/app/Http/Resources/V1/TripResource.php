@@ -43,12 +43,7 @@ class TripResource extends JsonResource
             'excluded' => $this->excluded ?? [],
             'meeting_point' => $this->meeting_point,
             'location' => $this->lat !== null ? ['lat' => (float) $this->lat, 'lng' => (float) $this->lng] : null,
-            'route_stops' => array_map(fn (array $stop): array => [
-                'name' => $stop['name'][app()->getLocale()] ?? $stop['name']['en'] ?? '',
-                'kind' => $stop['kind'],
-                'lat' => $stop['lat'],
-                'lng' => $stop['lng'],
-            ], $this->route_stops ?? []),
+            'route_stops' => $this->resource->presentRouteStops(),
             'deposit_percent' => (float) $this->deposit_percent,
             'group_prices' => $this->group_enabled && $this->pricing_mode === PricingMode::PerPerson ? [
                 'adult' => $this->groupBasePrice($this->resource, 'adult_price'),

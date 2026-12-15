@@ -366,7 +366,7 @@ export function Combobox({
         </span>
         <span className="flex shrink-0 items-center gap-1">
           {showLoading && <Loader2 className="size-4 animate-spin text-ink-500" aria-hidden />}
-          {value && (
+          {value && !required && (
             <button
               type="button"
               onClick={clear}

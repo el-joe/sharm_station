@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'company', 'tax_number', 'country', 'website', 'phone', 'message', 'status', 'show_retail_price', 'coupons_allowed', 'approved_at', 'approved_by', 'rejection_reason', 'rejected_at', 'contact_name', 'notify_bookings', 'notify_statements', 'price_list_enabled'])]
+#[Fillable(['user_id', 'company', 'tax_number', 'country', 'website', 'phone', 'message', 'status', 'show_retail_price', 'coupons_allowed', 'balance_due_days', 'approved_at', 'approved_by', 'rejection_reason', 'rejected_at', 'contact_name', 'notify_bookings', 'notify_statements', 'price_list_enabled'])]
 class Partner extends Model
 {
     /** @use HasFactory<PartnerFactory> */
@@ -26,6 +26,7 @@ class Partner extends Model
             'status' => PartnerStatus::class,
             'show_retail_price' => 'boolean',
             'coupons_allowed' => 'boolean',
+            'balance_due_days' => 'integer',
             'notify_bookings' => 'boolean',
             'notify_statements' => 'boolean',
             'price_list_enabled' => 'boolean',

@@ -17,13 +17,14 @@ import { firstAvailableDate, isDateAvailable, seasonForDate, seasonRange, valida
 import { whatsappHref } from "@/lib/site";
 import { cn, parseISODate } from "@/lib/utils";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { AlertCircle, CheckCircle2, Info, Lock, MessageCircle, Users } from "lucide-react";
+import { AlertCircle, Info, Lock, MessageCircle, Users } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { AddonOptionCard } from "./AddonOptionCard";
 import { RoomOptionsPicker, roomOptionsPayload, type PickedRoomOption } from "./RoomOptionsPicker";
 import { StageHotelsPicker, stageHotelsPayload, useStageHotels } from "./StageHotels";
 import { lineLabel, PriceSummary } from "./PriceSummary";
+import { SeatsCheck } from "./SeatsCheck";
 import { UnitOptionCard } from "./UnitOptionCard";
 
 function useTripBooking(trip: TripDetail) {
@@ -436,7 +437,7 @@ function WidgetBody({
                 onChange={(q) => state.setUnits((prev) => ({ ...prev, [o.id]: q }))}
               />
             ))}
-            <SeatsCheck state={state} unitLabel={unitLabel} />
+            <SeatsCheck validation={state.validation} unitLabel={unitLabel} />
           </div>
         )}
       </div>
@@ -513,26 +514,5 @@ function CounterRow({ label, hint, value, min, max, onChange }: { label: string;
       </div>
       <QuantityStepper value={value} min={min} max={Math.max(min, max)} onChange={onChange} label={label} decreaseLabel={t("decrease", { item: label })} increaseLabel={t("increase", { item: label })} />
     </div>
-  );
-}
-
-/** Per-unit seats check (CR-1): seats >= riders, every unit carries a rider, an adult per unit. */
-function SeatsCheck({ state, unitLabel }: { state: BookingState; unitLabel: string }) {
-  const t = useTranslations("booking");
-  const te = useTranslations("booking.errors");
-  const { seatsTotal, unitsTotal, persons } = state.validation;
-  const unitErrors = state.validation.errors.filter((e) => ["notEnoughSeats", "emptyUnit", "adultPerUnit", "chooseUnit", "maxQuantity"].includes(e.key));
-  if (unitErrors.length) {
-    return (
-      <p className="flex items-start gap-2 rounded-image bg-error-100 px-3 py-2 text-sm text-error" role="alert">
-        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {te(unitErrors[0].key, unitErrors[0].values)}
-      </p>
-    );
-  }
-  return (
-    <p className="flex items-center gap-2 rounded-image bg-success-100 px-3 py-2 text-sm text-ink-900" role="status">
-      <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
-      {t("seatsOk", { riders: persons, seats: seatsTotal, units: unitsTotal, unit: unitLabel })}
-    </p>
   );
 }

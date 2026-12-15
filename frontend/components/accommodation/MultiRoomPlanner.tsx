@@ -7,6 +7,7 @@ import { useCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { BedDouble, CheckCircle2, Sparkles, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { RoomAllocationBoard } from "./RoomAllocationBoard";
 import type { MultiRoomStay, RoomCombinationsState } from "./useMultiRoomStay";
 
@@ -24,6 +25,8 @@ export function MultiRoomPlanner({
   serverErrors,
   tone = "site",
   idPrefix,
+  roomPicker,
+  showCombinations = true,
 }: {
   stay: MultiRoomStay;
   combos: RoomCombinationsState;
@@ -33,6 +36,10 @@ export function MultiRoomPlanner({
   serverErrors?: string[];
   tone?: "site" | "partner";
   idPrefix: string;
+  /** Replaces the "Add a room" list (partner panel: room cards). */
+  roomPicker?: ReactNode;
+  /** Off for parties larger than the combinations search takes. */
+  showCombinations?: boolean;
 }) {
   const t = useTranslations("multiRoom");
   const { format: money } = useCurrency();
@@ -44,6 +51,7 @@ export function MultiRoomPlanner({
       <p className="sr-only" aria-live="polite" role="status">{stay.announcement}</p>
 
       {/* Best combinations */}
+      {showCombinations && agesOk && (
       <section aria-labelledby={`${idPrefix}-combos`} className="@container flex flex-col gap-3">
         <div>
           <h3 id={`${idPrefix}-combos`} className="flex items-center gap-2 text-h4 text-ink-900">
@@ -52,7 +60,7 @@ export function MultiRoomPlanner({
           </h3>
           <p className="text-sm text-ink-700">{t("suggestionsText")}</p>
         </div>
-        {!agesOk ? null : !current || (query.isPending && query.fetchStatus !== "idle") ? (
+        {!current || (query.isPending && query.fetchStatus !== "idle") ? (
           <p className="text-sm text-ink-700" role="status">{t("suggestionsLoading")}</p>
         ) : query.isError ? (
           <p className="rounded-image bg-warning-100 p-3 text-sm text-ink-900" role="alert">
@@ -62,7 +70,7 @@ export function MultiRoomPlanner({
           <p className="rounded-image bg-sand-50 p-3 text-sm text-ink-900" role="status">{query.data.message ?? t("suggestionsNone")}</p>
         ) : query.data ? (
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 @md:grid-cols-2 @3xl:grid-cols-3" aria-label={t("suggestionsTitle")}>
-            {query.data.combinations.map((c, i) => {
+            {query.data.combinations.slice(0, roomPicker ? 2 : undefined).map((c, i) => {
               const roomsText = c.rooms.map((r) => r.name).join(" + ");
               const isApplied = stay.applied === i;
               return (
@@ -109,17 +117,20 @@ export function MultiRoomPlanner({
           </ul>
         ) : null}
       </section>
+      )}
 
       {/* Manual room choice + allocation */}
-      <div className="flex flex-col gap-2 sm:max-w-md">
-        <label htmlFor={`${idPrefix}-add`} className="text-sm font-medium text-ink-900">{t("addRoom")}</label>
-        <SelectMenu id={`${idPrefix}-add`} value="" onChange={(e) => stay.addRoom(Number(e.target.value))} disabled={!stay.available.length || stay.picked.length >= 10}>
-          <option value="">{t("addRoomPlaceholder")}</option>
-          {stay.available.map((r) => (
-            <option key={r.id} value={r.id}>{t("addRoomOption", { name: [r.name, r.number].filter(Boolean).join(" "), count: r.max_total, price: money(r.price_per_night) })}</option>
-          ))}
-        </SelectMenu>
-      </div>
+      {roomPicker ?? (
+        <div className="flex flex-col gap-2 sm:max-w-md">
+          <label htmlFor={`${idPrefix}-add`} className="text-sm font-medium text-ink-900">{t("addRoom")}</label>
+          <SelectMenu id={`${idPrefix}-add`} value="" onChange={(e) => stay.addRoom(Number(e.target.value))} disabled={!stay.available.length || stay.picked.length >= 10}>
+            <option value="">{t("addRoomPlaceholder")}</option>
+            {stay.available.map((r) => (
+              <option key={r.id} value={r.id}>{t("addRoomOption", { name: [r.name, r.number].filter(Boolean).join(" "), count: r.max_total, price: money(r.price_per_night) })}</option>
+            ))}
+          </SelectMenu>
+        </div>
+      )}
 
       {stay.boardRooms.length === 0 ? (
         <p className="rounded-image border border-dashed border-ink-300 p-6 text-center text-ink-700">{t("noRooms")}</p>

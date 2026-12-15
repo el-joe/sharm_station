@@ -95,7 +95,7 @@ class TransferPricingService
             $discount = (float) $hub->return_discount_percent;
             $returnPrice = $this->roundUp($return['price'] * (1 - $discount / 100));
             $legs[] = ['leg' => 'return', ...$return, 'return_discount_percent' => $discount, 'price' => $returnPrice];
-            $lines[] = $this->line('transfer', "{$toLabel} → {$fromLabel} (return)", 1, $returnPrice, [
+            $lines[] = $this->line('transfer', __('pricing.return', ['from' => $toLabel, 'to' => $fromLabel]), 1, $returnPrice, [
                 'leg' => 'return',
                 'pickup_at' => $request->returnAt->format('Y-m-d H:i'),
                 'return_discount_percent' => $discount,

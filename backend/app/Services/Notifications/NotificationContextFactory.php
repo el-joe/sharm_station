@@ -14,6 +14,7 @@ use App\Models\Trip;
 use App\Models\User;
 use App\Repositories\Contracts\SettingRepositoryInterface;
 use App\Services\BookingRecommendationService;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Number;
 
@@ -154,7 +155,7 @@ class NotificationContextFactory
     }
 
     /**
-     * Balance due date: the date set by the admin, else the service date minus the "booking.balance_due_days_before" setting.
+     * Balance due date: the booking's own date (partner payment terms, or set by the admin), else the service date minus the "booking.balance_due_days_before" setting.
      */
     public function balanceDueOn(Booking $booking): ?CarbonInterface
     {
@@ -163,6 +164,21 @@ class NotificationContextFactory
         }
 
         $serviceDate = $booking->start_date ?? $booking->check_in;
+
+        return $this->balanceDueFor($serviceDate);
+    }
+
+    /**
+     * Balance due date of a booking made today: within the partner's payment terms (days after the booking, at the
+     * latest on the service date), else the general rule before the service date.
+     */
+    public function balanceDueFor(?CarbonInterface $serviceDate, ?Partner $partner = null): ?CarbonInterface
+    {
+        if ($partner?->balance_due_days !== null) {
+            $due = CarbonImmutable::today()->addDays($partner->balance_due_days);
+
+            return $serviceDate !== null && $due->gt($serviceDate) ? $serviceDate : $due;
+        }
 
         return $serviceDate?->subDays((int) $this->settings->get('booking.balance_due_days_before', self::DEFAULT_BALANCE_DUE_DAYS_BEFORE));
     }

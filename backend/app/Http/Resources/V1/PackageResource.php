@@ -199,7 +199,7 @@ class PackageResource extends JsonResource
             'id' => $offer->id,
             'stage_position' => (int) $offer->stage->position,
             'unit_type' => 'room',
-            'unit_type_label' => 'Room',
+            'unit_type_label' => __('catalog.unit_types.room'),
             'name' => (string) $offer->room->building->name,
             'room_name' => (string) $offer->room->name,
             'building_slug' => $offer->room->building->slug,

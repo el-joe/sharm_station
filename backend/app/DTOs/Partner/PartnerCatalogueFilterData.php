@@ -17,6 +17,7 @@ final readonly class PartnerCatalogueFilterData
         public ?string $destination = null,
         public ?string $search = null,
         public ?CarbonImmutable $date = null,
+        public ?int $productId = null,
     ) {}
 
     /**
@@ -30,6 +31,7 @@ final readonly class PartnerCatalogueFilterData
             destination: $data['destination'] ?? null,
             search: filled($data['q'] ?? null) ? trim((string) $data['q']) : null,
             date: filled($data['date'] ?? null) ? CarbonImmutable::parse($data['date'])->startOfDay() : null,
+            productId: isset($data['id']) ? (int) $data['id'] : null,
         );
     }
 

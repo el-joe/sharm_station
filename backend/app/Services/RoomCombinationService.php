@@ -247,7 +247,7 @@ class RoomCombinationService
             $items[] = [
                 'room_id' => $room->id,
                 'name' => (string) $room->name,
-                'number' => $room->number,
+                'number' => $room->unitNumber(),
                 'room_type' => $room->room_type->value,
                 'pricing_mode' => $room->pricing_mode->value,
                 'capacity' => ['max_adults' => $room->max_adults, 'max_children' => $room->max_children, 'max_total' => $room->max_total,

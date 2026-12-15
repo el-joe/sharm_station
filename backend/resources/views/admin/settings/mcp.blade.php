@@ -7,7 +7,7 @@
 <x-admin.layout title="MCP access">
     <x-admin.page-header title="Settings" :breadcrumbs="['Settings' => null, 'MCP access' => null]" subtitle="Global configuration of the platform." />
 
-    <nav aria-label="Settings sections" class="mb-5 flex overflow-x-auto border-b border-ink-300/60">
+    <nav aria-label="Settings sections" class="mb-5 flex overflow-x-auto overflow-y-hidden border-b border-ink-300/60">
         <a href="{{ route('admin.settings.edit') }}" class="tab-link">General</a>
         <a href="{{ route('admin.payment-methods.index') }}" class="tab-link">Payments</a>
         <a href="{{ route('admin.commissions.edit') }}" class="tab-link">Commissions</a>

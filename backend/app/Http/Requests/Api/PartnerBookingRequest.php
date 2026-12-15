@@ -29,8 +29,12 @@ class PartnerBookingRequest extends PartnerQuoteRequest
             'travelers.*.last_name' => ['required', 'string', 'max:100'],
             'travelers.*.type' => ['required', Rule::enum(TravelerType::class)],
             'travelers.*.age' => ['nullable', 'integer', 'min:0', 'max:120'],
-            'travelers.*.nationality' => ['nullable', 'string', 'size:2'],
+            'travelers.*.nationality' => ['nullable', 'string', 'size:2', Rule::exists('countries', 'code')],
             'travelers.*.passport_number' => ['nullable', 'string', 'max:40'],
+            'travelers.*.email' => ['nullable', 'email', 'max:255'],
+            'travelers.*.phone' => ['nullable', 'string', 'max:40'],
+            // The whole partner total now, or the deposit now and the balance within the partner's payment terms.
+            'pay_in_full' => ['nullable', 'boolean'],
             'payment_method' => ['nullable', 'string', 'max:60'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'coupon_code' => ['nullable', 'string', 'max:40'],

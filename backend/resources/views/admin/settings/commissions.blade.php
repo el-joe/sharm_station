@@ -8,7 +8,7 @@
         <x-slot:actions><button type="submit" form="commission-settings-form" class="btn-cta">Save changes</button></x-slot:actions>
     </x-admin.page-header>
 
-    <nav aria-label="Settings sections" class="mb-5 flex overflow-x-auto border-b border-ink-300/60">
+    <nav aria-label="Settings sections" class="mb-5 flex overflow-x-auto overflow-y-hidden border-b border-ink-300/60">
         @can('manage-settings')<a href="{{ route('admin.settings.edit') }}" class="tab-link">General</a>@endcan
         <a href="{{ route('admin.payment-methods.index') }}" class="tab-link">Payments</a>
         <a href="{{ route('admin.commissions.edit') }}" class="tab-link" aria-selected="true" aria-current="page">Commissions</a>

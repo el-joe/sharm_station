@@ -21,6 +21,10 @@ const IMG = {
   roomDeluxe: "/images/room-deluxe.webp",
   roomFamily: "/images/room-family.webp",
   airport: "/images/airport.webp",
+  buggy: "/images/trips/desert-buggy.webp",
+  wadi: "/images/trips/wadi-el-gamal.webp",
+  felucca: "/images/trips/felucca.webp",
+  giftun: "/images/trips/giftun-island.webp",
 } as const;
 
 const API_ORIGIN = (() => {
@@ -49,13 +53,17 @@ export function storageUrl(path: string | null | undefined): string | null {
 /** Keyword -> photo pool, first match wins. */
 const RULES: [RegExp, string[]][] = [
   [/nile-sun|cruise/, [IMG.nile, IMG.nileDeck, IMG.nileCabin, IMG.luxor, IMG.aswan]],
-  [/felucca|aswan|philae|abu-simbel/, [IMG.aswan, IMG.nile, IMG.luxor]],
+  [/felucca/, [IMG.felucca, IMG.aswan, IMG.nile]],
+  [/aswan|philae|abu-simbel/, [IMG.aswan, IMG.nile, IMG.luxor]],
   [/balloon/, [IMG.balloons, IMG.luxor]],
+  [/valley-of-the-kings/, [IMG.balloons, IMG.luxor, IMG.nile]],
+  [/classic-egypt/, ["/images/offers/sphinx.webp", IMG.cairo, IMG.luxor, IMG.aswan]],
   [/luxor|valley|karnak|east-west/, [IMG.luxor, IMG.balloons, IMG.nile]],
   [/pyramid|giza|cairo|museum/, [IMG.cairo, IMG.luxor, IMG.alexandria]],
   [/snorkel|ras-mohammed|reef|diving/, [IMG.sharm, IMG.hurghada]],
-  [/giftun|island|hurghada|boat/, [IMG.hurghada, IMG.sharm]],
-  [/buggy|quad|safari|wadi|desert|marsa/, [IMG.hurghada, IMG.sharm, IMG.cairo]],
+  [/wadi|gamal|marsa/, [IMG.wadi, IMG.giftun, IMG.sharm]],
+  [/buggy|quad|safari|desert/, [IMG.buggy, IMG.wadi, IMG.sharm]],
+  [/giftun|island|hurghada|boat/, [IMG.giftun, IMG.hurghada, IMG.sharm]],
   [/alexandria/, [IMG.alexandria]],
   [/sharm/, [IMG.sharm, IMG.hurghada]],
   [/classic-egypt|package/, [IMG.cairo, IMG.luxor, IMG.aswan, IMG.nile]],
@@ -91,9 +99,21 @@ export function destinationImage(path: string | null | undefined, slug: string):
   return map[slug] ?? pool(slug)[0];
 }
 
+/** Room type or name -> photo (English and Italian names); the first match wins. */
+const ROOM_PHOTOS: [RegExp, string][] = [
+  [/nile|nilo/i, "/images/rooms/nile-view.webp"],
+  [/garden|giardino/i, "/images/rooms/garden-view.webp"],
+  [/\bsea\b|\bmare\b/i, "/images/rooms/sea-view.webp"],
+  [/triple|tripla/i, "/images/rooms/triple.webp"],
+  [/twin|letti singoli/i, "/images/rooms/twin.webp"],
+  [/single|singola/i, "/images/rooms/single.webp"],
+];
+
 export function roomImage(path: string | null | undefined, roomType: string, index = 0): string {
   const direct = passthrough(path);
   if (direct) return direct;
+  const named = ROOM_PHOTOS.find(([re]) => re.test(roomType));
+  if (named && index === 0) return named[1];
   const family = /family|triple|suite/.test(roomType);
   const list = family ? [IMG.roomFamily, IMG.roomDeluxe] : [IMG.roomDeluxe, IMG.roomFamily];
   return list[index % list.length];
@@ -111,7 +131,7 @@ export function destinationBanner(banner: string | null | undefined, slug?: stri
 export function buildingImage(path: string | null | undefined, slug: string, destinationSlug?: string): string {
   const direct = passthrough(path);
   if (direct) return direct;
-  if (/nile/.test(slug)) return IMG.roomDeluxe;
+  if (/nile/.test(slug)) return "/images/stays/hotel-nile-view.webp";
   // Red Sea hotels without photos get one of the resort shots, the same one for a given property.
   if (destinationSlug === "sharm-el-sheikh" || destinationSlug === "hurghada" || destinationSlug === "marsa-alam") return RESORTS[[...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % RESORTS.length];
   return destinationImage(null, destinationSlug ?? slug);
@@ -121,8 +141,12 @@ export function addonImage(path: string | null | undefined, name: string, fallba
   const direct = passthrough(path);
   if (direct) return direct;
   const n = name.toLowerCase();
-  if (/balloon/.test(n)) return IMG.balloons;
-  if (/lunch|dinner|meal/.test(n)) return IMG.aswan;
+  if (/balloon|mongolfiera/.test(n)) return IMG.balloons;
+  if (/lunch|dinner|meal|pranzo|cena|pasto/.test(n)) return "/images/addons/lunch.webp";
+  if (/guide|guida/.test(n)) return "/images/addons/guide.webp";
+  if (/gopro|action cam/.test(n)) return "/images/addons/action-camera.webp";
+  if (/photo|foto/.test(n)) return "/images/addons/photographer.webp";
+  if (/marine|marino|snorkel|diving|immersion/.test(n)) return "/images/addons/diving-gear.webp";
   return tripImage(null, fallbackSlug);
 }
 

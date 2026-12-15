@@ -11,6 +11,7 @@ use App\Repositories\Contracts\RoomRepositoryInterface;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Number;
 
 /**
  * Admin overview (SRS 14.1 Statistics): KPIs, 30-day chart, tasks that need attention, recent bookings.
@@ -25,6 +26,7 @@ class DashboardService
         private readonly BookingRepositoryInterface $bookings,
         private readonly PartnerRepositoryInterface $partners,
         private readonly RoomRepositoryInterface $rooms,
+        private readonly DueAmountsService $dueAmounts,
     ) {}
 
     /**
@@ -87,6 +89,16 @@ class DashboardService
             ];
         }
 
+        $overdue = $this->dueAmounts->report()['totals'];
+        if ($overdue['overdue_count'] > 0) {
+            $tasks[] = [
+                'icon' => 'wallet', 'tone' => 'error',
+                'title' => trans_choice(':count booking past its due date|:count bookings past their due date', $overdue['overdue_count']),
+                'detail' => Number::currency($overdue['overdue'], 'EUR', 'en')." to collect, longest delay {$overdue['longest']['days_late']} days",
+                'action' => 'Open', 'url' => route('admin.reports.due-amounts', ['show' => 'overdue']),
+            ];
+        }
+
         $awaiting = $this->bookings->countByPaymentStatus(PaymentStatus::AwaitingPayment);
         if ($awaiting > 0) {
             $tasks[] = [
@@ -107,12 +119,13 @@ class DashboardService
             ];
         }
 
-        $holds = $this->rooms->holdsExpiringWithin(self::HOLD_WARNING_MINUTES);
+        // One entry per booking: a hold has a row per room and night.
+        $holds = $this->rooms->holdsExpiringWithin(self::HOLD_WARNING_MINUTES)->unique('booking_id')->values();
         if ($holds->isNotEmpty()) {
             $first = $holds->first();
             $tasks[] = [
                 'icon' => 'clock', 'tone' => 'warning',
-                'title' => trans_choice(':count room hold expires in 2 hours|:count room holds expire in 2 hours', $holds->count()),
+                'title' => trans_choice(':count booking on hold expires in 2 hours|:count bookings on hold expire in 2 hours', $holds->count()),
                 'detail' => trim(($first->room?->building?->name ?? '').', '.($first->room?->name ?? ''), ', '),
                 'action' => 'Open', 'url' => $first->room ? route('admin.rooms.calendar', $first->room) : route('admin.rooms.index'),
             ];

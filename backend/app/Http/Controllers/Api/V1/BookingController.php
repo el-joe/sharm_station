@@ -44,6 +44,7 @@ class BookingController extends ApiController
 
         $resource = new BookingResource($booking);
         $resource->paymentOptions = $this->bookings->paymentOptions($booking);
+        $resource->withReviewInvite = true;
 
         return $resource;
     }

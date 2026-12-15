@@ -52,6 +52,15 @@
                     <div><dt class="text-ink-500">Website</dt><dd class="font-medium">{{ $partner->website ?? '—' }}</dd></div>
                 </dl>
             </x-admin.card>
+            <x-admin.card title="Payment terms" subtitle="The partner pays each booking in full, or the deposit now and the balance later.">
+                <form id="partner-payment-terms-form" method="POST" action="{{ route('admin.partners.payment-terms', $partner) }}" class="grid grid-cols-1 items-start gap-5 md:grid-cols-6">
+                    {{-- No novalidate: an unreadable number would be sent as empty, which means "general rule". --}}
+                    @csrf @method('PATCH')
+                    <x-admin.input name="balance_due_days" label="Days to pay the balance" type="number" min="0" max="365" suffix="days" :value="$partner->balance_due_days" placeholder="General rule"
+                                   hint="Counted from the booking date, at the latest on the service date. Leave empty for the general rule in Settings. Applies to new bookings." span="md:col-span-4" />
+                    <div class="md:col-span-2 md:pt-6"><button type="submit" class="btn-primary">Save payment terms</button></div>
+                </form>
+            </x-admin.card>
             <x-admin.card title="Bookings">
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-6">
                     <x-admin.switch name="coupons_allowed" label="Coupons allowed" description="Lets this partner apply coupon codes that are open to partners. Saved immediately."

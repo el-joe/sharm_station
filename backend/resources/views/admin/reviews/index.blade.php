@@ -17,22 +17,22 @@
         @endforeach
     </div>
 
-    <div class="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div class="grid gap-4 2xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <x-admin.card :padding="false">
-            <table class="admin-table">
-                <thead><tr><th scope="col">Review</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col" class="text-right">Actions</th></tr></thead>
+            <div class="overflow-x-auto"><table class="admin-table min-w-[480px]">
+                <thead><tr><th scope="col">Review</th><th scope="col">Product</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                     @forelse ($reviews as $review)
                         <tr @class(['bg-primary-100/50' => $selected?->id === $review->id])>
                             <td>
                                 <a href="{{ route('admin.reviews.index', ['review' => $review->id, 'status' => $status]) }}" class="font-medium hover:underline">{{ $review->author_name }}</a>
                                 <span class="ml-1 text-gold-500" aria-label="{{ $review->rating }} out of 5">{{ str_repeat('★', $review->rating) }}</span>
-                                <span class="block max-w-md truncate text-xs text-ink-500">{{ $review->title ? $review->title.' — ' : '' }}{{ $review->body }}</span>
+                                <span class="block max-w-56 truncate 2xl:max-w-xs text-xs text-ink-500">{{ $review->title ? $review->title.' — ' : '' }}{{ $review->body }}</span>
                                 <span class="chip mt-1 {{ $review->source === 'client' ? 'bg-primary-100 text-primary-700' : 'bg-ink-100 text-ink-700' }}">{{ $review->source === 'client' ? 'Client · booking' : 'Added by staff' }}</span>
                             </td>
-                            <td class="text-sm">{{ $review->reviewable?->getAttribute('title') ?? $review->reviewable?->getAttribute('name') ?? '—' }}<span class="block text-xs text-ink-500">{{ \App\Models\Review::REVIEWABLE_TYPES[$review->reviewable_type] ?? $review->reviewable_type }}</span></td>
-                            <td><span class="chip {{ ['approved' => 'bg-success/10 text-success', 'pending' => 'bg-gold-500/15 text-ink-900', 'rejected' => 'bg-error/10 text-error'][$review->status] ?? '' }}">{{ \App\Models\Review::STATUSES[$review->status] ?? $review->status }}</span></td>
-                            <td class="text-right">
+                            <td class="min-w-36 text-sm">{{ $review->reviewable?->getAttribute('title') ?? $review->reviewable?->getAttribute('name') ?? '—' }}<span class="block text-xs text-ink-500">{{ \App\Models\Review::REVIEWABLE_TYPES[$review->reviewable_type] ?? $review->reviewable_type }}</span></td>
+                            <td><span class="chip {{ ['approved' => 'bg-success/10 text-success', 'pending' => 'bg-gold-500/15 text-ink-900', 'rejected' => 'bg-error/10 text-error'][$review->status] ?? '' }}">{{ \App\Models\Review::STATUSES[$review->status] ?? $review->status }}</span>
+                                <div class="mt-1 whitespace-nowrap">
                                 @foreach (['approved' => 'Approve', 'rejected' => 'Reject'] as $to => $label)
                                     @if ($review->status !== $to)
                                         <form method="POST" action="{{ route('admin.reviews.status', $review) }}" class="inline">@csrf @method('PATCH')
@@ -40,18 +40,18 @@
                                         </form>
                                     @endif
                                 @endforeach
-                            </td>
+                            </div></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="text-ink-500">No reviews yet.</td></tr>
+                        <tr><td colspan="3" class="text-ink-500">No reviews yet.</td></tr>
                     @endforelse
                 </tbody>
-            </table>
+            </table></div>
             <div class="p-4">{{ $reviews->links() }}</div>
         </x-admin.card>
 
         @if ($selected)
-            <x-admin.card :title="$selected->exists ? 'Edit review' : 'Add review'" :subtitle="$selected->booking_id ? 'Written by the client of booking #'.$selected->booking_id : 'Shown as a guest review on the product page once approved.'">
+            <x-admin.card :title="$selected->exists ? 'Edit review' : 'Add review'" :subtitle="$selected->booking_id ? 'Written by a client of booking '.$selected->booking?->reference : 'Shown as a guest review on the product page once approved.'">
                 <form id="review-form" method="POST" action="{{ $selected->exists ? route('admin.reviews.update', $selected) : route('admin.reviews.store') }}" class="grid grid-cols-1 gap-4 md:grid-cols-6" novalidate>
                     @csrf
                     @if ($selected->exists) @method('PUT') @endif

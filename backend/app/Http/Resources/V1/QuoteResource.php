@@ -3,6 +3,8 @@
 namespace App\Http\Resources\V1;
 
 use App\DTOs\Pricing\QuoteResultData;
+use App\Services\Notifications\NotificationContextFactory;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,6 +21,15 @@ class QuoteResource extends JsonResource
     public function toArray(Request $request): array
     {
         // Only partner-panel quotes carry partner prices; public quotes never do (CR-15).
-        return $this->resource->toArray(includePartner: $this->resource->isPartnerQuote());
+        $quote = $this->resource->toArray(includePartner: $this->resource->isPartnerQuote());
+
+        if ($this->resource->isPartnerQuote()) {
+            $serviceDate = $quote['travel_date'] ?? $quote['check_in'] ?? null;
+            $quote['balance_due_on'] = $this->resource->balanceAmount > 0
+                ? app(NotificationContextFactory::class)->balanceDueFor($serviceDate !== null ? CarbonImmutable::parse($serviceDate) : null, $request->attributes->get('active_partner'))?->toDateString()
+                : null;
+        }
+
+        return $quote;
     }
 }

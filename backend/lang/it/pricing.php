@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'adult' => 'Adulto',
+    'adult_private' => 'Adulto (privato)',
+    'private_party' => 'Privato, gruppo di :size (a persona)',
+    'child' => 'Bambino',
+    'child_years' => 'Bambino :from-:to anni',
+    'years' => ':from-:to anni',
+    'nth_child' => ':nth bambino :range',
+    'free' => ':range (gratis)',
+    'percent_off' => ':range (sconto :percent%)',
+    'amount_off' => ':range (-EUR :amount)',
+    'child_of' => 'Bambino :range',
+    'addon_child_free' => ':name (bambino, gratis)',
+    'addon_child' => ':name (bambino ≤ :age)',
+    'extra_bed' => 'Letto aggiuntivo',
+    'cot' => 'Culla',
+    'taxes' => 'Tasse e tassa di soggiorno',
+    'meal_adults' => ':name (adulti)',
+    'meal_children' => ':name (bambini)',
+    'room' => 'Camera :number · :name',
+    'return' => ':from → :to (ritorno)',
+    'seats_short' => 'Le unità scelte hanno :seats per :persons. Aggiungi un\'altra unità.',
+    'seats' => '{1} :count posto|[0,*] :count posti',
+    'travellers' => '{1} :count viaggiatore|[0,*] :count viaggiatori',
+];

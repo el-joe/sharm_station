@@ -1,3 +1,4 @@
+import { mergeStayRooms } from "@/components/accommodation/property";
 import { AmenitiesPanel } from "@/components/accommodation/AmenitiesPanel";
 import { BuildingSummary } from "@/components/accommodation/BuildingSummary";
 import { PropertyStars } from "@/components/accommodation/PropertyCard";
@@ -54,12 +55,7 @@ async function roomsForStay(slug: string, rooms: RoomSummary[], locale: Locale, 
   if (!checkIn || !checkOut) return rooms;
   try {
     const res = await getRooms({ building: slug, check_in: checkIn, check_out: checkOut }, locale, nationality);
-    const byId = new Map(res.data.map((r) => [r.id, r]));
-    const marked = rooms.map((r) => {
-      const found = byId.get(r.id);
-      return found ? { ...r, available: found.available, unavailable_reason: found.unavailable_reason, unavailable_reasons: found.unavailable_reasons, few_left: found.few_left, free_units: found.free_units, price_per_night: found.price_per_night, stay_price: found.stay_price } : r;
-    });
-    return [...marked.filter((r) => r.available !== false), ...marked.filter((r) => r.available === false)];
+    return mergeStayRooms(rooms, res.data);
   } catch {
     return rooms;
   }

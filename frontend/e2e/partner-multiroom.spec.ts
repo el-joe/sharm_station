@@ -39,7 +39,7 @@ test("partner books two rooms of one building with the allocation board and sees
   // Configure: building of the chosen room, stay, 3 adults + 1 child (6).
   await expect(page.getByRole("heading", { name: "Configure booking", level: 1 })).toBeVisible();
   const stayCard = page.getByRole("region", { name: "Stay" });
-  await expect(stayCard.getByRole("combobox", { name: /^Building/ })).toContainText(BUILDING.name);
+  await expect(page.getByTestId("product-details")).toContainText(BUILDING.name);
   await stayCard.locator("#cfg-in").fill(check_in);
   await stayCard.locator("#cfg-out").fill(check_out);
   await stayCard.getByRole("button", { name: "Add one: Adults" }).click();
@@ -48,7 +48,7 @@ test("partner books two rooms of one building with the allocation board and sees
   await page.getByRole("option", { name: "6 years", exact: true }).click();
 
   // Best combinations: apply the first one with two rooms.
-  const rooms = page.getByRole("region", { name: "Rooms & allocation" });
+  const rooms = page.getByRole("region", { name: "Available rooms" });
   const combo = rooms.getByTestId("combination").filter({ hasText: "2 rooms" }).first();
   await expect(combo).toBeVisible();
   const comboTotal = money((await combo.locator(".text-xl").textContent()) ?? "");
@@ -88,11 +88,11 @@ test("partner books two rooms of one building with the allocation board and sees
   await lead.getByRole("textbox", { name: "Last name" }).fill("Multiroom");
   await lead.getByRole("textbox", { name: "Email" }).fill("e2e.partner.multiroom@example.test");
   await lead.getByRole("textbox", { name: "Phone (WhatsApp)" }).fill("+20 100 000 0000");
-  const others = page.getByRole("region", { name: "Other travellers" }).getByRole("listitem");
-  await expect(others).toHaveCount(3);
-  for (let i = 0; i < 3; i++) {
-    await others.nth(i).getByRole("textbox", { name: "First name" }).fill(`E2E${i + 2}`);
-    await others.nth(i).getByRole("textbox", { name: "Last name" }).fill("Multiroom");
+  const customers = page.getByTestId("customer-row");
+  await expect(customers).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    await customers.nth(i).getByRole("textbox", { name: "First name" }).fill(`E2E${i + 1}`);
+    await customers.nth(i).getByRole("textbox", { name: "Last name" }).fill("Multiroom");
   }
   await page.getByRole("radio", { name: /^Bank transfer or cash deposit/ }).check();
   await page.getByRole("textbox", { name: "Notes for our team (optional)" }).fill("E2E automated partner booking, please ignore.");
@@ -218,7 +218,7 @@ test("partner wizard: a suggested combination with an extra bed sets the stepper
   await expect(adultsGroup.locator("output")).toHaveText(String(party!.adults));
   for (let i = 0; i < party!.ages.length; i++) await stayCard.getByRole("button", { name: "Add one: Children" }).click();
   await setAges(page, stayCard, party!.ages);
-  const rooms = page.getByRole("region", { name: "Rooms & allocation" });
+  const rooms = page.getByRole("region", { name: "Available rooms" });
   const { n } = await applyExtraBedCombination(rooms, party!);
   const summary = page.getByRole("region", { name: "Price summary" });
   if (await summary.getByTestId("partner-quote-room").count()) await expect(summary.getByTestId("partner-quote-room").nth(n - 1)).toContainText("1 extra bed");

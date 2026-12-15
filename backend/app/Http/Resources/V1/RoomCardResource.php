@@ -28,7 +28,7 @@ class RoomCardResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'number' => $this->number,
+            'number' => $this->resource->unitNumber(),
             'room_type' => $this->room_type->value,
             'capacity' => [
                 'max_adults' => $this->max_adults,

@@ -581,7 +581,8 @@
     "to": "Al",
     "price": "Prezzo",
     "now": "Ora",
-    "selected": "La tua data"
+    "selected": "La tua data",
+    "partnerPrice": "Prezzo partner"
   },
   "booking": {
     "title": "Prenota questa escursione",
@@ -619,7 +620,7 @@
     "seatsPerUnit": "{count, plural, one {# persona} other {# persone}} per {unit}",
     "adultsOnly": "Solo adulti",
     "quantityOf": "Quantità di {name}",
-    "seatsOk": "{riders, plural, one {# partecipante} other {# partecipanti}} · {seats} posti prenotati · almeno 1 adulto per {unit}",
+    "seatsOk": "{riders, plural, one {# partecipante} other {# partecipanti}} · {seats, plural, one {# posto prenotato} other {# posti prenotati}} · almeno 1 adulto per {unit}",
     "addons": "Extra",
     "basis": {
       "per_person": "a persona",
@@ -641,7 +642,7 @@
       "minPersons": "Questa escursione richiede almeno {min} persone.",
       "maxQuantity": "{name}: massimo {max} per prenotazione.",
       "chooseUnit": "Scegli almeno un'unità.",
-      "notEnoughSeats": "Posti insufficienti: {persons} partecipanti ma {seats} posti. Aggiungi un'unità o scegline una più grande.",
+      "notEnoughSeats": "Posti insufficienti: {persons, plural, one {# partecipante} other {# partecipanti}} ma {seats, plural, one {# posto} other {# posti}}. Aggiungi un'unità o scegline una più grande.",
       "emptyUnit": "Ogni unità deve avere almeno un partecipante. Rimuovi un'unità o aggiungi un partecipante.",
       "adultPerUnit": "Ogni unità richiede almeno un adulto.",
       "privateDate": "Questa data non è disponibile per i tour privati. Scegli un altro giorno.",
@@ -1412,7 +1413,9 @@
       "showing": "{from}–{to} di {total}",
       "pagesLabel": "Pagine delle prenotazioni",
       "prev": "Pagina precedente",
-      "next": "Pagina successiva"
+      "next": "Pagina successiva",
+      "balanceBy": "{amount} entro il {date}",
+      "balanceLate": "{amount} in ritardo dal {date}"
     },
     "statements": {
       "metaTitle": "Estratti conto",
@@ -1484,7 +1487,9 @@
       "all": "Tutti",
       "groupLabel": "Gruppo di nazionalità",
       "recalcNote": "I prezzi si ricalcolano quando cambi la nazionalità (i prezzi stagionali sono elencati sotto).",
-      "formulaNote": "Prezzo partner = prezzo cliente − la tua commissione per il tipo di servizio. Gli alloggi sono venduti al prezzo cliente."
+      "formulaNote": "Prezzo partner = prezzo cliente − la tua commissione per il tipo di servizio. Gli alloggi sono venduti al prezzo cliente.",
+      "details": "Dettagli",
+      "hide": "Nascondi"
     },
     "profile": {
       "metaTitle": "Profilo aziendale",
@@ -1517,7 +1522,10 @@
       "commissionsText": "Sola lettura. Stabilite da Sharm Station Viaggi per tipo di servizio; gli alloggi non hanno commissione.",
       "standardWas": "standard {percent}%",
       "changePassword": "Cambia password",
-      "ratesNote": "“La tua tariffa” è concordata per la tua azienda; “Tariffa standard” è la tariffa partner generale. Contattaci per parlarne."
+      "ratesNote": "“La tua tariffa” è concordata per la tua azienda; “Tariffa standard” è la tariffa partner generale. Contattaci per parlarne.",
+      "termsTitle": "Condizioni di pagamento",
+      "termsDays": "{count, plural, =0 {Paga ogni prenotazione per intero, o l'acconto con il saldo lo stesso giorno.} one {Paga ogni prenotazione per intero, o l'acconto ora e il saldo entro # giorno dalla prenotazione.} other {Paga ogni prenotazione per intero, o l'acconto ora e il saldo entro # giorni dalla prenotazione.}}",
+      "termsGeneral": "Paga ogni prenotazione per intero, o l'acconto ora e il saldo entro la data indicata sulla prenotazione."
     },
     "forbidden": "Questa pagina non è disponibile per il tuo account.",
     "loadError": "Non siamo riusciti a caricare questi dati.",
@@ -1548,7 +1556,10 @@
       "season": "Stagione: {season}.",
       "noSeason": "Prezzo base (nessuna stagione in questa data).",
       "empty": "Scegli le opzioni per vedere il prezzo partner aggiornato.",
-      "discount": "Codice promo {code}"
+      "discount": "Codice promo {code}",
+      "balanceBy": "Saldo entro il {date}",
+      "partnerLine": "partner {amount}",
+      "payNow": "Da pagare ora (intero importo)"
     },
     "newBooking": {
       "metaTitle": "Nuova prenotazione",
@@ -1579,7 +1590,8 @@
           "per_unit": "Prezzo per unità",
           "per_night": "Prezzo per notte",
           "per_vehicle": "Prezzo per veicolo",
-          "other": ""
+          "other": "",
+          "per_person_night": "A persona / notte"
         },
         "customerPrice": "Prezzo cliente",
         "customer": "Cliente",
@@ -1588,7 +1600,31 @@
         "selectAria": "Seleziona {title}",
         "empty": "Nessun prodotto corrisponde ai filtri.",
         "accommodationNote": "Gli alloggi non hanno commissione: i partner pagano il prezzo cliente per la nazionalità e la stagione del cliente.",
-        "from": "Da"
+        "from": "Da",
+        "freeCancellation": "Cancellazione gratuita {hours} h",
+        "releaseDays": "{count, plural, one {Prenota # giorno prima} other {Prenota almeno # giorni prima}}",
+        "privateOrGroup": "Privato o di gruppo",
+        "privateOnly": "Solo privato",
+        "groupOnly": "Partenze di gruppo",
+        "maxPersons": "Max {count} per prenotazione",
+        "badge": {
+          "best_seller": "Più venduto",
+          "popular": "Popolare",
+          "great_value": "Ottimo prezzo"
+        },
+        "propertyType": {
+          "hotel": "Hotel",
+          "apartment": "Appartamento",
+          "villa": "Villa",
+          "hostel": "Ostello"
+        },
+        "taxesIncluded": "Tasse incluse",
+        "taxesExtra": "Tasse escluse",
+        "roomsCount": "{count, plural, one {# camera} other {# camere}} · prezzi partner",
+        "capacity": "{adults, plural, one {# adulto} other {# adulti}}{children, plural, =0 {} one { + # bambino} other { + # bambini}}",
+        "beds": "{count, plural, one {# letto} other {# letti}}",
+        "mealIncluded": "{name} incluso",
+        "catalog": "Catalogo {name} (PDF)"
       },
       "configure": {
         "title": "Configura la prenotazione",
@@ -1608,7 +1644,7 @@
         "fromPrices": "da {customer} · partner {partner}",
         "dateTravellers": "Data e viaggiatori",
         "travelDate": "Data del viaggio",
-        "agesRequired": "Indica l'età di ogni bambino.",
+        "agesRequired": "Inserisci la data di nascita di ogni bambino per vedere le combinazioni.",
         "units": "Scegli {unit}",
         "unitsText": "Prezzi per unità; la commissione si applica a ogni riga.",
         "unitsRequired": "Scegli almeno un'unità.",
@@ -1630,10 +1666,34 @@
         "passengersLabel": "Passeggeri",
         "passengers": "{count, plural, one {# passeggero} other {# passeggeri}}",
         "roomsCommission": "La commissione del viaggio ({percent}%) si applica anche alle camere.",
-        "building": "Struttura",
-        "chooseBuilding": "Scegli una struttura",
-        "roomsTitle": "Camere e sistemazione",
-        "roomsText": "Scegli una delle migliori combinazioni di {building} o aggiungi camere, poi decidi chi dorme dove. Letti aggiuntivi e culle sono per camera."
+        "roomsTitle": "Camere disponibili",
+        "roomsText": "Camere di {building} per le tue date, al prezzo partner. Sceglile qui o prendi una delle migliori combinazioni, poi decidi chi dorme dove.",
+        "details": "Dettagli del prodotto",
+        "releaseRule": "{count, plural, one {I partner prenotano almeno # giorno prima.} other {I partner prenotano almeno # giorni prima.}}",
+        "tooSoon": "{count, plural, one {Scegli una data ad almeno # giorno da oggi o contattaci per una data più vicina.} other {Scegli una data ad almeno # giorni da oggi o contattaci per una data più vicina.}}",
+        "bigGroup": "Per un gruppo più numeroso, dividilo in più prenotazioni o contattaci.",
+        "childPricesText": "I bambini pagano in base all'età nella data del viaggio.",
+        "transferText": "Qualsiasi punto di partenza e hotel, solo andata o andata e ritorno.",
+        "pickDestination": "Scegli l'hotel o il luogo dall'elenco per vedere il prezzo.",
+        "tabs": {
+          "overview": "Panoramica",
+          "itinerary": "Programma",
+          "prices": "Prezzi",
+          "reviews": "Recensioni",
+          "maxPersons": "Max {count}",
+          "deposit": "Acconto {percent}%",
+          "roomPrices": "Prezzi di {room} a notte nella data del check-in."
+        },
+        "rooms": {
+          "title": "Camere disponibili",
+          "capacity": "{adults, plural, one {# adulto} other {# adulti}}{children, plural, =0 {} one { + # bambino} other { + # bambini}}",
+          "left": "{count, plural, one {Ne resta solo #} other {Ne restano solo #}}",
+          "free": "{count} camere libere",
+          "add": "Aggiungi",
+          "addAria": "Aggiungi camera: {name}",
+          "forAdults": "{count, plural, one {per # adulto} other {per # adulti}}"
+        },
+        "packageRoomsText": "Facoltativo. Le camere d'hotel sono vendute al prezzo cliente, senza commissione."
       },
       "client": {
         "title": "Cliente e pagamento",
@@ -1649,34 +1709,67 @@
         "travellerAdult": "Viaggiatore {n} · Adulto",
         "travellerChild": "Viaggiatore {n} · Bambino ({age} anni)",
         "paymentTitle": "Pagamento",
-        "paymentText": "Acconto {deposit} subito, saldo {balance} il giorno del servizio. Calcolato sul tuo prezzo partner.",
         "payOnline": "Paga online subito",
         "payOnlineText": "Pagamento con carta tramite checkout sicuro subito dopo la creazione della prenotazione.",
         "payTransfer": "Bonifico o versamento",
-        "payTransferText": "Paga l'acconto e carica la ricevuta dopo la prenotazione. Confermiamo dopo la verifica.",
+        "payTransferText": "Paga e carica la ricevuta dopo la prenotazione. Confermiamo dopo la verifica.",
         "voucherTitle": "Voucher per il cliente",
         "voucherWith": "Voucher con prezzi",
         "voucherWithText": "Mostra il prezzo pagato dal cliente.",
         "voucherWithout": "Voucher senza prezzi",
         "voucherWithoutText": "Consigliato quando rivendi al tuo prezzo.",
-        "notesTitle": "Note per il nostro team (facoltative)",
+        "notesTitle": "Richieste speciali (facoltative)",
         "terms": "Confermo che i dati del cliente sono corretti e accetto i termini e condizioni per i partner.",
         "back": "Indietro",
         "confirm": "Conferma prenotazione",
         "error": "Non è stato possibile creare la prenotazione. Riprova.",
-        "couponRejected": "Non è stato possibile applicare il codice promo. Rimuovilo o prova un altro codice."
+        "couponRejected": "Non è stato possibile applicare il codice promo. Rimuovilo o prova un altro codice.",
+        "planTitle": "Quanto vuoi pagare ora?",
+        "planText": "Calcolato sul prezzo partner.",
+        "planFull": "Paga l'intero importo",
+        "planFullText": "Niente da pagare dopo.",
+        "planDeposit": "Paga l'acconto ({percent}%)",
+        "planDepositBy": "Saldo {balance} entro il {date}.",
+        "planDepositText": "Saldo {balance} più tardi.",
+        "methodText": "Paghi nella pagina successiva, dopo aver creato la prenotazione.",
+        "pickupTitle": "Punto di partenza",
+        "notesHint": "Il nostro team le legge e sono stampate sul voucher."
       },
       "confirmation": {
         "heading": "Prenotazione ricevuta",
         "title": "Grazie, la prenotazione è registrata!",
         "reference": "Riferimento",
-        "text": "Paga l'acconto qui sotto per confermarla. Invieremo il voucher a {email}.",
+        "text": "Paga qui sotto per confermarla. Invieremo il voucher a {email}.",
         "client": "Cliente",
         "partnerTotal": "Totale partner",
         "voucherWith": "Voucher con prezzi",
         "voucherWithout": "Voucher senza prezzi",
         "view": "Vedi prenotazione",
         "new": "Nuova prenotazione"
+      },
+      "customers": {
+        "title": "{count, plural, one {Cliente (#)} other {Clienti (#)}}",
+        "text": "Tutte le persone di questa prenotazione. Nomi come sul passaporto.",
+        "textRooms": "Tutte le persone di questa prenotazione, per camera. Nomi come sul passaporto.",
+        "complete": "{done} di {count} con nome",
+        "lead": "Cliente principale",
+        "nationality": "Nazionalità",
+        "noNationality": "Non indicata",
+        "passport": "Numero di passaporto",
+        "phone": "Telefono",
+        "email": "Email",
+        "room": "Camera {n} · {name}",
+        "paste": "Incolla da Excel",
+        "upload": "Carica CSV",
+        "pasteLabel": "Incolla l'elenco dei clienti",
+        "pasteHint": "Un cliente per riga, prima gli adulti, poi i bambini. Colonne: nome, cognome, nazionalità, passaporto, telefono, email. La riga di intestazione viene riconosciuta.",
+        "fill": "Compila i clienti",
+        "importEmpty": "Nessun cliente trovato in questo elenco.",
+        "imported": "{count, plural, one {# cliente compilato.} other {# clienti compilati.}}",
+        "importUnknown": "{count, plural, one {Controlla la nazionalità di # cliente: non è stata riconosciuta.} other {Controlla la nazionalità di # clienti: non è stata riconosciuta.}}",
+        "importMismatch": "L'elenco contiene {listed} clienti e questa prenotazione è per {booked}. Controlla i nomi qui sotto, oppure torna indietro e cambia il numero di viaggiatori.",
+        "mixedGroups": "{count, plural, one {# cliente appartiene} other {# clienti appartengono}} a un altro gruppo di nazionalità. Questa prenotazione ha i prezzi per {group}: fai una prenotazione separata per applicare i loro prezzi.",
+        "passportNo": "Passaporto {number}"
       }
     },
     "detail": {
@@ -1717,7 +1810,11 @@
       "voucherText": "Invia al cliente il voucher con o senza prezzi.",
       "voucherWith": "Voucher con prezzi",
       "voucherWithout": "Voucher senza prezzi",
-      "printable": "Versione stampabile"
+      "printable": "Versione stampabile",
+      "adult": "Adulto",
+      "child": "Bambino, {age} anni",
+      "serviceInfo": "Dettagli del servizio",
+      "overdueSince": "In ritardo dal {date}"
     },
     "voucher": {
       "metaTitle": "Voucher {reference}",
@@ -1737,6 +1834,59 @@
       "prices": "Prezzi",
       "total": "Totale",
       "footer": "Sharm Station Viaggi · {phone} · {email}"
+    },
+    "prices": {
+      "perPerson": "Prezzo a persona",
+      "privateTiers": "Prezzi privati per numero di persone",
+      "privateTiersText": "A persona. Il prezzo dipende dal numero di partecipanti.",
+      "people": "{count, plural, one {# persona} other {# persone}}",
+      "peopleRange": "{from}–{to} persone",
+      "peopleFrom": "{from} persone o più",
+      "units": "Prezzo per unità",
+      "addons": "Extra",
+      "addonChild": "{name}, bambini fino a {age} anni",
+      "mealPlans": "Trattamenti, a notte",
+      "mealAdult": "{name}, adulto",
+      "mealChild": "{name}, bambino",
+      "included": "Incluso",
+      "extras": "Letti aggiuntivi, a notte",
+      "extraBed": "Letto aggiuntivo",
+      "cot": "Culla",
+      "child": "Bambino",
+      "childAges": "Bambino {from}–{to} anni",
+      "childNth": "Bambino n. {n}, {from}–{to} anni",
+      "free": "Gratis"
+    },
+    "facts": {
+      "bookingType": "Tipo di prenotazione",
+      "from": "Da",
+      "to": "A",
+      "pickup": "Partenza",
+      "return": "Partenza del ritorno",
+      "vehicle": "Veicolo",
+      "passengers": "Passeggeri",
+      "luggage": "Bagagli",
+      "flight": "Numero del volo",
+      "pickupHotel": "Hotel di partenza",
+      "included": "Opzioni prenotate",
+      "requests": "Richieste speciali"
+    },
+    "reviewQr": {
+      "title": "Recensioni dei clienti",
+      "text": "I tuoi clienti inquadrano questo codice con il telefono e recensiscono il servizio. Una recensione a persona.",
+      "show": "Mostra il QR al cliente",
+      "received": "{received} di {count} ricevute",
+      "open": "Le recensioni sono aperte",
+      "opensOn": "Recensioni aperte dal {date}",
+      "full": "Tutti hanno lasciato una recensione",
+      "copy": "Copia il link",
+      "copied": "Link copiato",
+      "alt": "Codice QR per recensire la prenotazione {reference}",
+      "scanTitle": "Inquadra e lascia una recensione",
+      "scanText": "Apri la fotocamera e inquadra il codice. Basta un minuto.",
+      "download": "Scarica l'immagine",
+      "close": "Chiudi",
+      "shareText": "Com'è andata? Lascia la tua recensione di {title}:"
     }
   },
   "partnerPrice": {
@@ -2148,7 +2298,7 @@
     "childrenHint": "Da 0 a 17 anni",
     "childAge": "Età del bambino {n}",
     "selectAge": "Età",
-    "agesRequired": "Inserisci l'età di ogni bambino per vedere le combinazioni.",
+    "agesRequired": "Inserisci la data di nascita di ogni bambino per vedere le combinazioni.",
     "suggestionsTitle": "Migliori combinazioni",
     "suggestionsText": "Le combinazioni di camere libere più economiche per il tuo gruppo.",
     "suggestionsLoading": "Cerchiamo le camere libere…",
@@ -2269,7 +2419,8 @@
     "subtitle": "Il tuo acconto è stato pagato. Restano da pagare {amount}.",
     "subtitleDue": "Il tuo acconto è stato pagato. Restano da pagare {amount} entro il {date}.",
     "noOnline": "Il pagamento online non è disponibile per questa prenotazione. Contattaci per pagare il saldo.",
-    "loading": "Caricamento dei metodi di pagamento…"
+    "loading": "Caricamento dei metodi di pagamento…",
+    "subtitleLate": "L'acconto è pagato. {amount} in ritardo: scadenza {date}."
   },
   "passwordReset": {
     "forgotTitle": "Hai dimenticato la password?",
@@ -2524,5 +2675,27 @@
     "download": "Scarica",
     "back": "Torna a {name}",
     "fallback": "Il browser non può mostrare il catalogo qui."
+  },
+  "reviewInvite": {
+    "metaTitle": "Lascia una recensione",
+    "title": "Com'è andata?",
+    "name": "Il tuo nome",
+    "namePlaceholder": "es. Giulia R.",
+    "bodyPlaceholder": "Racconta agli altri viaggiatori cosa ti è piaciuto.",
+    "note": "La recensione è pubblicata dopo un rapido controllo.",
+    "ratingRequired": "Scegli quante stelle dare.",
+    "nameRequired": "Inserisci il tuo nome.",
+    "bodyRequired": "Scrivi almeno 10 caratteri.",
+    "error": "Qualcosa è andato storto. Riprova.",
+    "sentTitle": "Grazie!",
+    "sentText": "Abbiamo ricevuto la tua recensione. Apparirà sul sito dopo un rapido controllo.",
+    "earlyTitle": "Torna tra poco",
+    "earlyText": "Potrai lasciare la tua recensione dal {date}.",
+    "fullTitle": "Tutte le recensioni ricevute",
+    "fullText": "Tutti i partecipanti hanno già lasciato una recensione. Grazie!",
+    "closedTitle": "Le recensioni non sono aperte",
+    "closedText": "Al momento questa prenotazione non può essere recensita.",
+    "invalidTitle": "Questo link non è valido",
+    "invalidText": "Chiedi alla tua agenzia di mostrarti di nuovo il codice QR."
   }
 }

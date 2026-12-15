@@ -230,7 +230,7 @@ export function OsmMap({ places, center, zoom = 12, route = false, activeId, fro
     <div className="relative isolate z-0 size-full">
       <div ref={ref} className="size-full" />
       {summary && (
-        <p className="absolute bottom-3 left-3 z-10 rounded-control bg-white/95 px-3 py-2 text-sm font-medium text-ink-900 shadow-card" aria-live="polite">
+        <p className="absolute top-3 right-3 z-10 rounded-control bg-white/95 px-3 py-2 text-sm font-medium text-ink-900 shadow-card" aria-live="polite">
           {t("routeSummaryFree", summary)}
         </p>
       )}

@@ -8,6 +8,7 @@ use App\Models\Review;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -16,6 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ReviewService
 {
+    public function __construct(
+        private readonly ReviewInviteService $invites,
+    ) {}
+
     /**
      * @param  array{rating: int, title?: string|null, body: string, author_name?: string|null, author_country?: string|null}  $data
      */
@@ -29,6 +34,33 @@ class ReviewService
             throw ValidationException::withMessages(['rating' => __('This booking has already been reviewed.')]);
         }
 
+        return $this->store($booking, $user, $data, $locale);
+    }
+
+    /**
+     * A customer who opened the booking's review page from its QR code.
+     *
+     * @param  array{rating: int, title?: string|null, body: string, author_name: string, author_country?: string|null}  $data
+     */
+    public function submitFromInvite(Booking $booking, array $data, string $locale): Review
+    {
+        return DB::transaction(function () use ($booking, $data, $locale): Review {
+            // One review per person of the booking, also when several customers send at the same moment.
+            Booking::query()->whereKey($booking->id)->lockForUpdate()->first();
+
+            if ($this->invites->state($booking)['state'] !== 'open') {
+                throw ValidationException::withMessages(['rating' => __('This booking cannot be reviewed now.')]);
+            }
+
+            return $this->store($booking, null, $data, $locale);
+        });
+    }
+
+    /**
+     * @param  array{rating: int, title?: string|null, body: string, author_name?: string|null, author_country?: string|null}  $data
+     */
+    private function store(Booking $booking, ?User $user, array $data, string $locale): Review
+    {
         $product = $this->reviewableOf($booking);
 
         if ($product === null) {

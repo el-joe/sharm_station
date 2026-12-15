@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['booking_id', 'first_name', 'last_name', 'type', 'age', 'nationality', 'passport_number', 'sort'])]
+#[Fillable(['booking_id', 'first_name', 'last_name', 'type', 'age', 'nationality', 'passport_number', 'email', 'phone', 'sort'])]
 class BookingTraveler extends Model
 {
     /** @use HasFactory<BookingTravelerFactory> */

@@ -59,10 +59,10 @@ export function VoucherDownload({
             href={voucherUrl(reference, { locale, prices: v === "prices", auth, accessToken })}
             download
             rel="nofollow"
-            className={buttonClasses(i === 0 ? tone : "outline", "md", "w-full")}
+            className={buttonClasses(i === 0 ? tone : "outline", "md", "w-full px-3 text-sm")}
             data-voucher={v}
           >
-            <FileDown className="size-5" aria-hidden />
+            <FileDown className="size-5 shrink-0" aria-hidden />
             {single ? t("download") : v === "prices" ? t("withPrices") : t("clientCopy")}
           </a>
         ))}

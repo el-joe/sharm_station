@@ -11,7 +11,8 @@
     $groups = [
         ['label' => 'Overview', 'icon' => 'overview', 'items' => array_values(array_filter([
             ['label' => 'Dashboard', 'url' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
-            $reports ? ['label' => 'Reports', 'url' => route('admin.reports.index'), 'active' => request()->routeIs('admin.reports.*')] : null,
+            $reports ? ['label' => 'Reports', 'url' => route('admin.reports.index'), 'active' => request()->routeIs('admin.reports.index')] : null,
+            $reports ? ['label' => 'Due amounts', 'url' => route('admin.reports.due-amounts'), 'active' => request()->routeIs('admin.reports.due-amounts')] : null,
         ]))],
         ['label' => 'Catalogue', 'icon' => 'catalogue', 'items' => array_values(array_filter([
             ['label' => 'Trips', 'url' => route('admin.trips.index'), 'active' => request()->routeIs('admin.trips.*') && ! $isNile],

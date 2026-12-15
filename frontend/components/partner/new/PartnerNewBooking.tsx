@@ -36,7 +36,7 @@ export function PartnerNewBooking() {
   const { hasSession, signOut } = useAuth();
   const queryClient = useQueryClient();
   const [nationality, setNationality] = useClientNationality();
-  const [filters, setFilters] = useState<CatalogueFilters>({ service: "single_day_trips", q: "", destination: "", date: "" });
+  const [filters, setFilters] = useState<CatalogueFilters>({ service: "accommodation", q: "", destination: "", date: "" });
   const [item, setItem] = useState<PartnerCatalogueItem | null>(null);
   const [config, setConfig] = useState<Configured | null>(null);
   const [client, setClient] = useState<ClientValues | null>(null);
@@ -78,10 +78,11 @@ export function PartnerNewBooking() {
           ...config.request,
           nationality_code: nationality,
           lead: { name: `${v.first_name} ${v.last_name}`.trim(), email: v.email, phone: v.phone },
-          travelers: item.product_type === "transfer" ? undefined : [{ first_name: v.first_name, last_name: v.last_name, type: "adult" }, ...v.travellers],
+          travelers: item.product_type === "transfer" ? undefined : v.travellers.map(({ nationality: code, passport_number, phone, email, ...c }) => ({ ...c, nationality: code || undefined, passport_number: passport_number || undefined, phone: phone || undefined, email: email || undefined })),
           payment_method: v.payment,
+          pay_in_full: v.plan === "full",
           coupon_code: v.coupon_code,
-          notes: [v.notes.trim(), v.voucher === "without_prices" ? "Voucher: without prices" : "Voucher: with prices"].filter(Boolean).join("\n"),
+          notes: [v.notes.trim(), v.pickup_hotel.trim() ? `Pick-up hotel: ${v.pickup_hotel.trim()}` : "", v.voucher === "without_prices" ? "Voucher: without prices" : "Voucher: with prices"].filter(Boolean).join("\n"),
         },
         { locale, currency },
       );
@@ -151,16 +152,20 @@ export function PartnerNewBooking() {
           nationality={nationality}
           serviceLabel={serviceLabel(item.service)}
           isTransfer={item.product_type === "transfer"}
+          hasPickup={item.product_type === "trip"}
           initial={client}
           error={error}
           couponError={couponError}
           couponService={COUPON_SERVICE[item.service]}
-          onBack={() => setEditing(true)}
+          onBack={(v) => {
+            setClient(v);
+            setEditing(true);
+          }}
           onSubmit={submit}
         />
       )}
       {step === 4 && booking && item && (
-        <ConfirmationStep booking={booking} subtitle={config?.subtitle ?? ""} voucher={client?.voucher ?? "without_prices"} serviceLabel={serviceLabel(item.service)} onNew={restart} />
+        <ConfirmationStep booking={booking} subtitle={config?.subtitle ?? ""} voucher={client?.voucher ?? "without_prices"} payBy={client?.payment === "online" ? "online" : "manual"} serviceLabel={serviceLabel(item.service)} onNew={restart} />
       )}
     </div>
   );

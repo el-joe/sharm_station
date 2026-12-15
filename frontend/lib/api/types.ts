@@ -793,6 +793,8 @@ export interface BookingRoom {
   meal_plan?: { id: number | null; name: string } | null;
   nights: number;
   total: number;
+  /** Partner bookings: the customers in this room (PartnerCustomer.id). */
+  traveler_ids?: number[];
 }
 
 /** Service types known by the coupon rules (backend App\Enums\ServiceType). */
@@ -1130,6 +1132,7 @@ export interface PartnerBooking {
   retail_total: number;
   paid: number;
   balance: number;
+  balance_due_on: string | null;
   status: BookingStatus;
   payment_status: PaymentStatus;
   created_at: string;
@@ -1172,6 +1175,9 @@ export interface PartnerPriceRow {
   partner_price: number;
   commission: { percent: number; source: CommissionSource };
   nationality_group: NationalityGroup | null;
+  release_days: number | null;
+  unit_label: string | null;
+  details: PartnerPrices | null;
 }
 
 export interface PartnerProfile {
@@ -1187,10 +1193,50 @@ export interface PartnerProfile {
   notify_statements: boolean;
   price_list_enabled?: boolean;
   show_retail_price?: boolean;
+  /** Days after a booking to pay its balance; null: the general rule. */
+  balance_due_days?: number | null;
   commissions?: PartnerCommission[];
 }
 
 export type PartnerProductType = "trip" | "package" | "room" | "transfer";
+
+/** One price for the client (customer) and for the partner, EUR. */
+export interface PartnerPricePair {
+  customer: number;
+  partner: number;
+}
+
+/** Price of a child age range; no ages = the product's single child price. `position`: only the 1st, 2nd… child. */
+export interface PartnerChildPrice extends PartnerPricePair {
+  min_age: number | null;
+  max_age: number | null;
+  position: number | null;
+}
+
+/** Every price of a product on a date (or its base prices). */
+export interface PartnerPrices {
+  adult: PartnerPricePair | null;
+  children: PartnerChildPrice[];
+  tiers: (PartnerPricePair & { id: number; min_people: number; max_people: number | null; children: PartnerChildPrice[] })[];
+  units: (PartnerPricePair & { id: number; name: string; seats: number })[];
+  addons: (PartnerPricePair & { id: number; name: string; pricing_basis: AddonPricingBasis; child: PartnerPricePair | null; child_max_age: number | null; child_free_max_age: number | null })[];
+  meal_plans: { id: number; name: string; included: boolean; adult: PartnerPricePair; child: PartnerPricePair }[];
+  extra_bed: PartnerPricePair | null;
+  cot: PartnerPricePair | null;
+}
+
+export interface PartnerRoomFacts {
+  name: string;
+  max_adults: number;
+  max_children: number;
+  max_total: number;
+  beds: number | null;
+  size_m2: number | null;
+  view: string | null;
+  pricing_mode: "per_room" | "per_person";
+  meal_plans: { name: string; included: boolean; adult_price: number }[];
+  building: { id: number; slug: string; name: string; type: string; stars: number; address: string; image: string; taxes_included: boolean; amenities: { code: string; label: string; icon: string }[] };
+}
 
 /** GET /partner/catalogue item. */
 export interface PartnerCatalogueItem {
@@ -1214,6 +1260,23 @@ export interface PartnerCatalogueItem {
   hub_id: number | null;
   vehicle_type_id: number | null;
   location: { lat: number; lng: number } | null;
+  features: CardFeature[];
+  badge: string | null;
+  duration_hours: number | null;
+  days: number | null;
+  nights: number | null;
+  max_persons: number | null;
+  unit_label: string | null;
+  booking_types: BookingType[];
+  /** Packages: destinations in order. */
+  route: string[];
+  free_cancellation_hours: number | null;
+  /** Partners book at least this many days before the service. */
+  release_days: number | null;
+  deposit_percent: number | null;
+  room: PartnerRoomFacts | null;
+  /** Only when one product is asked for (`id`). */
+  prices: PartnerPrices | null;
 }
 
 export interface PartnerCatalogueFilters {
@@ -1222,6 +1285,8 @@ export interface PartnerCatalogueFilters {
   destination?: string;
   q?: string;
   date?: string;
+  /** One product of the service, with its full price breakdown. */
+  id?: number;
 }
 
 export interface PartnerTransferFields {
@@ -1233,6 +1298,8 @@ export interface PartnerTransferFields {
   round_trip?: boolean;
   return_at?: string;
   flight_number?: string;
+  luggage?: number;
+  extras?: string[];
 }
 
 /** POST /partner/quotes */
@@ -1283,6 +1350,8 @@ export interface PartnerQuote {
   deposit_percent: number;
   deposit_amount: number;
   balance_amount: number;
+  /** YYYY-MM-DD; null when there is no balance or no service date. */
+  balance_due_on: string | null;
   nights?: number;
   /** Multi-room stays: one item per room (lines carry `room_index`). */
   rooms?: QuoteRoom[];
@@ -1292,12 +1361,57 @@ export interface PartnerQuote {
 export interface PartnerBookingRequest extends PartnerQuoteRequest {
   lead: { name: string; email: string; phone?: string };
   coupon_code?: string;
-  travelers?: { first_name: string; last_name: string; type: "adult" | "child"; age?: number | null }[];
+  travelers?: { first_name: string; last_name: string; type: "adult" | "child"; age?: number | null; nationality?: string; passport_number?: string; email?: string; phone?: string }[];
   payment_method?: string;
+  /** The whole partner total now instead of the deposit. */
+  pay_in_full?: boolean;
   notes?: string;
 }
 
+/** One customer of a partner booking. */
+export interface PartnerCustomer {
+  id?: number;
+  first_name: string;
+  last_name: string;
+  type: string;
+  age: number | null;
+  nationality: string | null;
+  passport_number: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
 /** BookingResource as seen by the partner who made it (partner totals included). */
+/** Review QR code of a booking (GET /bookings/{reference} as its partner). */
+export interface PartnerReviewInvite {
+  state: "open" | "too_early" | "full" | "unavailable";
+  opens_on: string | null;
+  received: number;
+  limit: number;
+  url: string;
+  /** PNG data URI. */
+  qr_code: string;
+}
+
+/** GET /review-invites/{reference}/{code}: the public review page of a booking. */
+export interface ReviewInvitePage {
+  state: PartnerReviewInvite["state"];
+  opens_on: string | null;
+  product: { title: string } | null;
+  image: string | null;
+}
+
+export interface PartnerTransferInfo {
+  from: string | null;
+  destination: { name: string };
+  pickup_at: string;
+  return_at: string | null;
+  passengers: number;
+  luggage: number | null;
+  flight_number: string | null;
+  vehicle: string | null;
+}
+
 export interface PartnerBookingDetail {
   reference: string;
   access_token?: string;
@@ -1314,7 +1428,13 @@ export interface PartnerBookingDetail {
   lead: { name: string; email: string; phone: string };
   adults: number;
   children: number;
-  travellers: { first_name: string; last_name: string; type: string; age: number | null }[];
+  travellers: PartnerCustomer[];
+  product_image: string | null;
+  /** What the customers need on the day. */
+  route_stops: RouteStop[];
+  meeting_point: string | null;
+  cancellation_policy: string | null;
+  building: { name: string; stars: number; address: string; check_in_from: string | null; check_out_until: string | null } | null;
   lines: { label: string; quantity: number; unit_price: number; total: number; partner_unit_price?: number; partner_total?: number }[];
   totals: {
     retail_total: number;
@@ -1333,7 +1453,15 @@ export interface PartnerBookingDetail {
   voucher_available: boolean;
   payments: BookingPayment[];
   payment_options: { id?: number; code?: string; type?: string; name: string; proof_required?: boolean }[];
-  transfer: { destination: { name: string }; pickup_at: string; passengers: number } | null;
+  transfer: PartnerTransferInfo | null;
+  /** What was booked, without prices: units (buggies) and add-ons / extras. */
+  items: { name: string; quantity: number }[];
+  pickup_hotel: string | null;
+  /** Requests typed with the booking, without the pick-up hotel. */
+  requests: string | null;
+  /** Currency chosen when booking (payment amounts). */
+  currency: CurrencyCode;
+  review_invite: PartnerReviewInvite | null;
   /** Rooms of the booking (multi-room stays, optional trip rooms). */
   rooms: BookingRoom[];
   coupon_code?: string | null;

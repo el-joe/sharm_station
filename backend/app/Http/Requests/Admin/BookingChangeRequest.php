@@ -35,6 +35,7 @@ class BookingChangeRequest extends FormRequest
             'rooms.*.children_ages.*' => $stay['rooms.*.children_ages.*'],
             'rooms.*.extra_beds' => $stay['rooms.*.extra_beds'],
             'rooms.*.cots' => $stay['rooms.*.cots'],
+            'rooms.*.meal_plan_id' => $stay['rooms.*.meal_plan_id'],
             ...TripQuoteRequest::roomOptionRules(),
             'adults' => ['nullable', 'integer', 'min:1', 'max:100'],
             'child_ages' => ['nullable', 'array', 'max:50'],

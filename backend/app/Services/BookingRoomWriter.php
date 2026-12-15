@@ -42,7 +42,7 @@ class BookingRoomWriter
             $bookingRoom = $booking->rooms()->create([
                 'room_id' => $room->id,
                 'room_name' => (string) $room->name,
-                'room_number' => $room->number,
+                'room_number' => $room->unitNumber(),
                 'pricing_method' => $room->pricing_mode->value,
                 'adults' => $summary['adults'],
                 'child_ages' => $summary['children_ages'],

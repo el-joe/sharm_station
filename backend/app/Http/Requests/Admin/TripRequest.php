@@ -322,6 +322,10 @@ class TripRequest extends FormRequest
             'unit_options.*.name.en' => 'option name',
             'unit_options.*.seats' => 'seats',
             'unit_options.*.price' => 'retail price',
+            'availability.*.lead_time_hours' => 'booking lead time (hours)',
+            'availability.*.blackout_dates' => 'blackout dates',
+            'availability.group.weekdays' => 'departure weekdays',
+            'availability.group.dates' => 'departure dates',
             'itinerary.*.title.en' => 'day title',
             'itinerary.*.items.*.title.en' => 'timeline item title',
         ];

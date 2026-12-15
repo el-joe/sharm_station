@@ -14,17 +14,21 @@ export function UnitOptionCard({
   quantity,
   onChange,
   unitLabel,
+  partnerPrice,
 }: {
   option: UnitOption;
   price: number;
   quantity: number;
   onChange: (qty: number) => void;
   unitLabel: string;
+  /** Partner panel: what the partner pays per unit. */
+  partnerPrice?: number;
 }) {
+  const partner = partnerPrice != null;
   const t = useTranslations("booking");
   const selected = quantity > 0;
   return (
-    <div className={cn("flex items-center gap-3 rounded-image border p-3 transition-colors", selected ? "border-2 border-primary-700 bg-primary-100/60" : "border-ink-300 bg-white")}>
+    <div className={cn("flex items-center gap-3 rounded-image border p-3 transition-colors", selected ? (partner ? "border-2 border-partner-600 bg-partner-100" : "border-2 border-primary-700 bg-primary-100/60") : "border-ink-300 bg-white")}>
       <span className="grid size-10 shrink-0 place-items-center rounded-control bg-brand-100 text-ink-900" aria-hidden>
         <CarFront className="size-5" />
       </span>
@@ -32,7 +36,8 @@ export function UnitOptionCard({
         <p className="font-semibold text-ink-900">{option.name}</p>
         <p className="text-xs text-ink-500">{t("seatsPerUnit", { count: option.seats, unit: unitLabel })}</p>
         <p className="text-sm">
-          <Price amount={price} className="font-bold text-ink-900" /> <span className="text-xs text-ink-500">{t("perUnit", { unit: unitLabel })}</span>
+          {partner && partnerPrice !== price && <s className="me-1 text-xs text-ink-500"><Price amount={price} /></s>}
+          <Price amount={partnerPrice ?? price} className={cn("font-bold", partner ? "text-partner-600" : "text-ink-900")} /> <span className="text-xs text-ink-500">{t("perUnit", { unit: unitLabel })}</span>
         </p>
         {!option.children_allowed && <p className="text-xs text-ink-500">{t("adultsOnly")}</p>}
       </div>

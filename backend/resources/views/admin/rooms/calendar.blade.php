@@ -4,7 +4,8 @@
         'open' => 'border-ink-100 bg-white text-ink-900 hover:border-primary-500',
         'closed' => 'border-ink-300 bg-ink-100 text-ink-500 line-through hover:border-primary-500',
         'held' => 'border-brand-100 bg-brand-100 text-brand-700 cursor-not-allowed',
-        'booked' => 'border-primary-100 bg-primary-100 text-primary-700 cursor-not-allowed',
+        'booked' => 'border-primary-700 bg-primary-700 text-white cursor-not-allowed',
+        'partial' => 'border-brand-500 bg-white text-brand-700 cursor-not-allowed',
     ];
 @endphp
 <x-admin.layout :title="'Calendar · '.$room->name">
@@ -25,16 +26,17 @@
         <div class="mt-1 grid grid-cols-7 gap-1 sm:gap-2" data-room-calendar data-url="{{ route('admin.rooms.availability.update', $room) }}" data-day-class="{{ $dayClass }}">
             @foreach ($weeks as $week)
                 @foreach ($week as $day)
-                    @php($status = $day['status']->value)
+                    @php($status = $day['taken'] > 0 && $day['taken'] < $day['units'] && $day['status']->value !== 'closed' ? 'partial' : $day['status']->value)
                     @if (! $day['in_month'])
                         <div class="h-14 sm:h-20"></div>
                     @else
                         <button type="button" data-date="{{ $day['date'] }}" data-status="{{ $status }}" aria-pressed="{{ $status === 'closed' ? 'true' : 'false' }}"
-                                aria-label="{{ \Carbon\CarbonImmutable::parse($day['date'])->format('j F Y') }}: {{ $status }}"
-                                @disabled($day['past'] || in_array($status, ['held', 'booked'], true))
+                                aria-label="{{ \Carbon\CarbonImmutable::parse($day['date'])->format('j F Y') }}: {{ $day['taken'] > 0 && $day['units'] > 1 && $status !== 'closed' ? $day['taken'].' of '.$day['units'].' rooms taken' : $status }}"
+                                @disabled($day['past'] || ($day['taken'] > 0 && $status !== 'closed'))
+                                @if ($day['references'] !== []) title="{{ implode(', ', $day['references']) }}" @endif
                                 class="{{ $dayClass }} {{ $statusClasses[$status] }} {{ $day['past'] ? 'opacity-50' : '' }}">
                             <span class="font-semibold">{{ $day['day'] }}</span>
-                            <span data-day-status class="text-[10px] font-medium no-underline sm:text-xs">{{ $status === 'open' ? '' : ucfirst($status) }}</span>
+                            <span data-day-status class="text-[10px] font-medium no-underline sm:text-xs">{{ $day['taken'] > 0 && $day['units'] > 1 && $status !== 'closed' ? $day['taken'].' of '.$day['units'].' taken' : ($status === 'open' ? '' : ucfirst($status)) }}</span>
                         </button>
                     @endif
                 @endforeach
@@ -42,9 +44,10 @@
         </div>
         <div class="mt-4 flex flex-wrap gap-4 text-xs text-ink-700">
             <span class="flex items-center gap-2"><span class="size-3 rounded border border-ink-300 bg-white"></span> Open</span>
-            <span class="flex items-center gap-2"><span class="size-3 rounded bg-ink-100"></span> Closed</span>
+            <span class="flex items-center gap-2"><span class="size-3 rounded border border-ink-300 bg-ink-100"></span> Closed</span>
+            <span class="flex items-center gap-2"><span class="size-3 rounded border border-brand-500 bg-white"></span> Partly taken</span>
             <span class="flex items-center gap-2"><span class="size-3 rounded bg-brand-100"></span> Held</span>
-            <span class="flex items-center gap-2"><span class="size-3 rounded bg-primary-100"></span> Booked</span>
+            <span class="flex items-center gap-2"><span class="size-3 rounded bg-primary-700"></span> Booked</span>
         </div>
     </x-admin.card>
 </x-admin.layout>

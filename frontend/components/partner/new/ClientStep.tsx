@@ -4,23 +4,28 @@ import { CouponField, type AppliedCoupon } from "@/components/booking/CouponFiel
 import { Button } from "@/components/ui/Button";
 import type { CouponServiceType } from "@/lib/api/types";
 import { Field, Input, Textarea } from "@/components/ui/Field";
+import { PhoneField } from "@/components/ui/PhoneField";
 import { useCurrency } from "@/lib/currency";
-import { cn } from "@/lib/utils";
+import { cn, parseISODate, round2 } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { CountryLabel, PartnerPriceSummary } from "../shared";
 import type { Configured } from "./ConfigureStep";
+import { CustomersSection } from "./CustomersSection";
 
 export interface ClientValues {
   first_name: string;
   last_name: string;
   email: string;
   phone: string;
-  travellers: { first_name: string; last_name: string; type: "adult" | "child"; age: number | null }[];
+  /** Everybody on the booking; the first one is the lead client. Empty for transfers. */
+  travellers: { first_name: string; last_name: string; type: "adult" | "child"; age: number | null; nationality: string; passport_number: string; phone: string; email: string }[];
+  pickup_hotel: string;
+  plan: "full" | "deposit";
   payment: "online" | "bank_transfer";
   voucher: "with_prices" | "without_prices";
   notes: string;
@@ -28,6 +33,8 @@ export interface ClientValues {
   /** Applied promo code (partner bookings accept only partner-enabled codes). */
   coupon_code?: string;
 }
+
+const EMPTY = { first_name: "", last_name: "", passport_number: "", phone: "", email: "" };
 
 function Section({ id, title, text, children }: { id: string; title: string; text?: string; children: ReactNode }) {
   return (
@@ -41,7 +48,7 @@ function Section({ id, title, text, children }: { id: string; title: string; tex
   );
 }
 
-function Choice({ name, value, checked, title, text, register }: { name: string; value: string; checked: boolean; title: string; text: string; register: object }) {
+function Choice({ name, value, checked, title, text, amount, register }: { name: string; value: string; checked: boolean; title: string; text: string; amount?: string; register: object }) {
   return (
     <label className={cn("flex cursor-pointer items-start gap-3 rounded-image border p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-partner-600", checked ? "border-2 border-partner-600 bg-partner-100" : "border-ink-300 bg-white")}>
       <input type="radio" name={name} value={value} className="mt-1 size-4 shrink-0 accent-partner-600" {...register} />
@@ -49,6 +56,7 @@ function Choice({ name, value, checked, title, text, register }: { name: string;
         <span className="block font-semibold text-ink-900">{title}</span>
         <span className="block text-sm text-ink-700">{text}</span>
       </span>
+      {amount && <span className="ms-auto shrink-0 text-lg font-bold tabular-nums text-partner-600">{amount}</span>}
     </label>
   );
 }
@@ -60,6 +68,7 @@ export function ClientStep({
   nationality,
   serviceLabel,
   isTransfer,
+  hasPickup,
   initial,
   error,
   couponError,
@@ -72,18 +81,23 @@ export function ClientStep({
   nationality: string;
   serviceLabel: string;
   isTransfer: boolean;
+  /** Trips collect the clients at their hotel. */
+  hasPickup: boolean;
   initial?: ClientValues | null;
   error: string | null;
   /** 422 on coupon_code from POST /partner/bookings. */
   couponError?: string | null;
   couponService: CouponServiceType;
-  onBack: () => void;
+  /** Back to the configure step, keeping what was typed. */
+  onBack: (v: ClientValues) => void;
   onSubmit: (v: ClientValues) => Promise<void>;
 }) {
   const t = useTranslations("partnerPanel.newBooking.client");
+  const tk = useTranslations("checkout");
   const tv = useTranslations("validation");
-  const { format } = useCurrency();
-  const q = config.quote;
+  const { format, rest } = useCurrency();
+  const formatter = useFormatter();
+  const quoted = config.quote;
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
   const onCouponChange = useCallback((c: AppliedCoupon | null) => setCoupon(c), []);
 
@@ -100,8 +114,14 @@ export function ClientStep({
             last_name: z.string().trim().min(1, tv("required")),
             type: z.enum(["adult", "child"]),
             age: z.number().nullable(),
+            nationality: z.string(),
+            passport_number: z.string().trim().max(40),
+            phone: z.string().trim().max(40),
+            email: z.union([z.literal(""), z.email(tv("email"))]),
           }),
         ),
+        pickup_hotel: z.string().trim().max(120),
+        plan: z.enum(["full", "deposit"]),
         payment: z.enum(["online", "bank_transfer"]),
         voucher: z.enum(["with_prices", "without_prices"]),
         notes: z.string().max(2000),
@@ -110,33 +130,55 @@ export function ClientStep({
     [tv],
   );
 
-  const defaults: ClientValues = initial ?? {
+  const rows: ClientValues["travellers"] = isTransfer
+    ? []
+    : [
+        ...Array.from({ length: Math.max(1, config.adults) }, () => ({ ...EMPTY, type: "adult" as const, age: null, nationality })),
+        ...config.childAges.map((age) => ({ ...EMPTY, type: "child" as const, age, nationality })),
+      ];
+  // Back from the configure step: customers already typed stay, matched by type and age, even when the party changed.
+  const typed = [...(initial?.travellers ?? [])];
+  const travellers = rows.map((row) => {
+    const at = typed.findIndex((c) => c.type === row.type && c.age === row.age);
+    return at >= 0 ? typed.splice(at, 1)[0] : row;
+  });
+  const defaults: ClientValues = initial ? { ...initial, travellers } : {
     first_name: "",
     last_name: "",
     email: "",
     phone: "",
-    travellers: isTransfer
-      ? []
-      : [
-          ...Array.from({ length: Math.max(0, config.adults - 1) }, () => ({ first_name: "", last_name: "", type: "adult" as const, age: null })),
-          ...config.childAges.map((age) => ({ first_name: "", last_name: "", type: "child" as const, age })),
-        ],
+    travellers,
+    pickup_hotel: "",
+    plan: "deposit",
     payment: "bank_transfer",
     voucher: "without_prices",
     notes: "",
     terms: false as unknown as true,
   };
   const form = useForm<ClientValues>({ resolver: zodResolver(schema), defaultValues: defaults, mode: "onTouched" });
-  const { fields } = useFieldArray({ control: form.control, name: "travellers" });
   const e = form.formState.errors;
+  const plan = useWatch({ control: form.control, name: "plan" });
   const payment = useWatch({ control: form.control, name: "payment" });
   const voucher = useWatch({ control: form.control, name: "voucher" });
 
-  const input = (name: "first_name" | "last_name" | "email" | "phone", label: string, type = "text", autoComplete?: string) => (
+  const total = round2(quoted.partner_total - (coupon ? Math.min(coupon.discount_eur, quoted.partner_total) : 0));
+  const deposit = round2((total * quoted.deposit_percent) / 100);
+  // "Pay in full": the summary shows the whole total as due now.
+  const q = plan === "full" ? { ...quoted, deposit_percent: 100, deposit_amount: quoted.partner_total, balance_amount: 0, balance_due_on: null } : quoted;
+
+  // The lead client is the first customer: what is typed above fills that row, and the row stays editable.
+  const mirror = (name: "first_name" | "last_name" | "email", value: string) => {
+    const first = `travellers.0.${name}` as const;
+    if (!isTransfer && (form.getValues(first) ?? "") === (form.getValues(name) ?? "")) form.setValue(first, value);
+  };
+  const input = (name: "first_name" | "last_name" | "email" | "phone", label: string, type = "text", autoComplete?: string) => {
+    const field = form.register(name);
+    return (
     <Field label={label} htmlFor={`cl-${name}`} error={e[name]?.message} required>
-      <Input id={`cl-${name}`} type={type} autoComplete={autoComplete} invalid={Boolean(e[name])} aria-describedby={e[name] ? `cl-${name}-error` : undefined} {...form.register(name)} />
+      <Input id={`cl-${name}`} type={type} autoComplete={autoComplete} invalid={Boolean(e[name])} aria-describedby={e[name] ? `cl-${name}-error` : undefined} {...field} onChange={(ev) => { if (name !== "phone") mirror(name, ev.target.value); void field.onChange(ev); }} />
     </Field>
-  );
+    );
+  };
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -145,8 +187,14 @@ export function ClientStep({
           <div className="grid gap-4 sm:grid-cols-2">
             {input("first_name", t("firstName"), "text", "off")}
             {input("last_name", t("lastName"), "text", "off")}
-            {input("email", t("email"), "email", "off")}
-            {input("phone", t("phone"), "tel", "off")}
+            <div className="sm:col-span-2">{input("email", t("email"), "email", "off")}</div>
+            <Field label={t("phone")} htmlFor="cl-phone" error={e.phone?.message} required className="sm:col-span-2">
+              <Controller
+                control={form.control}
+                name="phone"
+                render={({ field }) => <PhoneField id="cl-phone" codeLabel={tk("phoneCode")} country={nationality} defaultValue={defaults.phone} invalid={Boolean(e.phone)} describedBy={e.phone ? "cl-phone-error" : undefined} onChange={field.onChange} onBlur={field.onBlur} />}
+              />
+            </Field>
             <div className="flex flex-col gap-1 sm:col-span-2">
               <span className="text-sm text-ink-700" id="cl-nat-label">
                 {t("nationality")}
@@ -160,30 +208,42 @@ export function ClientStep({
           </div>
         </Section>
 
-        {fields.length > 0 && (
-          <Section id="cl-travellers" title={t("travellersTitle")}>
-            <ol className="flex flex-col gap-4">
-              {fields.map((f, i) => (
-                <li key={f.id} className="grid gap-3 sm:grid-cols-2">
-                  <p className="text-sm font-semibold text-ink-900 sm:col-span-2">
-                    {f.type === "adult" ? t("travellerAdult", { n: i + 2 }) : t("travellerChild", { n: i + 2, age: f.age ?? "?" })}
-                  </p>
-                  <Field label={t("firstName")} htmlFor={`tr-${i}-first`} error={e.travellers?.[i]?.first_name?.message} required>
-                    <Input id={`tr-${i}-first`} autoComplete="off" invalid={Boolean(e.travellers?.[i]?.first_name)} {...form.register(`travellers.${i}.first_name`)} />
-                  </Field>
-                  <Field label={t("lastName")} htmlFor={`tr-${i}-last`} error={e.travellers?.[i]?.last_name?.message} required>
-                    <Input id={`tr-${i}-last`} autoComplete="off" invalid={Boolean(e.travellers?.[i]?.last_name)} {...form.register(`travellers.${i}.last_name`)} />
-                  </Field>
-                </li>
-              ))}
-            </ol>
+        {!isTransfer && <CustomersSection form={form} rooms={config.rooms} nationality={nationality} />}
+
+        {hasPickup && (
+          <Section id="cl-pickup" title={t("pickupTitle")}>
+            <Field label={tk("pickupHotel")} htmlFor="cl-pickup-hotel" hint={tk("pickupHint")}>
+              <Input id="cl-pickup-hotel" autoComplete="off" aria-describedby="cl-pickup-hotel-hint" {...form.register("pickup_hotel")} />
+            </Field>
+          </Section>
+        )}
+
+        {quoted.balance_amount > 0 && (
+          <Section id="cl-plan" title={t("planTitle")} text={t("planText")}>
+            <fieldset className="flex flex-col gap-3">
+              <legend className="sr-only">{t("planTitle")}</legend>
+              <Choice name="plan" value="full" checked={plan === "full"} title={t("planFull")} text={t("planFullText")} amount={format(total, { decimals: true })} register={form.register("plan")} />
+              <Choice
+                name="plan"
+                value="deposit"
+                checked={plan === "deposit"}
+                title={t("planDeposit", { percent: quoted.deposit_percent })}
+                text={
+                  quoted.balance_due_on
+                    ? t("planDepositBy", { balance: format(rest(total, deposit), { decimals: true }), date: formatter.dateTime(parseISODate(quoted.balance_due_on), { day: "numeric", month: "long", year: "numeric" }) })
+                    : t("planDepositText", { balance: format(rest(total, deposit), { decimals: true }) })
+                }
+                amount={format(deposit, { decimals: true })}
+                register={form.register("plan")}
+              />
+            </fieldset>
           </Section>
         )}
 
         <Section
           id="cl-payment"
           title={t("paymentTitle")}
-          text={t("paymentText", { deposit: format(q.deposit_amount, { decimals: true }), balance: format(q.balance_amount, { decimals: true }) })}
+          text={t("methodText")}
         >
           <fieldset className="flex flex-col gap-3">
             <legend className="sr-only">{t("paymentTitle")}</legend>
@@ -201,7 +261,8 @@ export function ClientStep({
         </Section>
 
         <Section id="cl-notes" title={t("notesTitle")}>
-          <Textarea id="cl-notes-input" aria-labelledby="cl-notes" rows={3} {...form.register("notes")} />
+          <p id="cl-notes-hint" className="mb-2 text-sm text-ink-500">{t("notesHint")}</p>
+          <Textarea id="cl-notes-input" aria-labelledby="cl-notes" aria-describedby="cl-notes-hint" rows={3} {...form.register("notes")} />
         </Section>
 
         <div className="flex flex-col gap-1">
@@ -223,7 +284,7 @@ export function ClientStep({
         )}
 
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" onClick={onBack}>
+          <Button variant="ghost" onClick={() => onBack(form.getValues())}>
             {t("back")}
           </Button>
           <Button type="submit" size="lg" loading={form.formState.isSubmitting}>

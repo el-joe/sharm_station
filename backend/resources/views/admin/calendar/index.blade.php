@@ -2,6 +2,7 @@
     $cellClasses = [
         'free' => 'bg-white hover:bg-primary-100 cursor-pointer',
         'blocked' => 'bg-ink-300/70 text-ink-700 hover:bg-ink-300 cursor-pointer',
+        'partial' => 'border border-brand-500 bg-white text-brand-700',
         'held' => 'bg-brand-100 text-brand-700',
         'booked' => 'bg-primary-700 text-white',
     ];
@@ -23,6 +24,7 @@
         <noscript><button type="submit" class="btn-primary">Show</button></noscript>
         <div class="ml-auto flex flex-wrap gap-4 text-xs text-ink-700" aria-label="Legend">
             <span class="flex items-center gap-2"><span class="size-3 rounded border border-ink-300 bg-white"></span> Free ({{ $grid['totals']['free'] }})</span>
+            <span class="flex items-center gap-2"><span class="size-3 rounded border border-brand-500 bg-white"></span> Partly taken ({{ $grid['totals']['partial'] }})</span>
             <span class="flex items-center gap-2"><span class="size-3 rounded bg-brand-100"></span> Held ({{ $grid['totals']['held'] }})</span>
             <span class="flex items-center gap-2"><span class="size-3 rounded bg-primary-700"></span> Booked ({{ $grid['totals']['booked'] }})</span>
             <span class="flex items-center gap-2"><span class="size-3 rounded bg-ink-300/70"></span> Blocked ({{ $grid['totals']['blocked'] }})</span>
@@ -80,13 +82,16 @@
                                         @php($past = $grid['days'][$index]['past'])
                                         <td class="day-cell" data-drop-room="{{ $room['id'] }}" data-drop-date="{{ $cell['date'] }}">
                                             @if ($cell['booking'])
-                                                @php($label = ucfirst($cell['status']).' · '.$cell['booking']['reference'].' · '.$cell['booking']['lead_name'])
-                                                @if ($canManageBookings)
+                                                @php($label = ($room['units'] > 1 ? $cell['taken'].' of '.$room['units'].' rooms taken' : ucfirst($cell['status'])).' · '.collect($cell['bookings'])->map(fn ($b) => $b['reference'].' · '.$b['lead_name'])->implode(', '))
+                                                @php($text = $room['units'] > 1 ? $cell['taken'].'/'.$room['units'] : substr($cell['booking']['reference'], 3))
+                                                @if (count($cell['bookings']) > 1)
+                                                    <a href="{{ route('admin.rooms.calendar', [$room['id'], 'month' => $month->format('Y-m')]) }}" title="{{ $label }}" aria-label="{{ $room['name'] }} {{ $cell['date'] }}: {{ $label }}" class="flex h-9 items-center justify-center rounded-[6px] text-[10px] font-semibold {{ $cellClasses[$cell['status']] }}">{{ $text }}</a>
+                                                @elseif ($canManageBookings)
                                                     <a href="{{ route('admin.bookings.show', $cell['booking']['id']) }}" title="{{ $label }} (drag to move)" aria-label="{{ $room['name'] }} {{ $cell['date'] }}: {{ $label }}"
                                                        draggable="true" data-move-booking="{{ $cell['booking']['id'] }}" data-move-room="{{ $room['id'] }}" data-move-date="{{ $cell['date'] }}" data-move-check-in="{{ $cell['booking']['check_in'] }}"
-                                                       class="flex h-9 items-center justify-center rounded-[6px] text-[10px] font-semibold {{ $cellClasses[$cell['status']] }}">{{ substr($cell['booking']['reference'], 3) }}</a>
+                                                       class="flex h-9 items-center justify-center rounded-[6px] text-[10px] font-semibold {{ $cellClasses[$cell['status']] }}">{{ $text }}</a>
                                                 @else
-                                                    <span title="{{ $label }}" class="flex h-9 items-center justify-center rounded-[6px] text-[10px] font-semibold {{ $cellClasses[$cell['status']] }}">{{ substr($cell['booking']['reference'], 3) }}</span>
+                                                    <span title="{{ $label }}" class="flex h-9 items-center justify-center rounded-[6px] text-[10px] font-semibold {{ $cellClasses[$cell['status']] }}">{{ $text }}</span>
                                                 @endif
                                             @else
                                                 <button type="button" data-cell data-room="{{ $room['id'] }}" data-date="{{ $cell['date'] }}" data-status="{{ $cell['status'] }}"

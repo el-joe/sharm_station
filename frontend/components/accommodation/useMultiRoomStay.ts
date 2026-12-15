@@ -130,7 +130,15 @@ export function useMultiRoomStay({
     pickRooms: (ids: number[], plans?: Record<number, number | null>) => {
       const list = ids.map((id) => byId.get(id)).filter((r): r is RoomSummary => Boolean(r));
       const listKeys = unitKeys(list.map((r) => r.id));
-      setPicked(list.map((r) => ({ room_id: r.id, extra_beds: 0, cots: 0, meal_plan_id: plans?.[r.id] ?? null })));
+      // Rooms already on the board keep their extra beds, cots and (without `plans`) their meal plan.
+      const before = [...picked];
+      setPicked(
+        list.map((r) => {
+          const at = before.findIndex((p) => p.room_id === r.id);
+          const old = at >= 0 ? before.splice(at, 1)[0] : null;
+          return { room_id: r.id, extra_beds: old?.extra_beds ?? 0, cots: old?.cots ?? 0, meal_plan_id: plans ? (plans[r.id] ?? null) : (old?.meal_plan_id ?? null) };
+        }),
+      );
       setAssignment(autoAssign(list.map((r, i) => ({ key: listKeys[i], capacity: { max_adults: r.max_adults, max_children: r.max_children, max_total: r.max_total } })), travellers));
       setApplied(null);
       setAnnouncement(t("announceApplied", { count: list.length }));

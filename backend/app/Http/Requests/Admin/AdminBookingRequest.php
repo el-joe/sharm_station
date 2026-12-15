@@ -76,6 +76,7 @@ class AdminBookingRequest extends FormRequest
             'rooms.*.children_ages.*' => $stay['rooms.*.children_ages.*'],
             'rooms.*.extra_beds' => $stay['rooms.*.extra_beds'],
             'rooms.*.cots' => $stay['rooms.*.cots'],
+            'rooms.*.meal_plan_id' => $stay['rooms.*.meal_plan_id'],
 
             'travelers' => ['nullable', 'array', 'max:100'],
             'travelers.*.first_name' => ['required', 'string', 'max:100'],
@@ -97,6 +98,20 @@ class AdminBookingRequest extends FormRequest
             'partner_id.required_if' => 'Choose the partner.',
             'lead.name.required' => 'Enter the lead traveller name, or choose a customer.',
             'lead.email.required' => 'Enter the lead traveller e-mail, or choose a customer.',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'nationality_code' => 'client nationality', 'customer_id' => 'customer', 'partner_id' => 'partner',
+            'new_customer.name' => 'customer name', 'new_customer.email' => 'customer e-mail', 'new_customer.phone' => 'customer phone',
+            'lead.name' => 'lead traveller name', 'lead.email' => 'lead traveller e-mail', 'lead.phone' => 'lead traveller phone',
+            'slug' => 'product', 'check_in' => 'check-in', 'check_out' => 'check-out', 'child_ages.*' => 'child age',
+            'rooms.*.room_id' => 'room', 'rooms.*.adults' => 'adults', 'rooms.*.children_ages.*' => 'child age',
         ];
     }
 }

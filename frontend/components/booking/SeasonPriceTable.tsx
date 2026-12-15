@@ -17,12 +17,15 @@ export function SeasonPriceTable({
   note,
   highlightDate,
   priceKey = "price",
+  partnerOf,
 }: {
   seasons: SeasonPrice[];
   unit: "person" | "night" | "unit";
   note?: string;
   highlightDate?: string | null;
   priceKey?: "price" | "price_per_night";
+  /** Partner panel: adds a partner price column. */
+  partnerOf?: (amount: number) => number;
 }) {
   const t = useTranslations("seasons");
   const format = useFormatter();
@@ -47,6 +50,7 @@ export function SeasonPriceTable({
               <th scope="col" className="px-3 py-3 text-start font-medium">{t("from")}</th>
               <th scope="col" className="px-3 py-3 text-start font-medium">{t("to")}</th>
               <th scope="col" className="px-5 py-3 text-end font-medium">{t("price")}</th>
+              {partnerOf && <th scope="col" className="px-5 py-3 text-end font-medium">{t("partnerPrice")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -67,7 +71,8 @@ export function SeasonPriceTable({
                   </th>
                   <td className="px-3 py-3 text-ink-900">{dm(s.starts_on)}</td>
                   <td className="px-3 py-3 text-ink-900">{dm(s.ends_on)}</td>
-                  <td className="px-5 py-3 text-end font-bold text-primary-700">{money(price)}</td>
+                  <td className={cn("px-5 py-3 text-end", partnerOf ? "text-ink-500" : "font-bold text-primary-700")}>{money(price)}</td>
+                  {partnerOf && <td className="px-5 py-3 text-end font-bold text-partner-600">{money(partnerOf(price))}</td>}
                 </tr>
               );
             })}

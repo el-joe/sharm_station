@@ -1,6 +1,6 @@
 @php($prefix = "itinerary[{$dayIndex}][items][{$itemIndex}]")
 @php($titleError = $errors->first("itinerary.{$dayIndex}.items.{$itemIndex}.title.en"))
-<div data-repeater-row class="grid grid-cols-2 items-start gap-2 rounded-control border border-ink-100 bg-white p-3 md:grid-cols-[20px_90px_90px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_36px]">
+<div data-repeater-row class="grid grid-cols-2 items-start gap-2 rounded-control border border-ink-100 bg-white p-3 md:grid-cols-[20px_124px_124px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_36px]">
     <button type="button" data-drag-handle class="hidden cursor-grab pt-3 text-ink-300 hover:text-ink-700 md:block" aria-label="Drag to reorder item"><x-admin.icon name="grip" size="16" /></button>
     <input type="time" name="{{ $prefix }}[time_from]" value="{{ isset($item['time_from']) ? substr($item['time_from'], 0, 5) : '' }}" aria-label="From time" class="form-control">
     <input type="time" name="{{ $prefix }}[time_to]" value="{{ isset($item['time_to']) ? substr($item['time_to'], 0, 5) : '' }}" aria-label="To time" class="form-control">

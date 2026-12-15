@@ -1,3 +1,4 @@
+@php($tc = fn (string $key, int $count) => trans_choice('voucher.'.$key, $count, ['count' => $count], $locale))
 @php($t = fn (string $key, array $replace = []) => __('voucher.'.$key, $replace, $locale))
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -54,8 +55,10 @@
                 <tr><td class="label">{{ $t('booking_type') }}</td><td>{{ $booking->booking_type->label() }}</td></tr>
             @endif
             <tr><td class="label">{{ $t('lead') }}</td><td>{{ $booking->lead_name }}@if ($booking->lead_phone) · {{ $booking->lead_phone }}@endif</td></tr>
-            <tr><td class="label">{{ $t('party') }}</td><td>{{ $t('adults', ['count' => $booking->adults]) }}@if ($booking->children > 0), {{ $t('children', ['count' => $booking->children]) }}@endif</td></tr>
-            @if ($meetingPoint)
+            <tr><td class="label">{{ $t('party') }}</td><td>{{ $tc('adults', $booking->adults) }}@if ($booking->children > 0), {{ $tc('children', $booking->children) }}@endif</td></tr>
+            @if ($route)
+                <tr><td class="label">{{ $t('route') }}</td><td>{{ $route }}</td></tr>
+            @elseif ($meetingPoint)
                 <tr><td class="label">{{ $t('meeting_point') }}</td><td>{{ $meetingPoint }}</td></tr>
             @endif
             @if ($booking->partner)
@@ -64,8 +67,8 @@
             @if ($transferDetails !== '')
                 <tr><td class="label">{{ $t('transfer') }}</td><td>{!! nl2br(e($transferDetails)) !!}</td></tr>
             @endif
-            @if ($booking->notes)
-                <tr><td class="label">{{ $t('notes') }}</td><td>{{ $booking->notes }}</td></tr>
+            @if ($requests !== '')
+                <tr><td class="label">{{ $t('notes') }}</td><td>{!! nl2br(e($requests)) !!}</td></tr>
             @endif
         </table>
 
@@ -85,7 +88,8 @@
             <table class="rows">
                 <tbody>
                     @foreach ($booking->rooms as $room)
-                        <tr><td>{{ $room->room_name }}@if ($room->room_number) #{{ $room->room_number }}@endif @if ($room->meal_plan_name)<br><span class="muted">{{ $room->meal_plan_name }}</span>@endif</td><td class="num">{{ $t('nights', ['count' => $room->nights]) }}</td></tr>
+                        <tr><td>{{ $room->room_name }}@if ($room->room_number) #{{ $room->room_number }}@endif @if ($room->meal_plan_name)<br><span class="muted">{{ $room->meal_plan_name }}</span>@endif
+                            @if ($room->guests->isNotEmpty())<br><span class="muted">{{ $room->guests->map(fn ($guest) => trim($guest->traveler?->first_name.' '.$guest->traveler?->last_name))->filter()->implode(', ') }}</span>@endif</td><td class="num">{{ $tc('nights', $room->nights) }}</td></tr>
                     @endforeach
                 </tbody>
             </table>

@@ -172,11 +172,22 @@ class BookingRepository extends BaseRepository implements BookingRepositoryInter
         $since = $today->copy()->subDays($pastDays)->toDateString();
 
         return $this->query()
-            ->where('status', BookingStatus::Confirmed)
+            // Completed too: the service ended, the balance is still owed.
+            ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::Completed])
             ->where('payment_status', PaymentStatus::DepositPaid)
             ->where(fn (Builder $query) => $query->where('start_date', '>=', $since)->orWhere('check_in', '>=', $since))
             ->with(['payments', 'partner.user', 'bookable'])
             ->orderBy('id')
+            ->get();
+    }
+
+    public function withAmountDue(?int $partnerId = null): Collection
+    {
+        return $this->query()
+            ->whereNotIn('status', BookingStatus::voided())
+            ->whereNotIn('payment_status', [PaymentStatus::FullyPaid, PaymentStatus::Refunded])
+            ->when($partnerId !== null, fn (Builder $query) => $partnerId === 0 ? $query->whereNull('partner_id') : $query->where('partner_id', $partnerId))
+            ->with(['payments', 'partner', 'bookable'])
             ->get();
     }
 

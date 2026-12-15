@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\PartnerApplicationController;
 use App\Http\Controllers\Api\V1\PartnerPanelController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\RedirectController;
+use App\Http\Controllers\Api\V1\ReviewInviteController;
 use App\Http\Controllers\Api\V1\RoomCombinationController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\RoomQuoteController;
@@ -83,6 +84,8 @@ Route::prefix('v1')->name('api.v1.')->middleware(SetLocaleAndCurrency::class)->g
     Route::post('bookings/{reference}/proofs', [BookingPaymentController::class, 'storeProof'])->middleware('throttle:10,1,payment-proofs')->name('bookings.proofs.store');
     Route::post('bookings/{reference}/checkout', [BookingPaymentController::class, 'checkout'])->middleware('throttle:20,1,payment-checkout')->name('bookings.checkout');
     Route::post('bookings/{reference}/cancellation-request', CancellationRequestController::class)->middleware('throttle:10,1,cancellation-requests')->name('bookings.cancellation-request');
+    Route::get('review-invites/{reference}/{code}', [ReviewInviteController::class, 'show'])->middleware('throttle:60,1,review-invites')->name('review-invites.show');
+    Route::post('review-invites/{reference}/{code}', [ReviewInviteController::class, 'store'])->middleware('throttle:10,1,reviews')->name('review-invites.store');
     Route::post('bookings/{reference}/review', BookingReviewController::class)->middleware('throttle:10,1,reviews')->name('bookings.review');
     Route::post('coupons/validate', [CouponController::class, 'check'])->middleware('throttle:30,1,coupons')->name('coupons.validate');
     Route::post('payments/webhooks/{driver}', PaymentWebhookController::class)->whereAlpha('driver')->name('payments.webhook');

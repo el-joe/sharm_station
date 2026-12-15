@@ -35,10 +35,10 @@
                 <x-admin.input name="lead[name]" label="Lead traveller" hint="Defaults to the customer or partner contact." span="md:col-span-2" />
                 <x-admin.input name="lead[email]" label="Lead e-mail" type="email" span="md:col-span-2" />
                 <x-admin.input name="lead[phone]" label="Lead phone" span="md:col-span-2" />
-                <x-admin.select name="nationality_code" label="Client nationality" :options="$options['countries']" placeholder="Choose the nationality" hint="Sets the nationality group of the price (CR-10)." span="md:col-span-3" />
+                <x-admin.select name="nationality_code" label="Client nationality" :options="$options['countries']" placeholder="Choose the nationality" hint="Sets the nationality group of the price." span="md:col-span-2" />
                 <x-admin.select name="currency" label="Currency" :options="$currencies" selected="EUR" :select2="false" span="md:col-span-1" />
                 <x-admin.select name="locale" label="Language" :options="['en' => 'English', 'it' => 'Italiano']" selected="en" :select2="false" span="md:col-span-1" />
-                <x-admin.switch name="notify" label="Send e-mails" description="Booking confirmation to the booker" :checked="true" span="md:col-span-1" />
+                <x-admin.switch name="notify" label="Send e-mails" description="Booking confirmation to the booker" :checked="true" span="md:col-span-2" />
             </x-admin.form-section>
 
             <x-admin.form-section title="Product">
@@ -50,7 +50,7 @@
                     <x-admin.input name="check_out" label="Check-out" data-datepicker span="md:col-span-1" />
                     <div class="md:col-span-6">
                         <p class="form-label">Rooms and guests</p>
-                        <p class="form-hint mb-2">One line per room. Every guest sleeps in exactly one room, each room needs an adult (SRS 7.2). Children ages comma separated, e.g. 4, 9.</p>
+                        <p class="form-hint mb-2">One line per room. Every guest sleeps in exactly one room, each room needs an adult. Children ages comma separated, e.g. 4, 9.</p>
                         <div class="space-y-2" data-rows="rooms"></div>
                         <button type="button" class="btn-ghost mt-2" data-add-row="rooms">Add room</button>
                     </div>
@@ -84,8 +84,8 @@
                 </div>
             </x-admin.form-section>
 
-            <x-admin.form-section title="Notes">
-                <x-admin.textarea name="notes" label="Internal notes" :rows="3" span="md:col-span-6" />
+            <x-admin.form-section title="Special requests">
+                <x-admin.textarea name="notes" label="Special requests" :rows="3" hint="Printed on the client voucher. Keep internal remarks out of this field." span="md:col-span-6" />
             </x-admin.form-section>
         </div>
 

@@ -581,7 +581,8 @@
     "to": "To",
     "price": "Price",
     "now": "Now",
-    "selected": "Your date"
+    "selected": "Your date",
+    "partnerPrice": "Partner price"
   },
   "booking": {
     "title": "Book this trip",
@@ -619,7 +620,7 @@
     "seatsPerUnit": "{count, plural, one {# rider} other {# riders}} per {unit}",
     "adultsOnly": "Adults only",
     "quantityOf": "Quantity of {name}",
-    "seatsOk": "{riders, plural, one {# rider} other {# riders}} · {seats} seats booked · at least 1 adult per {unit}",
+    "seatsOk": "{riders, plural, one {# rider} other {# riders}} · {seats, plural, one {# seat} other {# seats}} booked · at least 1 adult per {unit}",
     "addons": "Add-ons",
     "basis": {
       "per_person": "per person",
@@ -641,7 +642,7 @@
       "minPersons": "This trip needs at least {min} persons.",
       "maxQuantity": "{name}: up to {max} per booking.",
       "chooseUnit": "Choose at least one unit.",
-      "notEnoughSeats": "Not enough seats: {persons} riders but {seats} seats. Add a unit or a bigger one.",
+      "notEnoughSeats": "Not enough seats: {persons, plural, one {# rider} other {# riders}} but {seats, plural, one {# seat} other {# seats}}. Add a unit or a bigger one.",
       "emptyUnit": "Every unit needs at least one rider. Remove a unit or add a rider.",
       "adultPerUnit": "Every unit needs at least one adult.",
       "privateDate": "This date is not available for private tours. Choose another day.",
@@ -1412,7 +1413,9 @@
       "showing": "Showing {from}–{to} of {total}",
       "pagesLabel": "Booking pages",
       "prev": "Previous page",
-      "next": "Next page"
+      "next": "Next page",
+      "balanceBy": "{amount} due by {date}",
+      "balanceLate": "{amount} overdue since {date}"
     },
     "statements": {
       "metaTitle": "Statements",
@@ -1484,7 +1487,9 @@
       "all": "All",
       "groupLabel": "Nationality group",
       "recalcNote": "Prices recalculate when you change the nationality (season prices are listed below).",
-      "formulaNote": "Partner price = customer price − your commission for the service type. Accommodation is sold at the customer price."
+      "formulaNote": "Partner price = customer price − your commission for the service type. Accommodation is sold at the customer price.",
+      "details": "Details",
+      "hide": "Hide"
     },
     "profile": {
       "metaTitle": "Company profile",
@@ -1517,7 +1522,10 @@
       "commissionsText": "Read-only. Set by Sharm Station Viaggi per service type; accommodation has no commission.",
       "standardWas": "standard {percent}%",
       "changePassword": "Change password",
-      "ratesNote": "“Your rate” is agreed for your company; “Standard rate” is the general partner rate. Contact us to discuss your rates."
+      "ratesNote": "“Your rate” is agreed for your company; “Standard rate” is the general partner rate. Contact us to discuss your rates.",
+      "termsTitle": "Payment terms",
+      "termsDays": "{count, plural, =0 {Pay each booking in full, or the deposit with the balance on the same day.} one {Pay each booking in full, or the deposit now and the balance within # day of the booking.} other {Pay each booking in full, or the deposit now and the balance within # days of the booking.}}",
+      "termsGeneral": "Pay each booking in full, or the deposit now and the balance by the date shown on the booking."
     },
     "forbidden": "This page is not available for your account.",
     "loadError": "We could not load this data.",
@@ -1548,7 +1556,10 @@
       "season": "Season: {season}.",
       "noSeason": "Base price (no season on this date).",
       "empty": "Choose the options to see the live partner price.",
-      "discount": "Promo code {code}"
+      "discount": "Promo code {code}",
+      "balanceBy": "Balance, due by {date}",
+      "partnerLine": "partner {amount}",
+      "payNow": "Pay now (full amount)"
     },
     "newBooking": {
       "metaTitle": "New booking",
@@ -1579,7 +1590,8 @@
           "per_unit": "Price per unit",
           "per_night": "Price per night",
           "per_vehicle": "Price per vehicle",
-          "other": ""
+          "other": "",
+          "per_person_night": "Per person / night"
         },
         "customerPrice": "Customer price",
         "customer": "Customer",
@@ -1588,7 +1600,31 @@
         "selectAria": "Select {title}",
         "empty": "No products match these filters.",
         "accommodationNote": "Accommodation has no commission: partners pay the customer price for the client's nationality and season.",
-        "from": "From"
+        "from": "From",
+        "freeCancellation": "Free cancellation {hours} h",
+        "releaseDays": "{count, plural, one {Book # day ahead} other {Book #+ days ahead}}",
+        "privateOrGroup": "Private or group",
+        "privateOnly": "Private only",
+        "groupOnly": "Group departures",
+        "maxPersons": "Max {count} per booking",
+        "badge": {
+          "best_seller": "Best seller",
+          "popular": "Popular",
+          "great_value": "Great value"
+        },
+        "propertyType": {
+          "hotel": "Hotel",
+          "apartment": "Apartment",
+          "villa": "Villa",
+          "hostel": "Hostel"
+        },
+        "taxesIncluded": "Taxes included",
+        "taxesExtra": "Taxes extra",
+        "roomsCount": "{count, plural, one {# room} other {# rooms}} · partner prices",
+        "capacity": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one { + # child} other { + # children}}",
+        "beds": "{count, plural, one {# bed} other {# beds}}",
+        "mealIncluded": "{name} included",
+        "catalog": "{name} catalogue (PDF)"
       },
       "configure": {
         "title": "Configure booking",
@@ -1608,7 +1644,7 @@
         "fromPrices": "from {customer} · partner {partner}",
         "dateTravellers": "Date & travellers",
         "travelDate": "Travel date",
-        "agesRequired": "Enter the age of every child.",
+        "agesRequired": "Enter the birth date of every child to see the combinations.",
         "units": "Choose {unit}",
         "unitsText": "Prices per unit; the commission applies to each line.",
         "unitsRequired": "Choose at least one unit.",
@@ -1630,10 +1666,34 @@
         "passengersLabel": "Passengers",
         "passengers": "{count, plural, one {# passenger} other {# passengers}}",
         "roomsCommission": "The trip's commission ({percent}%) also applies to the rooms.",
-        "building": "Building",
-        "chooseBuilding": "Choose a building",
-        "roomsTitle": "Rooms & allocation",
-        "roomsText": "Pick one of the best combinations of {building} or add rooms, then decide who sleeps where. Extra beds and cots are per room."
+        "roomsTitle": "Available rooms",
+        "roomsText": "Rooms of {building} for your dates, at your partner price. Choose them here or take one of the best combinations, then decide who sleeps where.",
+        "details": "Product details",
+        "releaseRule": "{count, plural, one {Partners book this at least # day ahead.} other {Partners book this at least # days ahead.}}",
+        "tooSoon": "{count, plural, one {Choose a date at least # day from today, or contact us for an earlier one.} other {Choose a date at least # days from today, or contact us for an earlier one.}}",
+        "bigGroup": "For a larger group, split it into several bookings or contact us.",
+        "childPricesText": "Children pay by their age on the travel date.",
+        "transferText": "Any departure point and hotel, one way or round trip.",
+        "pickDestination": "Choose the hotel or place from the list to see the price.",
+        "tabs": {
+          "overview": "Overview",
+          "itinerary": "Itinerary",
+          "prices": "Prices",
+          "reviews": "Reviews",
+          "maxPersons": "Max {count}",
+          "deposit": "{percent}% deposit",
+          "roomPrices": "Prices of {room} per night on your check-in date."
+        },
+        "rooms": {
+          "title": "Available rooms",
+          "capacity": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one { + # child} other { + # children}}",
+          "left": "{count, plural, one {Only # left} other {Only # left}}",
+          "free": "{count} rooms free",
+          "add": "Add room",
+          "addAria": "Add room: {name}",
+          "forAdults": "{count, plural, one {for # adult} other {for # adults}}"
+        },
+        "packageRoomsText": "Optional. Hotel rooms are sold at the customer price, without commission."
       },
       "client": {
         "title": "Client & payment",
@@ -1649,34 +1709,67 @@
         "travellerAdult": "Traveller {n} · Adult",
         "travellerChild": "Traveller {n} · Child (age {age})",
         "paymentTitle": "Payment",
-        "paymentText": "Deposit {deposit} now, balance {balance} on the day. Calculated on your partner price.",
         "payOnline": "Pay online now",
         "payOnlineText": "Card payment via secure checkout right after the booking is created.",
         "payTransfer": "Bank transfer or cash deposit",
-        "payTransferText": "Pay the deposit and upload the proof after booking. We confirm after review.",
+        "payTransferText": "Pay and upload the proof after booking. We confirm after review.",
         "voucherTitle": "Client voucher",
         "voucherWith": "Voucher with prices",
         "voucherWithText": "Shows the price your client pays.",
         "voucherWithout": "Voucher without prices",
         "voucherWithoutText": "Recommended when you resell at your own price.",
-        "notesTitle": "Notes for our team (optional)",
+        "notesTitle": "Special requests (optional)",
         "terms": "I confirm the client details are correct and accept the partner terms and conditions.",
         "back": "Back",
         "confirm": "Confirm booking",
         "error": "The booking could not be created. Please try again.",
-        "couponRejected": "The promo code could not be applied. Remove it or try another code."
+        "couponRejected": "The promo code could not be applied. Remove it or try another code.",
+        "planTitle": "How much do you want to pay now?",
+        "planText": "Calculated on your partner price.",
+        "planFull": "Pay the full amount",
+        "planFullText": "Nothing left to pay later.",
+        "planDeposit": "Pay the deposit ({percent}%)",
+        "planDepositBy": "Balance {balance}, due by {date}.",
+        "planDepositText": "Balance {balance} later.",
+        "methodText": "You pay on the next page, after the booking is created.",
+        "pickupTitle": "Pick-up",
+        "notesHint": "Our team reads them, and they are printed on the voucher."
       },
       "confirmation": {
         "heading": "Booking received",
         "title": "Thank you, the booking is in!",
         "reference": "Reference",
-        "text": "Pay the deposit below to confirm it. We email the voucher to {email}.",
+        "text": "Pay below to confirm it. We email the voucher to {email}.",
         "client": "Client",
         "partnerTotal": "Partner total",
         "voucherWith": "Voucher with prices",
         "voucherWithout": "Voucher without prices",
         "view": "View booking",
         "new": "New booking"
+      },
+      "customers": {
+        "title": "{count, plural, one {Customer (#)} other {Customers (#)}}",
+        "text": "Everybody on this booking. Names as in the passport.",
+        "textRooms": "Everybody on this booking, grouped by room. Names as in the passport.",
+        "complete": "{done} of {count} named",
+        "lead": "Lead client",
+        "nationality": "Nationality",
+        "noNationality": "Not set",
+        "passport": "Passport number",
+        "phone": "Phone",
+        "email": "Email",
+        "room": "Room {n} · {name}",
+        "paste": "Paste from Excel",
+        "upload": "Upload CSV",
+        "pasteLabel": "Paste your customer list",
+        "pasteHint": "One customer per line, adults first, then children. Columns: first name, last name, nationality, passport, phone, email. A header row is recognised.",
+        "fill": "Fill in the customers",
+        "importEmpty": "We found no customers in this list.",
+        "imported": "{count, plural, one {# customer filled in.} other {# customers filled in.}}",
+        "importUnknown": "{count, plural, one {Check the nationality of # customer: we did not recognise it.} other {Check the nationality of # customers: we did not recognise it.}}",
+        "importMismatch": "Your list has {listed} customers and this booking is for {booked}. Check the names below, or go back and change the number of travellers.",
+        "mixedGroups": "{count, plural, one {# customer belongs} other {# customers belong}} to another nationality group. This booking is priced for {group}: make a separate booking for them to get their own prices.",
+        "passportNo": "Passport {number}"
       }
     },
     "detail": {
@@ -1717,7 +1810,11 @@
       "voucherText": "Send your client the voucher with or without prices.",
       "voucherWith": "Voucher with prices",
       "voucherWithout": "Voucher without prices",
-      "printable": "Printable version"
+      "printable": "Printable version",
+      "adult": "Adult",
+      "child": "Child, {age} years",
+      "serviceInfo": "Service details",
+      "overdueSince": "Overdue since {date}"
     },
     "voucher": {
       "metaTitle": "Voucher {reference}",
@@ -1737,6 +1834,59 @@
       "prices": "Prices",
       "total": "Total",
       "footer": "Sharm Station Viaggi · {phone} · {email}"
+    },
+    "prices": {
+      "perPerson": "Price per person",
+      "privateTiers": "Private prices by party size",
+      "privateTiersText": "Per person. The price follows the size of your party.",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "peopleRange": "{from}–{to} people",
+      "peopleFrom": "{from} people or more",
+      "units": "Price per unit",
+      "addons": "Add-ons",
+      "addonChild": "{name}, children up to {age}",
+      "mealPlans": "Meal plans, per night",
+      "mealAdult": "{name}, adult",
+      "mealChild": "{name}, child",
+      "included": "Included",
+      "extras": "Extra beds, per night",
+      "extraBed": "Extra bed",
+      "cot": "Cot",
+      "child": "Child",
+      "childAges": "Child {from}–{to} years",
+      "childNth": "Child no. {n}, {from}–{to} years",
+      "free": "Free"
+    },
+    "facts": {
+      "bookingType": "Booking type",
+      "from": "From",
+      "to": "To",
+      "pickup": "Pick-up",
+      "return": "Return pick-up",
+      "vehicle": "Vehicle",
+      "passengers": "Passengers",
+      "luggage": "Luggage",
+      "flight": "Flight number",
+      "pickupHotel": "Pick-up hotel",
+      "included": "Options booked",
+      "requests": "Special requests"
+    },
+    "reviewQr": {
+      "title": "Client reviews",
+      "text": "Your clients scan this code with their phone and review the service. One review per person.",
+      "show": "Show QR to client",
+      "received": "{received} of {count} received",
+      "open": "Reviews are open",
+      "opensOn": "Reviews open on {date}",
+      "full": "Everybody has reviewed",
+      "copy": "Copy review link",
+      "copied": "Link copied",
+      "alt": "Review QR code of booking {reference}",
+      "scanTitle": "Scan to leave a review",
+      "scanText": "Open the camera and point it at the code. It takes one minute.",
+      "download": "Download image",
+      "close": "Close",
+      "shareText": "How was it? Leave your review of {title}:"
     }
   },
   "partnerPrice": {
@@ -2148,7 +2298,7 @@
     "childrenHint": "0 to 17 years",
     "childAge": "Age of child {n}",
     "selectAge": "Age",
-    "agesRequired": "Enter the age of every child to see the combinations.",
+    "agesRequired": "Enter the birth date of every child to see the combinations.",
     "suggestionsTitle": "Best combinations",
     "suggestionsText": "The cheapest sets of free rooms that fit your party.",
     "suggestionsLoading": "Looking for free rooms…",
@@ -2269,7 +2419,8 @@
     "subtitle": "Your deposit is paid. {amount} is left to pay.",
     "subtitleDue": "Your deposit is paid. {amount} is left to pay by {date}.",
     "noOnline": "Online payment is not available for this booking. Contact us to pay the balance.",
-    "loading": "Loading payment methods…"
+    "loading": "Loading payment methods…",
+    "subtitleLate": "Your deposit is paid. {amount} is overdue: it was due by {date}."
   },
   "passwordReset": {
     "forgotTitle": "Forgot your password?",
@@ -2524,5 +2675,27 @@
     "download": "Download",
     "back": "Back to {name}",
     "fallback": "Your browser cannot show the catalogue here."
+  },
+  "reviewInvite": {
+    "metaTitle": "Leave a review",
+    "title": "How was it?",
+    "name": "Your name",
+    "namePlaceholder": "e.g. Giulia R.",
+    "bodyPlaceholder": "Tell other travellers what you liked.",
+    "note": "Your review is published after a quick check.",
+    "ratingRequired": "Choose how many stars you give.",
+    "nameRequired": "Enter your name.",
+    "bodyRequired": "Write at least 10 characters.",
+    "error": "Something went wrong. Please try again.",
+    "sentTitle": "Thank you!",
+    "sentText": "We received your review. It appears on the site after a quick check.",
+    "earlyTitle": "Come back soon",
+    "earlyText": "You can leave your review from {date}.",
+    "fullTitle": "All reviews received",
+    "fullText": "Everybody on this booking has already left a review. Thank you!",
+    "closedTitle": "Reviews are not open",
+    "closedText": "This booking cannot be reviewed at the moment.",
+    "invalidTitle": "This link is not valid",
+    "invalidText": "Ask your travel agency to show you the QR code again."
   }
 }

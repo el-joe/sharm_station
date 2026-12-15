@@ -36,6 +36,8 @@ export interface PaymentSectionProps {
   createdAt?: string | null;
   /** payment_options from the booking, shown when the payment endpoints are not live yet. */
   fallbackOptions: { code: string; name: string; type: "online" | "manual" }[];
+  /** Kind of method to start on (chosen in an earlier step). */
+  preferType?: "online" | "manual";
 }
 
 /**
@@ -136,7 +138,7 @@ export function PaymentSection(props: PaymentSectionProps) {
 
 function MethodPicker({ methods, onProofSent, ...p }: PaymentSectionProps & { methods: PaymentMethod[]; onProofSent: () => void }) {
   const t = useTranslations("payment");
-  const [selectedId, setSelectedId] = useState(methods[0].id);
+  const [selectedId, setSelectedId] = useState((methods.find((m) => m.type === p.preferType) ?? methods[0]).id);
   const selected = methods.find((m) => m.id === selectedId) ?? methods[0];
   const groupId = useId();
 
@@ -404,12 +406,13 @@ export function BalancePayment({
     retry: false,
   });
   const online = methods.data?.status === "ok" ? methods.data.data.filter((m) => m.type === "online") : [];
+  const today = useToday();
   const dueDate = balanceDueOn ? format.dateTime(new Date(`${balanceDueOn}T12:00:00`), { day: "numeric", month: "long", year: "numeric" }) : null;
 
   return (
     <section className="rounded-card border border-ink-100 bg-white p-6 shadow-card md:p-8" aria-labelledby="balance-title" data-testid="balance-payment">
       <h2 id="balance-title" className="text-h4 text-ink-900">{t("title")}</h2>
-      <p className="mt-1 text-ink-700">{dueDate ? t("subtitleDue", { amount: money(due), date: dueDate }) : t("subtitle", { amount: money(due) })}</p>
+      <p className="mt-1 text-ink-700">{dueDate ? t(today && balanceDueOn! < today ? "subtitleLate" : "subtitleDue", { amount: money(due), date: dueDate }) : t("subtitle", { amount: money(due) })}</p>
       <div className="mt-5">
         {methods.isPending ? (
           <p className="flex items-center gap-2 text-ink-700" role="status">

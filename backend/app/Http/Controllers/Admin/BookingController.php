@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BalanceDueRequest;
 use App\Http\Requests\Admin\BookingFilterRequest;
 use App\Http\Requests\Admin\BookingStatusRequest;
+use App\Http\Requests\Admin\BookingTravelersRequest;
 use App\Models\Booking;
 use App\Repositories\Contracts\PartnerRepositoryInterface;
 use App\Services\BookingService;
@@ -94,6 +95,13 @@ class BookingController extends Controller
         $this->bookings->setBalanceDueOn($booking, $request->validated('balance_due_on'), $request->user());
 
         return redirect()->route('admin.bookings.show', $booking)->with('success', 'Balance due date saved.');
+    }
+
+    public function updateTravelers(BookingTravelersRequest $request, Booking $booking): RedirectResponse
+    {
+        $this->bookings->updateTravelers($booking, array_values($request->validated('travelers')), $request->user());
+
+        return redirect()->route('admin.bookings.show', $booking)->with('success', 'Travellers saved.');
     }
 
     public function updateStatus(BookingStatusRequest $request, Booking $booking): RedirectResponse

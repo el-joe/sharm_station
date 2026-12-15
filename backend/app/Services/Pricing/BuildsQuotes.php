@@ -259,7 +259,7 @@ trait BuildsQuotes
                         $lines[] = $this->line(QuoteLineData::TYPE_ADDON, (string) $addon->name, $adults, (float) $addon->price, $meta);
                     }
                     foreach ($bands as $price => $count) {
-                        $label = (float) $price === 0.0 ? "{$addon->name} (child, free)" : "{$addon->name} (child ≤ {$addon->child_max_age})";
+                        $label = (float) $price === 0.0 ? __('pricing.addon_child_free', ['name' => $addon->name]) : __('pricing.addon_child', ['name' => $addon->name, 'age' => $addon->child_max_age]);
                         $lines[] = $this->line(QuoteLineData::TYPE_ADDON, $label, $count, (float) $price, [...$meta, 'child_rate' => true]);
                     }
 
