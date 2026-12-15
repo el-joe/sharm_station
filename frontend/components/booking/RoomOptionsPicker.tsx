@@ -124,14 +124,17 @@ export function RoomOptionsPicker({
                 return (
                   <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-image border border-ink-300 p-3">
                     <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-x-2 font-semibold text-ink-900">
-                        <BedDouble className="size-4 shrink-0 text-ink-500" aria-hidden />
-                        {o.name}
-                        {o.stars > 0 && (
-                          <span className="inline-flex" role="img" aria-label={`${o.stars} ★`}>
-                            {Array.from({ length: o.stars }, (_, i) => <Star key={i} className="size-3.5 fill-gold-500 text-gold-500" aria-hidden />)}
-                          </span>
-                        )}
+                      {/* Icon stays beside the first line when a long name wraps. */}
+                      <p className="flex items-start gap-2 font-semibold text-ink-900">
+                        <BedDouble className="mt-1 size-4 shrink-0 text-ink-500" aria-hidden />
+                        <span className="min-w-0">
+                          {o.name}
+                          {o.stars > 0 && (
+                            <span className="ms-1.5 inline-flex align-[-2px]" role="img" aria-label={`${o.stars} ★`}>
+                              {Array.from({ length: o.stars }, (_, i) => <Star key={i} className="size-3.5 fill-gold-500 text-gold-500" aria-hidden />)}
+                            </span>
+                          )}
+                        </span>
                       </p>
                       <p className="text-xs text-ink-500">
                         {o.unit_type_label} · {t("capacity", { total: o.capacity.max_total, adults: o.capacity.max_adults, children: o.capacity.max_children })}

@@ -853,6 +853,7 @@
       "van": "Van, up to 14 guests"
     },
     "getPrice": "Get price",
+    "hint": "Private transfers with a driver: sedan, minivan or van, at a fixed price per vehicle.",
     "quoteResult": "{from} to {to}, about {km} km ({minutes} min):",
     "request": "Request this transfer",
     "whatsappRequest": "Hello, I would like a transfer from {from} to {to} on {date} ({vehicle}).",
@@ -984,7 +985,7 @@
       "group": "Group"
     },
     "season": "{season} price",
-    "currencyNote": "Prices are charged in EUR or your selected currency at the rate shown at payment.",
+    "currencyNote": "Prices are charged in your selected currency, at the rate shown at payment.",
     "genericError": "Something went wrong while creating your booking. Please try again.",
     "emptyTitle": "Your checkout is empty",
     "emptyText": "Choose a trip or a room and press Reserve to start a booking.",
@@ -1029,7 +1030,7 @@
     "metaTitleCancelled": "Booking cancelled {reference}",
     "metaTitleNeutral": "Your booking {reference}",
     "titlePay": "Pay securely, then look forward",
-    "introPay": "Booking {reference} is reserved. Choose how to pay your deposit; your booking total stays in EUR.",
+    "introPay": "Booking {reference} is reserved. Choose how to pay your deposit.",
     "titleReview": "We received your payment proof",
     "introReview": "{reference} · Awaiting review — your booking is not confirmed yet.",
     "introConfirmed": "Booking confirmed. We've sent the details to {email}.",
@@ -1064,7 +1065,7 @@
     "notReserved": "{amount} · not reserved",
     "releasedPayment": "Payment status",
     "notConfirmed": "Not confirmed",
-    "introPayFull": "Booking {reference} is reserved. Choose how to pay; your booking total stays in EUR."
+    "introPayFull": "Booking {reference} is reserved. Choose how to pay."
   },
   "auth": {
     "signInTitle": "Sign in",

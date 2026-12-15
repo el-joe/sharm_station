@@ -853,6 +853,7 @@
       "van": "Van, fino a 14 persone"
     },
     "getPrice": "Calcola prezzo",
+    "hint": "Transfer privati con autista: berlina, minivan o van, a prezzo fisso per veicolo.",
     "quoteResult": "Da {from} a {to}, circa {km} km ({minutes} min):",
     "request": "Richiedi questo transfer",
     "whatsappRequest": "Ciao, vorrei un transfer da {from} a {to} il {date} ({vehicle}).",
@@ -984,7 +985,7 @@
       "group": "Gruppo"
     },
     "season": "Prezzo {season}",
-    "currencyNote": "I prezzi sono addebitati in EUR o nella valuta scelta al cambio mostrato al pagamento.",
+    "currencyNote": "I prezzi sono addebitati nella valuta scelta, al cambio mostrato al pagamento.",
     "genericError": "Si è verificato un errore durante la creazione della prenotazione. Riprova.",
     "emptyTitle": "Il checkout è vuoto",
     "emptyText": "Scegli un'escursione o una camera e premi Prenota per iniziare.",
@@ -1029,7 +1030,7 @@
     "metaTitleCancelled": "Prenotazione annullata {reference}",
     "metaTitleNeutral": "La tua prenotazione {reference}",
     "titlePay": "Paga in sicurezza, poi pensa al viaggio",
-    "introPay": "La prenotazione {reference} è riservata. Scegli come pagare l'acconto; il totale della prenotazione resta in EUR.",
+    "introPay": "La prenotazione {reference} è riservata. Scegli come pagare l'acconto.",
     "titleReview": "Abbiamo ricevuto la tua prova di pagamento",
     "introReview": "{reference} · In verifica — la prenotazione non è ancora confermata.",
     "introConfirmed": "Prenotazione confermata. Abbiamo inviato i dettagli a {email}.",
@@ -1064,7 +1065,7 @@
     "notReserved": "{amount} · non riservato",
     "releasedPayment": "Stato del pagamento",
     "notConfirmed": "Non confermato",
-    "introPayFull": "La prenotazione {reference} è riservata. Scegli come pagare; il totale resta in EUR."
+    "introPayFull": "La prenotazione {reference} è riservata. Scegli come pagare."
   },
   "auth": {
     "signInTitle": "Accedi",
