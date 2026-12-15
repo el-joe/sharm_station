@@ -39,7 +39,8 @@ class SettingsService
             'booking.default_deposit_percent', 'accommodation.hold_minutes', 'google_reviews.place_id', 'partners.preview_commission',
             'notifications.admin_emails', 'notifications.balance_reminder_days', 'booking.balance_due_days_before',
             'accommodation.hold_warning_minutes', 'currency.refresh_hours', 'security.require_two_factor',
-            'auth.google_client_id', 'auth.apple_client_id',
+            'auth.google_client_id', 'auth.apple_client_id', 'auth.facebook_app_id', 'auth.facebook_app_secret',
+            'site.map_provider',
         ]);
 
         return [
@@ -62,6 +63,9 @@ class SettingsService
             'require_two_factor' => (bool) ($values['security.require_two_factor'] ?? false),
             'google_client_id' => $values['auth.google_client_id'] ?? null,
             'apple_client_id' => $values['auth.apple_client_id'] ?? null,
+            'facebook_app_id' => $values['auth.facebook_app_id'] ?? null,
+            'facebook_secret_set' => filled($values['auth.facebook_app_secret'] ?? null),
+            'map_provider' => $values['site.map_provider'] ?? 'osm',
         ];
     }
 

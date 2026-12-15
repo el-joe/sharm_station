@@ -365,3 +365,43 @@ describe('deposit and currency', function () {
             ->and($quote->converted)->toBe(['total' => 108.0, 'deposit' => 32.4, 'balance' => 75.6]);
     });
 });
+
+describe('price currency', function () {
+    test('a USD-priced trip is quoted in EUR and shown to USD clients at exactly its entered price', function () {
+        seedCurrencies();
+        $trip = snorkellingTrip(['price_currency' => 'USD', 'base_price' => 27]);
+
+        $eur = $this->engine->quote($trip, quoteRequest(['adults' => 4]));
+        $usd = $this->engine->quote($trip->fresh(), quoteRequest(['adults' => 4], currency: 'USD'));
+
+        expect($eur->retailTotal)->toBe(100.0)
+            ->and($eur->lines[0]->unitPrice)->toBe(25.0)
+            ->and($usd->converted['total'])->toBe(108.0);
+    });
+
+    test('a EUR-priced trip is converted for USD clients at the current rate', function () {
+        seedCurrencies();
+
+        $usd = $this->engine->quote(snorkellingTrip(), quoteRequest(['adults' => 4], currency: 'USD'));
+
+        expect($usd->retailTotal)->toBe(100.0)
+            ->and($usd->converted['total'])->toBe(108.0);
+    });
+});
+
+describe('private tier child prices', function () {
+    test('a private tier charges its own price per child age range, other ranges keep the policy rule', function () {
+        $trip = snorkellingTrip(['private_enabled' => true]);
+        $tier = $trip->privateTiers()->create(['min_people' => 1, 'max_people' => 6, 'price_per_person' => 60, 'child_prices' => ['4-11' => 35]]);
+
+        $quote = $this->engine->quote($trip->fresh(), quoteRequest(['booking_type' => 'private', 'adults' => 2, 'children' => 3, 'child_ages' => [2, 6, 9]]));
+
+        expect($quote->errors)->toBe([])
+            ->and(collect($quote->lines)->map(fn ($line) => [$line->label, $line->quantity, $line->unitPrice])->all())->toBe([
+                ["Private, party of {$tier->label()} (per person)", 2, 60.0],
+                ['Child 0-3 years (free)', 1, 0.0],
+                ['Child 4-11 years', 2, 35.0],
+            ])
+            ->and($quote->retailTotal)->toBe(190.0);
+    });
+});

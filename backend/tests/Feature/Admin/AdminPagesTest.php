@@ -144,9 +144,37 @@ test('currencies and settings are saved through their services', function () {
 
     $this->actingAs($this->admin)->put(route('admin.settings.update'), [
         'site_name' => 'Sharm Station Viaggi', 'site_email' => 'info@example.test', 'default_deposit_percent' => 25,
-        'hold_minutes' => 45, 'google_place_id' => 'ChIJ-new-place', 'preview_commission' => 12,
+        'hold_minutes' => 45, 'google_place_id' => 'ChIJ-new-place', 'preview_commission' => 12, 'map_provider' => 'google',
     ])->assertRedirect(route('admin.settings.edit'));
 
     expect(Setting::query()->where('key', 'accommodation.hold_minutes')->value('value'))->toBe(45)
-        ->and(Setting::query()->where('key', 'google_reviews.place_id')->value('value'))->toBe('ChIJ-new-place');
+        ->and(Setting::query()->where('key', 'google_reviews.place_id')->value('value'))->toBe('ChIJ-new-place')
+        ->and(Setting::query()->where('key', 'site.map_provider')->value('value'))->toBe('google');
+    expect(json_encode($this->getJson('/api/v1/meta')->json()))->toContain('"site.map_provider":"google"');
+
+    $this->actingAs($this->admin)->put(route('admin.settings.update'), [
+        'site_name' => 'Sharm Station Viaggi', 'default_deposit_percent' => 25, 'hold_minutes' => 45, 'map_provider' => 'bing',
+    ])->assertSessionHasErrors('map_provider');
+});
+
+test('a destination catalogue PDF is uploaded, served by the API and removed', function () {
+    Storage::fake('public');
+    $destination = Destination::factory()->create(['slug' => 'dahab', 'is_active' => true]);
+
+    $this->actingAs($this->admin)->put(route('admin.destinations.update', $destination), [
+        'name' => ['en' => 'Dahab'], 'slug' => 'dahab', 'is_active' => '1',
+        'catalog_pdf_file' => UploadedFile::fake()->create('catalogo.pdf', 500, 'application/pdf'),
+    ])->assertSessionHasNoErrors();
+
+    $path = $destination->fresh()->catalog_pdf;
+    expect($path)->toStartWith('/storage/destinations/catalogs/');
+    $this->getJson('/api/v1/destinations/dahab')->assertJsonPath('data.catalog_pdf', $path);
+
+    $this->actingAs($this->admin)->put(route('admin.destinations.update', $destination), [
+        'name' => ['en' => 'Dahab'], 'slug' => 'dahab', 'is_active' => '1', 'catalog_pdf_file' => UploadedFile::fake()->image('x.jpg'),
+    ])->assertSessionHasErrors('catalog_pdf_file');
+
+    $this->actingAs($this->admin)->put(route('admin.destinations.update', $destination), ['name' => ['en' => 'Dahab'], 'slug' => 'dahab', 'is_active' => '1', 'remove_catalog_pdf' => '1'])
+        ->assertSessionHasNoErrors();
+    expect($destination->fresh()->catalog_pdf)->toBeNull();
 });

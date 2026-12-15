@@ -14,6 +14,7 @@ use App\Models\Concerns\HasSeasonPrices;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\RecordsSlugRedirects;
+use App\Models\Concerns\RevalidatesWebsite;
 use App\Models\Contracts\Priceable;
 use Database\Factories\TripFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,15 +30,15 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 #[Fillable([
     'type', 'destination_id', 'category', 'title', 'slug', 'summary', 'description', 'duration_hours', 'days', 'nights',
     'private_enabled', 'group_enabled', 'pricing_mode', 'min_persons', 'max_persons', 'base_price', 'base_child_price',
-    'from_price', 'deposit_percent', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
-    'meeting_point', 'lat', 'lng', 'vessel_name', 'itinerary_from', 'itinerary_to', 'vessel_facilities', 'meal_type',
+    'from_price', 'deposit_percent', 'release_days', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
+    'meeting_point', 'route_stops', 'lat', 'lng', 'vessel_name', 'itinerary_from', 'itinerary_to', 'vessel_facilities', 'meal_type',
     'cover_image', 'status', 'seo', 'featured', 'sort', 'unit_label', 'faq', 'what_to_bring', 'guide_languages',
-    'cancellation_policy', 'cabins', 'card_badge', 'card_features',
+    'cancellation_policy', 'cancellation_from_page', 'cabins', 'card_badge', 'card_features', 'price_currency',
 ])]
 class Trip extends Model implements Priceable
 {
     /** @use HasFactory<TripFactory> */
-    use HasAddons, HasChildPolicy, HasFactory, HasProductPrices, HasSeasonPrices, HasTranslations, LogsActivity, RecordsSlugRedirects;
+    use HasAddons, HasChildPolicy, HasFactory, HasProductPrices, HasSeasonPrices, HasTranslations, LogsActivity, RecordsSlugRedirects, RevalidatesWebsite;
 
     /**
      * @var list<string>
@@ -69,6 +70,8 @@ class Trip extends Model implements Priceable
             'cabins' => 'array',
             'card_badge' => TripCardBadge::class,
             'card_features' => 'array',
+            'route_stops' => 'array',
+            'cancellation_from_page' => 'boolean',
         ];
     }
 
@@ -208,5 +211,10 @@ class Trip extends Model implements Priceable
     public function roomOptions(): MorphMany
     {
         return $this->morphMany(RoomOption::class, 'owner')->orderBy('sort')->orderBy('id');
+    }
+
+    public function priceCurrency(): string
+    {
+        return $this->price_currency ?? 'EUR';
     }
 }

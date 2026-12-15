@@ -7,6 +7,7 @@ use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Amenity;
 use App\Models\Room;
 use App\Models\RoomMealPlan;
+use App\Services\Pricing\PriceResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -41,7 +42,7 @@ class RoomCardResource extends JsonResource
             'amenity_details' => Amenity::present($this->amenities),
             'cover_image' => $this->cover_image,
             'pricing_mode' => $this->pricing_mode->value,
-            'from_price' => $this->groupFromPrice($this->resource, $this->from_price ?? $this->base_price),
+            'from_price' => $this->groupFromPrice($this->resource, $this->from_price ?? app(PriceResolver::class)->toBase($this->resource, $this->base_price)),
             'base_price' => $this->groupBasePrice($this->resource, 'price_per_night'),
             'price_unit' => 'per_night',
             'stay_price' => $this->resource->getAttribute('stay_price') !== null ? $this->money($this->resource->getAttribute('stay_price')) : null,

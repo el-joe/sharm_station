@@ -1,5 +1,6 @@
 "use client";
 
+import { BookingReviewForm } from "./BookingReviewForm";
 import { CancellationRequest } from "@/components/booking/CancellationRequest";
 import { PaymentHistory } from "@/components/booking/PaymentHistory";
 import { VoucherDownload } from "@/components/booking/VoucherDownload";
@@ -134,6 +135,7 @@ export function AccountBookingDetail({ params }: { params: Promise<{ reference: 
           {!b.prices_hidden && (b.payments?.length || b.status !== "awaiting_payment") ? (
             <PaymentHistory payments={b.payments ?? []} paid={b.paid} due={b.due} balanceDueOn={b.balance_due_on} />
           ) : null}
+          {b.review && <BookingReviewForm reference={b.reference} review={b.review} accessToken={readBooking(reference)?.access_token ?? null} />}
           <CancellationRequest
             reference={b.reference}
             cancellation={b.cancellation}

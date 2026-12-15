@@ -38,4 +38,6 @@ return [
     'options_multi_day_only' => 'Rooms can only be added to multi-day products.',
     'trip_every_guest' => 'Every guest must be in a room.',
     'trip_cannot_fit' => 'These rooms cannot fit :count guests, add a room.',
+    'partner_release' => 'This product must be booked at least :days days before arrival (release period). For later dates please contact us by e-mail (:email) or WhatsApp (:whatsapp).',
+    'partner_max_rooms' => 'Partners can book at most :max rooms in one booking. For larger groups please contact us by e-mail (:email) or WhatsApp (:whatsapp).',
 ];

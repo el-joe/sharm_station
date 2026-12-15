@@ -61,6 +61,7 @@ class RoomPricingEngine
 
         $this->validateDates($request, $nights);
         $this->validateParty($rooms, $request);
+        $this->checkPartnerRelease($rooms->first()?->building?->release_days, $request->checkIn, 'check_in');
 
         $lines = [];
         $seasonNames = [];
@@ -95,7 +96,7 @@ class RoomPricingEngine
         $building = $rooms->first()?->building;
 
         if ($building !== null && ! $building->taxes_included && $building->tax_per_night !== null && $taxNights > 0) {
-            $lines[] = $this->line(QuoteLineData::TYPE_TAX, 'Taxes and city fees', $taxNights, (float) $building->tax_per_night, [], commissionable: false);
+            $lines[] = $this->line(QuoteLineData::TYPE_TAX, 'Taxes and city fees', $taxNights, (float) $this->prices->toBase($rooms->first(), $building->tax_per_night), [], commissionable: false);
         }
 
         $seasonNames = array_values(array_unique($seasonNames));
@@ -119,7 +120,7 @@ class RoomPricingEngine
                 'child_ages' => $request->childAges,
                 'rooms' => $summaries,
                 'tax_included' => (bool) ($building->taxes_included ?? true),
-                'tax_per_night' => $building === null || $building->taxes_included ? null : $this->nullableFloat($building->tax_per_night),
+                'tax_per_night' => $building === null || $building->taxes_included ? null : $this->prices->toBase($rooms->first(), $this->nullableFloat($building->tax_per_night)),
             ],
         );
     }
@@ -142,7 +143,7 @@ class RoomPricingEngine
 
         for ($night = $checkIn; $night->lt($checkOut); $night = $night->addDay()) {
             $rows = $availability->get($night->toDateString(), collect());
-            $override = $this->nullableFloat($rows->firstWhere('unit', 1)?->price_override ?? $rows->whereNotNull('price_override')->first()?->price_override);
+            $override = $this->prices->toBase($room, $this->nullableFloat($rows->firstWhere('unit', 1)?->price_override ?? $rows->whereNotNull('price_override')->first()?->price_override));
             $prices = $override === null ? $this->prices->resolve($room, $nationalityGroupId, $night) : null;
             $season = $prices?->season();
             $taken = $rows->filter(fn (RoomAvailability $day): bool => $day->blocksBooking() && ($ignoreBookingId === null || $day->booking_id !== $ignoreBookingId));
@@ -150,7 +151,7 @@ class RoomPricingEngine
 
             $nights[] = [
                 'date' => $night,
-                'price' => $override ?? $prices?->night() ?? (float) $room->base_price,
+                'price' => $override ?? $prices?->night() ?? (float) $this->prices->toBase($room, $room->base_price),
                 'season' => $season !== null ? (string) $season->name : null,
                 'source' => $override !== null ? 'date_override' : $prices?->source('price_per_night')?->value,
                 'free' => $free,
@@ -177,13 +178,13 @@ class RoomPricingEngine
      * Price of one guest for one night in a per-person room, children by age band (never below zero).
      * Adults and children from the policy's "adult from" age pay the nightly rate.
      */
-    public function guestNightPrice(float $nightPrice, ?int $childAge, ?ChildPolicy $policy, bool $discountAllowed): float
+    public function guestNightPrice(float $nightPrice, ?int $childAge, ?ChildPolicy $policy, bool $discountAllowed, ?int $childPosition = null): float
     {
         if ($childAge === null || $policy === null || $childAge >= $policy->adult_from_age || ! $discountAllowed) {
             return $nightPrice;
         }
 
-        return $policy->bandForAge($childAge)?->applyTo($nightPrice) ?? $nightPrice;
+        return $policy->bandForAge($childAge, $childPosition)?->applyTo($nightPrice) ?? $nightPrice;
     }
 
     /**
@@ -204,9 +205,58 @@ class RoomPricingEngine
                 : $night['price'];
         }
 
-        $total += count($nights) * ($extraBeds * (float) $room->extra_bed_price + $cots * (float) $room->cot_price);
+        if ($room->pricing_mode === RoomPricingMode::PerRoom && $nights !== []) {
+            foreach ($this->perRoomChildSupplements($room, $total / count($nights), $childAges, $policy) as $supplement) {
+                $total += $supplement['price'] * $supplement['quantity'] * count($nights);
+            }
+        }
+
+        $total += count($nights) * ($extraBeds * (float) $this->prices->toBase($room, $room->extra_bed_price) + $cots * (float) $this->prices->toBase($room, $room->cot_price));
 
         return round($total, 2);
+    }
+
+    /**
+     * Children in a per-room priced room pay by the children policy: each age range's rule applies to one adult's
+     * share of the nightly room price (room price / max adults), a fixed price per night is charged as is. Free ranges,
+     * ages without a range and children from the "adult from" age add nothing (the room price covers them).
+     *
+     * @param  list<int>  $childAges
+     * @return list<array{label: string, price: float, quantity: int, ages: list<int>, child_age_band_id: int}> per night
+     */
+    private function perRoomChildSupplements(Room $room, float $averageNight, array $childAges, ?ChildPolicy $policy): array
+    {
+        if ($policy === null || $childAges === []) {
+            return [];
+        }
+
+        $share = $averageNight / max(1, $room->max_adults);
+        $supplements = [];
+        $discounted = 0;
+        $positions = $policy->positionsFor($childAges);
+
+        foreach ($childAges as $index => $age) {
+            $band = $age < $policy->adult_from_age ? $policy->bandForAge($age, $positions[$index] ?? null) : null;
+
+            if ($band === null) {
+                continue;
+            }
+
+            $allowed = $policy->max_discounted_children === null || $discounted < $policy->max_discounted_children;
+            $price = $allowed ? $band->applyTo($share) : round($share, 2);
+            $discounted += $allowed ? 1 : 0;
+
+            if ($price <= 0) {
+                continue;
+            }
+
+            $key = $band->key().'-'.$price;
+            $supplements[$key] ??= ['label' => 'Child '.$band->min_age.'-'.$band->max_age.' years', 'price' => $price, 'quantity' => 0, 'ages' => [], 'child_age_band_id' => $band->id];
+            $supplements[$key]['quantity']++;
+            $supplements[$key]['ages'][] = $age;
+        }
+
+        return array_values($supplements);
     }
 
     /**
@@ -265,14 +315,23 @@ class RoomPricingEngine
         $count = count($nights);
         $extras = 0.0;
 
+        if ($room->pricing_mode === RoomPricingMode::PerRoom && $count > 0) {
+            foreach ($this->perRoomChildSupplements($room, $roomTotal / $count, $allocation->childAges, $policy) as $supplement) {
+                $lines[] = $this->line(QuoteLineData::TYPE_CHILD, ($request->multiRoom ? $label.' · ' : '').$supplement['label'], $supplement['quantity'] * $count, $supplement['price'], [
+                    ...$roomMeta, 'child_age_band_id' => $supplement['child_age_band_id'], 'ages' => $supplement['ages'], 'nights' => $count,
+                ]);
+                $extras += round($supplement['price'] * $supplement['quantity'] * $count, 2);
+            }
+        }
+
         if ($allocation->extraBeds > 0) {
-            $extraBedPrice = (float) $room->extra_bed_price;
+            $extraBedPrice = (float) $this->prices->toBase($room, $room->extra_bed_price);
             $lines[] = $this->line(QuoteLineData::TYPE_EXTRA_BED, ($request->multiRoom ? $label.' · ' : '').'Extra bed', $allocation->extraBeds * $count, $extraBedPrice, [...$roomMeta, 'beds' => $allocation->extraBeds, 'nights' => $count]);
             $extras += round($extraBedPrice * $allocation->extraBeds * $count, 2);
         }
 
         if ($allocation->cots > 0) {
-            $cotPrice = (float) $room->cot_price;
+            $cotPrice = (float) $this->prices->toBase($room, $room->cot_price);
             $lines[] = $this->line(QuoteLineData::TYPE_COT, ($request->multiRoom ? $label.' · ' : '').'Cot', $allocation->cots * $count, $cotPrice, [...$roomMeta, 'cots' => $allocation->cots, 'nights' => $count]);
             $extras += round($cotPrice * $allocation->cots * $count, 2);
         }
@@ -348,10 +407,11 @@ class RoomPricingEngine
         }
 
         $discounted = 0;
+        $childNumbers = $policy?->positionsFor($allocation->childAges) ?? [];
 
         foreach ($allocation->childAges as $position => $age) {
             $allowed = $policy?->max_discounted_children === null || $discounted < $policy->max_discounted_children;
-            $price = $this->guestNightPrice($nightPrice, $age, $policy, $allowed);
+            $price = $this->guestNightPrice($nightPrice, $age, $policy, $allowed, $childNumbers[$position] ?? null);
 
             if ($price < $nightPrice) {
                 $discounted++;
@@ -389,7 +449,9 @@ class RoomPricingEngine
             return;
         }
 
-        if (count($request->rooms) > self::MAX_ROOMS) {
+        if ($this->partnerQuote) {
+            $this->limitPartnerRooms(count($request->rooms), 'rooms');
+        } elseif (count($request->rooms) > self::MAX_ROOMS) {
             $this->addError('rooms', __('allocation.too_many_rooms', ['max' => self::MAX_ROOMS]));
         }
 
@@ -511,10 +573,11 @@ class RoomPricingEngine
     {
         $total = $nightPrice * $adults;
         $discounted = 0;
+        $positions = $policy?->positionsFor($childAges) ?? [];
 
-        foreach ($childAges as $age) {
+        foreach ($childAges as $index => $age) {
             $allowed = $policy?->max_discounted_children === null || $discounted < $policy->max_discounted_children;
-            $price = $this->guestNightPrice($nightPrice, $age, $policy, $allowed);
+            $price = $this->guestNightPrice($nightPrice, $age, $policy, $allowed, $positions[$index] ?? null);
 
             if ($price < $nightPrice) {
                 $discounted++;

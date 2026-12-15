@@ -3,6 +3,7 @@
 namespace App\DTOs\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Crypt;
 
 /**
  * Admin "Settings" page payload: company data, office location (fed to /meta contact), booking defaults, the Google Place ID,
@@ -30,6 +31,9 @@ final readonly class SettingsData
         public ?bool $requireTwoFactor = null,
         public ?string $googleClientId = null,
         public ?string $appleClientId = null,
+        public ?string $facebookAppId = null,
+        public ?string $facebookAppSecret = null,
+        public ?string $mapProvider = null,
     ) {}
 
     /**
@@ -67,6 +71,9 @@ final readonly class SettingsData
             requireTwoFactor: array_key_exists('require_two_factor', $data) ? (bool) $data['require_two_factor'] : null,
             googleClientId: filled($data['google_client_id'] ?? null) ? trim($data['google_client_id']) : null,
             appleClientId: filled($data['apple_client_id'] ?? null) ? trim($data['apple_client_id']) : null,
+            facebookAppId: filled($data['facebook_app_id'] ?? null) ? trim($data['facebook_app_id']) : null,
+            facebookAppSecret: filled($data['facebook_app_secret'] ?? null) ? trim($data['facebook_app_secret']) : null,
+            mapProvider: $data['map_provider'] ?? null,
         );
     }
 
@@ -96,6 +103,9 @@ final readonly class SettingsData
             'partners.preview_commission' => $this->previewCommission,
             'auth.google_client_id' => $this->googleClientId,
             'auth.apple_client_id' => $this->appleClientId,
+            'auth.facebook_app_id' => $this->facebookAppId,
+            // The secret is stored encrypted and only replaced when a new one is typed.
+            ...($this->facebookAppSecret !== null ? ['auth.facebook_app_secret' => Crypt::encryptString($this->facebookAppSecret)] : []),
             ...array_filter([
                 'notifications.admin_emails' => $this->adminEmails,
                 'notifications.balance_reminder_days' => $this->balanceReminderDays,
@@ -103,6 +113,7 @@ final readonly class SettingsData
                 'accommodation.hold_warning_minutes' => $this->holdWarningMinutes,
                 'currency.refresh_hours' => $this->exchangeRateRefreshHours,
                 'security.require_two_factor' => $this->requireTwoFactor,
+                'site.map_provider' => $this->mapProvider,
             ], fn ($value): bool => $value !== null),
         ];
     }

@@ -12,8 +12,10 @@
  *  - Images are placeholder paths, resolved by ./images.ts.
  */
 import { CHILD_BANDS } from "./mock-data";
-import { addonImage, buildingImage, contentImage, destinationBanner, destinationImage, roomImage, tripImage } from "./images";
+import { addonImage, buildingImage, contentImage, destinationBanner, destinationImage, roomImage, storageUrl, tripImage } from "./images";
 import type {
+  RouteStop,
+  GuestReviews,
   AmenityItem,
   BookingCancellation,
   BookingRoom,
@@ -48,7 +50,7 @@ import type {
   TripDetail,
   TripSummary,
   TripCardBadge,
-  TripFeature,
+  CardFeature,
   TripType,
 } from "./types";
 
@@ -86,7 +88,7 @@ export interface RawTripCard {
   rating?: number | null;
   reviews_count?: number | null;
   card_badge?: TripCardBadge | null;
-  card_features?: TripFeature[] | null;
+  card_features?: CardFeature[] | null;
   media?: { path: string; alt: string | null }[] | null;
   recent_bookings?: number | null;
   guide_languages?: { code: string; label: string }[] | null;
@@ -126,6 +128,8 @@ export interface RawTripDetail extends RawTripCard {
   excluded: string[] | null;
   meeting_point: string | null;
   location: { lat: number; lng: number } | null;
+  route_stops?: RouteStop[];
+  guest_reviews?: GuestReviews | null;
   deposit_percent: number | null;
   group_prices: { adult: RawMoney; child: RawMoney } | null;
   private_tiers: { id: number; label: string; min_people: number; max_people: number; price_per_person: RawMoney }[];
@@ -145,6 +149,7 @@ export interface RawTripDetail extends RawTripCard {
     itinerary_from: string | null;
     itinerary_to: string | null;
     vessel_facilities: string[] | null;
+    facilities?: { code: string; label: string; icon: string }[];
     meal_type: string | null;
     meal_type_label?: string | null;
     cabins?: { label: string; stars: number | null }[] | null;
@@ -154,6 +159,8 @@ export interface RawTripDetail extends RawTripCard {
   faq?: { question: string; answer: string }[] | null;
   what_to_bring?: string[] | null;
   cancellation_policy?: string | null;
+  /** True when cancellation_policy is the Cancellation policy page text. */
+  cancellation_policy_page?: boolean | null;
 }
 
 export interface RawRoomOption {
@@ -255,6 +262,7 @@ export interface RawRoomDetail extends RawRoomCard {
 
 export interface RawBuildingDetail extends RawBuildingCard {
   description: string | null;
+  guest_reviews?: GuestReviews | null;
   amenities: string[] | null;
   amenity_details?: AmenityItem[] | null;
   check_in_from: string | null;
@@ -326,6 +334,7 @@ export interface RawBooking {
   payment_summary?: { paid?: number; due?: number } | null;
   payments?: RawPayment[];
   balance_due_on?: string | null;
+  review?: { can_review: boolean; status: string | null } | null;
   voucher_available?: boolean;
   coupon_code?: string | null;
   cancellation?: Partial<BookingCancellation> | null;
@@ -554,6 +563,8 @@ export function mapMeta(raw: {
       google_reviews_total: raw.google?.total ?? 0,
       google_client_id: String(s["auth.google_client_id"] ?? ""),
       apple_client_id: String(s["auth.apple_client_id"] ?? ""),
+      facebook_app_id: String(s["auth.facebook_app_id"] ?? ""),
+      map_provider: s["site.map_provider"] === "google" ? "google" : "osm",
     },
     contact: c
       ? {
@@ -568,8 +579,8 @@ export function mapMeta(raw: {
   };
 }
 
-export function mapDestination(raw: { id: number; name: string; slug: string; image: string | null; trips_count: number; description?: string | null }): DestinationSummary & { description: string } {
-  return { id: raw.id, slug: raw.slug, name: raw.name, image: destinationImage(raw.image, raw.slug), trips_count: raw.trips_count, description: raw.description ?? "" };
+export function mapDestination(raw: { id: number; name: string; slug: string; image: string | null; trips_count: number; description?: string | null; catalog_pdf?: string | null }): DestinationSummary & { description: string } {
+  return { id: raw.id, slug: raw.slug, name: raw.name, image: destinationImage(raw.image, raw.slug), trips_count: raw.trips_count, description: raw.description ?? "", catalog_url: storageUrl(raw.catalog_pdf) };
 }
 
 export function mapTripCard(raw: RawTripCard): TripSummary {
@@ -674,6 +685,7 @@ export interface RawPackageDetail extends Omit<RawPackageCard, "stages"> {
   faq?: { question: string; answer: string }[] | null;
   what_to_bring?: string[] | null;
   guide_languages?: { code: string; label: string }[] | null;
+  guest_reviews?: GuestReviews | null;
   cancellation_policy?: string | null;
   seo: { title?: string; description?: string } | null;
   media?: RawTripDetail["media"] | null;
@@ -731,6 +743,7 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
     what_to_bring: raw.what_to_bring ?? [],
     guide_languages: (raw.guide_languages ?? []).map((l) => l.label),
     policies: raw.cancellation_policy ? { ...detail.policies, cancellation: raw.cancellation_policy } : detail.policies,
+    guest_reviews: raw.guest_reviews ?? null,
     room_options: packageRoomOptions(raw),
   };
 }
@@ -792,6 +805,8 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
       lng: raw.location?.lng ?? 0,
       label: raw.destination?.name ?? "",
     },
+    route_stops: raw.route_stops ?? [],
+    guest_reviews: raw.guest_reviews ?? null,
     min_persons: raw.min_persons ?? 1,
     max_persons: raw.max_persons ?? 99,
     base_price: raw.group_prices ? eur(raw.group_prices.adult) : card.price_from,
@@ -822,7 +837,11 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
     child_age_bands: childBands(raw.child_policy),
     deposit_percent: deposit,
     free_cancellation_hours: raw.free_cancellation_hours ?? 0,
-    policies: { cancellation: raw.cancellation_policy || cancellationText(raw.free_cancellation_hours, deposit, locale), children: childPolicyText(raw.child_policy, locale) },
+    policies: {
+      cancellation: raw.cancellation_policy || cancellationText(raw.free_cancellation_hours, deposit, locale),
+      children: childPolicyText(raw.child_policy, locale),
+      cancellation_page: Boolean(raw.cancellation_policy && raw.cancellation_policy_page),
+    },
     faq: raw.faq ?? [],
     guide_languages: card.guide_languages ?? [],
     vessel:
@@ -831,7 +850,7 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
             name: raw.nile.vessel_name,
             itinerary_from: raw.nile.itinerary_from ?? "",
             itinerary_to: raw.nile.itinerary_to ?? "",
-            facilities: facilities.map((f) => label(f, locale)),
+            facilities: raw.nile.facilities ?? facilities.map((f) => ({ code: f, label: label(f, locale), icon: "check" })),
             meal_type: raw.nile.meal_type ? label(raw.nile.meal_type, locale) : "",
             cabins: [],
           }
@@ -1021,6 +1040,7 @@ export function mapRoomDetail(raw: RawRoomDetail, locale: Locale): RoomDetail {
 export function mapBuildingDetail(raw: RawBuildingDetail, locale: Locale): Building & { rooms: RoomSummary[] } {
   return {
     ...mapBuilding(raw, raw, locale),
+    guest_reviews: raw.guest_reviews ?? null,
     rooms: (raw.rooms ?? []).map((r) => mapRoomCard(r, locale)),
     gallery: (raw.media ?? []).map((m, i) => ({ url: buildingImage(m.path, raw.slug, raw.destination?.slug), alt: m.alt ?? `${raw.name} ${i + 1}` })),
   };
@@ -1225,6 +1245,7 @@ export function mapBooking(raw: RawBooking): BookingDetail {
     coupon_code: raw.coupon_code ?? null,
     cancellation: mapCancellation(raw.cancellation),
     balance_due_on: raw.balance_due_on ?? null,
+    review: raw.review ?? null,
     voucher_available: Boolean(raw.voucher_available),
     prices_hidden: Boolean(raw.totals.prices_hidden),
     payments: mapPayments(raw.payments),
@@ -1273,6 +1294,7 @@ export const moneyEur = (v: unknown): number => {
 
 /** GET /destinations/{slug}: the destination with its trips (all types) and buildings. */
 export interface RawDestinationDetail {
+  catalog_pdf?: string | null;
   id: number;
   name: string;
   slug: string;

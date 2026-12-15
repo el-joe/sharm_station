@@ -3,6 +3,7 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\CreateAccommodationSuggestionTool;
+use App\Mcp\Tools\DescribeCatalogueSchemaTool;
 use App\Mcp\Tools\GetAccommodationTool;
 use App\Mcp\Tools\GetPackageTool;
 use App\Mcp\Tools\GetTripTool;
@@ -10,6 +11,10 @@ use App\Mcp\Tools\ListAccommodationsTool;
 use App\Mcp\Tools\ListPackagesTool;
 use App\Mcp\Tools\ListTransfersTool;
 use App\Mcp\Tools\ListTripsTool;
+use App\Mcp\Tools\SaveAccommodationTool;
+use App\Mcp\Tools\SaveTripTool;
+use App\Mcp\Tools\SetChildrenPolicyTool;
+use App\Mcp\Tools\SetPriceMatrixTool;
 use App\Mcp\Tools\SuggestSeoTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
@@ -31,10 +36,16 @@ use Laravel\Mcp\Server\Attributes\Version;
     rest_of_world) and season; a null group price means the product base price applies. Pass locale "it" for Italian
     texts (default "en"). Use the list tools to find ids, then the get tools for details.
 
-    Write tools never change the website: create_accommodation_suggestion and suggest_seo store a PENDING suggestion
-    that an admin edits and then approves or rejects in the back office (AI suggestions). Always read the current
-    product first, then propose concise, factual SEO in both English and Italian. No customer, booking, payment or
-    partner data is available through this server.
+    Suggestion tools never change the website: create_accommodation_suggestion and suggest_seo store a PENDING
+    suggestion that an admin edits and then approves or rejects in the back office (AI suggestions). Always read the
+    current product first, then propose concise, factual SEO in both English and Italian.
+
+    Catalogue write tools change the catalogue directly, with the same validation and permissions as the admin panel
+    and an activity log entry per change: save_trip, save_accommodation (with rooms), set_price_matrix,
+    set_children_policy. Call describe_catalogue_schema first for fields, rules and ids. Every write tool defaults to
+    dry_run true: it runs the whole save and rolls it back. Show the user the result and save (dry_run false) only
+    once they confirm. New trips and accommodations are drafts unless a status is given. No customer, booking,
+    payment or partner data is available through this server.
     MARKDOWN)]
 class SharmStationServer extends Server
 {
@@ -48,6 +59,11 @@ class SharmStationServer extends Server
         GetAccommodationTool::class,
         CreateAccommodationSuggestionTool::class,
         SuggestSeoTool::class,
+        DescribeCatalogueSchemaTool::class,
+        SaveTripTool::class,
+        SaveAccommodationTool::class,
+        SetPriceMatrixTool::class,
+        SetChildrenPolicyTool::class,
     ];
 
     protected array $resources = [];

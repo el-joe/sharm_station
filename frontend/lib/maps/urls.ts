@@ -65,3 +65,29 @@ export function fitView(points: LatLng[], fallback: LatLng | null, fallbackZoom 
   const zoom = Math.max(5, Math.min(14, Math.floor(Math.log2(360 / (span * 1.6)))));
   return { center: { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2 }, zoom };
 }
+
+/** iframe src drawing the driving route through `points` in order (first = origin, last = destination). */
+export function routeEmbedUrl(points: LatLng[], locale: string): string {
+  const [origin, ...rest] = points;
+  const destination = rest.pop() ?? origin;
+  if (HAS_GOOGLE_MAPS_KEY) {
+    const u = new URL("https://www.google.com/maps/embed/v1/directions");
+    u.searchParams.set("key", GOOGLE_MAPS_API_KEY);
+    u.searchParams.set("origin", coord(origin));
+    u.searchParams.set("destination", coord(destination));
+    if (rest.length) u.searchParams.set("waypoints", rest.map(coord).join("|"));
+    u.searchParams.set("mode", "driving");
+    u.searchParams.set("language", locale);
+    return u.toString();
+  }
+  const daddr = [...rest, destination].map(coord).join("+to:");
+  return `https://maps.google.com/maps?saddr=${coord(origin)}&daddr=${daddr}&hl=${encodeURIComponent(locale)}&output=embed`;
+}
+
+/** "Open in Google Maps" for the whole route, stops as waypoints. */
+export function routeUrl(points: LatLng[]): string {
+  const [origin, ...rest] = points;
+  const destination = rest.pop() ?? origin;
+  const waypoints = rest.length ? `&waypoints=${encodeURIComponent(rest.map(coord).join("|"))}` : "";
+  return `https://www.google.com/maps/dir/?api=1&origin=${coord(origin)}&destination=${coord(destination)}${waypoints}&travelmode=driving`;
+}

@@ -88,4 +88,14 @@ class RoomOption extends Model implements Priceable
 
         return ['price' => ucfirst($unit).' / '.$period];
     }
+
+    /**
+     * Room options are priced in their trip's or package's currency.
+     */
+    public function priceCurrency(): string
+    {
+        $owner = $this->owner;
+
+        return $owner instanceof Priceable ? $owner->priceCurrency() : 'EUR';
+    }
 }

@@ -63,6 +63,15 @@ return [
     ],
 
     /*
+    | Driving routes drawn on the website's free map (OSRM HTTP API). The public demo server is fine for a
+    | cached, low-volume site; point ROUTING_URL at a self-hosted OSRM for heavy use.
+    */
+    'routing' => [
+        'url' => env('ROUTING_URL', 'https://router.project-osrm.org'),
+        'timeout' => (int) env('ROUTING_TIMEOUT', 6),
+    ],
+
+    /*
     | Next.js website on-demand revalidation (ISR tags), called after admin content changes.
     */
     'frontend' => [

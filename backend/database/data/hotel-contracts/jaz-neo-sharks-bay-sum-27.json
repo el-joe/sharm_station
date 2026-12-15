@@ -1,0 +1,301 @@
+{
+ "source_file": "Jaz Neo Sharks Bay Sum-27 BW till 31.01.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 2,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-01-30",
+  "page": 2
+ },
+ "currency": "EUR",
+ "basis": "per person per night, by room type and occupancy",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-27"
+   ]
+  ],
+  "B": [
+   [
+    "2027-06-28",
+    "2027-07-31"
+   ],
+   [
+    "2027-09-01",
+    "2027-09-30"
+   ]
+  ],
+  "C": [
+   [
+    "2027-08-01",
+    "2027-08-31"
+   ]
+  ],
+  "D": [
+   [
+    "2027-10-01",
+    "2027-10-31"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 7,
+  "B": 10,
+  "C": 14,
+  "D": 14
+ },
+ "children_policy": {
+  "page": 2,
+  "adult_from_age": 12,
+  "rules": [
+   {
+    "from": 0,
+    "to": 2.99,
+    "rule": "free",
+    "note": "infant"
+   },
+   {
+    "child": 1,
+    "from": 3,
+    "to": 11.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 3,
+    "to": 11.99,
+    "rule": "percent_of_adult",
+    "value": 50,
+    "note": "50% on half twin rate"
+   }
+  ],
+  "accommodation_plan": {
+   "1 adult + 1 child": "Single Standard or Single Superior",
+   "1 adult + 2 children": "Single Superior + children policy",
+   "2 adults + 1 child": "Double Superior or Double Superior Family",
+   "2 adults + 2 children": "Double Superior Family + children policy",
+   "3 adults + 1 child": "Triple Superior Family"
+  },
+  "note": "Sharing parents' room."
+ },
+ "cancellation": {
+  "page": 2,
+  "text": [
+   "Cancellations in writing to the hotel.",
+   "Cancellation after the release date: one night charged on boarding basis.",
+   "Cancellation within 24 hours before arrival or no show: full stay in peak period, 3 nights in other periods."
+  ]
+ },
+ "payment": {
+  "page": 2,
+  "rooming_list_due": "2027-02-05",
+  "deposit_percent": 50,
+  "deposit_due": "2027-02-10"
+ },
+ "conditions": [
+  "Rates include 14% VAT and 12% service charge (subject to change).",
+  "Valid for booking window till 30.01.2027 (file name says 31.01)."
+ ],
+ "unclear": [
+  "Booking window end: page says 30.01.2027, file name says 31.01.",
+  "'Peak period' not defined."
+ ],
+ "hotels": [
+  {
+   "name": "Jaz Neo Sharks Bay",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Standard Room Pool View",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        78
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        80
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        80
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        87
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        92
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        44
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        45
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        45
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        51
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        52
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Pool View Room",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        90
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        93
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        93
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        102
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        105
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        51
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        53
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        53
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        58
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        60
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Family Room Garden View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        55
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        57
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        57
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        62
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        63
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        53
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        54
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        54
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        60
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        61
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

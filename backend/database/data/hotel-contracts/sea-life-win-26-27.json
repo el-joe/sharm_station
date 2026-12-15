@@ -1,0 +1,35 @@
+{
+  "source_file": "Sea Life Win 26-27 BW as of 01.12.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian (SPO)",
+  "season": "Winter 2026-27",
+  "travel_period": {"from": "2026-12-01", "to": "2027-04-30", "page": 1},
+  "booking_window": {"from": "2026-12-01", "to": null, "page": 1},
+  "currency": "EUR",
+  "basis": "per person per night on Standard Room Garden View (single room / pp in double / pp in triple)",
+  "meal_plan": null,
+  "net": true,
+  "taxes_included": true,
+  "min_nights": 3,
+  "hotels": [
+    {"name": "Charmillion Sea Life", "page": 1,
+     "room_types": [{"name": "Standard Room Garden View", "page": 1, "per_person_rates": [
+        ["2026-12-01","2026-12-20",89,55,53],["2026-12-21","2026-12-26",105,65,63],["2026-12-27","2027-01-04",126,78,76],["2027-01-05","2027-01-07",96,59,57],
+        ["2027-01-08","2027-02-20",86,53,51],["2027-02-21","2027-02-28",98,60,58],["2027-03-01","2027-03-24",99,61,59],["2027-03-25","2027-03-31",114,70,68],["2027-04-01","2027-04-30",99,61,59]]}],
+     "per_person_columns": ["sgl","dbl","tpl"],
+     "room_supplements_per_person_night": {"Standard Pool View": 3, "Standard Sea View": 4, "Standard Beach Front": 15},
+     "capacity": {"page": 2, "Standard Room (GV/PV/SV/BF)": {"max": 3, "scenarios": [[2,1],[1,2],[3,0]]}},
+     "gala_dinners": [{"date": "2026-12-24", "name": "X-Mas Gala Dinner", "mandatory": true, "price": 75}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 160}],
+     "gala_children": "0-5.99 free; 6-12.99 50% discount"}
+  ],
+  "children_policy": {"page": 2, "adult_from_age": 13, "rules": [
+    {"from": 0, "to": 1.99, "rule": "free", "note": "infant"},
+    {"child": 1, "from": 2, "to": 12.99, "rule": "free"}
+  ]},
+  "cancellation": null,
+  "conditions": ["Net non-commissionable, inclusive of taxes & service charge.", "Valid for new bookings as of 01.12.2026; not combined with other offers.", "Minimum stay 3 nights.", "Sell-and-report; package only."],
+  "unclear": ["Second child rule is empty in the source (blank bullet).", "Meal plan not stated.", "No cancellation terms."]
+}

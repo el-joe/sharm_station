@@ -1,0 +1,39 @@
+{
+  "source_file": "Gardens Aqua Park Win 26-27 BW as of 01.12.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian (SPO)",
+  "season": "Winter 2026-27",
+  "travel_period": {"from": "2026-12-01", "to": "2027-04-30", "page": 1},
+  "booking_window": {"from": "2026-12-01", "to": null, "page": 1},
+  "currency": "EUR",
+  "basis": "per person per night on Superior Room (pp in single / pp in double / pp in triple or quadruple)",
+  "meal_plan": null,
+  "net": true,
+  "taxes_included": true,
+  "min_nights": 3,
+  "hotels": [
+    {"name": "Charmillion Gardens Aqua Park", "page": 1,
+     "room_types": [{"name": "Superior Room", "page": 1, "per_person_rates": [
+        ["2026-12-01","2026-12-20",94,58,56],["2026-12-21","2026-12-23",112,69,67],["2026-12-24","2026-12-27",134,83,81],["2026-12-28","2027-01-03",134,83,81],
+        ["2027-01-04","2027-01-07",112,69,67],["2027-01-08","2027-02-28",94,58,56],["2027-03-01","2027-03-24",110,68,66],["2027-03-25","2027-03-31",125,77,75],["2027-04-01","2027-04-30",110,68,66]]}],
+     "per_person_columns": ["sgl","dbl","tpl_or_quad"],
+     "room_supplements_per_person_night": {"Family Room Garden View": 4, "Family Room Pool View": 6, "Family Suite": 10},
+     "capacity": {"page": 2, "Superior Room": {"max": 3, "scenarios": [[1,2],[2,1],[3,0]], "extra_bed": "1 bed only"}, "Family Room GV": {"max": 4, "scenarios": [[2,2],[3,1],[1,3],[4,0]]}, "Family Room PV": {"max": 4, "scenarios": [[2,2],[3,1],[1,3],[4,0]]}, "Family Suite": {"max": 5, "scenarios": [[2,3],[3,2],[4,1]], "extra_bed": "1 bed only"}},
+     "gala_dinners": [{"date": "2026-12-24", "name": "X-Mas Gala Dinner", "mandatory": true, "price": 75}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 160}],
+     "gala_children": "0-5.99 free; 6-12.99 50% discount"}
+  ],
+  "children_policy": {"page": 2, "adult_from_age": 13, "rules": [
+    {"from": 0, "to": 1.99, "rule": "free", "note": "infant"},
+    {"child": 1, "from": 2, "to": 12.99, "rule": "free", "rooms": ["Superior Room", "Family Room", "Family Suite"]},
+    {"child": 2, "from": 2, "to": 5.99, "rule": "free", "rooms": ["Family Room", "Family Suite"]},
+    {"child": 2, "from": 6, "to": 12.99, "rule": "percent_of_adult", "value": 50, "rooms": ["Family Room", "Family Suite"]},
+    {"child": 3, "from": 0, "to": 2.99, "rule": "free", "rooms": ["Family Suite"]},
+    {"child": 3, "from": 3, "to": 12.99, "rule": "percent_of_adult", "value": 50, "rooms": ["Family Suite"]}
+  ]},
+  "cancellation": null,
+  "conditions": ["Net non-commissionable, inclusive of taxes & service charge.", "Valid for new bookings as of 01.12.2026; not combined with other offers.", "Minimum stay 3 nights.", "Sell-and-report; package only.", "No single use of Family Room & Family Suite.", "Family supplements added to the quadruple scenario."],
+  "unclear": ["Meal plan not stated.", "No cancellation terms."]
+}

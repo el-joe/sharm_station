@@ -13,6 +13,16 @@ enum Currency: string
     case Gbp = 'GBP';
     case Egp = 'EGP';
 
+    /**
+     * Currencies an admin can enter product prices in (trips, packages, accommodations): code => label.
+     *
+     * @return array<string, string>
+     */
+    public static function productPriceOptions(): array
+    {
+        return [self::Eur->value => 'Euro (€)', self::Usd->value => 'US dollar ($)'];
+    }
+
     public function label(): string
     {
         return match ($this) {

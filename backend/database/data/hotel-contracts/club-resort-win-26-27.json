@@ -1,0 +1,38 @@
+{
+  "source_file": "Club Resort Win 26-27 BW as of 01.12.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian (SPO)",
+  "season": "Winter 2026-27",
+  "travel_period": {"from": "2026-12-01", "to": "2027-04-30", "page": 1},
+  "booking_window": {"from": "2026-12-01", "to": null, "page": 1},
+  "currency": "EUR",
+  "basis": "per person per night on Superior Room Garden View (single room / pp in double / pp in triple)",
+  "meal_plan": null,
+  "net": true,
+  "taxes_included": true,
+  "min_nights": 3,
+  "hotels": [
+    {"name": "Charmillion Club Resort", "page": 1,
+     "room_types": [{"name": "Superior Room Garden View", "page": 1, "per_person_rates": [
+        ["2026-12-01","2026-12-07",112,69,67],["2026-12-08","2026-12-20",107,66,64],["2026-12-21","2026-12-24",122,75,73],["2026-12-25","2026-12-27",174,108,106],
+        ["2026-12-28","2027-01-03",190,118,116],["2027-01-04","2027-01-06",134,83,81],["2027-01-07","2027-01-10",118,73,71],["2027-01-11","2027-01-31",107,66,64],
+        ["2027-02-01","2027-02-21",102,63,61],["2027-02-22","2027-02-28",107,66,64],["2027-03-01","2027-03-24",110,68,66],["2027-03-25","2027-03-31",130,80,78],["2027-04-01","2027-04-30",110,68,66]]}],
+     "per_person_columns": ["sgl","dbl","tpl"],
+     "room_supplements_per_person_night": {"Superior Pool View": 5, "Superior Sea View": 7, "Superior Beach Front": 14},
+     "capacity": {"page": 2, "Superior Room (GV/PV/SV/BF)": {"max": 4, "scenarios": [[2,2],[3,1],[1,2]], "sofa_bed": 0, "extra_bed": 2}},
+     "gala_dinners": [{"date": "2026-12-24", "name": "X-Mas Gala Dinner", "mandatory": true, "price": 75}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 160}],
+     "gala_children": "0-5.99 free; 6-12.99 50% discount"}
+  ],
+  "children_policy": {"page": 2, "adult_from_age": 13, "rules": [
+    {"from": 0, "to": 1.99, "rule": "free", "note": "infant"},
+    {"child": 1, "from": 2, "to": 12.99, "rule": "free"},
+    {"child": 2, "from": 2, "to": 5.99, "rule": "free"},
+    {"child": 2, "from": 6, "to": 12.99, "rule": "percent_of_adult", "value": 50}
+  ]},
+  "cancellation": null,
+  "conditions": ["Net non-commissionable, inclusive of taxes & service charge.", "Valid for new bookings as of 01.12.2026; not combined with other offers.", "Minimum stay 3 nights.", "Sell-and-report; 24 working hours notice for stop sales.", "Must be sold as part of a package, not standalone."],
+  "unclear": ["Meal plan not stated.", "No cancellation terms ('rest of contract terms remain the same')."]
+}

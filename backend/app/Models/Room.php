@@ -12,6 +12,7 @@ use App\Models\Concerns\HasProductPrices;
 use App\Models\Concerns\HasSeasonPrices;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsActivity;
+use App\Models\Concerns\RevalidatesWebsite;
 use App\Models\Contracts\Priceable;
 use Carbon\CarbonInterface;
 use Database\Factories\RoomFactory;
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Room extends Model implements Priceable
 {
     /** @use HasFactory<RoomFactory> */
-    use HasChildPolicy, HasFactory, HasProductPrices, HasSeasonPrices, HasTranslations, LogsActivity;
+    use HasChildPolicy, HasFactory, HasProductPrices, HasSeasonPrices, HasTranslations, LogsActivity, RevalidatesWebsite;
 
     /**
      * @var list<string>
@@ -265,5 +266,10 @@ class Room extends Model implements Priceable
     public function priceFields(): array
     {
         return ['price_per_night' => $this->pricing_mode === RoomPricingMode::PerPerson ? 'Per person / night' : 'Per night'];
+    }
+
+    public function priceCurrency(): string
+    {
+        return $this->building?->priceCurrency() ?? 'EUR';
     }
 }

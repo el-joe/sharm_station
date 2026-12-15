@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { ExternalLink, Route } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useMapProvider } from "@/lib/maps/provider";
+import { FreeMap } from "./FreeMap";
 import { MapConsentPlaceholder } from "./MapConsent";
 
 interface Props {
@@ -30,14 +32,27 @@ export function RoutePreview({ origin, originName, destination, destinationName,
   const t = useTranslations("map");
   const consent = useGoogleMapsConsent();
   const routeLink = directionsUrl(destination ?? destinationName, origin ?? originName);
-  const canDraw = HAS_GOOGLE_MAPS_KEY && origin !== null && destination !== null;
+  const free = useMapProvider() === "osm";
+  const canDraw = (free || HAS_GOOGLE_MAPS_KEY) && origin !== null && destination !== null;
   const label = t("routeLabel", { from: originName, to: destinationName });
 
   return (
     <section className={cn("overflow-hidden rounded-card border border-ink-100 bg-white", className)} aria-label={t("routeTitle")}>
       {canDraw && (
         <div className="relative h-64 bg-ink-100 md:h-80" role="region" aria-label={label}>
-          {consent === "allowed" ? <RouteMap origin={origin} destination={destination} /> : <MapConsentPlaceholder pending={consent === "pending"} />}
+          {free ? (
+            <FreeMap
+              route
+              places={[
+                { id: "from", ...origin, title: originName, kind: "trip" },
+                { id: "to", ...destination, title: destinationName, kind: "trip" },
+              ]}
+            />
+          ) : consent === "allowed" ? (
+            <RouteMap origin={origin} destination={destination} />
+          ) : (
+            <MapConsentPlaceholder pending={consent === "pending"} />
+          )}
         </div>
       )}
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">

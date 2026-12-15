@@ -87,7 +87,7 @@ describe('authentication', function () {
         mcpCall('tools/list', [], $token->plainTextToken)->assertUnauthorized();
     });
 
-    test('a staff mcp token initializes the server and lists the nine tools', function () {
+    test('a staff mcp token initializes the server and lists the fourteen tools', function () {
         $token = mcpToken();
 
         mcpCall('initialize', ['protocolVersion' => '2025-06-18', 'capabilities' => (object) [], 'clientInfo' => ['name' => 'test', 'version' => '1']], $token)
@@ -97,8 +97,9 @@ describe('authentication', function () {
         $tools = mcpCall('tools/list', [], $token)->assertOk()->json('result.tools');
 
         expect(collect($tools)->pluck('name')->sort()->values()->all())->toBe([
-            'create_accommodation_suggestion', 'get_accommodation', 'get_package', 'get_trip', 'list_accommodations',
-            'list_packages', 'list_transfers', 'list_trips', 'suggest_seo',
+            'create_accommodation_suggestion', 'describe_catalogue_schema', 'get_accommodation', 'get_package', 'get_trip',
+            'list_accommodations', 'list_packages', 'list_transfers', 'list_trips', 'save_accommodation', 'save_trip',
+            'set_children_policy', 'set_price_matrix', 'suggest_seo',
         ]);
     });
 

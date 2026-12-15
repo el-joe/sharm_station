@@ -1,0 +1,424 @@
+{
+ "source_file": "Jaz Belvedere Sum-27 BW till 31.01.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 2,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-01-31",
+  "page": 2
+ },
+ "currency": "EUR",
+ "basis": "per person per night, by room type and occupancy (SGL/DBL/TPL)",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-27"
+   ]
+  ],
+  "B": [
+   [
+    "2027-06-28",
+    "2027-07-31"
+   ],
+   [
+    "2027-09-01",
+    "2027-09-30"
+   ]
+  ],
+  "C": [
+   [
+    "2027-08-01",
+    "2027-08-31"
+   ]
+  ],
+  "D": [
+   [
+    "2027-10-01",
+    "2027-10-31"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 7,
+  "B": 10,
+  "C": 14,
+  "D": 14
+ },
+ "hotels": [
+  {
+   "name": "Jaz Belvedere",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Superior Room",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        142
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        148
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        148
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        159
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        162
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        82
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        84
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        84
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        90
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        92
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Room Sea View",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        190
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        194
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        194
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        204
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        207
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        108
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        111
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        111
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        117
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        118
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Family Garden View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        90
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        92
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        92
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        98
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        99
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        87
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        90
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        90
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        96
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        97
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Family Pool View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        105
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        107
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        107
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        113
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        114
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        102
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        105
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        105
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        111
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        112
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Family Sea View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        116
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        118
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        118
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        124
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        126
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        114
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        116
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        116
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        122
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        123
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "children_policy": {
+  "page": 2,
+  "adult_from_age": 13,
+  "rules": [
+   {
+    "from": 0,
+    "to": 2.99,
+    "rule": "free",
+    "note": "infant"
+   },
+   {
+    "child": 1,
+    "from": 3,
+    "to": 12.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 3,
+    "to": 5.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 6,
+    "to": 12.99,
+    "rule": "percent_of_adult",
+    "value": 50,
+    "note": "50% on half twin rate"
+   }
+  ],
+  "accommodation_plan": {
+   "1 adult + 1 child": "Single Superior Room",
+   "1 adult + 2 children": "Single Superior Room + children policy",
+   "2 adults + 1 child": "Double Superior Room",
+   "2 adults + 2 children": "Family or Family Deluxe room + children policy"
+  },
+  "note": "Sharing parents' room."
+ },
+ "cancellation": {
+  "page": 2,
+  "text": [
+   "Cancellations in writing to the hotel.",
+   "Cancellation after the release date: one night charged on boarding basis.",
+   "Cancellation within 24 hours before arrival or no show: full stay in peak period, 3 nights in other periods."
+  ]
+ },
+ "payment": {
+  "page": 2,
+  "rooming_list_due": "2027-02-05",
+  "deposit_percent": 50,
+  "deposit_due": "2027-02-10"
+ },
+ "conditions": [
+  "Rates include 14% VAT and 12% service charge (subject to change).",
+  "Valid for booking window till 31.01.2027.",
+  "Stop sales from the hotel remain valid."
+ ],
+ "unclear": [
+  "'Peak period' not defined."
+ ]
+}

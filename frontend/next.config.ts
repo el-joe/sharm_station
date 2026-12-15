@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // Local vhost (Apache → :3000) loads dev chunks and HMR from this host.
+  allowedDevOrigins: ["sharm-station.loc"],
   experimental: {
     agentFeedback: true,
   },

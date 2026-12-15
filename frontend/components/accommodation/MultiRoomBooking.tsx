@@ -1,10 +1,10 @@
 "use client";
 
+import { ChildBirthDateField } from "@/components/booking/ChildBirthDateField";
 import { roomIdOfKey } from "@/lib/allocation";
 import { PriceSummary } from "@/components/booking/PriceSummary";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { SelectMenu } from "@/components/ui/SelectMenu";
 import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api/client";
 import type { Locale, RoomQuoteRequest, RoomSummary } from "@/lib/api/types";
@@ -144,20 +144,14 @@ export function MultiRoomBooking({
             {childAges.length > 0 && (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:col-span-2">
                 {childAges.map((age, i) => (
-                  <div key={i} className="flex flex-col gap-1">
-                    <label htmlFor={`${id}-age-${i}`} className="text-sm text-ink-700">{t("childAge", { n: i + 1 })}</label>
-                    <SelectMenu
-                      id={`${id}-age-${i}`}
-                      value={age ?? ""}
-                      searchable={false}
-                      onChange={(e) => setParty(adults, childAges.map((a, j) => (j === i ? (e.target.value === "" ? null : Number(e.target.value)) : a)))}
-                    >
-                      <option value="">{t("selectAge")}</option>
-                      {Array.from({ length: 18 }, (_, a) => (
-                        <option key={a} value={a}>{tb("years", { count: a })}</option>
-                      ))}
-                    </SelectMenu>
-                  </div>
+                  <ChildBirthDateField
+                    key={i}
+                    id={`${id}-age-${i}`}
+                    label={tb("childBirthDate", { n: i + 1 })}
+                    onDate={checkIn}
+                    age={age}
+                    onAge={(a) => setParty(adults, childAges.map((x, j) => (j === i ? a : x)))}
+                  />
                 ))}
                 {!agesOk && <p className="col-span-full text-sm text-warning">{t("agesRequired")}</p>}
               </div>

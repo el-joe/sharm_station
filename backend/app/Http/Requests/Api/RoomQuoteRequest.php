@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Api;
 
-use App\Services\Pricing\RoomPricingEngine;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RoomQuoteRequest extends FormRequest
@@ -38,7 +37,7 @@ class RoomQuoteRequest extends FormRequest
             'extra_beds' => ['nullable', 'integer', 'min:0', 'max:10'],
             'cots' => ['nullable', 'integer', 'min:0', 'max:10'],
             'meal_plan_id' => ['nullable', 'integer'],
-            'rooms' => ['nullable', 'array', 'min:1', 'max:'.RoomPricingEngine::MAX_ROOMS],
+            'rooms' => ['nullable', 'array', 'min:1', 'max:30'], // the engine caps at MAX_ROOMS with a clear message (partners: contact us)
             'rooms.*.room_id' => ['required', 'integer'],
             'rooms.*.adults' => ['required', 'integer', 'min:0', 'max:20'],
             'rooms.*.children_ages' => ['nullable', 'array', 'max:20'],

@@ -6,11 +6,14 @@ import type { DestinationSummary } from "@/lib/api/types";
 import AutoScroll from "embla-carousel-auto-scroll";
 import useEmblaCarousel from "embla-carousel-react";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
-import { ArrowRight, Compass, MapPin, Palmtree, Plane, Sailboat, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ArrowRight, BookOpen, Compass, MapPin, Palmtree, Plane, Sailboat, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 const fade = "linear-gradient(to right, transparent 0, black 7%, black 93%, transparent 100%)";
+const CARD =
+  "group relative flex h-[210px] w-40 select-none flex-col justify-end overflow-hidden rounded-card p-3.5 text-white shadow-[0_10px_30px_-15px_rgb(7_10_57/0.35)] ring-1 ring-transparent transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_22px_45px_-15px_rgb(238_132_49/0.45)] hover:ring-brand-500/70 focus-visible:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:hover:translate-y-0 md:h-[262px] md:w-[200px] md:p-4 lg:h-[315px] lg:w-60";
 
 /**
  * "Trending now" rail from the Penpot page "Top destinations — Trending row v1": loops on its own,
@@ -24,6 +27,7 @@ export function DestinationGrid({ destinations }: { destinations: DestinationSum
     return reduced ? [wheel] : [wheel, AutoScroll({ speed: 0.8, startDelay: 600, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true })];
   });
   const [viewportRef] = useEmblaCarousel({ loop: true, dragFree: true, align: "start" }, plugins);
+  const [open, setOpen] = useState<string | null>(null);
   const items = destinations.slice(0, 6);
   // The loop needs more track than the widest screen, so the set is repeated; the copy is hidden from AT and Tab.
   const slides = [...items, ...items];
@@ -65,12 +69,35 @@ export function DestinationGrid({ destinations }: { destinations: DestinationSum
             const copy = i >= items.length;
             return (
               <li key={`${d.slug}-${i}`} className="shrink-0 ps-3 md:ps-4 lg:ps-5" aria-hidden={copy || undefined}>
-                <Link
-                  href={`/destinations/${d.slug}`}
-                  tabIndex={copy ? -1 : undefined}
-                  draggable={false}
-                  className="group relative flex h-[210px] w-40 select-none flex-col justify-end overflow-hidden rounded-card p-3.5 text-white shadow-[0_10px_30px_-15px_rgb(7_10_57/0.35)] ring-1 ring-transparent transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_22px_45px_-15px_rgb(238_132_49/0.45)] hover:ring-brand-500/70 focus-visible:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:hover:translate-y-0 md:h-[262px] md:w-[200px] md:p-4 lg:h-[315px] lg:w-60"
-                >
+                {d.catalog_url ? (
+                  <div
+                    className={cn(CARD, "cursor-pointer")}
+                    data-open={open === d.slug || undefined}
+                    onClick={(e) => {
+                      // Touch: the first tap shows "View" and "Catalogue" instead of opening the destination.
+                      if (!(e.target as HTMLElement).closest("a")) setOpen((o) => (o === d.slug ? null : d.slug));
+                    }}
+                  >
+                  <AppImage src={d.image} alt="" fill draggable={false} sizes="(min-width: 1024px) 240px, (min-width: 768px) 200px, 160px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:group-hover:scale-100" />
+                  <span className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_35%,rgb(7_10_57/0.3)_60%,rgb(7_10_57/0.85))] transition-opacity group-hover:bg-[linear-gradient(to_bottom,transparent_35%,rgb(7_10_57/0.35)_60%,rgb(7_10_57/0.92))]" aria-hidden />
+                  <span className="absolute start-3.5 top-3.5 inline-flex translate-y-2 items-center gap-1 rounded-pill bg-brand-500 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 group-data-[open]:hidden md:start-4 md:top-4" aria-hidden>
+                    {t("explore")}
+                    <ArrowRight className="size-3 rtl:rotate-180" strokeWidth={2.5} />
+                  </span>
+                  <span className="relative font-display text-lg font-semibold leading-tight md:text-xl lg:text-[22px]">{d.name}</span>
+                  <span className="relative mt-2 block h-[3px] w-6 rounded-full bg-brand-500 transition-all duration-500 group-hover:w-12 group-focus-visible:w-12" aria-hidden />
+                  <span className="relative mt-2 text-xs text-white/85 md:text-[13px]">{t("count", { count: d.trips_count })}</span>
+                    <span className="relative mt-3 flex translate-y-2 gap-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-data-[open]:translate-y-0 group-data-[open]:opacity-100">
+                      <Link href={`/destinations/${d.slug}`} tabIndex={copy ? -1 : undefined} draggable={false} className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-pill bg-white px-3 text-xs font-semibold text-ink-900 hover:bg-sand-50">
+                        {t("view")}
+                      </Link>
+                      <Link href={`/destinations/${d.slug}/catalog`} tabIndex={copy ? -1 : undefined} draggable={false} aria-label={t("catalogFor", { name: d.name })} className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-pill bg-brand-500 px-3 text-xs font-semibold text-white hover:bg-brand-700">
+                        <BookOpen className="size-3.5" aria-hidden /> {t("catalog")}
+                      </Link>
+                    </span>
+                  </div>
+                ) : (
+                  <Link href={`/destinations/${d.slug}`} tabIndex={copy ? -1 : undefined} draggable={false} className={CARD}>
                   <AppImage src={d.image} alt="" fill draggable={false} sizes="(min-width: 1024px) 240px, (min-width: 768px) 200px, 160px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:group-hover:scale-100" />
                   <span className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_35%,rgb(7_10_57/0.3)_60%,rgb(7_10_57/0.85))] transition-opacity group-hover:bg-[linear-gradient(to_bottom,transparent_35%,rgb(7_10_57/0.35)_60%,rgb(7_10_57/0.92))]" aria-hidden />
                   <span className="absolute start-3.5 top-3.5 inline-flex translate-y-2 items-center gap-1 rounded-pill bg-brand-500 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 md:start-4 md:top-4" aria-hidden>
@@ -80,7 +107,8 @@ export function DestinationGrid({ destinations }: { destinations: DestinationSum
                   <span className="relative font-display text-lg font-semibold leading-tight md:text-xl lg:text-[22px]">{d.name}</span>
                   <span className="relative mt-2 block h-[3px] w-6 rounded-full bg-brand-500 transition-all duration-500 group-hover:w-12 group-focus-visible:w-12" aria-hidden />
                   <span className="relative mt-2 text-xs text-white/85 md:text-[13px]">{t("count", { count: d.trips_count })}</span>
-                </Link>
+                  </Link>
+                )}
               </li>
             );
           })}

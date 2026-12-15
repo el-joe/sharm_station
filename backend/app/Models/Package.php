@@ -13,6 +13,7 @@ use App\Models\Concerns\HasSeasonPrices;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\RecordsSlugRedirects;
+use App\Models\Concerns\RevalidatesWebsite;
 use App\Models\Contracts\Priceable;
 use Database\Factories\PackageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,12 +30,12 @@ use Illuminate\Support\Collection;
     'pricing_mode', 'min_persons', 'max_persons', 'price_mode', 'base_price', 'base_child_price',
     'discount_percent', 'from_price', 'deposit_percent', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
     'cover_image', 'gallery', 'status', 'seo', 'featured', 'sort', 'transfers_included', 'faq', 'what_to_bring', 'guide_languages',
-    'cancellation_policy',
+    'cancellation_policy', 'cancellation_from_page', 'price_currency',
 ])]
 class Package extends Model implements Priceable
 {
     /** @use HasFactory<PackageFactory> */
-    use HasAddons, HasChildPolicy, HasFactory, HasProductPrices, HasSeasonPrices, HasTranslations, LogsActivity, RecordsSlugRedirects;
+    use HasAddons, HasChildPolicy, HasFactory, HasProductPrices, HasSeasonPrices, HasTranslations, LogsActivity, RecordsSlugRedirects, RevalidatesWebsite;
 
     /**
      * Relations the "from" price of a package priced from its trips needs (eager load them on listings).
@@ -57,6 +58,7 @@ class Package extends Model implements Priceable
     protected function casts(): array
     {
         return [
+            'cancellation_from_page' => 'boolean',
             'gallery' => 'array',
             'pricing_mode' => PricingMode::class,
             'price_mode' => PackagePriceMode::class,
@@ -171,5 +173,10 @@ class Package extends Model implements Priceable
             ->filter(fn (PackageStageRoom $offer): bool => $offer->isBookable())
             ->values()
             ->toBase();
+    }
+
+    public function priceCurrency(): string
+    {
+        return $this->price_currency ?? 'EUR';
     }
 }

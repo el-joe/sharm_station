@@ -40,6 +40,8 @@ class DestinationRequest extends FormRequest
             'description.*' => ['nullable', 'string', 'max:5000'],
             ...MediaService::rules('image'),
             ...MediaService::rules('banner_image'),
+            'catalog_pdf_file' => ['nullable', 'file', 'mimes:pdf', 'max:30720'],
+            'remove_catalog_pdf' => ['nullable', 'boolean'],
             'sort' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['boolean'],
         ];

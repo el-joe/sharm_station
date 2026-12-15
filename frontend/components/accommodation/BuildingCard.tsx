@@ -27,7 +27,7 @@ export function BuildingCard({ building, showLink = true }: { building: Building
           <li key={a} className="rounded-pill bg-primary-100 px-3 py-1 text-sm text-primary-700">{a}</li>
         ))}
       </ul>
-      <p className="mt-4 rounded-image bg-sand-50 p-3 text-sm text-ink-700"><span className="font-semibold text-ink-900">{t("policy")}:</span> {building.cancellation_policy}</p>
+      <p className="mt-4 line-clamp-2 rounded-image bg-sand-50 p-3 text-sm text-ink-700"><span className="font-semibold text-ink-900">{t("policy")}:</span> {building.cancellation_policy}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         <a href={`https://www.google.com/maps/search/?api=1&query=${building.lat},${building.lng}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("outline", "sm", "h-11")}>{t("map")}</a>
         {showLink && <Link href={`/buildings/${building.slug}`} className={buttonClasses("ghost", "sm", "h-11")}>{t("view")}</Link>}

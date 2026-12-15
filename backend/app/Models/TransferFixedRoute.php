@@ -68,4 +68,9 @@ class TransferFixedRoute extends Model implements Priceable
     {
         return ['price' => 'Price per vehicle'];
     }
+
+    public function priceCurrency(): string
+    {
+        return 'EUR';
+    }
 }

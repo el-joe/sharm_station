@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\Currency;
 use App\Enums\PackagePriceMode;
 use App\Enums\PublishStatus;
 use App\Enums\VehicleType;
@@ -28,6 +29,7 @@ class PackageRequest extends FormRequest
         $title = (array) $this->input('title', []);
 
         $this->merge([
+            'cancellation_from_page' => $this->boolean('cancellation_from_page'),
             'slug' => Str::slug((string) ($this->input('slug') ?: ($title['en'] ?? ''))),
             'stages' => array_values(array_map(fn ($stage): array => [
                 ...(array) $stage,
@@ -61,6 +63,7 @@ class PackageRequest extends FormRequest
             'description.*' => ['nullable', 'string', 'max:10000'],
             'cancellation_policy' => ['nullable', 'array'],
             'cancellation_policy.*' => ['nullable', 'string', 'max:2000'],
+            'cancellation_from_page' => ['boolean'],
             'highlights' => ['nullable', 'array'],
             'highlights.*' => ['nullable', 'string', 'max:3000'],
             'included' => ['nullable', 'array'],
@@ -86,6 +89,7 @@ class PackageRequest extends FormRequest
             'base_child_price' => ['nullable', 'numeric', 'min:0'],
             'discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'deposit_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+            'price_currency' => ['nullable', Rule::in(array_keys(Currency::productPriceOptions()))],
             'free_cancellation_hours' => ['nullable', 'integer', 'min:0', 'max:8760'],
             'stages' => ['required', 'array', 'min:1', 'max:20'],
             'stages.*.destination_id' => ['required', 'integer', 'exists:destinations,id'],

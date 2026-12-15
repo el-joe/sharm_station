@@ -26,7 +26,7 @@ export default async function Page() {
       photo={{ src: "/images/aswan.webp", title: t("signInStoryTitle"), text: t("signInStoryText") }}
       below={<AuthSwitch mode="sign-in" />}
     >
-      <SocialSignIn googleClientId={meta.settings.google_client_id} appleClientId={meta.settings.apple_client_id} />
+      <SocialSignIn googleClientId={meta.settings.google_client_id} appleClientId={meta.settings.apple_client_id} facebookAppId={meta.settings.facebook_app_id} />
       <AuthForm mode="sign-in" embedded />
     </AuthShell>
   );

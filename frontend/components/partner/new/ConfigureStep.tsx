@@ -1,5 +1,6 @@
 "use client";
 
+import { ChildBirthDateField } from "@/components/booking/ChildBirthDateField";
 import { MultiRoomPlanner } from "@/components/accommodation/MultiRoomPlanner";
 import { splitRoomErrors, useMultiRoomStay, useRoomCombinations } from "@/components/accommodation/useMultiRoomStay";
 import { RoomOptionsPicker, roomOptionsPayload, type PickedRoomOption } from "@/components/booking/RoomOptionsPicker";
@@ -210,22 +211,13 @@ function Layout({
   );
 }
 
-function ChildAges({ ages, onChange, idPrefix }: { ages: (number | null)[]; onChange: (ages: (number | null)[]) => void; idPrefix: string }) {
-  const t = useTranslations("partnerPanel.newBooking.configure");
+function ChildAges({ ages, onChange, idPrefix, onDate }: { ages: (number | null)[]; onChange: (ages: (number | null)[]) => void; idPrefix: string; onDate?: string | null }) {
+  const t = useTranslations("booking");
   if (!ages.length) return null;
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {ages.map((age, i) => (
-        <Field key={i} label={t("childAge", { n: i + 1 })} htmlFor={`${idPrefix}-age-${i}`}>
-          <Select id={`${idPrefix}-age-${i}`} value={age == null ? "" : String(age)} onChange={(e) => onChange(ages.map((a, j) => (j === i ? (e.target.value === "" ? null : Number(e.target.value)) : a)))}>
-            <option value="">{t("chooseAge")}</option>
-            {Array.from({ length: 18 }, (_, a) => (
-              <option key={a} value={a}>
-                {t("years", { count: a })}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <ChildBirthDateField key={i} id={`${idPrefix}-age-${i}`} label={t("childBirthDate", { n: i + 1 })} onDate={onDate} age={age} onAge={(a) => onChange(ages.map((x, j) => (j === i ? a : x)))} />
       ))}
     </div>
   );
@@ -383,7 +375,7 @@ function TripConfig({
               onChange={(n) => setChildAges((prev) => Array.from({ length: n }, (_, i) => prev[i] ?? null))}
             />
           </div>
-          <ChildAges ages={childAges} onChange={setChildAges} idPrefix="cfg" />
+          <ChildAges ages={childAges} onChange={setChildAges} idPrefix="cfg" onDate={travelDate} />
           {!allAges && <p className="text-sm text-warning">{t("agesRequired")}</p>}
         </div>
       </Card>
@@ -586,7 +578,7 @@ function RoomConfig({
             <Counter label={tb("adults")} value={adults} min={1} max={20} onChange={(n) => setParty(n, childAges)} />
             <Counter label={tb("children")} value={childAges.length} min={0} max={10} onChange={(n) => setParty(adults, Array.from({ length: n }, (_, i) => childAges[i] ?? null))} />
           </div>
-          <ChildAges ages={childAges} onChange={(ages) => setParty(adults, ages)} idPrefix="room" />
+          <ChildAges ages={childAges} onChange={(ages) => setParty(adults, ages)} idPrefix="room" onDate={inDate} />
           {!allAges && <p className="text-sm text-warning">{t("agesRequired")}</p>}
         </div>
       </Card>

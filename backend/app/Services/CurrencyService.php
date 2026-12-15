@@ -92,6 +92,17 @@ class CurrencyService
     }
 
     /**
+     * Multiplier from a product's price currency to EUR (1.0 for EUR). Uses the same margin-included rate as
+     * convert(), so a USD-priced product is shown to USD visitors at exactly its entered price.
+     */
+    public function toBaseFactor(string $code): float
+    {
+        $code = strtoupper($code);
+
+        return $code === self::BASE || ! $this->isSupported($code) ? 1.0 : 1 / $this->rate($code);
+    }
+
+    /**
      * @return array{amount_eur: float, amount: float, currency: string}|null
      */
     public function money(float|string|null $amountEur, ?string $code = null): ?array

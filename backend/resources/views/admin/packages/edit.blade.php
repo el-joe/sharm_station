@@ -19,10 +19,11 @@
 
     $tabs = [
         'tab-basics' => 'Basics',
-        'tab-programme' => 'Stages and days',
+        'tab-programme' => 'Stages, days and hotels',
         'tab-transfers' => 'Included transfers',
         'tab-pricing' => 'Pricing',
         'tab-prices' => 'Price matrix',
+        'tab-children' => 'Children',
         'tab-addons' => 'Add-ons',
     ];
 @endphp
@@ -79,7 +80,8 @@
                     <x-admin.translatable name="highlights" label="Highlights" type="textarea" :rows="3" :value="$lines('highlights')" span="md:col-span-2" />
                     <x-admin.translatable name="included" label="Included" type="textarea" :rows="3" :value="$lines('included')" span="md:col-span-2" />
                     <x-admin.translatable name="excluded" label="Excluded" type="textarea" :rows="3" :value="$lines('excluded')" span="md:col-span-2" />
-                    <x-admin.translatable name="cancellation_policy" label="Cancellation policy" type="textarea" :rows="2" :value="$package->getTranslations('cancellation_policy')" />
+<x-admin.switch name="cancellation_from_page" label="Use the Cancellation policy page" description="Show the text of Content → Pages → Cancellation policy instead of the text below" :checked="$package->cancellation_from_page" span="md:col-span-6" />
+                    <x-admin.translatable name="cancellation_policy" label="Cancellation policy (own text)" type="textarea" :rows="2" :value="$package->getTranslations('cancellation_policy')" />
                 </x-admin.form-section>
 
                 <x-admin.form-section title="SEO" description="Search result title and description. Defaults to the package title and summary.">
@@ -90,7 +92,7 @@
 
             {{-- Stages --}}
             <div role="tabpanel" id="tab-programme" aria-labelledby="tab-programme-tab" hidden>
-                <x-admin.card title="Stages" subtitle="Consecutive stages; their days must add up to the package days. Place existing trips on the days of each stage (more than one per day is allowed).">
+                <x-admin.card title="Stages" subtitle="Consecutive stages; their days must add up to the package days. Place existing trips on the days of each stage (more than one per day is allowed). Accommodation: in each stage choose the hotel rooms the customer sleeps in (rooms come from Accommodation → Buildings / Rooms).">
                     <div data-repeater data-placeholder="__STAGE__" data-sortable>
                         <div data-repeater-list class="space-y-3">
                             @foreach ($stageRows as $stageIndex => $stage)
@@ -134,6 +136,7 @@
                     <x-admin.input name="min_persons" label="Minimum persons" type="number" min="1" :value="$package->min_persons" span="md:col-span-2" />
                     <x-admin.input name="max_persons" label="Maximum persons" type="number" min="1" :value="$package->max_persons" span="md:col-span-2" />
                     <x-admin.input name="deposit_percent" label="Deposit" type="number" step="0.01" min="0" max="100" suffix="%" :value="$package->deposit_percent" span="md:col-span-2" />
+                    <x-admin.select name="price_currency" label="Prices entered in" :options="\App\Enums\Currency::productPriceOptions()" :selected="$package->price_currency ?? 'EUR'" :select2="false" hint="Prices of this product are entered in this currency. Clients see them converted at the current rate (Settings → Currencies); a USD price is shown to USD clients exactly as entered." span="md:col-span-2" />
                 </x-admin.form-section>
 
                 <x-admin.form-section title="Price mode" description="A fixed price per person (per nationality group and season in the Price matrix tab), or computed from the linked trips minus a manual discount.">
@@ -142,8 +145,8 @@
                         'computed' => ['Computed from trips', 'Sum of the trips on their dates, minus a discount'],
                     ]" />
                     <div data-show-when="[name=price_mode]=fixed" class="grid grid-cols-1 gap-5 md:col-span-6 md:grid-cols-6">
-                        <x-admin.money name="base_price" label="Adult price" :value="$package->base_price" hint="Product base price" span="md:col-span-2" />
-                        <x-admin.money name="base_child_price" label="Child price" :value="$package->base_child_price" span="md:col-span-2" />
+                        <x-admin.money name="base_price" label="Adult price" :currency="$package->price_currency ?? 'EUR'" :value="$package->base_price" hint="Product base price" span="md:col-span-2" />
+                        <x-admin.money name="base_child_price" label="Child price" :currency="$package->price_currency ?? 'EUR'" :value="$package->base_child_price" span="md:col-span-2" />
                     </div>
                     <div data-show-when="[name=price_mode]=computed" class="grid grid-cols-1 gap-5 md:col-span-6 md:grid-cols-6">
                         <x-admin.input name="discount_percent" label="Discount on the trips" type="number" step="0.01" min="0" max="100" suffix="%" :value="$package->discount_percent" span="md:col-span-2" />
@@ -167,6 +170,15 @@
                 <x-admin.card><p class="text-sm text-ink-700">This package is priced from its trips: each trip's own price matrix applies (for the customer's nationality group) on the date of its day.</p></x-admin.card>
             @else
                 @include('admin.partials.price-matrix', ['action' => route('admin.packages.seasons.update', $package), 'matrix' => $matrix])
+            @endif
+        </div>
+
+        {{-- Children policy: separate form (ChildPolicyController) --}}
+        <div role="tabpanel" id="tab-children" aria-labelledby="tab-children-tab" hidden>
+            @if (! $package->exists)
+                <x-admin.card><p class="text-sm text-ink-700">Save the package first, then set its children policy.</p></x-admin.card>
+            @else
+                @include('admin.partials.child-policy', ['action' => route('admin.packages.child-policy.update', $package), 'policy' => $package->childPolicy?->load('bands'), 'currency' => $package->price_currency ?? 'EUR'])
             @endif
         </div>
     </div>

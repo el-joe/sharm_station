@@ -59,7 +59,7 @@ class WebsiteRevalidator
      */
     public static function catalogueTags(): array
     {
-        return ['trips', 'packages'];
+        return ['trips', 'packages', 'rooms', 'destinations', 'home'];
     }
 
     /**

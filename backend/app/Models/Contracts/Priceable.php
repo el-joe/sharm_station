@@ -21,4 +21,9 @@ interface Priceable
      * @return array<string, string>
      */
     public function priceFields(): array;
+
+    /**
+     * Currency the product's prices are entered in (EUR or USD); the pricing layer converts them to the EUR base.
+     */
+    public function priceCurrency(): string;
 }

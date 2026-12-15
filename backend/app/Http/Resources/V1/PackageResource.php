@@ -13,6 +13,7 @@ use App\Models\PackageStage;
 use App\Models\PackageStageRoom;
 use App\Models\PackageStageTrip;
 use App\Services\MediaService;
+use App\Services\ReviewService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -77,12 +78,14 @@ class PackageResource extends JsonResource
             ])->values(),
             'itinerary' => $this->timeline($startDays),
             'price_list' => $this->priceList($this->resource),
+            'guest_reviews' => app(ReviewService::class)->summary($this->resource),
             'child_policy' => $this->childPolicy ? [
                 'children_allowed' => $this->childPolicy->children_allowed,
                 'adult_from_age' => $this->childPolicy->adult_from_age,
                 'bands' => $this->childPolicy->bands->map(fn (ChildAgeBand $band): array => [
                     'min_age' => $band->min_age,
                     'max_age' => $band->max_age,
+                    'child_position' => $band->child_position,
                     'discount_type' => $band->discount_type->value,
                     'discount_value' => $band->discount_value !== null ? (float) $band->discount_value : null,
                     'label' => $band->label(),

@@ -7,12 +7,14 @@ import type { Currency, CurrencyCode } from "./api/types";
 export const CURRENCY_COOKIE = "ssv_currency";
 const CURRENCY_EVENT = "ssv:currency";
 const SUPPORTED: CurrencyCode[] = ["EUR", "USD", "GBP", "EGP"];
+/** Currency clients see until they pick another one (prices are converted from the EUR base at the admin rates). */
+export const DEFAULT_CURRENCY: CurrencyCode = "USD";
 
 function readCookie(): CurrencyCode {
-  if (typeof document === "undefined") return "EUR";
+  if (typeof document === "undefined") return DEFAULT_CURRENCY;
   const match = document.cookie.match(new RegExp(`(?:^|; )${CURRENCY_COOKIE}=([^;]+)`));
   const value = match?.[1] as CurrencyCode | undefined;
-  return value && SUPPORTED.includes(value) ? value : "EUR";
+  return value && SUPPORTED.includes(value) ? value : DEFAULT_CURRENCY;
 }
 
 function subscribe(callback: () => void) {
@@ -36,8 +38,8 @@ const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
 export function CurrencyProvider({ currencies, children }: { currencies: Currency[]; children: ReactNode }) {
   const locale = useLocale();
-  // Server render and hydration use EUR; the visitor's cookie is applied right after hydration.
-  const currency = useSyncExternalStore(subscribe, readCookie, () => "EUR" as CurrencyCode);
+  // Server render and hydration use the default (USD); the visitor's cookie is applied right after hydration.
+  const currency = useSyncExternalStore(subscribe, readCookie, () => DEFAULT_CURRENCY);
 
   const setCurrency = useCallback((code: CurrencyCode) => {
     document.cookie = `${CURRENCY_COOKIE}=${code}; path=/; max-age=31536000; SameSite=Lax`;

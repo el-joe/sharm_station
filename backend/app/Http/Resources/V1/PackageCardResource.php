@@ -6,6 +6,7 @@ use App\Enums\BookingType;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Package;
 use App\Models\PackageStage;
+use App\Services\Pricing\PriceResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,7 +35,7 @@ class PackageCardResource extends JsonResource
             'pricing_mode' => $this->pricing_mode->value,
             'min_persons' => $this->min_persons,
             'max_persons' => $this->max_persons,
-            'from_price' => $this->groupFromPrice($this->resource, $this->from_price ?? $this->base_price),
+            'from_price' => $this->groupFromPrice($this->resource, $this->from_price ?? app(PriceResolver::class)->toBase($this->resource, $this->base_price)),
             'price_unit' => 'per_person',
             'stages' => $this->whenLoaded('stages', fn () => $this->stages->map(fn (PackageStage $stage): array => [
                 'destination' => $stage->destination?->name,

@@ -1,0 +1,31 @@
+{
+  "source_file": "Safir Waterfalls Winter 26-27 BW till 20.01.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian & West European",
+  "season": "Winter 2026-27 (promotion)",
+  "travel_period": {"from": "2026-12-01", "to": "2027-04-30", "page": 1},
+  "booking_window": {"from": "2026-12-01", "to": "2027-01-20", "page": 2},
+  "currency": "EUR",
+  "basis": "per person per night (SGL = single room; P.P in DBL; P.P in TRPL)",
+  "meal_plan": "AI (Premiere Package)",
+  "net": true,
+  "taxes_included": true,
+  "hotels": [
+    {"name": "Safir Sharm Waterfalls Resort", "page": 1,
+     "room_types": [{"name": "Standard Room", "page": 1, "per_person_rates": [
+        ["2026-12-01","2026-12-27",102,63,61],["2026-12-28","2027-01-03",110,68,66],["2027-01-04","2027-03-07",102,63,61],["2027-03-08","2027-04-30",110,68,66]]}],
+     "per_person_columns": ["sgl","dbl","tpl"],
+     "room_supplements_per_room_night": {"Premium Sea View Room": 20, "Deluxe Room (Sea or Pool)": 10, "Junior Suite": 80, "Deluxe Suite": 120, "Premium Sea View Suite": 150},
+     "gala_dinners": [{"date": "2026-12-24", "name": "X-mas Gala Dinner", "mandatory": true, "price": 44, "child_6_11_discount_percent": 50}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 150, "child_6_11_discount_percent": 50}]}
+  ],
+  "children_policy": {"page": 1, "adult_from_age": 12, "max_children": 2, "rules": [
+    {"from": 0, "to": 5.99, "rule": "free"},
+    {"from": 6, "to": 11.99, "rule": "fixed_per_night", "value": 10}
+  ], "note": "Sharing with two adults, maximum 2 children per room."},
+  "cancellation": null,
+  "conditions": ["Valid only for new bookings received as of 12 Oct 2026, Italian & West European markets.", "Not combinable with other promotions or early booking.", "Hotel may revert to contract prices; existing bookings honoured if sent within 72 hours of notification."],
+  "unclear": ["No cancellation, release or adult-from age stated (12 assumed from 11.99 limit)."]
+}

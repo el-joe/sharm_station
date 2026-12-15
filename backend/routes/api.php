@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\BookingPaymentController;
 use App\Http\Controllers\Api\V1\BookingRecommendationController;
+use App\Http\Controllers\Api\V1\BookingReviewController;
 use App\Http\Controllers\Api\V1\BookingVoucherController;
 use App\Http\Controllers\Api\V1\BuildingController;
 use App\Http\Controllers\Api\V1\CancellationRequestController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Api\V1\RedirectController;
 use App\Http\Controllers\Api\V1\RoomCombinationController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\RoomQuoteController;
+use App\Http\Controllers\Api\V1\RoutePathController;
 use App\Http\Controllers\Api\V1\SearchSuggestController;
 use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\TripController;
@@ -65,6 +67,7 @@ Route::prefix('v1')->name('api.v1.')->middleware(SetLocaleAndCurrency::class)->g
     Route::get('buildings/{slug}', [BuildingController::class, 'show'])->name('buildings.show');
 
     Route::get('redirects/resolve', RedirectController::class)->middleware('throttle:120,1,redirects')->name('redirects.resolve');
+    Route::get('route', RoutePathController::class)->middleware('throttle:60,1,route-paths')->name('route.path');
     Route::get('reviews/google', GoogleReviewController::class)->name('reviews.google');
 
     Route::get('pages/{slug}', [ContentController::class, 'page'])->name('pages.show');
@@ -80,6 +83,7 @@ Route::prefix('v1')->name('api.v1.')->middleware(SetLocaleAndCurrency::class)->g
     Route::post('bookings/{reference}/proofs', [BookingPaymentController::class, 'storeProof'])->middleware('throttle:10,1,payment-proofs')->name('bookings.proofs.store');
     Route::post('bookings/{reference}/checkout', [BookingPaymentController::class, 'checkout'])->middleware('throttle:20,1,payment-checkout')->name('bookings.checkout');
     Route::post('bookings/{reference}/cancellation-request', CancellationRequestController::class)->middleware('throttle:10,1,cancellation-requests')->name('bookings.cancellation-request');
+    Route::post('bookings/{reference}/review', BookingReviewController::class)->middleware('throttle:10,1,reviews')->name('bookings.review');
     Route::post('coupons/validate', [CouponController::class, 'check'])->middleware('throttle:30,1,coupons')->name('coupons.validate');
     Route::post('payments/webhooks/{driver}', PaymentWebhookController::class)->whereAlpha('driver')->name('payments.webhook');
     Route::get('payments/paypal/return', [PaymentWebhookController::class, 'paypalReturn'])->middleware('throttle:30,1,payment-return')->name('payments.paypal.return');
@@ -89,7 +93,7 @@ Route::prefix('v1')->name('api.v1.')->middleware(SetLocaleAndCurrency::class)->g
     Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1,register')->name('register');
         Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1,login')->name('login');
-        Route::post('social/{provider}', [AuthController::class, 'social'])->whereIn('provider', ['google', 'apple'])->middleware('throttle:10,1,social-login')->name('social');
+        Route::post('social/{provider}', [AuthController::class, 'social'])->whereIn('provider', ['google', 'apple', 'facebook'])->middleware('throttle:10,1,social-login')->name('social');
         Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1,forgot-password')->name('forgot-password');
         Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1,reset-password')->name('reset-password');
 

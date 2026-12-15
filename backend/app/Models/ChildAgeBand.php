@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Enums\DiscountType;
+use App\Services\CurrencyService;
 use Database\Factories\ChildAgeBandFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['child_policy_id', 'min_age', 'max_age', 'discount_type', 'discount_value', 'sort'])]
+#[Fillable(['child_policy_id', 'min_age', 'max_age', 'child_position', 'discount_type', 'discount_value', 'sort'])]
 class ChildAgeBand extends Model
 {
     /** @use HasFactory<ChildAgeBandFactory> */
@@ -23,6 +24,7 @@ class ChildAgeBand extends Model
         return [
             'min_age' => 'integer',
             'max_age' => 'integer',
+            'child_position' => 'integer',
             'discount_type' => DiscountType::class,
             'discount_value' => 'decimal:2',
         ];
@@ -37,11 +39,16 @@ class ChildAgeBand extends Model
     }
 
     /**
-     * Child price derived from the adult price; never below zero.
+     * Child price derived from the adult price (EUR); never below zero. Fixed prices and amounts are entered in the
+     * policy owner's price currency and converted to EUR.
      */
     public function applyTo(float $adultPrice): float
     {
         $value = (float) $this->discount_value;
+
+        if (in_array($this->discount_type, [DiscountType::FixedAmount, DiscountType::FixedPrice], true)) {
+            $value *= $this->toBaseFactor();
+        }
 
         $price = match ($this->discount_type) {
             DiscountType::Free => 0.0,
@@ -53,9 +60,34 @@ class ChildAgeBand extends Model
         return round(max(0.0, $price), 2);
     }
 
+    /**
+     * Stable key of the age range ("4-8"): bands are re-created on every save, so prices elsewhere key on the range.
+     */
+    public function key(): string
+    {
+        return $this->min_age.'-'.$this->max_age.($this->child_position !== null ? '#'.$this->child_position : '');
+    }
+
+    public static function ordinal(int $position): string
+    {
+        return $position.match ($position) {
+            1 => 'st',
+            2 => 'nd',
+            3 => 'rd',
+            default => 'th',
+        };
+    }
+
+    private function toBaseFactor(): float
+    {
+        $owner = $this->policy?->owner;
+
+        return $owner !== null && method_exists($owner, 'priceCurrency') ? app(CurrencyService::class)->toBaseFactor($owner->priceCurrency()) : 1.0;
+    }
+
     public function label(): string
     {
-        $range = $this->min_age.'-'.$this->max_age.' years';
+        $range = ($this->child_position !== null ? self::ordinal($this->child_position).' child ' : '').$this->min_age.'-'.$this->max_age.' years';
 
         return match ($this->discount_type) {
             DiscountType::Free => $range.' (free)',

@@ -29,8 +29,8 @@ class Amenity extends Model
     ];
 
     /**
-     * Icons the website can draw (key => admin label). Keep in sync with AMENITY_ICONS in
-     * frontend/components/accommodation/AmenityIcon.tsx.
+     * Icons the website can draw (key => admin label), shared by amenities, Nile facilities and trip card features.
+     * Keep in sync with AMENITY_ICONS in frontend/components/accommodation/AmenityIcon.tsx.
      *
      * @var array<string, string>
      */
@@ -44,6 +44,8 @@ class Amenity extends Model
         'workspace' => 'Laptop', 'elevator' => 'Lift', 'laundry' => 'Laundry', 'ironing' => 'Shirt',
         'hairdryer' => 'Wind', 'bathtub' => 'Bathtub', 'shower' => 'Shower', 'sofa' => 'Sofa', 'pets' => 'Paw print',
         'accessible' => 'Accessibility', 'smoke_free' => 'No smoking', 'lock' => 'Lock', 'sparkles' => 'Sparkles', 'check' => 'Check',
+        'fish' => 'Fish', 'ship' => 'Ship', 'landmark' => 'Landmark', 'bed' => 'Bed', 'guide' => 'Guide', 'camera' => 'Camera',
+        'ticket' => 'Ticket', 'sailboat' => 'Sailboat', 'anchor' => 'Anchor', 'compass' => 'Compass', 'tent' => 'Tent', 'star' => 'Star',
     ];
 
     /**

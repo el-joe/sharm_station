@@ -1,3 +1,4 @@
+import { AmenityIcon } from "@/components/accommodation/AmenityIcon";
 import type { VesselInfo } from "@/lib/api/types";
 import { Anchor, BedDouble, Ship, Star, Utensils } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -25,7 +26,10 @@ export function NileFacts({ vessel }: { vessel: VesselInfo }) {
         <h3 className="text-lg font-semibold text-ink-900">{t("facilities")}</h3>
         <ul className="mt-3 flex flex-wrap gap-2">
           {vessel.facilities.map((f) => (
-            <li key={f} className="rounded-pill bg-primary-100 px-3 py-1.5 text-sm text-primary-700">{f}</li>
+            <li key={f.code} className="inline-flex items-center gap-1.5 rounded-pill bg-primary-100 px-3 py-1.5 text-sm text-primary-700">
+              <AmenityIcon icon={f.icon} className="size-4 shrink-0" />
+              {f.label}
+            </li>
           ))}
         </ul>
       </div>

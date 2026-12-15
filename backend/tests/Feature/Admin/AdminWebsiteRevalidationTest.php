@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Models\BlogPost;
 use App\Models\FaqCategory;
+use App\Models\Trip;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -79,4 +80,14 @@ test('nothing is sent while the revalidation secret is not configured', function
     $this->actingAs($this->editor)->post(route('admin.content.faq.categories.store'), ['title' => ['en' => 'Diving']])->assertRedirect();
 
     Http::assertNothingSent();
+});
+
+test('catalogue changes such as an approved review or a trip save revalidate the catalogue tags', function () {
+    Http::fake([REVALIDATE_URL => Http::response()]);
+    $trip = Trip::factory()->create();
+    $this->actingAs(staffUser())->post(route('admin.reviews.store'), [
+        'product' => "trip:{$trip->id}", 'author_name' => 'Anna', 'rating' => 5, 'body' => 'Lovely day.', 'locale' => 'en', 'status' => 'approved',
+    ])->assertSessionHasNoErrors();
+
+    expect(sentRevalidationTags())->toContain(['trips', 'packages', 'rooms', 'destinations', 'home']);
 });

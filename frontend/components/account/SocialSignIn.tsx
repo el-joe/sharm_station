@@ -17,10 +17,15 @@ type AppleAuth = {
   init: (o: { clientId: string; scope: string; redirectURI: string; usePopup: boolean }) => void;
   signIn: () => Promise<{ authorization: { id_token: string }; user?: { name?: { firstName?: string; lastName?: string } } }>;
 };
+type FacebookSdk = {
+  init: (o: { appId: string; version: string; cookie?: boolean; xfbml?: boolean }) => void;
+  login: (cb: (r: { authResponse?: { accessToken: string } | null; status: string }) => void, o: { scope: string }) => void;
+};
 declare global {
   interface Window {
     google?: { accounts: { id: GoogleId } };
     AppleID?: { auth: AppleAuth };
+    FB?: FacebookSdk;
   }
 }
 
@@ -35,8 +40,8 @@ function loadScript(src: string): Promise<void> {
   });
 }
 
-/** "Continue with Google / Apple" (client IDs from admin Settings via GET /meta; empty = hidden). */
-export function SocialSignIn({ googleClientId, appleClientId }: { googleClientId: string; appleClientId: string }) {
+/** "Continue with Google / Apple / Facebook" (IDs from admin Settings via GET /meta; empty = hidden). */
+export function SocialSignIn({ googleClientId, appleClientId, facebookAppId = "" }: { googleClientId: string; appleClientId: string; facebookAppId?: string }) {
   const t = useTranslations("auth");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -46,7 +51,7 @@ export function SocialSignIn({ googleClientId, appleClientId }: { googleClientId
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function finish(provider: "google" | "apple", token: string, name?: string) {
+  async function finish(provider: "google" | "apple" | "facebook", token: string, name?: string) {
     setError(null);
     setBusy(true);
     try {
@@ -84,6 +89,20 @@ export function SocialSignIn({ googleClientId, appleClientId }: { googleClientId
       .catch(() => setError(t("socialError")));
   }, [appleClientId, locale, t]);
 
+  useEffect(() => {
+    if (!facebookAppId) return;
+    loadScript(`https://connect.facebook.net/${locale === "it" ? "it_IT" : "en_US"}/sdk.js`)
+      .then(() => window.FB?.init({ appId: facebookAppId, version: "v19.0", cookie: false, xfbml: false }))
+      .catch(() => setError(t("socialError")));
+  }, [facebookAppId, locale, t]);
+
+  function facebook() {
+    if (!window.FB) return setError(t("socialError"));
+    window.FB.login((r) => {
+      if (r.authResponse?.accessToken) void finish("facebook", r.authResponse.accessToken);
+    }, { scope: "email,public_profile" });
+  }
+
   async function apple() {
     try {
       const r = await window.AppleID!.auth.signIn();
@@ -95,7 +114,7 @@ export function SocialSignIn({ googleClientId, appleClientId }: { googleClientId
     }
   }
 
-  if (!googleClientId && !appleClientId) return null;
+  if (!googleClientId && !appleClientId && !facebookAppId) return null;
   return (
     <div className="flex flex-col gap-3" aria-busy={busy || undefined}>
       {googleClientId && <div ref={googleRef} className="flex min-h-11 w-full justify-center" />}
@@ -113,6 +132,22 @@ export function SocialSignIn({ googleClientId, appleClientId }: { googleClientId
           }
         >
           {t("continueApple")}
+        </Button>
+      )}
+      {facebookAppId && (
+        <Button
+          variant="outline"
+          size="lg"
+          className="w-full border-[#1877F2] bg-[#1877F2] text-white hover:bg-[#166FE5]"
+          disabled={busy}
+          onClick={facebook}
+          icon={
+            <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden focusable="false">
+              <path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07" />
+            </svg>
+          }
+        >
+          {t("continueFacebook")}
         </Button>
       )}
       {error && <p className="rounded-image bg-error-100 p-3 text-sm text-error" role="alert">{error}</p>}

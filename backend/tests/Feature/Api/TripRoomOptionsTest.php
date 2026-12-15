@@ -229,7 +229,7 @@ describe('admin', function () {
         $package->stages()->create(['destination_id' => $destination->id, 'position' => 1, 'days' => 2, 'nights' => 2]);
         Room::factory()->for(Building::factory()->create(['destination_id' => $destination->id, 'name' => 'Nile Hotel']))->create(['name' => ['en' => 'Double']]);
 
-        $this->get(route('admin.packages.edit', $package))->assertOk()->assertSee('Hotel rooms the customer can add')->assertSee('Nile Hotel');
+        $this->get(route('admin.packages.edit', $package))->assertOk()->assertSee('Accommodation for this stage')->assertSee('Nile Hotel');
 
         $dayTrip = Trip::factory()->create();
         $fields = ['name' => ['en' => 'Room'], 'unit_type' => 'room', 'pricing_mode' => 'per_room', 'price_period' => 'per_night', 'price' => 50, 'max_adults' => 2, 'max_children' => 0, 'max_total' => 2, 'max_quantity' => 5];

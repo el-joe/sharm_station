@@ -12,7 +12,7 @@
 <x-admin.form-section title="Price" description="Customer price in EUR for the base nationality group; seasons and other groups are set in the price matrix after saving. Partners get the product's commission.">
     <x-admin.select name="pricing_mode" label="Priced" :options="RoomPricingMode::options()" :selected="$option->pricing_mode" :select2="false" span="md:col-span-2" />
     <x-admin.select name="price_period" label="Period" :options="RoomPricePeriod::options()" :selected="$option->price_period" :select2="false" span="md:col-span-2" />
-    <x-admin.money name="price" label="Price" :value="$option->price" span="md:col-span-2" />
+    <x-admin.money name="price" label="Price" :currency="$option->owner?->priceCurrency() ?? 'EUR'" :value="$option->price" span="md:col-span-2" />
 </x-admin.form-section>
 <x-admin.form-section title="Capacity">
     <x-admin.input name="max_adults" label="Max adults" type="number" min="1" :value="$option->max_adults" span="md:col-span-1" />

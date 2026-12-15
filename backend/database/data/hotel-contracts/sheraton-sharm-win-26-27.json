@@ -1,0 +1,47 @@
+{
+  "source_file": "Sheraton Sharm Winter 26-27 SPO.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian",
+  "season": "Winter 2026-27 (SPO)",
+  "travel_period": {"from": "2026-11-01", "to": "2027-04-30", "page": 1},
+  "booking_window": null,
+  "currency": "EUR",
+  "basis": "per person per night in double; single supplement 50%; triple reduction EUR 3 pppn",
+  "meal_plan": "Soft AI",
+  "net": true,
+  "taxes_included": true,
+  "hotels": [
+    {"name": "Sheraton Sharm Resort", "page": 1,
+     "room_types_columns": ["Garden View or Garden View Villas", "Standard Sea View", "Superior Sea View"],
+     "rates_by_room": [
+        {"from": "2026-11-01", "to": "2025-11-27", "source_text": "01/11/2026 - 27/11/2025", "unclear": true, "prices": [52,55,65]},
+        {"from": "2026-11-18", "to": "2026-12-20", "source_text": "18/11/2026 - 20/12/2026", "unclear": true, "prices": [50,52,62]},
+        {"from": "2025-12-21", "to": "2026-12-27", "source_text": "21/12/2025 - 27/12/2026", "unclear": true, "prices": [53,55,65]},
+        {"from": "2026-12-28", "to": "2027-01-01", "prices": [65,83,93]},
+        {"from": "2027-01-02", "to": "2027-02-26", "prices": [49,52,66]},
+        {"from": "2027-02-27", "to": "2027-03-24", "prices": [53,55,65]},
+        {"from": "2027-03-25", "to": "2027-03-31", "prices": [66,68,82]},
+        {"from": "2027-04-01", "to": "2027-04-30", "prices": [58,63,72]}],
+     "single_supplement_percent": 50,
+     "triple_reduction_per_person_night": 3,
+     "meal_supplements_per_person_night": {"Hard All-inclusive": 5},
+     "suite_supplements_per_unit_night": {"Corner Suite (max 2 adults + 2 children)": 195, "Diplomatic Suite (max 2 adults + 2 children)": 250, "Presidential Suite (2 master bedrooms, max 4 adults + 3 children)": 720, "Royal Suite (1 master bedroom + private pool, max 3 adults + 2 children)": 820},
+     "gala_dinners": [{"date": "2026-12-24", "name": "X-mas Gala Dinner", "mandatory": false, "price": 115}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 180}],
+     "gala_children": "0-5.99 free; 6-11.99 50% discount"}
+  ],
+  "children_policy": {"page": 1, "adult_from_age": 12, "max_children": 2, "max_extra_beds": 1, "rules": [
+    {"child": 1, "from": 0, "to": 11.99, "rule": "free"},
+    {"child": 2, "from": 5.99, "to": 11.99, "rule": "percent_of_adult", "value": 50}
+  ], "note": "Sharing parents' room on the same meal plan."},
+  "cancellation": {"page": 2, "free_until_hours_before_arrival": 48, "penalty": "1 night incl. room and tax", "text": [
+    "Cancellation up to 48 hours prior to arrival via agreed documented method.",
+    "Within 48 hours or no-show: one night fee incl. room and tax.",
+    "Date changes inside the policy count as cancellation and re-booking.",
+    "No refunds for early departure; all originally booked nights are billed."
+  ]},
+  "conditions": ["Per person per night, Soft AI, net non-commissionable, inclusive of service charge, VAT & sales taxes.", "Individual bookings only (not conferences, incentives, corporate).", "Published only in packages; run of the house; Italian market.", "Stop sale: bookings sent within 48 hours of the stop-sale e-mail are accepted."],
+  "unclear": ["First three period rows have inconsistent years/overlaps in the source (27/11/2025, 18/11 overlapping 01/11-27/11, 21/12/2025). Not imported until confirmed.", "2nd child range starts at 05.99 (likely 06.00).", "No booking window stated."]
+}

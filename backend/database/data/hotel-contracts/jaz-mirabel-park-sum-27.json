@@ -1,0 +1,308 @@
+{
+ "source_file": "Jaz Mirabel Park Sum-27 BW till 31.01.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 3,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-01-31",
+  "page": 2
+ },
+ "currency": "EUR",
+ "basis": "per person per night, by room type and occupancy",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-27"
+   ]
+  ],
+  "B": [
+   [
+    "2027-06-28",
+    "2027-07-31"
+   ],
+   [
+    "2027-09-01",
+    "2027-09-30"
+   ]
+  ],
+  "C": [
+   [
+    "2027-08-01",
+    "2027-08-31"
+   ]
+  ],
+  "D": [
+   [
+    "2027-10-01",
+    "2027-10-31"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 7,
+  "B": 7,
+  "C": 14,
+  "D": 10
+ },
+ "special_supplements": {
+  "Junior Queen Suite Pool View": "EUR 200 per person per night on top of Superior Pool View room (periods A-C)"
+ },
+ "children_policy": {
+  "page": 2,
+  "adult_from_age": 13,
+  "rules": [
+   {
+    "from": 0,
+    "to": 2.99,
+    "rule": "free",
+    "note": "infant"
+   },
+   {
+    "child": 1,
+    "from": 3,
+    "to": 12.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 3,
+    "to": 5.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 6,
+    "to": 12.99,
+    "rule": "percent_of_adult",
+    "value": 50
+   }
+  ],
+  "accommodation_plan": {
+   "1 adult + 1 child": "Single Superior",
+   "1 adult + 2 children": "Single Superior + children policy",
+   "2 adults + 1 child": "Double Superior",
+   "2 adults + 2 children": "Family or Family Deluxe + children policy"
+  },
+  "note": "Sharing parents' room; suites N/A."
+ },
+ "cancellation": {
+  "page": 2,
+  "text": [
+   "Cancellations in writing to the hotel.",
+   "Cancellation after the release date: one night charged on boarding basis.",
+   "Cancellation within 24 hours before arrival or no show: full stay in peak period, 3 nights in other periods."
+  ]
+ },
+ "payment": {
+  "page": 3,
+  "rooming_list_due": "2027-02-05",
+  "deposit_percent": 50,
+  "deposit_due": "2027-02-10"
+ },
+ "conditions": [
+  "Rates include 14% VAT and 12% service charge (subject to change).",
+  "Valid for booking window till 31.01.2027."
+ ],
+ "unclear": [
+  "Junior Queen Suite supplement cell spans A-C; period D blank.",
+  "'Peak period' not defined."
+ ],
+ "hotels": [
+  {
+   "name": "Jaz Mirabel Park & Club",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Superior Room Pool View",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        122
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        136
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        136
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        162
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        148
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        69
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        78
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        78
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        92
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        84
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Family Pool View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        77
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        85
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        85
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        99
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        92
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        75
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        83
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        83
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        97
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        90
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Deluxe Family Room Pool View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        81
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        89
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        89
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        103
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        96
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        78
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        87
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        87
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        101
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        93
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -7,6 +7,7 @@ use App\Enums\TripType;
 use App\Http\Resources\V1\Concerns\PresentsLabels;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Trip;
+use App\Models\TripCardFeature;
 use App\Models\TripMedia;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -47,7 +48,7 @@ class TripCardResource extends JsonResource
             'free_cancellation_hours' => $this->free_cancellation_hours,
             'featured' => $this->featured,
             'card_badge' => $this->card_badge?->value,
-            'card_features' => array_values($this->card_features ?? []),
+            'card_features' => TripCardFeature::present($this->card_features),
             'unit_label' => $this->unit_label,
             'media' => $this->whenLoaded('media', fn () => $this->media->map(fn (TripMedia $media): array => ['path' => $media->path, 'alt' => $media->alt])->values()),
             'recent_bookings' => $this->whenCounted('recent_bookings'),

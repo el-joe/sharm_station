@@ -7,6 +7,7 @@ use App\DTOs\Building\BuildingListingItemData;
 use App\Enums\RoomUnavailableReason;
 use App\Models\Room;
 use App\Repositories\Contracts\RoomRepositoryInterface;
+use App\Services\Pricing\PriceResolver;
 use App\Services\Pricing\RoomPricingEngine;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -25,6 +26,7 @@ class BuildingListingService
         private readonly NationalityService $nationalities,
         private readonly RoomPricingEngine $engine,
         private readonly GoogleReviewService $reviews,
+        private readonly PriceResolver $prices,
     ) {}
 
     /**
@@ -45,7 +47,7 @@ class BuildingListingService
                 fn (RoomUnavailableReason $reason): string => $reason->value,
                 $room->unavailableReasons($roomFilters->nights(), $roomFilters->guests),
             ) : []);
-            $stored = $room->from_price ?? $room->base_price;
+            $stored = $room->from_price ?? $this->prices->toBase($room, $room->base_price);
             $prices[$room->id] = $this->seasons->groupFromPrice($room, $groupId) ?? ($stored !== null ? (float) $stored : null);
 
             if ($roomFilters->nights() !== null) {

@@ -30,6 +30,7 @@ class SeasonPriceService
         private readonly SeasonPriceRepositoryInterface $seasons,
         private readonly ProductPriceRepositoryInterface $productPrices,
         private readonly NationalityService $nationalities,
+        private readonly CurrencyService $currencies,
     ) {}
 
     /**
@@ -331,7 +332,7 @@ class SeasonPriceService
 
         $candidates = array_filter($candidates, fn (?float $price): bool => $price !== null && $price > 0);
 
-        return $candidates === [] ? null : round(min($candidates), 2);
+        return $candidates === [] ? null : round(min($candidates) * $this->currencies->toBaseFactor($priceable->priceCurrency()), 2);
     }
 
     /**

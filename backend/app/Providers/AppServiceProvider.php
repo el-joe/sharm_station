@@ -25,6 +25,7 @@ use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\PaymentProof;
+use App\Models\Review;
 use App\Models\Room;
 use App\Models\RoomOption;
 use App\Models\Setting;
@@ -32,6 +33,7 @@ use App\Models\SlugRedirect;
 use App\Models\TransferFixedRoute;
 use App\Models\TransferHub;
 use App\Models\Trip;
+use App\Models\TripCardFeature;
 use App\Models\User;
 use App\Models\VehicleType;
 use App\Services\CurrencyService;
@@ -106,6 +108,8 @@ class AppServiceProvider extends ServiceProvider
             'vehicle_type' => VehicleType::class,
             'nationality_group' => NationalityGroup::class,
             'amenity' => Amenity::class,
+            'trip_card_feature' => TripCardFeature::class,
+            'review' => Review::class,
             'meal_plan' => MealPlan::class,
             'currency' => Currency::class,
             'setting' => Setting::class,

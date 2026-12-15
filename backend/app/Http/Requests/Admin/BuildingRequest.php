@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\BuildingCardBadge;
 use App\Enums\BuildingType;
+use App\Enums\Currency;
 use App\Enums\PublishStatus;
 use App\Models\Building;
 use App\Services\MediaService;
@@ -30,8 +31,10 @@ class BuildingRequest extends FormRequest
             'slug' => Str::slug((string) ($this->input('slug') ?: ($name['en'] ?? ''))),
             'taxes_included' => $this->boolean('taxes_included'),
             'featured' => $this->boolean('featured'),
+            'cancellation_from_page' => $this->boolean('cancellation_from_page'),
             'amenities' => $this->input('amenities', []),
             'google_place_id' => filled($this->input('google_place_id')) ? trim((string) $this->input('google_place_id')) : null,
+            'price_currency' => $this->input('price_currency') ?: ($building instanceof Building ? $building->price_currency : Currency::Eur->value),
         ]);
 
         // Editors cannot change money fields: keep the stored values.
@@ -40,6 +43,8 @@ class BuildingRequest extends FormRequest
                 'deposit_percent' => $building instanceof Building ? $building->deposit_percent : 30,
                 'taxes_included' => $building instanceof Building ? $building->taxes_included : true,
                 'tax_per_night' => $building instanceof Building ? $building->tax_per_night : null,
+                'price_currency' => $building instanceof Building ? $building->price_currency : Currency::Eur->value,
+                'release_days' => $building instanceof Building ? $building->release_days : null,
             ]);
         }
     }
@@ -74,8 +79,11 @@ class BuildingRequest extends FormRequest
             'check_in_from' => ['nullable', 'date_format:H:i'],
             'check_out_until' => ['nullable', 'date_format:H:i'],
             'deposit_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+            'release_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'price_currency' => ['required', Rule::in(array_keys(Currency::productPriceOptions()))],
             'cancellation_policy' => ['nullable', 'array'],
             'cancellation_policy.*' => ['nullable', 'string', 'max:5000'],
+            'cancellation_from_page' => ['boolean'],
             'taxes_included' => ['boolean'],
             'tax_per_night' => ['nullable', 'numeric', 'min:0', 'max:10000', Rule::requiredIf(fn (): bool => ! $this->boolean('taxes_included'))],
             'google_place_id' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_\-:]+$/'],

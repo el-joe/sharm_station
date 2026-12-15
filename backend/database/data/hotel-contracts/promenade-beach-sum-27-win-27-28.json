@@ -1,0 +1,46 @@
+{
+  "source_file": "Promenade Beach SPO Sum-27 & Win 27-28.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian B2B",
+  "season": "Summer 2027 and Winter 2027/2028",
+  "travel_period": {"from": "2027-05-01", "to": "2028-04-30", "page": 1},
+  "booking_window": null,
+  "currency": "EUR",
+  "basis": "per room per night by occupancy (SGL/DBL/TPL)",
+  "meal_plan": "AI",
+  "net": true,
+  "taxes_included": true,
+  "hotels": [
+    {"name": "Naama Bay Promenade Beach Resort", "page": 1,
+     "room_types": [
+       {"name": "Superior Garden View (Beach Side)", "page": 1, "occupancy_rates": [
+         ["2027-05-01","2027-06-11",99,130,189],["2027-06-12","2027-07-16",101,132,192],["2027-07-17","2027-07-30",99,130,189],["2027-07-31","2027-08-15",111,146,213],["2027-08-16","2027-12-27",99,130,189],
+         ["2027-12-28","2028-01-03",120,158,231],["2028-01-04","2028-02-18",93,124,180],["2028-02-19","2028-04-12",96,128,186],["2028-04-13","2028-04-20",105,140,204],["2028-04-21","2028-04-30",96,128,186]],
+        "supplements_per_person_night": {"Pool View": 4, "Ground Pool View": 6, "Sea View": 8}},
+       {"name": "Standard Garden View (Mountain Side)", "page": 1, "occupancy_rates": [
+         ["2027-05-01","2027-06-11",76,99,143],["2027-06-12","2027-07-16",83,104,150],["2027-07-17","2027-07-30",76,99,143],["2027-07-31","2027-08-15",85,111,165],["2027-08-16","2027-12-27",76,99,143],
+         ["2027-12-28","2028-01-03",94,123,179],["2028-01-04","2028-02-18",76,99,143],["2028-02-19","2028-04-12",83,104,150],["2028-04-13","2028-04-20",85,111,165],["2028-04-21","2028-04-30",76,99,143]],
+        "supplements_per_person_night": {"Pool View": 5, "Classic Room": 6}}
+     ],
+     "occupancy_columns": ["sgl","dbl","tpl"],
+     "max_occupancy": {"room": "double", "adults": 2, "children": 2, "page": 2},
+     "gala_dinners": [{"date": "2027-12-24", "name": "Christmas Eve Dinner upgrade", "mandatory": false, "price": 66, "child_6_11_discount_percent": 50}, {"date": "2027-12-31", "name": "New Year's Eve Dinner upgrade", "mandatory": true, "price": 110, "child_6_11_discount_percent": 50}]}
+  ],
+  "children_policy": {"page": 2, "adult_from_age": 12, "rules": [
+    {"child": 1, "from": 0, "to": 11.99, "rule": "free"},
+    {"child": 2, "from": 0, "to": 5.99, "rule": "free"},
+    {"child": 2, "from": 6, "to": 11.99, "rule": "percent_of_adult", "value": 50}
+  ], "note": "Two children with no adults are charged as one single room. Max double room capacity 2 adults + 2 children. 12+ pay adult price."},
+  "cancellation": {"page": 2, "penalty": "1 night incl. room and tax", "by_period": [
+    {"periods": [1,2,3,5,7,8,10], "free_until_hours_before_arrival": 72},
+    {"periods": [4,6,9], "free_until_days_before_arrival": 10}
+  ], "text": [
+    "Date changes inside the cancellation policy count as a cancellation and re-booking.",
+    "No-shows must be paid. No refunds for early departure. The hotel may change the cancellation policy at any time."
+  ]},
+  "conditions": ["Italian market B2B only; quoted & payable in Euro.", "Per room per night, AI, inclusive of service charge and taxes (local and VAT 14%), net non-commissionable.", "Not for local market, corporate, incentives, conferences or special interest groups.", "For packages; not to be shown as net rates on the web site."],
+  "unclear": ["No booking window or release period stated.", "Period 4/6/9 rule: cancellation up to 10 days prior, but penalty text says within 72 hours — conflicting in the source."]
+}

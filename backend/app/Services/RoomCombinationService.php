@@ -109,7 +109,7 @@ class RoomCombinationService
 
             $policy = $room->childPolicy ?? $room->building->childPolicy;
             $key = implode('|', [$room->room_type->value, $room->max_adults, $room->max_children, $room->max_total, $room->pricing_mode->value,
-                $policy?->id, array_sum(array_column($nights, 'price')), $room->max_extra_beds, (float) $room->extra_bed_price]);
+                $policy?->id, array_sum(array_column($nights, 'price')), $room->max_extra_beds, (float) $room->extra_bed_price * $this->currencies->toBaseFactor($room->priceCurrency())]);
             $types[$key] ??= ['count' => 0, 'rooms' => [], 'base' => $this->engine->stayTotal($room, $nights, 1, [])];
             $types[$key]['count'] += $free;
             array_push($types[$key]['rooms'], ...array_fill(0, $free, ['room' => $room, 'nights' => $nights]));
@@ -216,7 +216,7 @@ class RoomCombinationService
             $building = $room->building;
 
             if (! $building->taxes_included && $building->tax_per_night !== null) {
-                $roomTotal += count($nights) * (float) $building->tax_per_night;
+                $roomTotal += count($nights) * (float) $building->tax_per_night * $this->currencies->toBaseFactor($building->priceCurrency());
             }
 
             $total += $roomTotal;

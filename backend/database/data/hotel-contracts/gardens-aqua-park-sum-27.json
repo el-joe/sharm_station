@@ -1,0 +1,337 @@
+{
+ "source_file": "Gardens Aqua Park Sum-27 BW till 30.04.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 2,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-04-30",
+  "page": 1
+ },
+ "currency": "EUR",
+ "basis": "per person per night on Superior Room (SGL room / pp in DBL / pp in TRPL)",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-11"
+   ]
+  ],
+  "B": [
+   [
+    "2027-06-12",
+    "2027-07-16"
+   ],
+   [
+    "2027-09-04",
+    "2027-10-31"
+   ]
+  ],
+  "C": [
+   [
+    "2027-07-17",
+    "2027-07-31"
+   ],
+   [
+    "2027-08-21",
+    "2027-09-03"
+   ]
+  ],
+  "D": [
+   [
+    "2027-08-01",
+    "2027-08-20"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 7,
+  "B": 5,
+  "C": 5,
+  "D": 10
+ },
+ "quad_reduction_per_person_night": 2,
+ "room_supplements_per_person_night": {
+  "Family Room GV": 10,
+  "Family Room Pool": 15,
+  "Family Suite GV/PV": 20
+ },
+ "capacity": {
+  "page": 2,
+  "Superior Room": {
+   "max": 3,
+   "scenarios": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "extra_bed": "1 bed only"
+  },
+  "Family Room GV": {
+   "max": 4,
+   "scenarios": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  },
+  "Family Room PV": {
+   "max": 4,
+   "scenarios": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  },
+  "Family Suite GV/PV": {
+   "max": 5,
+   "scenarios": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "extra_bed": "1 bed only"
+  },
+  "note": "Infants not counted. Family Suite can take 4 adults with TPL reduction EUR 2 pppn."
+ },
+ "children_policy": {
+  "page": 1,
+  "adult_from_age": 13,
+  "rules": [
+   {
+    "child": 1,
+    "from": 2,
+    "to": 12.99,
+    "rule": "free",
+    "rooms": [
+     "Superior Room",
+     "Family Room",
+     "Family Suite"
+    ]
+   },
+   {
+    "child": 2,
+    "from": 2,
+    "to": 5.99,
+    "rule": "free",
+    "rooms": [
+     "Family Room",
+     "Family Suite"
+    ]
+   },
+   {
+    "child": 2,
+    "from": 6,
+    "to": 12.99,
+    "rule": "percent_of_adult",
+    "value": 50,
+    "rooms": [
+     "Family Room",
+     "Family Suite"
+    ]
+   },
+   {
+    "child": 3,
+    "from": 0,
+    "to": 2.99,
+    "rule": "free",
+    "rooms": [
+     "Family Suite"
+    ]
+   },
+   {
+    "child": 3,
+    "from": 3,
+    "to": 12.99,
+    "rule": "percent_of_adult",
+    "value": 50,
+    "rooms": [
+     "Family Suite"
+    ]
+   }
+  ]
+ },
+ "cancellation": {
+  "page": 2,
+  "text": [
+   "Non-guaranteed rooms: cancellation after the rooming list (cut-off) or after the deposit payment: 1 night in drop/normal periods, 3 nights in peak periods.",
+   "No show on arrival day: full stay charged."
+  ]
+ },
+ "payment": {
+  "page": 1,
+  "rooming_list_due": "2027-05-05",
+  "deposit_percent": 50,
+  "deposit_due": "2027-05-10"
+ },
+ "conditions": [
+  "Italian market; net non-commissionable, inclusive of service charge and taxes.",
+  "Booking window till 30.04.2027.",
+  "Family supplements added to the quadruple scenario.",
+  "Rates only published as part of a package, never as a nightly rate."
+ ],
+ "hotels": [
+  {
+   "name": "Charmillion Gardens Aqua Park",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Superior Room",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        120
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        129
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        129
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        136
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        136
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        144
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        74
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        80
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        80
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        84
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        84
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        89
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        72
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        78
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        78
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        83
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        83
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        88
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

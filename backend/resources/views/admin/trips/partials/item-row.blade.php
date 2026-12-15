@@ -11,5 +11,6 @@
     <input type="text" name="{{ $prefix }}[title][it]" value="{{ $item['title']['it'] ?? '' }}" placeholder="Titolo (IT)" aria-label="Item title (Italiano)" class="form-control col-span-2 md:col-span-1">
     <input type="text" name="{{ $prefix }}[place]" value="{{ $item['place'] ?? '' }}" placeholder="Place" aria-label="Place" class="form-control">
     <button type="button" data-repeater-remove class="rounded-control p-2 text-ink-500 hover:bg-error/10 hover:text-error" aria-label="Remove item"><x-admin.icon name="trash" size="16" /></button>
-    <textarea name="{{ $prefix }}[description][en]" rows="1" placeholder="Description (EN, optional)" aria-label="Item description (English)" class="form-control col-span-2 md:col-span-3 md:col-start-4">{{ $item['description']['en'] ?? '' }}</textarea>
+    <textarea name="{{ $prefix }}[description][en]" rows="1" placeholder="Description (EN, optional)" aria-label="Item description (English)" class="form-control col-span-2 md:col-span-1 md:col-start-4">{{ $item['description']['en'] ?? '' }}</textarea>
+    <textarea name="{{ $prefix }}[description][it]" rows="1" placeholder="Descrizione (IT, opzionale)" aria-label="Item description (Italiano)" class="form-control col-span-2 md:col-span-2">{{ $item['description']['it'] ?? '' }}</textarea>
 </div>

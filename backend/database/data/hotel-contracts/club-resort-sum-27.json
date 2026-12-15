@@ -1,0 +1,250 @@
+{
+ "source_file": "Club Resort Sum-27 BW till 30.04.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 2,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-04-30",
+  "page": 1
+ },
+ "currency": "EUR",
+ "basis": "per person per night on Superior room (SGL room / pp in DBL / pp in TRPL)",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-11"
+   ]
+  ],
+  "B": [
+   [
+    "2027-06-12",
+    "2027-07-16"
+   ],
+   [
+    "2027-09-04",
+    "2027-10-31"
+   ]
+  ],
+  "C": [
+   [
+    "2027-07-17",
+    "2027-07-31"
+   ],
+   [
+    "2027-08-21",
+    "2027-09-03"
+   ]
+  ],
+  "D": [
+   [
+    "2027-08-01",
+    "2027-08-20"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 7,
+  "B": 5,
+  "C": 5,
+  "D": 10
+ },
+ "room_supplements_per_person_night": {
+  "Pool View": 10,
+  "Sea View": 15,
+  "Beach Front": 20
+ },
+ "capacity": {
+  "page": 2,
+  "Superior Room (GV/PV/SV/BF)": {
+   "max": 4,
+   "scenarios": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "sofa_bed": 0,
+   "extra_bed": 2
+  },
+  "note": "Infants not counted in capacity or children policy. 2 adults + 2 children or triple + 1 child; max one extra bed per room."
+ },
+ "children_policy": {
+  "page": 1,
+  "adult_from_age": 13,
+  "rules": [
+   {
+    "child": 1,
+    "from": 0,
+    "to": 12.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 0,
+    "to": 5.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 6,
+    "to": 12.99,
+    "rule": "percent_of_adult",
+    "value": 50
+   }
+  ],
+  "note": "Sharing parents' room."
+ },
+ "cancellation": {
+  "page": 2,
+  "text": [
+   "Non-guaranteed rooms: cancellation after the rooming list (cut-off) or after the deposit payment: 1 night in drop/normal periods, 3 nights in peak periods.",
+   "No show on arrival day: full stay charged."
+  ]
+ },
+ "payment": {
+  "page": 1,
+  "rooming_list_due": "2027-05-05",
+  "deposit_percent": 50,
+  "deposit_due": "2027-05-10"
+ },
+ "conditions": [
+  "Italian market; per person per night in EUR, inclusive of service charge and taxes, net non-commissionable.",
+  "Booking window till 30.04.2027.",
+  "Free daily access to Gardens Aqua Park as of 01.11.2026.",
+  "Rates may only be published as part of a package, never as a nightly rate (violation terminates the agreement)."
+ ],
+ "unclear": [
+  "Box 'Supplement & Reduction' lists only supplements.",
+  "Rooming-list/deposit dates (05.05/10.05.2027) fall after the travel start 01.05.2027 \u2014 confirm."
+ ],
+ "hotels": [
+  {
+   "name": "Charmillion Club Resort",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Superior Room",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        115
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        125
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        125
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        131
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        131
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        140
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        71
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        77
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        77
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        82
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        82
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        87
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        70
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        76
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        76
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        80
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        80
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        85
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

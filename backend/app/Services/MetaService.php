@@ -18,7 +18,7 @@ class MetaService
     /**
      * Settings keys that are safe to expose publicly.
      */
-    public const PUBLIC_SETTINGS = ['site.name', 'site.email', 'site.phone', 'site.whatsapp', 'site.address', 'site.social', 'site.lat', 'site.lng', 'auth.google_client_id', 'auth.apple_client_id'];
+    public const PUBLIC_SETTINGS = ['site.name', 'site.email', 'site.phone', 'site.whatsapp', 'site.address', 'site.social', 'site.lat', 'site.lng', 'auth.google_client_id', 'auth.apple_client_id', 'auth.facebook_app_id', 'site.map_provider'];
 
     public function __construct(
         private readonly CurrencyService $currencies,

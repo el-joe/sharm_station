@@ -49,12 +49,15 @@
             <x-admin.form-section title="Policies and taxes" description="Taxes included (CR-2): every price includes VAT, tourism tax and city fees and the site shows a “Tax included” badge.">
                 @if ($canPrice)
                     <x-admin.switch name="taxes_included" label="Taxes included" description="Turn off to charge a tax per night as a separate line" :checked="$building->taxes_included" data-disables="#f-tax_per_night" span="md:col-span-3" />
-                    <x-admin.money name="tax_per_night" label="Tax per night" :value="$building->tax_per_night" hint="Disabled while taxes are included" span="md:col-span-3" />
+                    <x-admin.money name="tax_per_night" label="Tax per night" :currency="$building->price_currency ?? 'EUR'" :value="$building->tax_per_night" hint="Disabled while taxes are included" span="md:col-span-3" />
                     <x-admin.input name="deposit_percent" label="Deposit" type="number" step="0.01" min="0" max="100" suffix="%" :value="$building->deposit_percent" span="md:col-span-2" />
+                    <x-admin.input name="release_days" label="Partner release (days)" type="number" min="0" max="365" :value="$building->release_days" hint="Partners must book at least this many days before check-in. Empty = no limit." span="md:col-span-2" />
+                    <x-admin.select name="price_currency" label="Room prices entered in" :options="\App\Enums\Currency::productPriceOptions()" :selected="$building->price_currency ?? 'EUR'" :select2="false" hint="Room, extra bed, cot and tax prices of this accommodation are entered in this currency. Clients see them converted at the current rate; a USD price is shown to USD clients exactly as entered." span="md:col-span-2" />
                 @else
                     <p class="text-sm text-ink-700 md:col-span-6">Taxes: <strong>{{ $building->taxes_included ? 'included' : '€'.number_format((float) $building->tax_per_night, 2).' per night' }}</strong> · Deposit {{ (float) $building->deposit_percent }}% (managed by agents).</p>
                 @endif
-                <x-admin.translatable name="cancellation_policy" label="Cancellation policy" type="textarea" :rows="3" :value="$building->getTranslations('cancellation_policy')" />
+<x-admin.switch name="cancellation_from_page" label="Use the Cancellation policy page" description="Show the text of Content → Pages → Cancellation policy instead of the text below" :checked="$building->cancellation_from_page" span="md:col-span-6" />
+                <x-admin.translatable name="cancellation_policy" label="Cancellation policy (own text)" type="textarea" :rows="3" :value="$building->getTranslations('cancellation_policy')" />
             </x-admin.form-section>
 
             <x-admin.form-section title="Google reviews and contact">
@@ -90,4 +93,11 @@
             @endif
         </aside>
     </div>
+    @if ($building->exists && $canPrice)
+        <section id="children-policy" class="mt-6 space-y-4" aria-labelledby="children-policy-title">
+            <h2 id="children-policy-title" class="font-display text-xl font-semibold text-ink-900">Children policy</h2>
+            <p class="text-sm text-ink-700">Applies to every room of this accommodation (and to its rooms inside multi-day trips and packages), unless a room has its own policy.</p>
+            @include('admin.partials.child-policy', ['action' => route('admin.buildings.child-policy.update', $building), 'policy' => $building->childPolicy?->load('bands'), 'currency' => $building->price_currency ?? 'EUR'])
+        </section>
+    @endif
 </x-admin.layout>

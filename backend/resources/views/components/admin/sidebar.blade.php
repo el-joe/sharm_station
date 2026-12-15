@@ -18,6 +18,7 @@
             ['label' => 'Nile trips', 'url' => route('admin.trips.index', ['type' => 'nile']), 'active' => $isNile],
             ['label' => 'Packages', 'url' => route('admin.packages.index'), 'active' => request()->routeIs('admin.packages.*')],
             ['label' => 'Add-ons', 'url' => route('admin.addons.index'), 'active' => request()->routeIs('admin.addons.*')],
+            ['label' => 'Card features', 'url' => route('admin.trip-card-features.index'), 'active' => request()->routeIs('admin.trip-card-features.*')],
             ['label' => 'Destinations', 'url' => route('admin.destinations.index'), 'active' => request()->routeIs('admin.destinations.*')],
             $finance ? ['label' => 'Nationality groups', 'url' => route('admin.nationality-groups.index'), 'active' => request()->routeIs('admin.nationality-groups.*')] : null,
         ]))],
@@ -49,6 +50,7 @@
             ['label' => 'Pages, blog and FAQ', 'url' => route('admin.content.index'), 'active' => request()->routeIs('admin.content.*') && ! request()->routeIs('admin.content.hero-slides.*', 'admin.content.offers.*')],
             ['label' => 'Hero slides', 'url' => route('admin.content.hero-slides.index'), 'active' => request()->routeIs('admin.content.hero-slides.*')],
             ['label' => 'Offers', 'url' => route('admin.content.offers.index'), 'active' => request()->routeIs('admin.content.offers.*')],
+            ['label' => 'Guest reviews', 'url' => route('admin.reviews.index'), 'active' => request()->routeIs('admin.reviews.*'), 'badge' => \App\Models\Review::query()->where('status', 'pending')->count() ?: null],
             ['label' => 'AI suggestions', 'url' => route('admin.ai-suggestions.index'), 'active' => request()->routeIs('admin.ai-suggestions.*'), 'badge' => $pendingSuggestions],
         ]],
         ['label' => 'Settings', 'icon' => 'settings', 'items' => array_values(array_filter([

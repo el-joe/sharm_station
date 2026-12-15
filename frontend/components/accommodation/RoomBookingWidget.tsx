@@ -1,12 +1,12 @@
 "use client";
 
+import { ChildBirthDateField } from "@/components/booking/ChildBirthDateField";
 import { PriceSummary } from "@/components/booking/PriceSummary";
 import { useNationalityCode } from "@/lib/nationality";
 import { Badge, BadgeIcons } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-import { SelectMenu } from "@/components/ui/SelectMenu";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api/client";
 import type { Locale, RoomDetail, RoomQuoteRequest } from "@/lib/api/types";
@@ -127,20 +127,14 @@ export function RoomBookingWidget({ room }: { room: RoomDetail }) {
       {children > 0 && (
         <div className="grid grid-cols-2 gap-3">
           {childAges.map((age, i) => (
-            <div key={i} className="flex flex-col gap-1">
-              <label htmlFor={`${prefix}-age-${i}`} className="text-sm text-ink-700">{t("childAgeAt", { n: i + 1 })}</label>
-              <SelectMenu
-                id={`${prefix}-age-${i}`}
-                value={age ?? ""}
-                searchable={false}
-                onChange={(e) => setAges(Array.from({ length: children }, (_, j) => (j === i ? (e.target.value === "" ? null : Number(e.target.value)) : childAges[j])))}
-              >
-                <option value="">{tb("selectAge")}</option>
-                {Array.from({ length: 18 }, (_, a) => (
-                  <option key={a} value={a}>{tb("years", { count: a })}</option>
-                ))}
-              </SelectMenu>
-            </div>
+            <ChildBirthDateField
+              key={i}
+              id={`${prefix}-age-${i}`}
+              label={tb("childBirthDate", { n: i + 1 })}
+              onDate={checkIn}
+              age={age}
+              onAge={(a) => setAges(Array.from({ length: children }, (_, j) => (j === i ? a : childAges[j])))}
+            />
           ))}
         </div>
       )}

@@ -7,6 +7,7 @@ import { ReviewScore } from "@/components/accommodation/ReviewScore";
 import { MapEmbed } from "@/components/map/MapEmbed";
 import { hasCoords } from "@/components/map/types";
 import { GoogleReviewsSection } from "@/components/reviews/GoogleReviewsSection";
+import { GuestReviewsSection } from "@/components/reviews/GuestReviewsSection";
 import { DetailSection } from "@/components/trips/DetailSection";
 import { SectionNav } from "@/components/trips/SectionNav";
 import { TripGallery } from "@/components/trips/TripGallery";
@@ -213,7 +214,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/[locale]/
           </section>
         </div>
 
-        <GoogleReviewsSection data={reviews} compact limit={2} className="scroll-mt-40" />
+        {b.guest_reviews && b.guest_reviews.count > 0 ? <GuestReviewsSection data={b.guest_reviews} /> : <GoogleReviewsSection data={reviews} compact limit={2} className="scroll-mt-40" />}
       </div>
     </>
   );

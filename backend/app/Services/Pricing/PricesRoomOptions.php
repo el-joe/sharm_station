@@ -69,6 +69,7 @@ trait PricesRoomOptions
 
         foreach ($byStage as $stageKey => $selected) {
             $this->validateStageAllocation($request, $selected, $stageKey);
+            $this->limitPartnerRooms(count($selected), 'room_options');
         }
 
         return $lines;
@@ -148,9 +149,10 @@ trait PricesRoomOptions
         if ($option->pricing_mode === RoomPricingMode::PerPerson) {
             $perStay = $price * $selection->adults;
             $discounted = 0;
+            $positions = $policy?->positionsFor($selection->childAges) ?? [];
 
-            foreach ($selection->childAges as $age) {
-                $band = $policy !== null && $age < $policy->adult_from_age ? $policy->bandForAge($age) : null;
+            foreach ($selection->childAges as $index => $age) {
+                $band = $policy !== null && $age < $policy->adult_from_age ? $policy->bandForAge($age, $positions[$index] ?? null) : null;
                 $allowed = $policy?->max_discounted_children === null || $discounted < $policy->max_discounted_children;
                 $childPrice = $band !== null && $allowed ? $band->applyTo($price) : $price;
                 $discounted += $childPrice < $price ? 1 : 0;

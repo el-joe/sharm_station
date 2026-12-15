@@ -202,11 +202,14 @@
       "subtitle": "Dalle piramidi al Mar Rosso: i luoghi che i nostri viaggiatori stanno prenotando adesso.",
       "all": "Tutte le destinazioni",
       "count": "{count, plural, one {# escursione e tour} other {# escursioni e tour}}",
-      "explore": "Scopri"
+      "explore": "Scopri",
+      "catalog": "Catalogo",
+      "view": "Vedi",
+      "catalogFor": "Catalogo {name}"
     },
     "featured": {
       "title": "Tour più popolari",
-      "subtitle": "Escursioni di un giorno e viaggi di più giorni selezionati, da 35 €.",
+      "subtitle": "Escursioni di un giorno e viaggi di più giorni selezionati.",
       "all": "Vedi tutte le escursioni",
       "allTab": "Tutte",
       "filterLabel": "Filtra le escursioni in evidenza",
@@ -300,20 +303,6 @@
     "viewDetails": "Vedi dettagli",
     "bookNowAria": "Prenota ora: {title}",
     "featuresLabel": "Caratteristiche del tour",
-    "features": {
-      "hotel_pickup": "Prelievo in hotel",
-      "snorkeling": "Snorkeling",
-      "diving": "Immersioni",
-      "boat_trip": "Gita in barca",
-      "museum_visit": "Visita al museo",
-      "hotel_stay": "Soggiorno in hotel",
-      "expert_guide": "Guida esperta",
-      "meals_included": "Pasti inclusi",
-      "photo_stops": "Soste fotografiche",
-      "desert_safari": "Safari nel deserto",
-      "private_vehicle": "Veicolo privato",
-      "entry_fees": "Ingressi inclusi"
-    },
     "cruiseStars": "{count, plural, =5 {5★ Lusso} =4 {4★ Superior} other {#★ crociera}}",
     "guide": "Guida in lingua: {language}",
     "bookedThisMonth": "{count}+ prenotazioni questo mese"
@@ -355,7 +344,26 @@
     "write": "Scrivi una recensione su Google",
     "attribution": "Recensioni e valutazione fornite da Google",
     "ratingAria": "Valutazione {rating} su 5",
-    "onGoogle": "Recensione su Google"
+    "onGoogle": "Recensione su Google",
+    "guestTitle": "Recensioni degli ospiti",
+    "guestEyebrow": "Cosa dicono i viaggiatori",
+    "guestCount": "{count, plural, one {Basato su # recensione degli ospiti} other {Basato su # recensioni degli ospiti}}",
+    "verified": "Prenotazione verificata",
+    "travelled": "Viaggio del {date}",
+    "writeTitle": "Recensisci il tuo viaggio",
+    "writeText": "Racconta agli altri viaggiatori com'è andata. La recensione è pubblicata dopo un breve controllo.",
+    "ratingLabel": "Il tuo voto",
+    "starsOption": "{count, plural, one {# stella} other {# stelle}}",
+    "titleLabel": "Titolo (facoltativo)",
+    "bodyLabel": "La tua recensione",
+    "submit": "Invia recensione",
+    "sent": "Grazie! La recensione sarà visibile dopo l'approvazione.",
+    "alreadySent": "Hai già recensito questa prenotazione ({status}).",
+    "statuses": {
+      "pending": "in attesa di approvazione",
+      "approved": "pubblicata",
+      "rejected": "non pubblicata"
+    }
   },
   "listing": {
     "trips": {
@@ -490,14 +498,15 @@
     "stops": "{count, plural, one {# tappa} other {# tappe}}",
     "transferIncluded": "Transfer incluso",
     "noExtraCharge": "Incluso, senza costi extra",
-    "pricesNote": "Bambini 4–11 anni: tariffa bambino. Sotto i 4 anni gratis. Prezzi in EUR, tasse incluse.",
-    "pricesNoteUnit": "Prezzo per unità. Ogni unità richiede almeno un adulto. Prezzi in EUR, tasse incluse.",
+    "pricesNote": "I prezzi bambino per età seguono la politica bambini qui sotto. Tasse incluse.",
+    "pricesNoteUnit": "Prezzo per unità. Ogni unità richiede almeno un adulto. Tasse incluse.",
     "meetingPoint": "Punto d'incontro",
     "openInMaps": "Apri in Maps",
     "whatToBring": "Cosa portare",
     "addons": "Extra",
     "addonsText": "Rendi la giornata tua. Gli extra si scelgono nel modulo di prenotazione e si aggiungono al totale e all'acconto.",
     "policies": "Condizioni",
+    "readFullPolicy": "Leggi la politica di cancellazione completa",
     "cancellationPolicy": "Politica di cancellazione",
     "childrenPolicy": "Politica bambini",
     "faq": "Domande frequenti",
@@ -514,9 +523,19 @@
       "itinerary": "Programma",
       "prices": "Prezzi",
       "meeting": "Incontro",
+      "route": "Percorso",
       "reviews": "Recensioni",
       "faq": "FAQ"
-    }
+    },
+    "route": "Itinerario",
+    "routeKinds": {
+      "pickup": "Ritiro",
+      "stop": "Tappa",
+      "dropoff": "Rientro"
+    },
+    "directionsToPickup": "Indicazioni per il punto di ritrovo",
+    "openRoute": "Apri il percorso su Google Maps",
+    "routeStops": "{count, plural, one {# tappa} other {# tappe}}"
   },
   "nile": {
     "vessel": "Nave",
@@ -630,7 +649,11 @@
     },
     "groupDaily": "Partenze di gruppo tutti i giorni",
     "addonChildFree": "Gratis per bambini fino a {age} anni",
-    "addonChildPrice": "Bambini fino a {age} anni: <price></price>"
+    "addonChildPrice": "Bambini fino a {age} anni: <price></price>",
+    "childBirthDate": "Data di nascita bambino {n}",
+    "ageOnDate": "{count, plural, one {# anno} other {# anni}} alla data del viaggio",
+    "birthDateHint": "Il prezzo dipende dall'età alla data del viaggio",
+    "childTooOld": "18 anni o più alla data del viaggio: aggiungilo come adulto"
   },
   "summary": {
     "title": "Riepilogo prezzo",
@@ -744,8 +767,8 @@
     "taxIncluded": "Tasse incluse",
     "about": "La camera",
     "capacity": "{adults, plural, one {# adulto} other {# adulti}}{children, plural, =0 {} one { + # bambino} other { + # bambini}}",
-    "pricesNote": "Prezzi in EUR. Le tasse locali si pagano in hotel.",
-    "pricesNoteTax": "Prezzi in EUR, tasse incluse.",
+    "pricesNote": "Le tasse locali si pagano in hotel.",
+    "pricesNoteTax": "Tasse incluse.",
     "building": "La struttura",
     "otherRooms": "Altre camere in questa struttura",
     "bookingAria": "Prenota questa camera",
@@ -830,7 +853,6 @@
       "van": "Van, fino a 14 persone"
     },
     "getPrice": "Calcola prezzo",
-    "hint": "Aeroporto del Cairo - Giza: berlina da 20 €, minivan da 32 €",
     "quoteResult": "Da {from} a {to}, circa {km} km ({minutes} min):",
     "request": "Richiedi questo transfer",
     "whatsappRequest": "Ciao, vorrei un transfer da {from} a {to} il {date} ({vehicle}).",
@@ -1080,7 +1102,8 @@
     "signUpNote": "Puoi prenotare anche senza un account.",
     "continueApple": "Continua con Apple",
     "orEmail": "oppure con l'email",
-    "socialError": "Accesso non riuscito. Riprova o usa la tua email."
+    "socialError": "Accesso non riuscito. Riprova o usa la tua email.",
+    "continueFacebook": "Continua con Facebook"
   },
   "partner": {
     "crumb": "Diventa partner",
@@ -1991,6 +2014,10 @@
     "viewRoute": "Vedi il percorso su Google Maps",
     "routeTitle": "Anteprima del percorso",
     "routeLabel": "Percorso in auto da {from} a {to}",
+    "gestureWindows": "Usa Ctrl + rotellina per ingrandire la mappa",
+    "gestureMac": "Usa ⌘ + rotellina per ingrandire la mappa",
+    "gestureMobile": "Usa due dita per spostare la mappa",
+    "routeSummaryFree": "{distance} · circa {duration} in auto",
     "routeSummary": "{distance} · circa {duration} in auto (stima di Google Maps)",
     "routeLoading": "Calcolo del percorso…",
     "routeError": "Non è stato possibile mostrare il percorso sulla mappa.",
@@ -2489,5 +2516,12 @@
     "legend": "Trattamento per {room}",
     "included": "Incluso",
     "perAdultNight": "per adulto / notte"
+  },
+  "catalog": {
+    "title": "Catalogo {name}",
+    "open": "Apri il PDF",
+    "download": "Scarica",
+    "back": "Torna a {name}",
+    "fallback": "Il browser non può mostrare il catalogo qui."
   }
 }

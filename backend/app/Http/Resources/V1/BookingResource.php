@@ -13,6 +13,7 @@ use App\Models\BookingTraveler;
 use App\Models\BookingUnit;
 use App\Models\Payment;
 use App\Models\PaymentProof;
+use App\Models\Review;
 use App\Models\Room;
 use App\Services\VoucherService;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ class BookingResource extends JsonResource
             'reference' => $this->reference,
             'access_token' => $this->when($this->accessToken !== null, $this->accessToken),
             'status' => $this->status->value,
+            'review' => $this->reviewState(),
             'payment_status' => $this->payment_status->value,
             'payment_due_at' => $this->payment_due_at?->toIso8601String(),
             'balance_due_on' => $this->balance_due_on?->toDateString(),
@@ -210,5 +212,17 @@ class BookingResource extends JsonResource
             ],
             'created_at' => $this->created_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Whether the client can still review this booking, and the status of their review.
+     *
+     * @return array{can_review: bool, status: string|null}
+     */
+    private function reviewState(): array
+    {
+        $status = Review::query()->where('booking_id', $this->id)->value('status');
+
+        return ['can_review' => $this->status === BookingStatus::Completed && $status === null, 'status' => $status];
     }
 }

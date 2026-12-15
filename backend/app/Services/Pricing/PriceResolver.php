@@ -8,6 +8,7 @@ use App\Models\Contracts\Priceable;
 use App\Models\Package;
 use App\Models\ProductPrice;
 use App\Repositories\Contracts\ProductPriceRepositoryInterface;
+use App\Services\CurrencyService;
 use App\Services\NationalityService;
 use App\Services\SeasonPriceService;
 use Carbon\CarbonInterface;
@@ -24,6 +25,7 @@ class PriceResolver
         private readonly SeasonPriceService $seasons,
         private readonly NationalityService $nationalities,
         private readonly ProductPriceRepositoryInterface $productPrices,
+        private readonly CurrencyService $currencies,
     ) {}
 
     /**
@@ -34,7 +36,21 @@ class PriceResolver
         $groupId = $this->nationalities->resolveGroupId($nationalityGroupId);
         [$groupSeason, $allGroupsSeason] = $this->seasons->seasonsForDate($priceable, $date, $groupId);
 
-        return new ResolvedPriceData($priceable, $groupId, $groupSeason, $allGroupsSeason, $this->groupBase($priceable, $groupId));
+        return new ResolvedPriceData($priceable, $groupId, $groupSeason, $allGroupsSeason, $this->groupBase($priceable, $groupId), $this->currencies->toBaseFactor($priceable->priceCurrency()));
+    }
+
+    /**
+     * A raw price of the product (date override, legacy base price) in EUR.
+     */
+    public function toBase(Priceable $priceable, float|string|null $amount): ?float
+    {
+        if ($amount === null) {
+            return null;
+        }
+
+        $factor = $this->currencies->toBaseFactor($priceable->priceCurrency());
+
+        return $factor === 1.0 ? (float) $amount : round((float) $amount * $factor, 2);
     }
 
     /**
@@ -46,7 +62,7 @@ class PriceResolver
     {
         $groupId = $this->nationalities->resolveGroupId($nationalityGroupId);
 
-        return new ResolvedPriceData($priceable, $groupId, null, null, $this->groupBase($priceable, $groupId));
+        return new ResolvedPriceData($priceable, $groupId, null, null, $this->groupBase($priceable, $groupId), $this->currencies->toBaseFactor($priceable->priceCurrency()));
     }
 
     /**

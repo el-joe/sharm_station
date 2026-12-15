@@ -9,6 +9,8 @@ import { ExternalLink, MapPin } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMapProvider } from "@/lib/maps/provider";
+import { FreeMap } from "./FreeMap";
 import { MapConsentPlaceholder } from "./MapConsent";
 import type { MapPlace } from "./types";
 
@@ -54,6 +56,8 @@ export function MapView({ places, center, zoom, className, list = "visible", act
   const t = useTranslations("map");
   const locale = useLocale();
   const consent = useGoogleMapsConsent();
+  const free = useMapProvider() === "osm";
+  const interactive = free || HAS_GOOGLE_MAPS_KEY;
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -76,20 +80,21 @@ export function MapView({ places, center, zoom, className, list = "visible", act
   );
 
   let map: ReactNode;
-  if (consent !== "allowed") map = <MapConsentPlaceholder pending={consent === "pending"} />;
+  if (free) map = <FreeMap places={places} center={center} zoom={zoom} activeId={activeId} fromLabel={t("from")} />;
+  else if (consent !== "allowed") map = <MapConsentPlaceholder pending={consent === "pending"} />;
   else if (HAS_GOOGLE_MAPS_KEY) map = visible ? <GoogleMap places={places} center={center} zoom={zoom} labels={labels} activeId={activeId} /> : <MapSkeleton label={t("loading")} />;
   else if (view)
     map = <iframe src={areaEmbedUrl(view.center, { zoom: view.zoom, locale })} title={t("embedTitle", { name: label })} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="absolute inset-0 size-full border-0" />;
   else map = null;
 
-  const listHidden = HAS_GOOGLE_MAPS_KEY && list === "sr-only";
+  const listHidden = interactive && list === "sr-only";
 
   return (
     <div>
       <div ref={box} role="region" aria-label={label} className={cn("relative isolate z-0 h-[320px] overflow-hidden rounded-card border border-ink-100 bg-ink-100 md:h-[420px]", className)}>
         {map}
       </div>
-      {HAS_GOOGLE_MAPS_KEY && places.length > 0 && <p className="sr-only">{t("keyboardHint")}</p>}
+      {interactive && places.length > 0 && <p className="sr-only">{t("keyboardHint")}</p>}
       {places.length > 0 && (
         <div className={listHidden ? "sr-only" : "mt-4"}>
           <h3 className="text-sm font-semibold text-ink-900">{t("listTitle")}</h3>

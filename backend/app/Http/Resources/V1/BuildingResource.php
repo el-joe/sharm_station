@@ -4,8 +4,10 @@ namespace App\Http\Resources\V1;
 
 use App\Models\Amenity;
 use App\Models\Building;
+use App\Models\Page;
 use App\Services\GoogleReviewService;
 use App\Services\MediaService;
+use App\Services\ReviewService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -31,7 +33,8 @@ class BuildingResource extends JsonResource
             'amenity_details' => Amenity::present($this->amenities),
             'check_in_from' => $this->check_in_from ? substr((string) $this->check_in_from, 0, 5) : null,
             'check_out_until' => $this->check_out_until ? substr((string) $this->check_out_until, 0, 5) : null,
-            'cancellation_policy' => $this->cancellation_policy,
+            'cancellation_policy' => $this->cancellation_from_page ? Page::cancellationPolicyText() : $this->cancellation_policy,
+            'guest_reviews' => app(ReviewService::class)->summary($this->resource),
             'deposit_percent' => (float) $this->deposit_percent,
             'google_reviews' => $reviews ? [
                 'rating' => $reviews['rating'],

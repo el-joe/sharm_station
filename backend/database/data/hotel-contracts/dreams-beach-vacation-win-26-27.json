@@ -1,0 +1,48 @@
+{
+  "source_file": "Dreams Beach & Vacation Win 26-27 BW Till 15.01.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 3,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian",
+  "season": "Winter 2026-27",
+  "travel_period": {"from": "2026-12-01", "to": "2027-04-30", "page": 1},
+  "booking_window": {"from": null, "to": "2027-01-15", "page": 3},
+  "currency": "EUR",
+  "basis": "per person per night (in SGL / DBL / TPL room)",
+  "meal_plan": "AI",
+  "net": true,
+  "taxes_included": null,
+  "hotels": [
+    {"name": "Dreams Beach Resort", "page": 1,
+     "room_types": [{"name": "Standard Garden View Room", "page": 1, "per_person_rates": [
+        ["2026-12-01","2026-12-20",74,48,46,10],["2027-01-09","2027-02-18",74,48,46,7],
+        ["2026-12-21","2026-12-27",89,58,56,14],["2027-03-25","2027-03-31",89,58,56,14],
+        ["2026-12-28","2027-01-01",99,65,63,14],
+        ["2027-01-02","2027-01-08",84,55,53,14],
+        ["2027-02-19","2027-03-24",81,53,51,7],["2027-04-01","2027-04-30",81,53,51,7]]}],
+     "per_person_columns": ["sgl","dbl","tpl","release_days"],
+     "room_supplements_per_person_night": {"Deluxe Elegant Direct Sea View (41 m2 + sofa bed)": 15, "Deluxe Elegant Garden View (41 m2 + sofa bed)": 12, "Elegant Direct Sea View (35 m2)": 10, "Elegant Garden View (35 m2)": 8, "Superior Direct Sea View (35 m2)": 8, "Superior Direct Pool or Sea Side View (35 m2)": 5, "Superior Garden View (35 m2)": 3, "Family Room (70 m2, 2 units)": 20},
+     "special_supplements": {"Deluxe Elegant Direct Sea View Suite (65 m2)": "standard room rate x 2"},
+     "extra_bed_per_night": 10},
+    {"name": "Dreams Vacation Resort", "page": 2,
+     "room_types": [{"name": "Standard Garden View Room", "page": 2, "per_person_rates": [
+        ["2026-12-01","2026-12-20",66,43,41,10],["2027-01-09","2027-02-18",66,43,41,7],
+        ["2026-12-21","2026-12-27",81,53,51,14],["2027-03-25","2027-03-31",81,53,51,14],
+        ["2026-12-28","2027-01-01",92,62,58,14],
+        ["2027-01-02","2027-01-08",77,50,48,7],
+        ["2027-02-19","2027-03-24",74,48,46,7],["2027-04-01","2027-04-30",74,48,46,7]]}],
+     "per_person_columns": ["sgl","dbl","tpl","release_days"],
+     "room_supplements_per_person_night": {"Superior Pool View (35 m2)": 8, "Deluxe Pool View (40 m2)": 10, "Family Room (2 units)": 20},
+     "special_supplements": {"Deluxe Pool View Suite": "standard room rate x 2"},
+     "extra_bed_per_night": 10}
+  ],
+  "gala_dinners": [{"date": "2026-12-24", "name": "Christmas Eve Gala Dinner", "mandatory": false, "price": 105, "child_6_11_discount_percent": 50}, {"date": "2026-12-31", "name": "New Year's Eve Gala Dinner", "mandatory": true, "price": 150, "child_6_11_discount_percent": 50}],
+  "children_policy": {"page": 3, "adult_from_age": 12, "max_children": 2, "rules": [
+    {"child": 1, "from": 2, "to": 11.99, "rule": "free"},
+    {"child": 2, "from": 6, "to": 11.99, "rule": "percent_of_adult", "value": 50}
+  ], "note": "Sharing parents' room on the same meal plan. Max room capacity 2 adults + 2 children."},
+  "cancellation": {"page": 3, "text": ["No-show: full amount based on meal plan booked.", "Cancellation within the release period: one night in low period, full amount in high period."]},
+  "conditions": ["Rates per person per night, AI, valid for booking window till 15.01.2027.", "Guests receive the bracelet on arrival until departure."],
+  "unclear": ["Children under 2 and 2nd child under 6 not stated.", "'Low' and 'high' period for cancellation not defined.", "Taxes inclusion not stated."]
+}

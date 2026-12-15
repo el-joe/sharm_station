@@ -142,7 +142,7 @@ function tripDetail(t: MockTrip, locale: Locale): TripDetail {
           name: t.vessel.name,
           itinerary_from: t.vessel.itinerary_from,
           itinerary_to: t.vessel.itinerary_to,
-          facilities: t.vessel.facilities.map((f) => pick(f, locale)),
+          facilities: t.vessel.facilities.map((f, i) => ({ code: `f${i}`, label: pick(f, locale), icon: "check" })),
           meal_type: pick(t.vessel.meal_type, locale),
           cabins: t.vessel.cabins.map((c) => ({ type: pick(c.type, locale), stars: c.stars, description: pick(c.description, locale) })),
         }
@@ -250,6 +250,8 @@ export const mockApi = {
         google_reviews_total: MOCK_GOOGLE.total,
         google_client_id: "",
         apple_client_id: "",
+        facebook_app_id: "",
+        map_provider: "osm",
       },
       contact: { address: "Naama Bay, Sharm El Sheikh, Egypt", lat: 27.9158, lng: 34.33, phone: "+20 12 3456 7890", email: "hello@sharmstation.example", whatsapp: "+20 12 3456 7890" },
     };

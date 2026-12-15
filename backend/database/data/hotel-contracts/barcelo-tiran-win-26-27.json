@@ -1,0 +1,30 @@
+{
+  "source_file": "Barcelo Tiran Sharm Win 26-27 BW till 15.12.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian",
+  "season": "Winter 2026-27 (SPO)",
+  "travel_period": {"from": "2026-11-01", "to": "2027-04-30", "page": 1},
+  "booking_window": {"from": "2026-11-26", "to": "2026-12-15", "page": 1},
+  "currency": "EUR",
+  "basis": "per person per night, Superior Room (pp in single / double / triple)",
+  "meal_plan": "AI",
+  "net": true,
+  "taxes_included": null,
+  "hotels": [
+    {"name": "Barcelo Tiran Sharm", "page": 1,
+     "room_types": [{"name": "Superior Room", "page": 1, "per_person_rates": [
+        ["2026-11-01","2026-11-30",105,61,59],["2026-12-01","2026-12-23",100,58,56],["2026-12-24","2027-01-02",125,73,71],["2027-01-03","2027-02-28",91,53,51],
+        ["2027-03-01","2027-03-25",100,58,56],["2027-03-26","2027-04-02",117,68,66],["2027-04-03","2027-04-30",100,58,56]]}],
+     "per_person_columns": ["sgl","dbl","tpl"],
+     "room_supplements_per_person_night": {"Superior Pool View": 3, "Superior Side-Sea View": 5, "Superior Beach Front": 10, "Family Room Side-Sea": 15, "Family Room Sea Front": 20, "Deluxe Swim Up": 25, "Junior Suite GV": 30, "Junior Suite SV": 35},
+     "meal_supplements_per_person_night": {"All-Inclusive Plus": 15, "Half Board": -5},
+     "gala_dinners": [{"date": "2026-12-24", "name": "X-mas Gala Dinner", "mandatory": true, "price": 85, "child_6_10_discount_percent": 50}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 150, "child_6_10_discount_percent": 50}]}
+  ],
+  "children_policy": null,
+  "cancellation": null,
+  "conditions": ["Per person per night, AI, net rates.", "For new bookings received from 26.11.2026, Italian market, booking window till 15.12.2026.", "Not combinable with previous SPO / early booking / long stay; supersedes previous SPO.", "Hotel may change or cancel the promotion in high demand."],
+  "unclear": ["No children policy, cancellation or release in this SPO.", "Booking window ends today (15.12.2026)."]
+}

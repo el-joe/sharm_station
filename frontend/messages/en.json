@@ -202,11 +202,14 @@
       "subtitle": "From the pyramids to the Red Sea: the places our travellers are booking right now.",
       "all": "All destinations",
       "count": "{count, plural, one {# trip and tour} other {# trips and tours}}",
-      "explore": "Explore"
+      "explore": "Explore",
+      "catalog": "Catalogue",
+      "view": "View",
+      "catalogFor": "{name} catalogue"
     },
     "featured": {
       "title": "Popular trips",
-      "subtitle": "Hand-picked day trips and multi-day journeys, from €35.",
+      "subtitle": "Hand-picked day trips and multi-day journeys.",
       "all": "See all trips",
       "allTab": "All",
       "filterLabel": "Filter featured trips",
@@ -300,20 +303,6 @@
     "viewDetails": "View details",
     "bookNowAria": "Book now: {title}",
     "featuresLabel": "Trip features",
-    "features": {
-      "hotel_pickup": "Hotel pickup",
-      "snorkeling": "Snorkeling",
-      "diving": "Diving",
-      "boat_trip": "Boat trip",
-      "museum_visit": "Museum visit",
-      "hotel_stay": "Hotel stay",
-      "expert_guide": "Expert guide",
-      "meals_included": "Meals included",
-      "photo_stops": "Photo stops",
-      "desert_safari": "Desert safari",
-      "private_vehicle": "Private vehicle",
-      "entry_fees": "Entry fees included"
-    },
     "cruiseStars": "{count, plural, =5 {5★ Luxury} =4 {4★ Superior} other {#★ cruise}}",
     "guide": "{language}-speaking guide",
     "bookedThisMonth": "{count}+ booked this month"
@@ -355,7 +344,26 @@
     "write": "Write a review on Google",
     "attribution": "Reviews and rating provided by Google",
     "ratingAria": "Rated {rating} out of 5",
-    "onGoogle": "Review on Google"
+    "onGoogle": "Review on Google",
+    "guestTitle": "Guest reviews",
+    "guestEyebrow": "What travellers say",
+    "guestCount": "{count, plural, one {Based on # guest review} other {Based on # guest reviews}}",
+    "verified": "Verified booking",
+    "travelled": "Travelled {date}",
+    "writeTitle": "Review your trip",
+    "writeText": "Tell other travellers how it went. Your review is published after a quick check.",
+    "ratingLabel": "Your rating",
+    "starsOption": "{count, plural, one {# star} other {# stars}}",
+    "titleLabel": "Title (optional)",
+    "bodyLabel": "Your review",
+    "submit": "Send review",
+    "sent": "Thank you! Your review will appear after approval.",
+    "alreadySent": "You have already reviewed this booking ({status}).",
+    "statuses": {
+      "pending": "waiting for approval",
+      "approved": "published",
+      "rejected": "not published"
+    }
   },
   "listing": {
     "trips": {
@@ -490,14 +498,15 @@
     "stops": "{count, plural, one {# stop} other {# stops}}",
     "transferIncluded": "Transfer included",
     "noExtraCharge": "Included, no extra charge",
-    "pricesNote": "Children 4–11: child price. Under 4 free. Prices in EUR, taxes included.",
-    "pricesNoteUnit": "Price per unit. Every unit needs at least one adult. Prices in EUR, taxes included.",
+    "pricesNote": "Child prices by age follow the children policy below. Taxes included.",
+    "pricesNoteUnit": "Price per unit. Every unit needs at least one adult. Taxes included.",
     "meetingPoint": "Meeting point",
     "openInMaps": "Open in Maps",
     "whatToBring": "What to bring",
     "addons": "Add-ons",
     "addonsText": "Make the day your own. Add-ons are chosen in the booking form and added to your total and to the deposit.",
     "policies": "Policies",
+    "readFullPolicy": "Read the full cancellation policy",
     "cancellationPolicy": "Cancellation policy",
     "childrenPolicy": "Children policy",
     "faq": "FAQ",
@@ -514,9 +523,19 @@
       "itinerary": "Itinerary",
       "prices": "Prices",
       "meeting": "Meeting",
+      "route": "Route",
       "reviews": "Reviews",
       "faq": "FAQ"
-    }
+    },
+    "route": "Route",
+    "routeKinds": {
+      "pickup": "Pick-up",
+      "stop": "Stop",
+      "dropoff": "Drop-off"
+    },
+    "directionsToPickup": "Directions to the pick-up",
+    "openRoute": "Open the route in Google Maps",
+    "routeStops": "{count, plural, one {# stop} other {# stops}}"
   },
   "nile": {
     "vessel": "Vessel",
@@ -630,7 +649,11 @@
     },
     "groupDaily": "Group departures run every day",
     "addonChildFree": "Free for children up to {age}",
-    "addonChildPrice": "Children up to {age}: <price></price>"
+    "addonChildPrice": "Children up to {age}: <price></price>",
+    "childBirthDate": "Child {n} date of birth",
+    "ageOnDate": "{count, plural, one {# year} other {# years}} old on the travel date",
+    "birthDateHint": "Prices depend on the age on the travel date",
+    "childTooOld": "18 or older on the travel date: add as an adult"
   },
   "summary": {
     "title": "Price summary",
@@ -744,8 +767,8 @@
     "taxIncluded": "Tax included",
     "about": "About this room",
     "capacity": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one { + # child} other { + # children}}",
-    "pricesNote": "Prices in EUR. Local taxes are charged at the hotel.",
-    "pricesNoteTax": "Prices in EUR, taxes included.",
+    "pricesNote": "Local taxes are charged at the hotel.",
+    "pricesNoteTax": "Taxes included.",
     "building": "The building",
     "otherRooms": "Other rooms in this building",
     "bookingAria": "Book this room",
@@ -830,7 +853,6 @@
       "van": "Van, up to 14 guests"
     },
     "getPrice": "Get price",
-    "hint": "Cairo Airport to Giza: Sedan from €20, Minivan from €32",
     "quoteResult": "{from} to {to}, about {km} km ({minutes} min):",
     "request": "Request this transfer",
     "whatsappRequest": "Hello, I would like a transfer from {from} to {to} on {date} ({vehicle}).",
@@ -1080,7 +1102,8 @@
     "signUpNote": "Booking is also available without an account.",
     "continueApple": "Continue with Apple",
     "orEmail": "or with email",
-    "socialError": "Sign-in did not work. Please try again or use your email."
+    "socialError": "Sign-in did not work. Please try again or use your email.",
+    "continueFacebook": "Continue with Facebook"
   },
   "partner": {
     "crumb": "Become a partner",
@@ -1991,6 +2014,10 @@
     "viewRoute": "View route on Google Maps",
     "routeTitle": "Route preview",
     "routeLabel": "Driving route from {from} to {to}",
+    "gestureWindows": "Use Ctrl + scroll to zoom the map",
+    "gestureMac": "Use ⌘ + scroll to zoom the map",
+    "gestureMobile": "Use two fingers to move the map",
+    "routeSummaryFree": "{distance} · about {duration} by car",
     "routeSummary": "{distance} · about {duration} by car (Google Maps estimate)",
     "routeLoading": "Calculating the route…",
     "routeError": "The route could not be shown on the map.",
@@ -2489,5 +2516,12 @@
     "legend": "Meal plan for {room}",
     "included": "Included",
     "perAdultNight": "per adult / night"
+  },
+  "catalog": {
+    "title": "{name} catalogue",
+    "open": "Open the PDF",
+    "download": "Download",
+    "back": "Back to {name}",
+    "fallback": "Your browser cannot show the catalogue here."
   }
 }

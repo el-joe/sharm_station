@@ -1,0 +1,487 @@
+{
+ "source_file": "Jaz Fanara Sum-27 BW till 31.01.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 2,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-01-31",
+  "page": 2
+ },
+ "currency": "EUR",
+ "basis": "per person per night, by room type and occupancy",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-27"
+   ]
+  ],
+  "B": [
+   [
+    "2027-06-28",
+    "2027-07-31"
+   ],
+   [
+    "2027-09-01",
+    "2027-09-30"
+   ]
+  ],
+  "C": [
+   [
+    "2027-08-01",
+    "2027-08-31"
+   ]
+  ],
+  "D": [
+   [
+    "2027-10-01",
+    "2027-10-31"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 7,
+  "B": 10,
+  "C": 14,
+  "D": 10
+ },
+ "children_policy": {
+  "page": 2,
+  "adult_from_age": 12,
+  "rules": [
+   {
+    "from": 0,
+    "to": 2.99,
+    "rule": "free",
+    "note": "infant"
+   },
+   {
+    "child": 1,
+    "from": 0,
+    "to": 11.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 3,
+    "to": 11.99,
+    "rule": "percent_of_adult",
+    "value": 50,
+    "note": "50% on half twin rate, Family Deluxe"
+   },
+   {
+    "child": 3,
+    "from": 3,
+    "to": 11.99,
+    "rule": "free",
+    "note": "Family Suite"
+   }
+  ],
+  "accommodation_plan": {
+   "1 adult + 1 child": "Single Standard or Superior",
+   "1 adult + 2 children": "Single Superior + children policy",
+   "2 adults + 1 child": "DBL Superior or Family Deluxe",
+   "2 adults + 2 children": "DBL Family Rooms + children policy",
+   "3 adults + 1 child": "TPL Family room",
+   "3 adults + 2 children": "TPL Family Suite + children policy",
+   "4 adults + 1 child": "Quad Family Suite",
+   "2 adults + 3 children": "DBL Family Suite + children policy"
+  },
+  "note": "Infants not allowed in Standard room. Standard single use: 1 pax only, no child or infant."
+ },
+ "cancellation": {
+  "page": 2,
+  "text": [
+   "Cancellations in writing to the hotel.",
+   "Cancellation after the release date: one night charged on boarding basis.",
+   "Cancellation within 24 hours before arrival or no show: full stay in peak period, 3 nights in other periods."
+  ]
+ },
+ "payment": {
+  "page": 2,
+  "rooming_list_due": "2027-02-05",
+  "deposit_percent": 50,
+  "deposit_due": "2027-02-10"
+ },
+ "conditions": [
+  "Rates include 14% VAT and 12% service charge (subject to change).",
+  "Valid for booking window till 31.01.2027."
+ ],
+ "unclear": [
+  "'Peak period' not defined."
+ ],
+ "hotels": [
+  {
+   "name": "Jaz Fanara Resort",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Standard Garden View",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        114
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        122
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        122
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        146
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        139
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        65
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        69
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        69
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        83
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        79
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Room GV/PV",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        128
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        135
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        135
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        161
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        154
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        73
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        77
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        77
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        91
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        87
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Superior Room Sea View",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        170
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        178
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        178
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        202
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        195
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        97
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        101
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        101
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        115
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        111
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Deluxe Family Room Garden View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        85
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        89
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        89
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        103
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        99
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        83
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        87
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        87
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        101
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        97
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Family Suite Room Garden View",
+     "per_person": {
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        105
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        109
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        109
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        123
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        119
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        103
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        107
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        107
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        121
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        117
+       ]
+      ],
+      "quad": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        103
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        107
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        107
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        121
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        117
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Standard Single Use",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-27",
+        83
+       ],
+       [
+        "2027-06-28",
+        "2027-07-31",
+        89
+       ],
+       [
+        "2027-09-01",
+        "2027-09-30",
+        89
+       ],
+       [
+        "2027-08-01",
+        "2027-08-31",
+        106
+       ],
+       [
+        "2027-10-01",
+        "2027-10-31",
+        102
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

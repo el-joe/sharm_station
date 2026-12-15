@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\DomainValidationException;
 use App\Repositories\Contracts\SettingRepositoryInterface;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -28,6 +29,10 @@ class SocialTokenVerifier
      */
     public function verify(string $provider, string $token): array
     {
+        if ($provider === 'facebook') {
+            return $this->verifyFacebook($token);
+        }
+
         $config = self::PROVIDERS[$provider] ?? null;
         $clientId = $config ? (string) $this->settings->get($config['setting']) : '';
 
@@ -58,6 +63,42 @@ class SocialTokenVerifier
         }
 
         return ['email' => strtolower($claims['email']), 'name' => $claims['name'] ?? null];
+    }
+
+    /**
+     * Facebook gives an access token, not an ID token: check it was issued to our app (debug_token with the app token),
+     * then read the user's e-mail from the Graph API. Disabled until the app ID and secret are set in Settings.
+     *
+     * @return array{email: string, name: ?string}
+     *
+     * @throws DomainValidationException
+     */
+    private function verifyFacebook(string $token): array
+    {
+        $appId = (string) $this->settings->get('auth.facebook_app_id');
+        $encrypted = (string) $this->settings->get('auth.facebook_app_secret');
+
+        if ($appId === '' || $encrypted === '') {
+            throw $this->fail('This sign-in method is not available.');
+        }
+
+        try {
+            $secret = Crypt::decryptString($encrypted);
+            $debug = Http::timeout(5)->get('https://graph.facebook.com/debug_token', ['input_token' => $token, 'access_token' => "{$appId}|{$secret}"])->throw()->json('data');
+            $me = Http::timeout(5)->get('https://graph.facebook.com/me', ['fields' => 'id,name,email', 'access_token' => $token])->throw()->json();
+        } catch (Throwable) {
+            throw $this->fail();
+        }
+
+        if (! ($debug['is_valid'] ?? false) || (string) ($debug['app_id'] ?? '') !== $appId || (string) ($debug['user_id'] ?? '') !== (string) ($me['id'] ?? '-')) {
+            throw $this->fail();
+        }
+
+        if (! filter_var($me['email'] ?? null, FILTER_VALIDATE_EMAIL)) {
+            throw $this->fail('Your Facebook account has no e-mail address we can use. Sign up with e-mail instead.');
+        }
+
+        return ['email' => strtolower($me['email']), 'name' => $me['name'] ?? null];
     }
 
     /**

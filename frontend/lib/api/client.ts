@@ -123,6 +123,7 @@ import type {
   TripDetail,
   TripFilters,
   TripQuoteRequest,
+  RoutePath,
   TripSummary,
 } from "./types";
 
@@ -579,7 +580,7 @@ export const api = {
     mapUser(data(await authRequest<Envelope<RawUser>>("POST", "/login", o, body), (u) => typeof u?.id === "number")),
 
   /** POST /api/auth/social/{provider} {token, name?} -> the user (existing account with that e-mail, or a new one). */
-  socialLogin: async (provider: "google" | "apple", body: { token: string; name?: string }, o: RequestOptions): Promise<AuthUser> =>
+  socialLogin: async (provider: "google" | "apple" | "facebook", body: { token: string; name?: string }, o: RequestOptions): Promise<AuthUser> =>
     mapUser(data(await authRequest<Envelope<RawUser>>("POST", `/social/${provider}`, o, body), (u) => typeof u?.id === "number")),
 
   /** POST /api/auth/register -> the new user, signed in through the session cookie. */
@@ -624,6 +625,18 @@ export const api = {
       },
       () => ({ status: "pending" }),
     ),
+
+  /** GET /route: driving path through the points for the free map; null when there is none (the map draws straight lines). */
+  routePath: async (points: { lat: number; lng: number }[], o: RequestOptions): Promise<RoutePath | null> => {
+    if (USE_MOCKS || points.length < 2) return null;
+    try {
+      const res = await request<Envelope<RoutePath | null>>("GET", "/route", o, { points: points.map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join(";") });
+      return res.data && isArray(res.data.path) ? res.data : null;
+    } catch (error) {
+      if (o.signal?.aborted) throw error;
+      return null;
+    }
+  },
 
   /** GET /search/suggest: grouped type-ahead suggestions; [] when the API is unavailable. */
   suggest: async (scope: SuggestScope, q: string, o: RequestOptions, hubId?: number): Promise<SuggestGroup[]> => {
@@ -1005,6 +1018,12 @@ export const api = {
       { reason },
     );
     return { cancellation: mapCancellation(res.data?.cancellation), message: res.message ?? "" };
+  },
+
+  /** POST /bookings/{reference}/review {rating, title, body} (completed bookings; owner session or ?token=). */
+  submitReview: async (reference: string, body: { rating: number; title?: string; body: string }, o: RequestOptions & { accessToken?: string | null }): Promise<{ status: string }> => {
+    const res = await request<{ data: { id: number; status: string } }>("POST", `/bookings/${encodeURIComponent(reference)}/review`, o, { token: o.accessToken ?? undefined }, body);
+    return { status: res.data.status };
   },
 
   /* ---------------------------------------------------------------- content */

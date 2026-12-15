@@ -8,6 +8,7 @@ use App\Enums\TripType;
 use App\Http\Resources\V1\Concerns\PresentsContent;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Addon;
+use App\Models\Amenity;
 use App\Models\ChildAgeBand;
 use App\Models\Trip;
 use App\Models\TripAvailabilityRule;
@@ -16,6 +17,7 @@ use App\Models\TripMedia;
 use App\Models\TripPrivateTier;
 use App\Models\TripTimelineItem;
 use App\Models\TripUnitOption;
+use App\Services\ReviewService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -41,6 +43,12 @@ class TripResource extends JsonResource
             'excluded' => $this->excluded ?? [],
             'meeting_point' => $this->meeting_point,
             'location' => $this->lat !== null ? ['lat' => (float) $this->lat, 'lng' => (float) $this->lng] : null,
+            'route_stops' => array_map(fn (array $stop): array => [
+                'name' => $stop['name'][app()->getLocale()] ?? $stop['name']['en'] ?? '',
+                'kind' => $stop['kind'],
+                'lat' => $stop['lat'],
+                'lng' => $stop['lng'],
+            ], $this->route_stops ?? []),
             'deposit_percent' => (float) $this->deposit_percent,
             'group_prices' => $this->group_enabled && $this->pricing_mode === PricingMode::PerPerson ? [
                 'adult' => $this->groupBasePrice($this->resource, 'adult_price'),
@@ -62,12 +70,14 @@ class TripResource extends JsonResource
                 'children_allowed' => $option->children_allowed,
             ])->values(),
             'price_list' => $this->priceList($this->resource),
+            'guest_reviews' => app(ReviewService::class)->summary($this->resource),
             'child_policy' => $this->childPolicy ? [
                 'children_allowed' => $this->childPolicy->children_allowed,
                 'adult_from_age' => $this->childPolicy->adult_from_age,
                 'bands' => $this->childPolicy->bands->map(fn (ChildAgeBand $band): array => [
                     'min_age' => $band->min_age,
                     'max_age' => $band->max_age,
+                    'child_position' => $band->child_position,
                     'discount_type' => $band->discount_type->value,
                     'discount_value' => $band->discount_value !== null ? (float) $band->discount_value : null,
                     'label' => $band->label(),
@@ -112,6 +122,8 @@ class TripResource extends JsonResource
                 'vessel_facilities' => $this->vessel_facilities ?? [],
                 'meal_type' => $this->meal_type,
                 'facility_labels' => $this->catalogLabels('facilities', $this->vessel_facilities),
+                // Nile facilities are amenities (Accommodation → Amenities): label + icon in the visitor's language.
+                'facilities' => array_map(fn (array $amenity): array => ['code' => $amenity['code'], 'label' => $amenity['label'], 'icon' => $amenity['icon']], Amenity::present($this->vessel_facilities)),
                 'meal_type_label' => $this->catalogLabel('meal_types', $this->meal_type),
                 'cabins' => array_values(array_map(fn (array $cabin): array => [
                     'type' => (string) ($cabin['type'] ?? 'standard'),

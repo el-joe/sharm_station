@@ -27,7 +27,7 @@
     </div>
 
     <div class="mt-4">
-        <label class="form-label text-xs" for="stage-{{ $stageIndex }}-rooms">Hotel rooms the customer can add (optional extra)</label>
+        <label class="form-label text-xs" for="stage-{{ $stageIndex }}-rooms">Accommodation for this stage — hotel rooms the customer can choose</label>
         <select id="stage-{{ $stageIndex }}-rooms" name="stages[{{ $stageIndex }}][room_ids][]" multiple data-s2 data-placeholder="Choose rooms from accommodation" @class(['form-control', 'is-invalid' => $err('room_ids')])>
             @foreach ($hotelRooms as $hotel => $rooms)
                 <optgroup label="{{ $hotel }}">
@@ -41,7 +41,7 @@
         @foreach (array_keys($stage['room_ids'] ?? []) as $roomIndex)
             @if ($err("room_ids.{$roomIndex}"))<p class="form-error">{{ $err("room_ids.{$roomIndex}") }}</p>@endif
         @endforeach
-        <p class="form-hint">Rooms of published hotels in this stage's destination. Price, capacity, child policy and availability come from the accommodation; the customer picks the hotel and the number of rooms, paid on top of the package price.</p>
+        <p class="form-hint">Add or edit hotels in Accommodation → Buildings and their rooms in Accommodation → Rooms; only published hotels of this stage's destination are listed. Price, capacity, child policy and availability come from the accommodation; the customer picks the hotel and the number of rooms, paid on top of the package price.</p>
     </div>
 
     <div class="mt-4" data-repeater data-placeholder="__TRIP__">

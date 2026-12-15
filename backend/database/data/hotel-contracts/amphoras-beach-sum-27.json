@@ -1,0 +1,210 @@
+{
+ "source_file": "Amphoras beach Sum-27 BW till 31.01.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 1,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-01-31",
+  "page": 1
+ },
+ "currency": "EUR",
+ "basis": "per person per night, Superior GV Room (single room / pp in DBL / pp in TPL)",
+ "meal_plan": "UAI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-30"
+   ]
+  ],
+  "B": [
+   [
+    "2027-07-01",
+    "2027-07-25"
+   ],
+   [
+    "2027-08-30",
+    "2027-10-31"
+   ]
+  ],
+  "C": [
+   [
+    "2027-07-26",
+    "2027-08-29"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 5,
+  "B": 7,
+  "C": 14
+ },
+ "room_supplements_per_person_night": {
+  "Superior Pool View": 5,
+  "Superior Sea View": 10
+ },
+ "special_supplements": {
+  "Family Room": "35% of the per person per night double rate; minimum capacity 2+2"
+ },
+ "gala_dinners": [
+  {
+   "date": "2027-08-15",
+   "name": "Ferragosto Supplement",
+   "mandatory": true,
+   "price": 40,
+   "child_6_11_discount_percent": 50
+  }
+ ],
+ "children_policy": {
+  "page": 1,
+  "adult_from_age": 12,
+  "rules": [
+   {
+    "from": 0,
+    "to": 1.99,
+    "rule": "free",
+    "note": "infant"
+   },
+   {
+    "child": 1,
+    "from": 2,
+    "to": 11.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 2,
+    "to": 5.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 6,
+    "to": 11.99,
+    "rule": "percent_of_adult",
+    "value": 50
+   },
+   {
+    "child": 2,
+    "from": 6,
+    "to": 11.99,
+    "rule": "free",
+    "rooms": [
+     "Family Room"
+    ]
+   }
+  ],
+  "note": "Sharing parents' room on the same meal plan."
+ },
+ "cancellation": {
+  "page": 1,
+  "text": [
+   "Normal & low periods: cancellation within 48 hours of arrival = 1 night; no show = 1 night.",
+   "High & peak periods: within 7 days = 1 night; within 3 days = 50% of the whole stay; no show = full stay.",
+   "Early departure: one room night charged."
+  ]
+ },
+ "payment": {
+  "page": 1,
+  "rooming_list_due": "2027-02-01",
+  "deposit_percent": 50,
+  "deposit_due": "2027-02-15"
+ },
+ "conditions": [
+  "Ultra All-Inclusive, net non-commissionable, including taxes and service charge.",
+  "Booking window till 31.01.2027."
+ ],
+ "unclear": [
+  "Which periods are 'high & peak' is not defined."
+ ],
+ "hotels": [
+  {
+   "name": "Amphoras Beach",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Superior Garden View Room",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-30",
+        107
+       ],
+       [
+        "2027-07-01",
+        "2027-07-25",
+        117
+       ],
+       [
+        "2027-08-30",
+        "2027-10-31",
+        117
+       ],
+       [
+        "2027-07-26",
+        "2027-08-29",
+        128
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-30",
+        70
+       ],
+       [
+        "2027-07-01",
+        "2027-07-25",
+        77
+       ],
+       [
+        "2027-08-30",
+        "2027-10-31",
+        77
+       ],
+       [
+        "2027-07-26",
+        "2027-08-29",
+        84
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-30",
+        69
+       ],
+       [
+        "2027-07-01",
+        "2027-07-25",
+        76
+       ],
+       [
+        "2027-08-30",
+        "2027-10-31",
+        76
+       ],
+       [
+        "2027-07-26",
+        "2027-08-29",
+        83
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

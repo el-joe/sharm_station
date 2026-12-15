@@ -41,6 +41,11 @@ function passthrough(path: string | null | undefined): string | null {
   return null;
 }
 
+/** Absolute URL of a file uploaded in the admin (e.g. a catalogue PDF), or null. */
+export function storageUrl(path: string | null | undefined): string | null {
+  return passthrough(path);
+}
+
 /** Keyword -> photo pool, first match wins. */
 const RULES: [RegExp, string[]][] = [
   [/nile-sun|cruise/, [IMG.nile, IMG.nileDeck, IMG.nileCabin, IMG.luxor, IMG.aswan]],

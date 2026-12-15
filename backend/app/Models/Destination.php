@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsActivity;
+use App\Models\Concerns\RevalidatesWebsite;
 use Database\Factories\DestinationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -12,11 +13,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'slug', 'description', 'image', 'banner_image', 'sort', 'is_active'])]
+#[Fillable(['name', 'slug', 'description', 'image', 'banner_image', 'catalog_pdf', 'sort', 'is_active'])]
 class Destination extends Model
 {
     /** @use HasFactory<DestinationFactory> */
-    use HasFactory, HasTranslations, LogsActivity;
+    use HasFactory, HasTranslations, LogsActivity, RevalidatesWebsite;
 
     /**
      * @var list<string>

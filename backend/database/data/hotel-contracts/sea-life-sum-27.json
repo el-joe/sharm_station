@@ -1,0 +1,234 @@
+{
+ "source_file": "Sea Life Sum-27 BW till 30.04.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 2,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": null,
+  "to": "2027-04-30",
+  "page": 1
+ },
+ "currency": "EUR",
+ "basis": "per person per night on Standard room (SGL room / pp in DBL / pp in TRPL)",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "periods": {
+  "A": [
+   [
+    "2027-05-01",
+    "2027-06-11"
+   ]
+  ],
+  "B": [
+   [
+    "2027-06-12",
+    "2027-07-16"
+   ],
+   [
+    "2027-09-04",
+    "2027-10-31"
+   ]
+  ],
+  "C": [
+   [
+    "2027-07-17",
+    "2027-07-31"
+   ],
+   [
+    "2027-08-21",
+    "2027-09-03"
+   ]
+  ],
+  "D": [
+   [
+    "2027-08-01",
+    "2027-08-20"
+   ]
+  ]
+ },
+ "release_days_by_period": {
+  "A": 7,
+  "B": 5,
+  "C": 5,
+  "D": 10
+ },
+ "room_supplements_per_person_night": {
+  "Pool View": 10,
+  "Sea View": 15,
+  "Beach Front": 20
+ },
+ "capacity": {
+  "page": 2,
+  "Standard Room (GV/PV/SV/BF)": {
+   "max": 3,
+   "scenarios": [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     0
+    ]
+   ]
+  },
+  "note": "Infants not counted. 2 adults + 1 child, 3 adults, or 1 single + 1 child. Single + 2 children: max 1 extra bed, charged at double room rate."
+ },
+ "children_policy": {
+  "page": 1,
+  "adult_from_age": 13,
+  "rules": [
+   {
+    "child": 1,
+    "from": 0,
+    "to": 12.99,
+    "rule": "free"
+   }
+  ],
+  "note": "Sharing parents' room."
+ },
+ "cancellation": {
+  "page": 2,
+  "text": [
+   "Non-guaranteed rooms: cancellation after the rooming list (cut-off) or after the deposit payment: 1 night in drop/normal periods, 3 nights in peak periods.",
+   "No show on arrival day: full stay charged."
+  ]
+ },
+ "payment": {
+  "page": 1,
+  "rooming_list_due": "2027-05-05",
+  "deposit_percent": 50,
+  "deposit_due": "2027-05-10"
+ },
+ "conditions": [
+  "Italian market; net non-commissionable, inclusive of service charge and taxes.",
+  "Booking window till 30.04.2027.",
+  "Free daily access to Gardens Aqua Park as of 01.11.2026.",
+  "Rates only published as part of a package, never as a nightly rate."
+ ],
+ "unclear": [
+  "No second-child rule given."
+ ],
+ "hotels": [
+  {
+   "name": "Charmillion Sea Life",
+   "page": 1,
+   "room_types": [
+    {
+     "name": "Standard Room",
+     "per_person": {
+      "sgl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        108
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        118
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        118
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        125
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        125
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        133
+       ]
+      ],
+      "dbl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        67
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        73
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        73
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        77
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        77
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        83
+       ]
+      ],
+      "tpl": [
+       [
+        "2027-05-01",
+        "2027-06-11",
+        65
+       ],
+       [
+        "2027-06-12",
+        "2027-07-16",
+        71
+       ],
+       [
+        "2027-09-04",
+        "2027-10-31",
+        71
+       ],
+       [
+        "2027-07-17",
+        "2027-07-31",
+        76
+       ],
+       [
+        "2027-08-21",
+        "2027-09-03",
+        76
+       ],
+       [
+        "2027-08-01",
+        "2027-08-20",
+        81
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

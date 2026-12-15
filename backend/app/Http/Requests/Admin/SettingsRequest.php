@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\DTOs\Settings\SettingsData;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class SettingsRequest extends FormRequest
@@ -38,6 +39,9 @@ class SettingsRequest extends FormRequest
             'require_two_factor' => ['nullable', 'boolean'],
             'google_client_id' => ['nullable', 'string', 'max:255', 'regex:/^[\w.\-]+$/'],
             'apple_client_id' => ['nullable', 'string', 'max:255', 'regex:/^[\w.\-]+$/'],
+            'facebook_app_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],
+            'map_provider' => ['nullable', Rule::in(['osm', 'google'])],
+            'facebook_app_secret' => ['nullable', 'string', 'max:64', 'regex:/^[a-f0-9]+$/i'],
         ];
     }
 

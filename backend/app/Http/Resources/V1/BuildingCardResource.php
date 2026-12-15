@@ -34,7 +34,7 @@ class BuildingCardResource extends JsonResource
             ]),
             'location' => $this->lat !== null ? ['lat' => (float) $this->lat, 'lng' => (float) $this->lng] : null,
             'tax_included' => $this->taxes_included,
-            'tax_per_night' => $this->taxes_included ? null : app(CurrencyService::class)->money($this->tax_per_night),
+            'tax_per_night' => $this->taxes_included ? null : app(CurrencyService::class)->money($this->tax_per_night === null ? null : (float) $this->tax_per_night * app(CurrencyService::class)->toBaseFactor($this->priceCurrency())),
             'google' => app(GoogleReviewService::class)->rating($this->google_place_id),
         ];
     }

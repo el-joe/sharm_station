@@ -5,6 +5,7 @@ namespace App\Http\Resources\V1;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
 use App\Models\Amenity;
 use App\Models\ChildAgeBand;
+use App\Models\Page;
 use App\Models\Room;
 use App\Services\MediaService;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ class RoomResource extends JsonResource
                 'bands' => $policy->bands->map(fn (ChildAgeBand $band): array => [
                     'min_age' => $band->min_age,
                     'max_age' => $band->max_age,
+                    'child_position' => $band->child_position,
                     'discount_type' => $band->discount_type->value,
                     'label' => $band->label(),
                 ])->values(),
@@ -47,7 +49,7 @@ class RoomResource extends JsonResource
                 'check_out_until' => $this->building->check_out_until ? substr((string) $this->building->check_out_until, 0, 5) : null,
                 'amenities' => $this->building->amenities ?? [],
                 'amenity_details' => Amenity::present($this->building->amenities),
-                'cancellation_policy' => $this->building->cancellation_policy,
+                'cancellation_policy' => $this->building->cancellation_from_page ? Page::cancellationPolicyText() : $this->building->cancellation_policy,
                 'deposit_percent' => (float) $this->building->deposit_percent,
             ],
             'other_rooms' => RoomCardResource::collection($this->whenLoaded('siblings')),

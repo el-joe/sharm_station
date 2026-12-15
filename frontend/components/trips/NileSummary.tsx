@@ -8,7 +8,7 @@ import { Price } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { BedDouble, CalendarDays, Clock, Crown, Flame, Languages, MapPin, Star, TrendingUp, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { featureIcons } from "./featureIcons";
+import { AMENITY_ICONS } from "@/components/accommodation/AmenityIcon";
 import { productHref } from "./paths";
 
 /** "50+" style bucket of the bookings of the last 30 days; nothing under five. */
@@ -27,7 +27,7 @@ function useNileFacts(trip: TripSummary) {
     ...(c?.cabin ? [{ Icon: BedDouble, label: c.cabin }] : []),
     ...(c?.meal ? [{ Icon: UtensilsCrossed, label: c.meal }] : []),
     ...(trip.guide_languages?.length ? [{ Icon: Languages, label: t("guide", { language: trip.guide_languages[0] }) }] : []),
-    ...(trip.card_features ?? []).map((f) => ({ Icon: featureIcons[f], label: t(`features.${f}`) })),
+    ...(trip.card_features ?? []).map((f) => ({ Icon: AMENITY_ICONS[f.icon] ?? AMENITY_ICONS.check, label: f.label })),
   ];
   return { duration, route, chips };
 }

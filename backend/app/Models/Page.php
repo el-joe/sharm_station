@@ -25,6 +25,19 @@ class Page extends Model
      */
     protected array $translatable = ['title', 'intro', 'body', 'seo'];
 
+    /**
+     * Plain text of the "Cancellation policy" page in the current locale (products can use it instead of their own text).
+     */
+    public static function cancellationPolicyText(): ?string
+    {
+        return once(function (): ?string {
+            $page = static::query()->where('slug', PageSlug::CancellationPolicy->value)->first();
+            $text = $page === null ? '' : trim(html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />', '</li>', '</h1>', '</h2>', '</h3>', '</h4>', '</div>'], "\n", (string) ($page->body ?: $page->intro))), ENT_QUOTES));
+
+            return $text === '' ? null : (string) preg_replace("/\n{3,}/", "\n\n", $text);
+        });
+    }
+
     public function pageSlug(): ?PageSlug
     {
         return PageSlug::tryFrom($this->slug);

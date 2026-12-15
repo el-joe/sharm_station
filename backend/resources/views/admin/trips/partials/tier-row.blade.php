@@ -10,10 +10,22 @@
         <input type="number" min="1" name="private_tiers[{{ $index }}][max_people]" value="{{ $row['max_people'] ?? '' }}" placeholder="No limit" @class(['form-control', 'is-invalid' => $err('max_people')])>
     </div>
     <div>
-        <label class="form-label text-xs">Price per person</label>
-        <input type="number" step="0.01" min="0" name="private_tiers[{{ $index }}][price_per_person]" value="{{ $row['price_per_person'] ?? '' }}" placeholder="€" @class(['form-control', 'is-invalid' => $err('price_per_person')])>
+        <label class="form-label text-xs">Adult price per person</label>
+        <input type="number" step="0.01" min="0" name="private_tiers[{{ $index }}][price_per_person]" value="{{ $row['price_per_person'] ?? '' }}" placeholder="{{ ($currency ?? 'EUR') === 'USD' ? '$' : '€' }}" @class(['form-control', 'is-invalid' => $err('price_per_person')])>
     </div>
     <button type="button" data-repeater-remove class="rounded-control p-2 text-ink-500 hover:bg-error/10 hover:text-error" aria-label="Remove tier"><x-admin.icon name="trash" size="18" /></button>
+    @if (($bands ?? collect())->isNotEmpty())
+        <div class="col-span-full grid grid-cols-2 gap-3 sm:grid-cols-4">
+            @foreach ($bands as $band)
+                <div>
+                    <label class="form-label text-xs" for="tier-{{ $index }}-child-{{ $band->key() }}">Child {{ $band->min_age }}–{{ $band->max_age }} y</label>
+                    <input id="tier-{{ $index }}-child-{{ $band->key() }}" type="number" step="0.01" min="0" name="private_tiers[{{ $index }}][child_prices][{{ $band->key() }}]" value="{{ $row['child_prices'][$band->key()] ?? '' }}" placeholder="{{ $band->discount_type->label() }}" class="form-control">
+                </div>
+            @endforeach
+        </div>
+    @else
+        <p class="col-span-full text-xs text-ink-500">Add child age ranges in the Children tab to set a child price per range for each tier.</p>
+    @endif
     @foreach (['min_people', 'max_people', 'price_per_person'] as $field)
         @if ($err($field))<p class="form-error col-span-full">{{ $err($field) }}</p>@endif
     @endforeach

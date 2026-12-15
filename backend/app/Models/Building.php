@@ -9,6 +9,7 @@ use App\Models\Concerns\HasChildPolicy;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsActivity;
 use App\Models\Concerns\RecordsSlugRedirects;
+use App\Models\Concerns\RevalidatesWebsite;
 use Database\Factories\BuildingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -20,13 +21,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'name', 'slug', 'type', 'destination_id', 'address', 'lat', 'lng', 'stars', 'description', 'amenities', 'cover_image', 'gallery',
-    'check_in_from', 'check_out_until', 'deposit_percent', 'cancellation_policy', 'free_cancellation_hours', 'taxes_included', 'tax_per_night',
-    'google_place_id', 'phone', 'email', 'status', 'featured', 'card_badge', 'seo',
+    'check_in_from', 'check_out_until', 'deposit_percent', 'release_days', 'cancellation_policy', 'cancellation_from_page', 'free_cancellation_hours', 'taxes_included', 'tax_per_night',
+    'google_place_id', 'phone', 'email', 'status', 'featured', 'card_badge', 'seo', 'price_currency',
 ])]
 class Building extends Model
 {
     /** @use HasFactory<BuildingFactory> */
-    use HasChildPolicy, HasFactory, HasTranslations, LogsActivity, RecordsSlugRedirects;
+    use HasChildPolicy, HasFactory, HasTranslations, LogsActivity, RecordsSlugRedirects, RevalidatesWebsite;
 
     /**
      * @var list<string>
@@ -39,6 +40,7 @@ class Building extends Model
     protected function casts(): array
     {
         return [
+            'cancellation_from_page' => 'boolean',
             'gallery' => 'array',
             'type' => BuildingType::class,
             'status' => PublishStatus::class,
@@ -79,5 +81,13 @@ class Building extends Model
     protected function published(Builder $query): void
     {
         $query->where('status', PublishStatus::Published);
+    }
+
+    /**
+     * Currency the prices of this building's rooms are entered in.
+     */
+    public function priceCurrency(): string
+    {
+        return $this->price_currency ?? 'EUR';
     }
 }

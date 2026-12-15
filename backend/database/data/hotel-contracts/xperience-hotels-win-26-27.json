@@ -1,0 +1,49 @@
+{
+  "source_file": "Xperience Hotels Win 26-27 BW till 10.01.pdf",
+  "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+  "pages": 2,
+  "extracted_at": "2026-12-15",
+  "supplier": "Best Destination Tours",
+  "market": "Italian",
+  "season": "Winter 2026-27 (updated SPO)",
+  "travel_period": {"from": "2026-12-01", "to": "2027-04-30", "page": 1},
+  "booking_window": {"from": "2026-12-03", "to": "2027-01-10", "page": 1},
+  "currency": "EUR",
+  "basis": "per person per night in double room",
+  "meal_plan": "AI",
+  "net": true,
+  "taxes_included": true,
+  "hotels": [
+    {"name": "Xperience Sea Breeze Resort", "page": 1,
+     "rates": [["2026-12-01","2026-12-21",58],["2026-12-22","2026-12-27",71],["2026-12-28","2027-01-03",82],["2027-01-04","2027-02-28",55],["2027-03-01","2027-03-25",58],["2027-03-26","2027-04-02",65],["2027-04-03","2027-04-30",58]],
+     "gala_dinners": [{"date": "2026-12-24", "name": "Christmas Gala Dinner", "mandatory": false, "price": 85}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 115}],
+     "room_supplements": {"Sea View": 10, "Deluxe Room": 20}},
+    {"name": "Xperience Kiroseiz Parkland", "page": 1,
+     "rates": [["2026-12-01","2026-12-21",51],["2026-12-22","2026-12-27",62],["2026-12-28","2027-01-03",76],["2027-01-04","2027-02-28",49],["2027-03-01","2027-03-25",52],["2027-03-26","2027-04-02",61],["2027-04-03","2027-04-30",52]],
+     "gala_dinners": [{"date": "2026-12-24", "name": "Christmas Gala Dinner", "mandatory": false, "price": 80}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 115}],
+     "room_supplements": {"Deluxe Room": 10, "Junior Suite": 10, "Superior Room": 8, "Family Room": 12, "Grand Family": 14}},
+    {"name": "Xperience Kiroseiz Premier", "page": 1,
+     "rates": [["2026-12-01","2026-12-21",49],["2026-12-22","2026-12-27",60],["2026-12-28","2027-01-03",72],["2027-01-04","2027-02-28",47],["2027-03-01","2027-03-25",50],["2027-03-26","2027-04-02",59],["2027-04-03","2027-04-30",50]],
+     "gala_dinners": [{"date": "2026-12-24", "name": "Christmas Gala Dinner", "mandatory": false, "price": 80}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 115}],
+     "room_supplements": {"Deluxe Room": 10, "Junior Suite": 20, "Superior Room": 8, "Family Room": 12}},
+    {"name": "Xperience St. George Resort", "page": 1,
+     "rates": [["2026-12-01","2026-12-21",45],["2026-12-22","2026-12-27",51],["2026-12-28","2027-01-03",62],["2027-01-04","2027-02-28",43],["2027-03-01","2027-03-25",42],["2027-03-26","2027-04-02",47],["2027-04-03","2027-04-30",42]],
+     "gala_dinners": [{"date": "2026-12-24", "name": "Christmas Gala Dinner", "mandatory": false, "price": 60}, {"date": "2026-12-31", "name": "New Year Gala Dinner", "mandatory": true, "price": 95}],
+     "room_supplements": {"Superior Room": 5, "Family Room": 9}}
+  ],
+  "single_supplement_percent": 70,
+  "triple_reduction_per_person_night": 2,
+  "release_days": 1,
+  "children_policy": {"page": 2, "adult_from_age": 12, "rules": [
+    {"child": 1, "from": 0, "to": 11.99, "rule": "free"},
+    {"child": 2, "from": 0, "to": 5.99, "rule": "free"},
+    {"child": 2, "from": 6, "to": 11.99, "rule": "percent_of_adult", "value": 50}
+  ], "note": "Sharing parents' room."},
+  "cancellation": {"page": 2, "free_until_hours_before_arrival": 48, "penalty": "1 night", "text": [
+    "Within release period names cannot be changed; amendments are treated as a new request subject to availability.",
+    "If the rooming list is not received before the release period, rooms are released automatically.",
+    "No show or cancellation within 48 hours prior to arrival: one night charged at the listed rates."
+  ]},
+  "conditions": ["Rates net non-commissionable, valid for new bookings in the booking window till 10.01.2027, inclusive of service charge and taxes.", "Free sale & 01 day release with accepted stop sales.", "Supersedes previous offers; not combinable with other reductions or long-stay offers."],
+  "unclear": ["Gala dinner prices assumed per person (column heading not stated)."]
+}

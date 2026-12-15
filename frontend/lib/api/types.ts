@@ -16,8 +16,12 @@ export type AddonPricingBasis = "per_person" | "per_booking" | "per_unit";
 export type TripBadge = "best_seller" | "deposit_only" | "free_cancellation" | "transfers_included";
 /** Highlight ribbon on a trip card photo (admin "Trip card" section). */
 export type TripCardBadge = "best_seller" | "popular";
-/** Card feature chips (backend App\\Enums\\TripFeature). */
-export type TripFeature = "hotel_pickup" | "snorkeling" | "diving" | "boat_trip" | "museum_visit" | "hotel_stay" | "expert_guide" | "meals_included" | "photo_stops" | "desert_safari" | "private_vehicle" | "entry_fees";
+/** Card feature chip managed in the admin (Catalogue → Card features): label in the visitor's language and an icon key of AMENITY_ICONS. */
+export interface CardFeature {
+  code: string;
+  label: string;
+  icon: string;
+}
 export type TripSort = "recommended" | "price_asc" | "price_desc" | "rating" | "newest";
 
 /** Laravel API Resource envelope. */
@@ -66,6 +70,8 @@ export interface DestinationSummary {
   /** Wide photo behind "Hotels in …" (admin banner image, else the destination image, else a stock banner). */
   banner?: string;
   trips_count: number;
+  /** Catalogue PDF uploaded in the admin (absolute URL), viewable at /destinations/{slug}/catalog. */
+  catalog_url?: string | null;
 }
 
 export interface Destination extends DestinationSummary {
@@ -85,9 +91,12 @@ export interface Meta {
     default_deposit_percent: number;
     google_rating: number;
     google_reviews_total: number;
-    /** Sign in with Google / Apple client IDs from admin Settings; empty = button hidden. */
+    /** Sign in with Google / Apple / Facebook IDs from admin Settings; empty = button hidden. */
     google_client_id: string;
     apple_client_id: string;
+    facebook_app_id: string;
+    /** Website maps (admin Settings): free OpenStreetMap map (default) or Google Maps. */
+    map_provider: MapProvider;
   };
   /** Office contact details and location (GET /meta `contact`). */
   contact: MetaContact | null;
@@ -210,7 +219,7 @@ export interface TripSummary {
   /** Trips only (packages have none). */
   card_badge?: TripCardBadge | null;
   /** Up to two feature chips; trips only. */
-  card_features?: TripFeature[];
+  card_features?: CardFeature[];
   featured: boolean;
   created_at: string;
   /** Photo slider of the card (cover first). */
@@ -237,10 +246,46 @@ export interface VesselInfo {
   name: string;
   itinerary_from: string;
   itinerary_to: string;
-  facilities: string[];
+  facilities: { code: string; label: string; icon: string }[];
   meal_type: string;
   /** Cabins are by type only. There is no deck selection (CR-8). */
   cabins: { type: string; stars: number; description: string }[];
+}
+
+/** Guest review of a product (client of a completed booking = verified, or added by staff). */
+export interface GuestReview {
+  id: number;
+  author_name: string;
+  author_country: string | null;
+  rating: number;
+  title: string | null;
+  body: string;
+  locale: string;
+  verified: boolean;
+  travelled_on: string | null;
+  created_at: string | null;
+}
+
+export interface GuestReviews {
+  average: number | null;
+  count: number;
+  items: GuestReview[];
+}
+
+export type MapProvider = "osm" | "google";
+
+/** Driving path from GET /route: [lat, lng] points, metres, seconds. */
+export interface RoutePath {
+  path: [number, number][];
+  distance_m: number;
+  duration_s: number;
+}
+
+export interface RouteStop {
+  name: string;
+  kind: "pickup" | "stop" | "dropoff";
+  lat: number | null;
+  lng: number | null;
 }
 
 export interface TripDetail extends TripSummary {
@@ -252,6 +297,9 @@ export interface TripDetail extends TripSummary {
   what_to_bring: string[];
   timeline: TimelineDay[];
   meeting_point: { text: string; lat: number; lng: number; label: string };
+  /** Ordered route (pick-up, stops, drop-off); empty when the trip only has a meeting point. */
+  route_stops?: RouteStop[];
+  guest_reviews?: GuestReviews | null;
   min_persons: number;
   max_persons: number;
   base_price: number;
@@ -264,7 +312,8 @@ export interface TripDetail extends TripSummary {
   child_age_bands: ChildAgeBand[];
   deposit_percent: number;
   free_cancellation_hours: number;
-  policies: { cancellation: string; children: string; terms?: string };
+  /** cancellation_page: the text comes from the Cancellation policy page (the card links to it). */
+  policies: { cancellation: string; children: string; terms?: string; cancellation_page?: boolean };
   faq: { question: string; answer: string }[];
   guide_languages: string[];
   vessel?: VesselInfo | null;
@@ -348,6 +397,8 @@ export interface AmenityItem {
 export interface Building {
   /** Photos uploaded in the admin, in display order (detail only). */
   gallery?: MediaImage[];
+  /** Approved guest reviews (detail only). */
+  guest_reviews?: GuestReviews | null;
   id: number;
   slug: string;
   name: string;
@@ -844,6 +895,8 @@ export interface BookingDetail extends CreateBookingResponse {
   due?: number | null;
   /** Rooms of the booking (multi-room stays, optional trip rooms). */
   rooms?: BookingRoom[];
+  /** The client can review the booking once completed (one review, approved by staff). */
+  review?: { can_review: boolean; status: string | null } | null;
   created_at: string;
 }
 

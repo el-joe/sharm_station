@@ -8,7 +8,7 @@ import { Price } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { BedDouble, CalendarDays, Clock, Crown, Flame, MapPin, Star, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { featureIcons } from "./featureIcons";
+import { AmenityIcon } from "@/components/accommodation/AmenityIcon";
 import { NileCard } from "./NileSummary";
 import { productHref } from "./paths";
 
@@ -111,15 +111,12 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
         )}
         {features.length > 0 && (
           <ul className="flex flex-wrap gap-1.5" aria-label={t("featuresLabel")}>
-            {features.map((key) => {
-              const Icon = featureIcons[key];
-              return (
-                <li key={key} className="inline-flex items-center gap-1.5 rounded-lg bg-ink-100 px-2.5 py-1 text-[13px] font-medium text-ink-900">
-                  {Icon && <Icon className="size-3.5 shrink-0 text-primary-700" aria-hidden />}
-                  {t(`features.${key}`)}
-                </li>
-              );
-            })}
+            {features.map((feature) => (
+              <li key={feature.code} className="inline-flex items-center gap-1.5 rounded-lg bg-ink-100 px-2.5 py-1 text-[13px] font-medium text-ink-900">
+                <AmenityIcon icon={feature.icon} className="size-3.5 shrink-0 text-primary-700" />
+                {feature.label}
+              </li>
+            ))}
           </ul>
         )}
 

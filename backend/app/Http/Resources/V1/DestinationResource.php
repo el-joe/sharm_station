@@ -23,6 +23,7 @@ class DestinationResource extends JsonResource
             'description' => $this->description,
             'image' => $this->image,
             'banner_image' => $this->banner_image,
+            'catalog_pdf' => $this->catalog_pdf,
             'trips_count' => $this->whenCounted('trips'),
             'trips' => TripCardResource::collection($this->whenLoaded('trips')),
             'buildings' => BuildingCardResource::collection($this->whenLoaded('buildings')),

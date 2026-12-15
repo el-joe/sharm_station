@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\Addon;
 use App\Models\Destination;
+use App\Models\Page;
 use App\Models\SeasonPrice;
 use App\Models\Trip;
 use Illuminate\Http\UploadedFile;
@@ -144,6 +145,7 @@ test('editors can edit content but their price input is ignored', function () {
         'title' => ['en' => 'Renamed buggy safari'],
         'slug' => 'desert-buggy-safari',
         'deposit_percent' => 1,
+        'price_currency' => 'USD',
         'pricing_mode' => PricingMode::PerPerson->value,
         'unit_options' => [['name' => ['en' => 'Hacked'], 'seats' => 1, 'price' => 1, 'max_quantity' => 1]],
     ]);
@@ -153,6 +155,7 @@ test('editors can edit content but their price input is ignored', function () {
     $trip->refresh();
     expect((string) $trip->title)->toBe('Renamed buggy safari')
         ->and((float) $trip->deposit_percent)->toBe(30.0)
+        ->and($trip->price_currency)->toBe('EUR')
         ->and($trip->pricing_mode)->toBe(PricingMode::PerUnit)
         ->and($trip->unitOptions)->toHaveCount(3);
 });
@@ -315,7 +318,10 @@ test('the trip card badge and features are saved from the editor and served on t
 
     $this->getJson('/api/v1/trips')->assertOk()
         ->assertJsonPath('data.0.card_badge', 'best_seller')
-        ->assertJsonPath('data.0.card_features', ['hotel_pickup', 'snorkeling']);
+        ->assertJsonPath('data.0.card_features', [
+            ['code' => 'hotel_pickup', 'label' => 'Hotel pickup', 'icon' => 'shuttle'],
+            ['code' => 'snorkeling', 'label' => 'Snorkeling', 'icon' => 'fish'],
+        ]);
 
     $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [
         'slug' => $trip->slug, 'card_badge' => 'nope', 'card_features_present' => '1', 'card_features' => ['hotel_pickup', 'snorkeling', 'diving', 'boat_trip'],
@@ -326,4 +332,50 @@ test('the trip card badge and features are saved from the editor and served on t
     ]))->assertSessionHasNoErrors();
 
     expect($trip->fresh()->card_badge)->toBeNull()->and($trip->fresh()->card_features)->toBeNull();
+});
+
+test('the price currency of a trip is saved from the editor', function () {
+    $this->actingAs($this->admin)->post(route('admin.trips.store'), perUnitTripPayload($this->destination, ['price_currency' => 'USD']))->assertSessionHasNoErrors();
+
+    expect(Trip::query()->where('slug', 'quad-bike-sunset')->value('price_currency'))->toBe('USD');
+
+    $this->actingAs($this->admin)->post(route('admin.trips.store'), perUnitTripPayload($this->destination, ['slug' => 'other', 'price_currency' => 'GBP']))
+        ->assertSessionHasErrors('price_currency');
+});
+
+test('the trip route is saved in order, its first stop becomes the meeting point and the API serves it', function () {
+    $payload = perUnitTripPayload($this->destination, [
+        'status' => 'published',
+        'route_present' => '1',
+        'route_stops' => [
+            ['kind' => 'pickup', 'name' => ['en' => 'Hotel lobby', 'it' => 'Hall dell\'hotel'], 'lat' => '27.9158', 'lng' => '34.3299'],
+            ['kind' => 'stop', 'name' => ['en' => 'Colored Canyon'], 'lat' => '', 'lng' => ''],
+            ['kind' => 'dropoff', 'name' => ['en' => 'Hotel'], 'lat' => '', 'lng' => ''],
+        ],
+    ]);
+
+    $this->actingAs($this->admin)->post(route('admin.trips.store'), $payload)->assertSessionHasNoErrors();
+    $trip = Trip::query()->where('slug', 'quad-bike-sunset')->firstOrFail();
+
+    expect(array_column($trip->route_stops, 'kind'))->toBe(['pickup', 'stop', 'dropoff'])
+        ->and($trip->getTranslations('meeting_point'))->toBe(['en' => 'Hotel lobby', 'it' => 'Hall dell\'hotel'])
+        ->and((float) $trip->lat)->toBe(27.9158);
+
+    $this->getJson("/api/v1/trips/{$trip->slug}?locale=it")->assertOk()
+        ->assertJsonPath('data.route_stops.0.name', 'Hall dell\'hotel')
+        ->assertJsonPath('data.route_stops.1.lat', null)
+        ->assertJsonCount(3, 'data.route_stops');
+});
+
+test('a trip can show the Cancellation policy page instead of its own text', function () {
+    Page::query()->create(['slug' => 'cancellation-policy', 'title' => ['en' => 'Cancellation policy'], 'body' => ['en' => '<p>Free cancellation up to 24 hours.</p><p>No refund after.</p>']]);
+    $trip = buggyTrip(['destination_id' => $this->destination->id, 'status' => 'published', 'cancellation_policy' => ['en' => 'Own text']]);
+
+    $this->getJson("/api/v1/trips/{$trip->slug}")->assertJsonPath('data.cancellation_policy', 'Own text');
+
+    $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, ['slug' => $trip->slug, 'status' => 'published', 'cancellation_from_page' => '1']))->assertSessionHasNoErrors();
+
+    $this->getJson("/api/v1/trips/{$trip->slug}")
+        ->assertJsonPath('data.cancellation_policy', "Free cancellation up to 24 hours.\nNo refund after.")
+        ->assertJsonPath('data.cancellation_policy_page', true);
 });

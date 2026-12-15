@@ -26,7 +26,7 @@ export default async function Page() {
       photo={{ src: "/images/luxor.webp", title: t("signUpStoryTitle"), text: t("signUpStoryText") }}
       below={<AuthSwitch mode="sign-up" />}
     >
-      <SocialSignIn googleClientId={meta.settings.google_client_id} appleClientId={meta.settings.apple_client_id} />
+      <SocialSignIn googleClientId={meta.settings.google_client_id} appleClientId={meta.settings.apple_client_id} facebookAppId={meta.settings.facebook_app_id} />
       <AuthForm mode="sign-up" embedded />
     </AuthShell>
   );

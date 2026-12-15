@@ -14,6 +14,9 @@ use App\Enums\ServiceType;
 use App\Models\Addon;
 use App\Models\NationalityGroup;
 use App\Models\Partner;
+use App\Services\SettingsService;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -46,6 +49,45 @@ trait BuildsQuotes
     {
         if (! in_array($message, $this->errors[$field] ?? [], true)) {
             $this->errors[$field][] = $message;
+        }
+    }
+
+    /**
+     * Partners book at most this many rooms per night in one booking; larger groups contact the agency.
+     */
+    public const PARTNER_MAX_ROOMS = 10;
+
+    private function limitPartnerRooms(int $rooms, string $field): void
+    {
+        if (! $this->partnerQuote || $rooms <= self::PARTNER_MAX_ROOMS) {
+            return;
+        }
+
+        $settings = app(SettingsService::class);
+        $this->addError($field, __('allocation.partner_max_rooms', [
+            'max' => self::PARTNER_MAX_ROOMS,
+            'email' => (string) $settings->get('site.email', config('mail.from.address')),
+            'whatsapp' => (string) $settings->get('site.whatsapp', ''),
+        ]));
+    }
+
+    /**
+     * Release period (supplier contracts): partners book at least this many days before arrival; later requests go
+     * through the agency.
+     */
+    private function checkPartnerRelease(?int $releaseDays, CarbonInterface $start, string $field): void
+    {
+        if (! $this->partnerQuote || ! $releaseDays) {
+            return;
+        }
+
+        if (CarbonImmutable::today()->diffInDays($start, false) < $releaseDays) {
+            $settings = app(SettingsService::class);
+            $this->addError($field, __('allocation.partner_release', [
+                'days' => $releaseDays,
+                'email' => (string) $settings->get('site.email', config('mail.from.address')),
+                'whatsapp' => (string) $settings->get('site.whatsapp', ''),
+            ]));
         }
     }
 

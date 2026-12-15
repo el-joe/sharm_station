@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1\Concerns;
 
+use App\Models\Page;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -25,7 +26,8 @@ trait PresentsContent
             ] : null, is_array($faq) ? $faq : []))),
             'what_to_bring' => array_values((array) ($product->getAttribute('what_to_bring') ?? [])),
             'guide_languages' => $this->catalogLabels('languages', $product->getAttribute('guide_languages')),
-            'cancellation_policy' => $product->getAttribute('cancellation_policy'),
+            'cancellation_policy' => $product->getAttribute('cancellation_from_page') ? Page::cancellationPolicyText() : $product->getAttribute('cancellation_policy'),
+            'cancellation_policy_page' => (bool) $product->getAttribute('cancellation_from_page'),
         ];
     }
 }

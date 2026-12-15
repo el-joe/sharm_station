@@ -2,12 +2,13 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\Currency;
 use App\Enums\PricingMode;
 use App\Enums\PublishStatus;
 use App\Enums\TripCardBadge;
-use App\Enums\TripFeature;
 use App\Enums\TripType;
 use App\Models\Trip;
+use App\Models\TripCardFeature;
 use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -25,7 +26,7 @@ class TripRequest extends FormRequest
      *
      * @var list<string>
      */
-    public const PRICE_FIELDS = ['pricing_mode', 'min_persons', 'max_persons', 'base_price', 'base_child_price', 'deposit_percent'];
+    public const PRICE_FIELDS = ['pricing_mode', 'min_persons', 'max_persons', 'base_price', 'base_child_price', 'deposit_percent', 'price_currency', 'release_days'];
 
     public function authorize(): bool
     {
@@ -41,6 +42,8 @@ class TripRequest extends FormRequest
             'nights' => $this->input('nights', 0),
             'slug' => Str::slug((string) ($this->input('slug') ?: ($title['en'] ?? ''))),
             'type' => $this->input('type') ?: ($this->trip()?->type?->value ?? TripType::SingleDay->value),
+            'price_currency' => $this->input('price_currency') ?: ($this->trip()?->price_currency ?? Currency::Eur->value),
+            'cancellation_from_page' => $this->boolean('cancellation_from_page'),
         ]);
 
         $this->normaliseContentFields();
@@ -65,6 +68,7 @@ class TripRequest extends FormRequest
 
         $locked['pricing_mode'] ??= PricingMode::PerPerson->value;
         $locked['deposit_percent'] ??= 30;
+        $locked['price_currency'] ??= Currency::Eur->value;
         $locked['min_persons'] ??= 1;
 
         $this->merge($locked);
@@ -168,8 +172,8 @@ class TripRequest extends FormRequest
             'nights' => ['required', 'integer', 'min:0', 'max:60'],
             'free_cancellation_hours' => ['nullable', 'integer', 'min:0', 'max:8760'],
             'card_badge' => ['nullable', Rule::enum(TripCardBadge::class)],
-            'card_features' => ['nullable', 'array', 'max:'.TripFeature::CARD_LIMIT],
-            'card_features.*' => [Rule::enum(TripFeature::class)],
+            'card_features' => ['nullable', 'array', 'max:'.TripCardFeature::CARD_LIMIT],
+            'card_features.*' => [Rule::exists('trip_card_features', 'code')],
 
             // Trip details shown on the website (unit label, FAQ, what to bring, guide languages, cancellation text)
             'unit_label' => ['nullable', 'array'],
@@ -196,8 +200,15 @@ class TripRequest extends FormRequest
             'guide_languages.*' => ['string', Rule::in(array_keys((array) trans('catalog.languages', [], 'en')))],
             'cancellation_policy' => ['nullable', 'array'],
             'cancellation_policy.*' => ['nullable', 'string', 'max:2000'],
+            'cancellation_from_page' => ['boolean'],
 
             // Meeting point
+            'route_stops' => ['nullable', 'array', 'max:20'],
+            'route_stops.*.name.en' => ['required', 'string', 'max:160'],
+            'route_stops.*.name.it' => ['nullable', 'string', 'max:160'],
+            'route_stops.*.kind' => ['required', Rule::in(['pickup', 'stop', 'dropoff'])],
+            'route_stops.*.lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:route_stops.*.lng'],
+            'route_stops.*.lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:route_stops.*.lat'],
             'meeting_point' => ['nullable', 'array'],
             'meeting_point.*' => ['nullable', 'string', 'max:255'],
             'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
@@ -208,6 +219,8 @@ class TripRequest extends FormRequest
             'min_persons' => ['required', 'integer', 'min:1', 'max:999'],
             'max_persons' => ['nullable', 'integer', 'min:1', 'max:999', 'gte:min_persons'],
             'deposit_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+            'release_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'price_currency' => ['required', Rule::in(array_keys(Currency::productPriceOptions()))],
             'base_price' => ['nullable', 'numeric', 'min:0', Rule::requiredIf($canPrice && ! $perUnit && $this->boolean('group_enabled'))],
             'base_child_price' => ['nullable', 'numeric', 'min:0'],
             'private_tiers' => ['sometimes', 'array', Rule::requiredIf($canPrice && ! $perUnit && $this->boolean('private_enabled'))],
@@ -215,6 +228,8 @@ class TripRequest extends FormRequest
             'private_tiers.*.min_people' => ['required', 'integer', 'min:1'],
             'private_tiers.*.max_people' => ['nullable', 'integer', 'gte:private_tiers.*.min_people'],
             'private_tiers.*.price_per_person' => ['required', 'numeric', 'min:0'],
+            'private_tiers.*.child_prices' => ['nullable', 'array'],
+            'private_tiers.*.child_prices.*' => ['nullable', 'numeric', 'min:0', 'max:999999'],
             'unit_options' => ['sometimes', 'array', Rule::requiredIf($canPrice && $perUnit)],
             'unit_options.*.id' => ['nullable', 'integer'],
             'unit_options.*.name' => ['required', 'array'],
@@ -293,7 +308,7 @@ class TripRequest extends FormRequest
             'private_tiers.required' => 'Add at least one private price tier, or disable private bookings.',
             'base_price.required' => 'Enter the group adult price, or disable group bookings.',
             'max_persons.gte' => 'The maximum persons must be at least the minimum.',
-            'card_features.max' => 'Choose at most '.TripFeature::CARD_LIMIT.' card features.',
+            'card_features.max' => 'Choose at most '.TripCardFeature::CARD_LIMIT.' card features.',
         ];
     }
 
@@ -309,6 +324,30 @@ class TripRequest extends FormRequest
             'unit_options.*.price' => 'retail price',
             'itinerary.*.title.en' => 'day title',
             'itinerary.*.items.*.title.en' => 'timeline item title',
+        ];
+    }
+
+    /**
+     * Route stops plus the legacy meeting point (first stop), used by confirmations and vouchers.
+     *
+     * @param  list<array<string, mixed>>  $stops
+     * @return array<string, mixed>
+     */
+    public static function routeAttributes(array $stops): array
+    {
+        $stops = array_map(fn (array $stop): array => [
+            'name' => array_filter((array) $stop['name'], fn ($value): bool => filled($value)),
+            'kind' => $stop['kind'],
+            'lat' => filled($stop['lat'] ?? null) ? round((float) $stop['lat'], 7) : null,
+            'lng' => filled($stop['lng'] ?? null) ? round((float) $stop['lng'], 7) : null,
+        ], $stops);
+        $first = $stops[0] ?? null;
+
+        return [
+            'route_stops' => $stops === [] ? null : $stops,
+            'meeting_point' => $first['name'] ?? null,
+            'lat' => $first['lat'] ?? null,
+            'lng' => $first['lng'] ?? null,
         ];
     }
 
@@ -331,6 +370,10 @@ class TripRequest extends FormRequest
 
         if ($this->has('addons_present')) {
             $data['addon_ids'] ??= [];
+        }
+
+        if ($this->has('route_present')) {
+            $data = [...$data, ...self::routeAttributes(array_values($data['route_stops'] ?? []))];
         }
 
         if ($data['type'] !== TripType::Nile->value) {

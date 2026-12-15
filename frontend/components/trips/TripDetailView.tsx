@@ -3,6 +3,7 @@ import { StageHotelsProvider } from "@/components/booking/StageHotels";
 import { AddonOptionCard } from "@/components/booking/AddonOptionCard";
 import { SeasonPriceTable } from "@/components/booking/SeasonPriceTable";
 import { GoogleReviewsSection } from "@/components/reviews/GoogleReviewsSection";
+import { GuestReviewsSection } from "@/components/reviews/GuestReviewsSection";
 import { getGoogleReviews, getTrips, getPackages } from "@/lib/api/server";
 import type { Locale, TripDetail } from "@/lib/api/types";
 import { SITE_URL } from "@/lib/site";
@@ -13,6 +14,7 @@ import { Faq } from "./Faq";
 import { Highlights } from "./Highlights";
 import { IncludedList } from "./IncludedList";
 import { MeetingPoint } from "./MeetingPoint";
+import { TripRoute } from "./TripRoute";
 import { NileFacts } from "./NileFacts";
 import { NileDetailSummary } from "./NileSummary";
 import { PackageRouteBanner } from "./PackageRouteBanner";
@@ -29,7 +31,10 @@ import { productHref } from "./paths";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
 /** Shared detail page for trips, Nile trips and packages (SRS 13.1 "Trip page"). */
-export async function TripDetailView({ trip, locale, nationality }: { trip: TripDetail; locale: Locale; nationality?: string }) {
+export async function TripDetailView({ trip: product, locale, nationality }: { trip: TripDetail; locale: Locale; nationality?: string }) {
+  // With guest reviews, the page's rating (hero, sticky bar, Nile summary, JSON-LD) is theirs, matching the reviews section.
+  const guest = product.guest_reviews;
+  const trip: TripDetail = guest && guest.count > 0 && guest.average != null ? { ...product, rating: guest.average, reviews_count: guest.count } : product;
   const [t, tc, reviews] = await Promise.all([getTranslations("trip"), getTranslations("common"), getGoogleReviews(locale)]);
   const tn = await getTranslations("nav");
   const tCard = await getTranslations("card");
@@ -50,14 +55,14 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
       : tCard("hours", { hours: trip.duration_hours ?? 0 });
 
   // Packages from the API have no single meeting point (transfers are included).
-  const hasMeeting = Boolean(trip.meeting_point.text || trip.meeting_point.lat);
+  const hasMeeting = Boolean(trip.meeting_point.text || trip.meeting_point.lat || trip.route_stops?.length);
   const sections = [
     { id: "overview", key: "overview" },
     { id: "gallery", key: "gallery" },
     { id: "highlights", key: "highlights" },
     { id: "itinerary", key: "itinerary" },
     { id: "prices", key: "prices" },
-    { id: "meeting", key: "meeting" },
+    { id: "meeting", key: trip.route_stops?.length ? "route" : "meeting" },
     { id: "reviews", key: "reviews" },
     ...(trip.faq.length ? [{ id: "faq", key: "faq" }] : []),
   ].filter((s) => (s.id !== "itinerary" || trip.timeline.length > 0) && (s.id !== "meeting" || hasMeeting));
@@ -165,10 +170,16 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
             />
           </div>
 
-          {hasMeeting && (
-            <DetailSection id="meeting" eyebrow={t("eyebrows.meeting")} title={t("meetingPoint")}>
-              <MeetingPoint text={trip.meeting_point.text} lat={trip.meeting_point.lat} lng={trip.meeting_point.lng} label={trip.meeting_point.label} />
+          {trip.route_stops && trip.route_stops.length > 0 ? (
+            <DetailSection id="meeting" eyebrow={t("eyebrows.meeting")} title={t("route")}>
+              <TripRoute stops={trip.route_stops} />
             </DetailSection>
+          ) : (
+            hasMeeting && (
+              <DetailSection id="meeting" eyebrow={t("eyebrows.meeting")} title={t("meetingPoint")}>
+                <MeetingPoint text={trip.meeting_point.text} lat={trip.meeting_point.lat} lng={trip.meeting_point.lng} label={trip.meeting_point.label} />
+              </DetailSection>
+            )
           )}
 
           <WhatToBring items={trip.what_to_bring} />
@@ -187,10 +198,10 @@ export async function TripDetailView({ trip, locale, nationality }: { trip: Trip
           )}
 
           <DetailSection id="policies" eyebrow={t("eyebrows.policies")} title={t("policies")}>
-            <Policies cancellation={trip.policies.cancellation} childrenPolicy={trip.policies.children} />
+            <Policies cancellation={trip.policies.cancellation} cancellationPage={trip.policies.cancellation_page} childrenPolicy={trip.policies.children} />
           </DetailSection>
 
-          <GoogleReviewsSection data={reviews} compact limit={2} />
+          {trip.guest_reviews && trip.guest_reviews.count > 0 ? <GuestReviewsSection data={trip.guest_reviews} /> : <GoogleReviewsSection data={reviews} compact limit={2} />}
 
           {trip.faq.length > 0 && (
             <DetailSection id="faq" eyebrow={t("eyebrows.faq")} title={t("faq")}>

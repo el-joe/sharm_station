@@ -51,7 +51,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     <html lang={locale} dir={getDirection(locale)} className={`${inter.variable} ${fraunces.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
-          <Providers currencies={meta.currencies}>
+          <Providers currencies={meta.currencies} mapProvider={meta.settings.map_provider}>
             <Header />
             <main id="main" className="flex-1">
               {children}

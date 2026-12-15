@@ -1,6 +1,6 @@
 "use client";
 
-import { SelectMenu } from "@/components/ui/SelectMenu";
+import { ChildBirthDateField } from "./ChildBirthDateField";
 import { useNationalityCode } from "@/lib/nationality";
 import { Badge, BadgeIcons } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -23,7 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AddonOptionCard } from "./AddonOptionCard";
 import { RoomOptionsPicker, roomOptionsPayload, type PickedRoomOption } from "./RoomOptionsPicker";
 import { StageHotelsPicker, stageHotelsPayload, useStageHotels } from "./StageHotels";
-import { PriceSummary } from "./PriceSummary";
+import { lineLabel, PriceSummary } from "./PriceSummary";
 import { UnitOptionCard } from "./UnitOptionCard";
 
 function useTripBooking(trip: TripDetail) {
@@ -285,6 +285,7 @@ function WidgetBody({
   const te = useTranslations("booking.errors");
   const tr = useTranslations("roomOptions");
   const th = useTranslations("stageHotels");
+  const ts = useTranslations("summary");
   const format = useFormatter();
   const { format: money } = useCurrency();
   const id = (s: string) => `${prefix}-${s}`;
@@ -378,25 +379,15 @@ function WidgetBody({
         {state.children > 0 && (
           <div className="grid grid-cols-2 gap-3">
             {state.childAges.map((age, i) => (
-              <div key={i} className="flex flex-col gap-1">
-                <label htmlFor={id(`age-${i}`)} className="text-sm text-ink-700">
-                  {t("childAge", { n: i + 1 })}
-                </label>
-                <SelectMenu
-                  id={id(`age-${i}`)}
-                  value={age ?? ""}
-                  invalid={showErrors && age == null}
-                  searchable={false}
-                  onChange={(e) => state.setChildAges((prev) => prev.map((p, j) => (j === i ? (e.target.value === "" ? null : Number(e.target.value)) : p)))}
-                >
-                  <option value="">{t("selectAge")}</option>
-                  {Array.from({ length: 18 }, (_, a) => (
-                    <option key={a} value={a}>
-                      {t("years", { count: a })}
-                    </option>
-                  ))}
-                </SelectMenu>
-              </div>
+              <ChildBirthDateField
+                key={i}
+                id={id(`age-${i}`)}
+                label={t("childBirthDate", { n: i + 1 })}
+                onDate={state.travelDate}
+                age={age}
+                invalid={showErrors && age == null}
+                onAge={(a) => state.setChildAges((prev) => prev.map((p, j) => (j === i ? a : p)))}
+              />
             ))}
           </div>
         )}
@@ -408,12 +399,26 @@ function WidgetBody({
 
         {trip.pricing_mode === "per_person" ? (
           <>
-            {quote?.per_person_price != null && (
-              <p className="flex items-center gap-2 rounded-image bg-primary-100 px-4 py-3 text-sm text-ink-900">
-                <Users className="size-5" aria-hidden />
-                {t("peopleEach", { count: persons, price: money(quote.per_person_price) })}
-              </p>
-            )}
+            {quote?.per_person_price != null &&
+              (quote.lines.some((l) => l.kind === "child") ? (
+                // Children are priced by age range: one row per adult / child price instead of a single "each".
+                <ul className="flex flex-col gap-1 rounded-image bg-primary-100 px-4 py-3 text-sm text-ink-900">
+                  {quote.lines
+                    .filter((l) => l.kind === "adult" || l.kind === "child" || l.kind === "child_free")
+                    .map((l, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <Users className="size-4 shrink-0" aria-hidden />
+                        {lineLabel(l, ts, money)}
+                        {l.label && l.unit_price > 0 ? ` · ${money(l.unit_price)}` : null}
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <p className="flex items-center gap-2 rounded-image bg-primary-100 px-4 py-3 text-sm text-ink-900">
+                  <Users className="size-5" aria-hidden />
+                  {t("peopleEach", { count: persons, price: money(quote.per_person_price) })}
+                </p>
+              ))}
             <p className={cn("text-xs", maxReached ? "font-medium text-warning" : "text-ink-500")} role={maxReached ? "status" : undefined}>
               {maxReached ? t("maxReached", { max: trip.max_persons }) : t("maxPersons", { max: trip.max_persons })}
             </p>

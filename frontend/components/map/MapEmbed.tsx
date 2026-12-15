@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { ExternalLink, Navigation } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { useMapProvider } from "@/lib/maps/provider";
+import { FreeMap } from "./FreeMap";
 import { MapConsentPlaceholder } from "./MapConsent";
 
 interface Props {
@@ -33,12 +35,15 @@ export function MapEmbed({ lat, lng, name, label, zoom = 15, mapClassName, class
   const t = useTranslations("map");
   const locale = useLocale();
   const consent = useGoogleMapsConsent();
+  const free = useMapProvider() === "osm";
   const point = { lat, lng };
   const title = t("embedTitle", { name });
   return (
     <div className={cn("overflow-hidden rounded-card border border-ink-100 bg-white shadow-card", className)}>
       <div className={cn("relative h-64 bg-ink-100 md:h-80", mapClassName)} role="region" aria-label={label ?? t("mapOf", { name })}>
-        {consent === "allowed" ? (
+        {free ? (
+          <FreeMap places={[{ id: "point", lat, lng, title: name, kind: "office" }]} zoom={zoom} />
+        ) : consent === "allowed" ? (
           <iframe
             src={embedUrl(point, { zoom, locale })}
             title={title}

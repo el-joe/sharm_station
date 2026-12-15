@@ -42,6 +42,7 @@ class TripPricingEngine
         $persons = $request->persons();
 
         $this->validateParty($trip, $request);
+        $this->checkPartnerRelease($trip->release_days, $request->travelDate, 'travel_date');
 
         $availabilityError = $this->availability->check($trip, $request->bookingType, $request->travelDate);
 
@@ -148,22 +149,26 @@ class TripPricingEngine
         $childGroups = [];
         $discountedChildren = 0;
 
-        foreach (array_slice($request->childAges, 0, $request->children) as $age) {
+        $partyAges = array_slice($request->childAges, 0, $request->children);
+        $positions = $policy?->positionsFor($partyAges) ?? [];
+
+        foreach ($partyAges as $index => $age) {
             if ($policy !== null && $age >= $policy->adult_from_age) {
                 $adultQuantity++;
 
                 continue;
             }
 
-            $band = $policy?->bandForAge($age);
+            $band = $policy?->bandForAge($age, $positions[$index] ?? null);
             $discountAllowed = $policy?->max_discounted_children === null || $discountedChildren < $policy->max_discounted_children;
 
             if ($band instanceof ChildAgeBand && $discountAllowed) {
                 $discountedChildren++;
                 $key = 'band-'.$band->id;
+                $tierChildPrice = $tier?->childPriceFor($band);
                 $childGroups[$key] ??= [
-                    'label' => 'Child '.$band->label(),
-                    'price' => $band->applyTo($adultPrice),
+                    'label' => 'Child '.($tierChildPrice !== null ? $band->min_age.'-'.$band->max_age.' years' : $band->label()),
+                    'price' => $tierChildPrice !== null ? (float) $this->prices->toBase($trip, $tierChildPrice) : $band->applyTo($adultPrice),
                     'quantity' => 0,
                     'meta' => ['child_age_band_id' => $band->id, 'age' => $age, 'ages' => []],
                 ];

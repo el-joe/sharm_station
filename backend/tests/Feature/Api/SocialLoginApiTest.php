@@ -2,6 +2,7 @@
 
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -72,4 +73,47 @@ test('a deactivated account cannot sign in socially', function () {
     User::factory()->create(['email' => 'giulia@example.com', 'is_active' => false]);
 
     $this->postJson('/api/v1/auth/social/google', ['token' => socialToken(googleClaims())])->assertUnprocessable()->assertJsonValidationErrors('email');
+});
+
+test('a Facebook access token issued to our app signs in with the account e-mail', function () {
+    Setting::factory()->create(['key' => 'auth.facebook_app_id', 'value' => '111']);
+    Setting::factory()->create(['key' => 'auth.facebook_app_secret', 'value' => Crypt::encryptString('abc123')]);
+    Http::fake([
+        'graph.facebook.com/debug_token*' => Http::response(['data' => ['is_valid' => true, 'app_id' => '111', 'user_id' => '42']]),
+        'graph.facebook.com/me*' => Http::response(['id' => '42', 'name' => 'Marco Bianchi', 'email' => 'Marco@Example.com']),
+    ]);
+
+    $this->postJson('/api/v1/auth/social/facebook', ['token' => 'fb-token'])
+        ->assertOk()->assertJsonPath('data.email', 'marco@example.com')->assertJsonStructure(['token']);
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'debug_token') && str_contains(urldecode($request->url()), '111|abc123'));
+});
+
+test('a Facebook token of another app, or with Facebook not configured, is rejected', function () {
+    $this->postJson('/api/v1/auth/social/facebook', ['token' => 'fb-token'])->assertUnprocessable();
+
+    Setting::factory()->create(['key' => 'auth.facebook_app_id', 'value' => '111']);
+    Setting::factory()->create(['key' => 'auth.facebook_app_secret', 'value' => Crypt::encryptString('abc123')]);
+    Http::fake([
+        'graph.facebook.com/debug_token*' => Http::response(['data' => ['is_valid' => true, 'app_id' => '999', 'user_id' => '42']]),
+        'graph.facebook.com/me*' => Http::response(['id' => '42', 'email' => 'x@example.com']),
+    ]);
+
+    $this->postJson('/api/v1/auth/social/facebook', ['token' => 'fb-token'])->assertUnprocessable();
+});
+
+test('the Facebook secret is stored encrypted, kept when left empty and never shown', function () {
+    $admin = staffUser();
+    $base = ['site_name' => 'Sharm Station', 'default_deposit_percent' => 30, 'hold_minutes' => 30, 'preview_commission' => 10, 'facebook_app_id' => '111'];
+
+    $this->actingAs($admin)->put(route('admin.settings.update'), [...$base, 'facebook_app_secret' => 'abc123'])->assertSessionHasNoErrors();
+    $stored = Setting::query()->where('key', 'auth.facebook_app_secret')->value('value');
+
+    $this->actingAs($admin)->put(route('admin.settings.update'), [...$base, 'facebook_app_secret' => ''])->assertSessionHasNoErrors();
+
+    expect($stored)->not->toBe('abc123')
+        ->and(Crypt::decryptString(Setting::query()->where('key', 'auth.facebook_app_secret')->value('value')))->toBe('abc123');
+
+    $this->actingAs($admin)->get(route('admin.settings.edit'))->assertOk()->assertSee('Facebook App ID')->assertDontSee('abc123');
+    $this->getJson('/api/v1/meta')->assertJsonMissingPath('data.settings.auth\.facebook_app_secret');
 });

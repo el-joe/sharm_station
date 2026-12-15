@@ -173,6 +173,7 @@ class PackagePricingEngine
 
         foreach ($byStage as $position => $selected) {
             $this->validateStageAllocation($request, $selected, $position);
+            $this->limitPartnerRooms(count($selected), 'room_options');
         }
 
         return $lines;
@@ -189,7 +190,7 @@ class PackagePricingEngine
         $total = $this->roomPricing->stayTotal($room, $nights, $selection->adults, $selection->childAges);
 
         if (! $building->taxes_included && $building->tax_per_night !== null) {
-            $total += $stay['nights'] * (float) $building->tax_per_night;
+            $total += $stay['nights'] * (float) $this->prices->toBase($room, $building->tax_per_night);
         }
 
         $occupants = $selection->adults.' ad.'.($selection->childAges !== [] ? ' + '.count($selection->childAges).' ch.' : '');
@@ -202,7 +203,7 @@ class PackagePricingEngine
             'stars' => $building->stars,
             'pricing_mode' => $room->pricing_mode->value,
             'price_period' => RoomPricePeriod::PerNight->value,
-            'price' => round((float) ($nights[0]['price'] ?? $room->base_price), 2),
+            'price' => round((float) ($nights[0]['price'] ?? $this->prices->toBase($room, $room->base_price)), 2),
             'nights' => $stay['nights'],
             'start_date' => $stay['start']->toDateString(),
             'dates' => array_map(fn (array $night): string => $night['date']->toDateString(), $nights),
@@ -352,14 +353,17 @@ class PackagePricingEngine
         $childGroups = [];
         $discounted = 0;
 
-        foreach (array_slice($request->childAges, 0, $request->children) as $age) {
+        $partyAges = array_slice($request->childAges, 0, $request->children);
+        $positions = $policy?->positionsFor($partyAges) ?? [];
+
+        foreach ($partyAges as $index => $age) {
             if ($policy !== null && $age >= $policy->adult_from_age) {
                 $adultQuantity++;
 
                 continue;
             }
 
-            $band = $policy?->bandForAge($age);
+            $band = $policy?->bandForAge($age, $positions[$index] ?? null);
             $discountAllowed = $policy?->max_discounted_children === null || $discounted < $policy->max_discounted_children;
 
             if ($band instanceof ChildAgeBand && $discountAllowed) {

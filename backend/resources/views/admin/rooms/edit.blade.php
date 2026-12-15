@@ -20,6 +20,9 @@
             <button type="button" role="tab" id="tab-details-tab" aria-controls="tab-details" aria-selected="true" class="tab-link">Details</button>
             <button type="button" role="tab" id="tab-pricing-tab" aria-controls="tab-pricing" aria-selected="false" class="tab-link">Pricing</button>
             <button type="button" role="tab" id="tab-prices-tab" aria-controls="tab-prices" aria-selected="false" class="tab-link">Price matrix</button>
+            @if ($room->exists && $canPrice)
+                <button type="button" role="tab" id="tab-children-tab" aria-controls="tab-children" aria-selected="false" class="tab-link">Children</button>
+            @endif
             @if ($room->exists)
                 <button type="button" role="tab" id="tab-ical-tab" aria-controls="tab-ical" aria-selected="false" class="tab-link">Calendar sync</button>
             @endif
@@ -64,16 +67,16 @@
                             'per_room' => ['Per room', 'One price per night for the room'],
                             'per_person' => ['Per person', 'Price per guest per night'],
                         ]" />
-                        <x-admin.money name="base_price" label="Base price" :value="$room->base_price" span="md:col-span-2" />
+                        <x-admin.money name="base_price" label="Base price" :currency="$room->building?->priceCurrency() ?? 'EUR'" :value="$room->base_price" span="md:col-span-2" />
                         <x-admin.input name="min_nights" label="Minimum nights" type="number" min="1" :value="$room->min_nights" span="md:col-span-2" />
                         <x-admin.input name="max_nights" label="Maximum nights" type="number" min="1" :value="$room->max_nights" span="md:col-span-2" />
                     </x-admin.form-section>
                     <x-admin.form-section title="Extra beds and cots" description="Charged per night and per bed or cot, added to the stay quote (SRS 6.2, 7.3). Each extra bed adds one guest to the room's maximum total; cots do not change the capacity. 0 = not available.">
                         <x-admin.input name="max_extra_beds" label="Max extra beds" type="number" min="0" max="5" :value="$room->max_extra_beds ?? 0" span="md:col-span-2" />
-                        <x-admin.money name="extra_bed_price" label="Extra bed per night" :value="$room->extra_bed_price" span="md:col-span-2" />
+                        <x-admin.money name="extra_bed_price" label="Extra bed per night" :currency="$room->building?->priceCurrency() ?? 'EUR'" :value="$room->extra_bed_price" span="md:col-span-2" />
                         <span class="hidden md:col-span-2 md:block"></span>
                         <x-admin.input name="max_cots" label="Max cots" type="number" min="0" max="5" :value="$room->max_cots ?? 0" span="md:col-span-2" />
-                        <x-admin.money name="cot_price" label="Cot per night" :value="$room->cot_price" span="md:col-span-2" />
+                        <x-admin.money name="cot_price" label="Cot per night" :currency="$room->building?->priceCurrency() ?? 'EUR'" :value="$room->cot_price" span="md:col-span-2" />
                     </x-admin.form-section>
                     <x-admin.form-section title="Meal plans" description="Plans guests can choose for this room. The included plan is part of the room price; the others add their supplement per guest per night to the stay. Manage the list in Accommodation → Meal plans.">
                         @php $defaultPlan = old('meal_plan_default', collect($mealPlans)->firstWhere('is_default', true)['plan']->id ?? null); @endphp
@@ -134,6 +137,19 @@
         </div>
 
         @if ($room->exists)
+            @if ($room->exists && $canPrice)
+                <div role="tabpanel" id="tab-children" aria-labelledby="tab-children-tab" hidden>
+                    <div id="children-policy">
+                        @include('admin.partials.child-policy', [
+                            'action' => route('admin.rooms.child-policy.update', $room),
+                            'removeAction' => route('admin.rooms.child-policy.destroy', $room),
+                            'policy' => $room->childPolicy?->load('bands'),
+                            'currency' => $room->building?->priceCurrency() ?? 'EUR',
+                            'fallbackNote' => 'This room uses the children policy of '.($room->building?->name ?? 'its accommodation').'. Save a policy here to give this room its own age ranges and prices.',
+                        ])
+                    </div>
+                </div>
+            @endif
             <div role="tabpanel" id="tab-ical" aria-labelledby="tab-ical-tab" class="space-y-4" hidden>
                 <x-admin.card title="Export (iCal)">
                     <p class="mb-3 text-sm text-ink-700">Paste this link in Booking.com, Airbnb or any channel manager: it lists the nights booked, held or closed here (nights imported from other calendars are not sent back). Keep it private.</p>

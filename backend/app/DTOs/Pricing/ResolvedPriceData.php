@@ -10,6 +10,7 @@ use App\Models\SeasonPrice;
 /**
  * Customer prices of one product for one nationality group on one date (PLAN v2.2 §3).
  * Every field resolves on its own: group season → all-groups season → group base → product base.
+ * Prices are returned in EUR: $toBase converts the product's own price currency (1.0 for EUR products).
  */
 final readonly class ResolvedPriceData
 {
@@ -19,6 +20,7 @@ final readonly class ResolvedPriceData
         public ?SeasonPrice $groupSeason,
         public ?SeasonPrice $allGroupsSeason,
         public ?ProductPrice $groupBase,
+        public float $toBase = 1.0,
     ) {}
 
     public function price(string $field): ?float
@@ -86,12 +88,17 @@ final readonly class ResolvedPriceData
             $value = $layer?->priceFor($field);
 
             if ($value !== null) {
-                return [$value, $source];
+                return [$this->toBase($value), $source];
             }
         }
 
         $base = $this->priceable->basePriceFor($field);
 
-        return [$base, $base !== null ? PriceSource::ProductBase : null];
+        return [$base !== null ? $this->toBase($base) : null, $base !== null ? PriceSource::ProductBase : null];
+    }
+
+    private function toBase(float $value): float
+    {
+        return $this->toBase === 1.0 ? $value : round($value * $this->toBase, 2);
     }
 }

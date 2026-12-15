@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\BookingEditorController;
 use App\Http\Controllers\Admin\BookingRefundController;
 use App\Http\Controllers\Admin\BuildingController;
 use App\Http\Controllers\Admin\CalendarController;
+use App\Http\Controllers\Admin\ChildPolicyController;
 use App\Http\Controllers\Admin\CommissionMatrixController;
 use App\Http\Controllers\Admin\CommissionSettingController;
 use App\Http\Controllers\Admin\ContactMessageController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RoomAvailabilityController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\RoomIcalController;
@@ -42,6 +44,7 @@ use App\Http\Controllers\Admin\SeasonPriceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffUserController;
 use App\Http\Controllers\Admin\TransferController;
+use App\Http\Controllers\Admin\TripCardFeatureController;
 use App\Http\Controllers\Admin\TripController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use Illuminate\Support\Facades\Route;
@@ -94,6 +97,10 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
     Route::post('rooms/{room}/ical-feeds/{feed}/sync', [RoomIcalController::class, 'sync'])->middleware('throttle:20,1')->name('rooms.ical.sync');
     Route::delete('rooms/{room}/ical-feeds/{feed}', [RoomIcalController::class, 'destroy'])->name('rooms.ical.destroy');
     Route::post('rooms/{room}/ical-token', [RoomIcalController::class, 'regenerate'])->name('rooms.ical.regenerate');
+    Route::get('trip-card-features', [TripCardFeatureController::class, 'index'])->name('trip-card-features.index');
+    Route::post('trip-card-features', [TripCardFeatureController::class, 'store'])->name('trip-card-features.store');
+    Route::put('trip-card-features/{tripCardFeature}', [TripCardFeatureController::class, 'update'])->name('trip-card-features.update');
+    Route::delete('trip-card-features/{tripCardFeature}', [TripCardFeatureController::class, 'destroy'])->name('trip-card-features.destroy');
     Route::get('amenities', [AmenityController::class, 'index'])->name('amenities.index');
     Route::post('amenities', [AmenityController::class, 'store'])->name('amenities.store');
     Route::put('amenities/{amenity}', [AmenityController::class, 'update'])->name('amenities.update');
@@ -114,6 +121,13 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
         Route::post('seasons/{season}/copy-next-year', [SeasonPriceController::class, 'copyToNextYear'])->name('seasons.copy-next-year');
         Route::put('room-options/{roomOption}/seasons', [SeasonPriceController::class, 'updateRoomOption'])->name('room-options.seasons.update');
 
+        // Children policy: price per child age range (trips, packages, accommodations, rooms)
+        Route::put('trips/{trip}/child-policy', [ChildPolicyController::class, 'updateTrip'])->name('trips.child-policy.update');
+        Route::put('packages/{package}/child-policy', [ChildPolicyController::class, 'updatePackage'])->name('packages.child-policy.update');
+        Route::put('buildings/{building}/child-policy', [ChildPolicyController::class, 'updateBuilding'])->name('buildings.child-policy.update');
+        Route::put('rooms/{room}/child-policy', [ChildPolicyController::class, 'updateRoom'])->name('rooms.child-policy.update');
+        Route::delete('rooms/{room}/child-policy', [ChildPolicyController::class, 'destroyRoom'])->name('rooms.child-policy.destroy');
+
         // Optional rooms of multi-day trips, Nile trips and package stages (SRS 7.1)
         Route::get('trips/{trip}/room-options', [RoomOptionController::class, 'trip'])->name('trips.room-options');
         Route::post('trips/{trip}/room-options', [RoomOptionController::class, 'storeForTrip'])->name('trips.room-options.store');
@@ -123,6 +137,11 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
     });
 
     // Google reviews (content)
+    Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
+    Route::post('reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::put('reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::patch('reviews/{review}/status', [ReviewController::class, 'status'])->name('reviews.status');
+    Route::delete('reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('google-reviews', [GoogleReviewController::class, 'index'])->name('google-reviews.index');
     Route::put('google-reviews/place', [GoogleReviewController::class, 'updatePlace'])->name('google-reviews.place');
     Route::post('google-reviews/sync', [GoogleReviewController::class, 'sync'])->middleware('throttle:10,1')->name('google-reviews.sync');

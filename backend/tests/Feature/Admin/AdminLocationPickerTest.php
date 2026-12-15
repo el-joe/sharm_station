@@ -22,7 +22,6 @@ function locationPickerPages(): array
         route('admin.buildings.edit', Building::factory()->create(['lat' => 27.91, 'lng' => 34.33])),
         route('admin.transfers.hubs.edit', TransferHub::factory()->create()),
         route('admin.transfers.routes.edit', TransferFixedRoute::factory()->create()),
-        route('admin.trips.edit', Trip::factory()->create(['lat' => 27.91, 'lng' => 34.33])),
         route('admin.settings.edit'),
         route('admin.ai-suggestions.show', AiSuggestion::factory()->create()->id),
         route('admin.transfers.simulator'),

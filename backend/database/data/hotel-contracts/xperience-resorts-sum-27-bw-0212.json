@@ -1,0 +1,219 @@
+{
+ "source_file": "Xperience Resorts Sum-27 BW till 02.12.pdf",
+ "source": "WhatsApp +20 10 10362636, forwarded 2026-12-05 11:28",
+ "pages": 2,
+ "extracted_at": "2026-12-15",
+ "supplier": "Best Destination Tours",
+ "market": "Italian",
+ "season": "Summer 2027",
+ "travel_period": {
+  "from": "2027-05-01",
+  "to": "2027-10-31",
+  "page": 1
+ },
+ "booking_window": {
+  "from": "2026-11-23",
+  "to": "2026-12-02",
+  "page": 1
+ },
+ "currency": "EUR",
+ "basis": "per person per night in double room",
+ "meal_plan": "AI",
+ "net": true,
+ "taxes_included": true,
+ "hotels": [
+  {
+   "name": "Xperience Sea Breeze",
+   "page": 1,
+   "rates": [
+    [
+     "2027-05-01",
+     "2027-06-30",
+     53
+    ],
+    [
+     "2027-07-01",
+     "2027-07-31",
+     58
+    ],
+    [
+     "2027-08-01",
+     "2027-08-31",
+     62
+    ],
+    [
+     "2027-09-01",
+     "2027-09-30",
+     55
+    ],
+    [
+     "2027-10-01",
+     "2027-10-31",
+     58
+    ]
+   ],
+   "room_supplements": {
+    "Sea View": 10,
+    "Deluxe Room": 20
+   }
+  },
+  {
+   "name": "Xperience Kiroseiz Parkland",
+   "page": 1,
+   "rates": [
+    [
+     "2027-05-01",
+     "2027-06-30",
+     50
+    ],
+    [
+     "2027-07-01",
+     "2027-07-31",
+     54
+    ],
+    [
+     "2027-08-01",
+     "2027-08-31",
+     58
+    ],
+    [
+     "2027-09-01",
+     "2027-09-30",
+     52
+    ],
+    [
+     "2027-10-01",
+     "2027-10-31",
+     54
+    ]
+   ],
+   "room_supplements": {
+    "Deluxe Room": 10,
+    "Junior Suite": 10,
+    "Superior Room": 8,
+    "Family Room": 12,
+    "Grand Family": 14
+   }
+  },
+  {
+   "name": "Xperience Kiroseiz Premier",
+   "page": 1,
+   "rates": [
+    [
+     "2027-05-01",
+     "2027-06-30",
+     47
+    ],
+    [
+     "2027-07-01",
+     "2027-07-31",
+     51
+    ],
+    [
+     "2027-08-01",
+     "2027-08-31",
+     56
+    ],
+    [
+     "2027-09-01",
+     "2027-09-30",
+     49
+    ],
+    [
+     "2027-10-01",
+     "2027-10-31",
+     51
+    ]
+   ],
+   "room_supplements": {
+    "Deluxe Room": 10,
+    "Junior Suite": 20,
+    "Superior Room": 8,
+    "Family Room": 12
+   }
+  },
+  {
+   "name": "Xperience St. George",
+   "page": 1,
+   "rates": [
+    [
+     "2027-05-01",
+     "2027-06-30",
+     41
+    ],
+    [
+     "2027-07-01",
+     "2027-07-31",
+     43
+    ],
+    [
+     "2027-08-01",
+     "2027-08-31",
+     45
+    ],
+    [
+     "2027-09-01",
+     "2027-09-30",
+     43
+    ],
+    [
+     "2027-10-01",
+     "2027-10-31",
+     43
+    ]
+   ],
+   "room_supplements": {
+    "Superior Room": 5,
+    "Family Room": 9
+   }
+  }
+ ],
+ "single_supplement_percent": 70,
+ "triple_reduction_per_person_night": 2,
+ "release_days": 1,
+ "children_policy": {
+  "page": 2,
+  "adult_from_age": 12,
+  "rules": [
+   {
+    "child": 1,
+    "from": 0,
+    "to": 11.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 0,
+    "to": 5.99,
+    "rule": "free"
+   },
+   {
+    "child": 2,
+    "from": 6,
+    "to": 11.99,
+    "rule": "percent_of_adult",
+    "value": 50
+   }
+  ],
+  "note": "Sharing parents' room."
+ },
+ "cancellation": {
+  "page": 2,
+  "free_until_hours_before_arrival": 48,
+  "penalty": "1 night",
+  "text": [
+   "Within release period names cannot be changed; amendments are treated as a new request subject to availability.",
+   "If the rooming list is not received before the release period, rooms are released automatically.",
+   "No show or cancellation within 48 hours prior to arrival: one night charged at the listed rates."
+  ]
+ },
+ "conditions": [
+  "Rates net non-commissionable, inclusive of service charge and all applicable taxes.",
+  "Free sale & 01 day release with accepted stop sales.",
+  "Hotel may increase rates without prior notice (government taxes/service charge)."
+ ],
+ "status": "expired",
+ "unclear": [
+  "Booking window ended 02.12.2026: superseded by 'Xperience Resorts Sum-27 BW till 10.01.pdf' (same travel period, July-Oct rates differ)."
+ ]
+}
