@@ -38,31 +38,4 @@ class PackageStage extends Model
     {
         return $this->hasMany(PackageStageTrip::class)->orderBy('day_number')->orderBy('sort');
     }
-
-    /**
-     * Accommodation rooms the customer can add for this stage.
-     *
-     * @return HasMany<PackageStageRoom, $this>
-     */
-    public function stageRooms(): HasMany
-    {
-        return $this->hasMany(PackageStageRoom::class)->orderBy('sort');
-    }
-
-    /**
-     * Hotels the customer can book for the stage ("Hotel Nile View 4★"), from its bookable accommodation rooms;
-     * null when none (or when the rooms are not loaded). Hotels are an extra, never part of the package price.
-     */
-    public function hotelNames(): ?string
-    {
-        if (! $this->relationLoaded('stageRooms')) {
-            return null;
-        }
-
-        $names = $this->stageRooms->filter(fn (PackageStageRoom $offer): bool => $offer->isBookable())
-            ->map(fn (PackageStageRoom $offer): string => $offer->room->building->name.($offer->room->building->stars ? ' '.$offer->room->building->stars.'★' : ''))
-            ->unique()->values()->all();
-
-        return $names === [] ? null : implode(', ', $names);
-    }
 }

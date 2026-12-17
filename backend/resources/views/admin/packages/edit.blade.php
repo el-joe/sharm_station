@@ -10,26 +10,26 @@
         'days' => $stage->days,
         'nights' => $stage->nights,
         'trips' => $stage->stageTrips->map(fn ($trip) => ['trip_id' => $trip->trip_id, 'day_number' => $trip->day_number])->all(),
-        'room_ids' => $stage->stageRooms->pluck('room_id')->all(),
     ])->all();
     $transferRows = old('transfers') !== null ? array_values(old('transfers')) : $package->includedTransfers->map(fn ($transfer) => [
         'day_number' => $transfer->day_number, 'time' => $transfer->time, 'from_place' => $transfer->from_place,
         'to_place' => $transfer->to_place, 'vehicle_type' => $transfer->vehicle_type?->value,
     ])->all();
 
+    $currency = old('price_currency', $package->price_currency ?? 'EUR');
+    $childPolicy = $package->childPolicy?->load('bands');
+
     $tabs = [
         'tab-basics' => 'Basics',
-        'tab-programme' => 'Stages, days and hotels',
+        'tab-programme' => 'Stages and days',
         'tab-transfers' => 'Included transfers',
         'tab-pricing' => 'Pricing',
-        'tab-prices' => 'Price matrix',
-        'tab-children' => 'Children',
         'tab-addons' => 'Add-ons',
     ];
 @endphp
 <x-admin.layout :title="$title">
     <x-admin.page-header :title="$title" :breadcrumbs="['Catalogue' => null, 'Packages' => route('admin.packages.index'), $title => null]"
-                         :subtitle="$package->exists ? $package->days.' days · '.$package->stages->count().' stages · '.$package->status->label() : 'Build the programme from existing trips. The price list is available after the first save.'">
+                         :subtitle="$package->exists ? $package->days.' days · '.$package->stages->count().' stages · '.$package->status->label() : 'Build the programme from existing trips.'">
         <x-slot:actions>
             @if ($package->exists)
                 <form method="POST" action="{{ route('admin.packages.destroy', $package) }}" data-confirm="Delete “{{ $title }}”? This cannot be undone.">
@@ -92,7 +92,7 @@
 
             {{-- Stages --}}
             <div role="tabpanel" id="tab-programme" aria-labelledby="tab-programme-tab" hidden>
-                <x-admin.card title="Stages" subtitle="Consecutive stages; their days must add up to the package days. Place existing trips on the days of each stage (more than one per day is allowed). Accommodation: in each stage choose the hotel rooms the customer sleeps in (rooms come from Accommodation → Buildings / Rooms).">
+                <x-admin.card title="Stages" subtitle="Consecutive stages; their days must add up to the package days. Place existing trips on the days of each stage (more than one per day is allowed). Hotels are automatic: for every stage with nights the website offers all published hotels of its destination (Accommodation → Buildings / Rooms), with their own prices, seasons and policies.">
                     <div data-repeater data-placeholder="__STAGE__" data-sortable>
                         <div data-repeater-list class="space-y-3">
                             @foreach ($stageRows as $stageIndex => $stage)
@@ -127,31 +127,46 @@
                 </x-admin.card>
             </div>
 
-            {{-- Pricing --}}
+            {{-- Pricing: prices, children and booking rules, saved with the package (SavesPricing) --}}
             <div role="tabpanel" id="tab-pricing" aria-labelledby="tab-pricing-tab" class="space-y-4" hidden>
-                <x-admin.form-section title="Booking types and party" description="Packages are booked per person.">
-                    <x-admin.switch name="private_enabled" label="Private bookings" :checked="$package->private_enabled" span="md:col-span-2" />
-                    <x-admin.switch name="group_enabled" label="Group bookings" :checked="$package->group_enabled" span="md:col-span-2" />
-                    <div class="md:col-span-2"></div>
-                    <x-admin.input name="min_persons" label="Minimum persons" type="number" min="1" :value="$package->min_persons" span="md:col-span-2" />
-                    <x-admin.input name="max_persons" label="Maximum persons" type="number" min="1" :value="$package->max_persons" span="md:col-span-2" />
-                    <x-admin.input name="deposit_percent" label="Deposit" type="number" step="0.01" min="0" max="100" suffix="%" :value="$package->deposit_percent" span="md:col-span-2" />
-                    <x-admin.select name="price_currency" label="Prices entered in" :options="\App\Enums\Currency::productPriceOptions()" :selected="$package->price_currency ?? 'EUR'" :select2="false" hint="Prices of this product are entered in this currency. Clients see them converted at the current rate (Settings → Currencies); a USD price is shown to USD clients exactly as entered." span="md:col-span-2" />
-                </x-admin.form-section>
+                <section class="card p-4 sm:p-6">
+                    <x-admin.section-head icon="euro" title="How the price is made" />
+                    <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-6">
+                        <x-admin.segmented name="price_mode" :selected="$package->price_mode ?? PackagePriceMode::Fixed" :options="[
+                            'fixed' => ['Own prices', 'Set them below, per nationality and season'],
+                            'computed' => ['From its trips', 'Their prices on each date, minus a discount'],
+                        ]" />
+                        <div data-show-when="[name=price_mode]=computed" class="md:col-span-2">
+                            <x-admin.input name="discount_percent" label="Discount on the trips" type="number" step="0.01" min="0" max="100" suffix="%" :value="$package->discount_percent" span="" />
+                        </div>
+                    </div>
+                </section>
 
-                <x-admin.form-section title="Price mode" description="A fixed price per person (per nationality group and season in the Price matrix tab), or computed from the linked trips minus a manual discount.">
-                    <x-admin.segmented name="price_mode" :selected="$package->price_mode ?? PackagePriceMode::Fixed" :options="[
-                        'fixed' => ['Fixed price', 'Adult and child price per person'],
-                        'computed' => ['Computed from trips', 'Sum of the trips on their dates, minus a discount'],
-                    ]" />
-                    <div data-show-when="[name=price_mode]=fixed" class="grid grid-cols-1 gap-5 md:col-span-6 md:grid-cols-6">
-                        <x-admin.money name="base_price" label="Adult price" :currency="$package->price_currency ?? 'EUR'" :value="$package->base_price" hint="Product base price" span="md:col-span-2" />
-                        <x-admin.money name="base_child_price" label="Child price" :currency="$package->price_currency ?? 'EUR'" :value="$package->base_child_price" span="md:col-span-2" />
+                <div data-show-when="[name=price_mode]=fixed">
+                    <input type="hidden" name="base_price" value="{{ old('base_price', $package->base_price) }}" data-price-field="adult_price" data-label="Adult" @error('base_price') data-invalid @enderror>
+                    <input type="hidden" name="base_child_price" value="{{ old('base_child_price', $package->base_child_price) }}" data-price-field="child_price" data-label="Child">
+                    @include('admin.partials.price-matrix', ['checkUrl' => $package->exists ? route('admin.packages.price-check', $package) : null])
+                </div>
+
+                <div class="grid items-start gap-4 xl:grid-cols-2">
+                    @include('admin.partials.child-policy', ['policy' => $childPolicy, 'toggle' => ['Price children by age', 'Switch off to charge every child the same', $childPolicy !== null || ! $package->exists]])
+                    <div class="space-y-4">
+                        <section class="card p-4 sm:p-6">
+                            <x-admin.section-head icon="overview" title="Booking rules" text="Packages are booked per person." />
+                            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                <x-admin.switch name="private_enabled" label="Private bookings" :checked="$package->private_enabled" span="" />
+                                <x-admin.switch name="group_enabled" label="Group bookings" :checked="$package->group_enabled" span="" />
+                                <x-admin.input name="min_persons" label="Minimum people" type="number" min="1" :value="$package->min_persons" span="" />
+                                <x-admin.input name="max_persons" label="Maximum people" type="number" min="1" :value="$package->max_persons" placeholder="No limit" span="" />
+                                <x-admin.input name="deposit_percent" label="Deposit" type="number" step="0.01" min="0" max="100" suffix="%" :value="$package->deposit_percent" span="" />
+                                <x-admin.select name="price_currency" label="Prices entered in" :options="\App\Enums\Currency::productPriceOptions()" :selected="$currency" :select2="false" hint="Clients see other currencies at the current rate" span="" />
+                            </div>
+                        </section>
+                        @if ($package->exists)
+                            @include('admin.partials.price-check', ['checkUrl' => route('admin.packages.price-check', $package)])
+                        @endif
                     </div>
-                    <div data-show-when="[name=price_mode]=computed" class="grid grid-cols-1 gap-5 md:col-span-6 md:grid-cols-6">
-                        <x-admin.input name="discount_percent" label="Discount on the trips" type="number" step="0.01" min="0" max="100" suffix="%" :value="$package->discount_percent" span="md:col-span-2" />
-                    </div>
-                </x-admin.form-section>
+                </div>
             </div>
 
             {{-- Add-ons --}}
@@ -161,25 +176,5 @@
                 </x-admin.form-section>
             </div>
         </form>
-
-        {{-- Price matrix: separate form (PriceMatrixService) --}}
-        <div role="tabpanel" id="tab-prices" aria-labelledby="tab-prices-tab" hidden>
-            @if (! $package->exists)
-                <x-admin.card><p class="text-sm text-ink-700">Save the package first, then set its prices per nationality group and season.</p></x-admin.card>
-            @elseif ($package->price_mode === PackagePriceMode::Computed)
-                <x-admin.card><p class="text-sm text-ink-700">This package is priced from its trips: each trip's own price matrix applies (for the customer's nationality group) on the date of its day.</p></x-admin.card>
-            @else
-                @include('admin.partials.price-matrix', ['action' => route('admin.packages.seasons.update', $package), 'matrix' => $matrix])
-            @endif
-        </div>
-
-        {{-- Children policy: separate form (ChildPolicyController) --}}
-        <div role="tabpanel" id="tab-children" aria-labelledby="tab-children-tab" hidden>
-            @if (! $package->exists)
-                <x-admin.card><p class="text-sm text-ink-700">Save the package first, then set its children policy.</p></x-admin.card>
-            @else
-                @include('admin.partials.child-policy', ['action' => route('admin.packages.child-policy.update', $package), 'policy' => $package->childPolicy?->load('bands'), 'currency' => $package->price_currency ?? 'EUR'])
-            @endif
-        </div>
     </div>
 </x-admin.layout>

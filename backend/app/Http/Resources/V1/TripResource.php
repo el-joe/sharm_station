@@ -3,7 +3,6 @@
 namespace App\Http\Resources\V1;
 
 use App\Enums\BookingType;
-use App\Enums\PricingMode;
 use App\Enums\TripType;
 use App\Http\Resources\V1\Concerns\PresentsContent;
 use App\Http\Resources\V1\Concerns\PresentsPrices;
@@ -45,7 +44,7 @@ class TripResource extends JsonResource
             'location' => $this->lat !== null ? ['lat' => (float) $this->lat, 'lng' => (float) $this->lng] : null,
             'route_stops' => $this->resource->presentRouteStops(),
             'deposit_percent' => (float) $this->deposit_percent,
-            'group_prices' => $this->group_enabled && $this->pricing_mode === PricingMode::PerPerson ? [
+            'group_prices' => $this->resource->hasStandardPrice() ? [
                 'adult' => $this->groupBasePrice($this->resource, 'adult_price'),
                 'child' => $this->groupBasePrice($this->resource, 'child_price'),
             ] : null,
@@ -109,7 +108,7 @@ class TripResource extends JsonResource
                 'max_quantity' => $addon->max_quantity,
                 'booking_types' => $addon->booking_types ?? [],
             ])->values(),
-            'room_options' => $this->type !== TripType::SingleDay && $this->nights > 0 ? $this->roomOptionsPayload($this->roomOptions, [0 => (int) $this->nights]) : [],
+            'room_options' => $this->resource->offersCabins() ? $this->roomOptionsPayload($this->roomOptions, [0 => (int) $this->nights]) : [],
             'nile' => $this->when($this->type === TripType::Nile, fn (): array => [
                 'vessel_name' => $this->vessel_name,
                 'itinerary_from' => $this->itinerary_from,

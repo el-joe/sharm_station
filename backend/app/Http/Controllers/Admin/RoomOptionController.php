@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\DTOs\Room\RoomOptionData;
 use App\Enums\RoomPricePeriod;
 use App\Enums\RoomPricingMode;
+use App\Http\Controllers\Concerns\SavesPricing;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoomOptionRequest;
 use App\Models\RoomOption;
@@ -15,10 +16,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Optional rooms of multi-day trips and Nile trips (cabins) (SRS 7.1), with their price matrix.
+ * Cabins of Nile trips (SRS 7.1), with their price matrix.
  */
 class RoomOptionController extends Controller
 {
+    use SavesPricing;
+
     public function __construct(
         private readonly RoomOptionService $options,
         private readonly PriceMatrixService $matrix,
@@ -48,7 +51,7 @@ class RoomOptionController extends Controller
 
     public function update(RoomOptionRequest $request, RoomOption $roomOption): RedirectResponse
     {
-        $this->options->update($roomOption, RoomOptionData::fromRequest($request));
+        $this->saveWithPricing($request, fn (): RoomOption => $this->options->update($roomOption, RoomOptionData::fromRequest($request)));
 
         return redirect()->route('admin.room-options.edit', $roomOption)->with('success', 'Room saved.');
     }
@@ -75,7 +78,7 @@ class RoomOptionController extends Controller
 
     private function store(RoomOptionRequest $request, Trip $owner): RedirectResponse
     {
-        abort_unless($this->options->supports($owner), 422, 'Rooms can only be added to multi-day products.');
+        abort_unless($this->options->supports($owner), 422, 'Cabins can only be added to Nile trips with at least one night.');
         $option = $this->options->create($owner, RoomOptionData::fromRequest($request));
 
         return redirect()->route('admin.room-options.edit', $option)->with('success', 'Room added. You can now set its prices per nationality group and season.');

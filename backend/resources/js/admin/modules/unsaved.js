@@ -15,6 +15,9 @@ export function initUnsavedGuard() {
             dirty = true;
         }
     }));
+    document.addEventListener('form:edited', () => {
+        dirty = true;
+    });
     document.addEventListener('submit', (event) => {
         if (!event.defaultPrevented) {
             clearUnsaved();

@@ -1,4 +1,4 @@
-{{-- Optional room fields (SRS 7.1). @param RoomOption $option, Trip $owner --}}
+{{-- Optional room fields (SRS 7.1). @param RoomOption $option, Trip $owner, array|null $matrix (editing: the price is set in the Prices card) --}}
 @php
     use App\Enums\RoomOptionUnitType;
     use App\Enums\RoomPricePeriod;
@@ -9,11 +9,17 @@
     <x-admin.select name="unit_type" label="Unit type" :options="RoomOptionUnitType::options()" :selected="$option->unit_type" :select2="false" span="md:col-span-1" />
     <x-admin.select name="stars" label="Stars" :options="[1 => '1 ★', 2 => '2 ★', 3 => '3 ★', 4 => '4 ★', 5 => '5 ★']" :selected="$option->stars" placeholder="None" :select2="false" span="md:col-span-1" />
 </x-admin.form-section>
-<x-admin.form-section title="Price" description="Customer price in EUR for the base nationality group; seasons and other groups are set in the price matrix after saving. Partners get the product's commission.">
+<x-admin.form-section title="Price" description="How this room is charged. Partners get the trip's commission.">
     <x-admin.select name="pricing_mode" label="Priced" :options="RoomPricingMode::options()" :selected="$option->pricing_mode" :select2="false" span="md:col-span-2" />
     <x-admin.select name="price_period" label="Period" :options="RoomPricePeriod::options()" :selected="$option->price_period" :select2="false" span="md:col-span-2" />
-    <x-admin.money name="price" label="Price" :currency="$option->owner?->priceCurrency() ?? 'EUR'" :value="$option->price" span="md:col-span-2" />
+    @if (! isset($matrix))
+        <x-admin.money name="price" label="Price" :currency="$owner->priceCurrency()" :value="$option->price" hint="Set nationalities and seasons after saving" span="md:col-span-2" />
+    @endif
 </x-admin.form-section>
+@isset($matrix)
+    <input type="hidden" name="price" value="{{ old('price', $option->price) }}" data-price-field="price" data-label="Price" @error('price') data-invalid @enderror>
+    @include('admin.partials.price-matrix', ['currency' => $owner->priceCurrency()])
+@endisset
 <x-admin.form-section title="Capacity">
     <x-admin.input name="max_adults" label="Max adults" type="number" min="1" :value="$option->max_adults" span="md:col-span-1" />
     <x-admin.input name="max_children" label="Max children" type="number" min="0" :value="$option->max_children" span="md:col-span-1" />

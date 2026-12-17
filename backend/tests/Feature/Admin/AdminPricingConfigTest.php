@@ -2,6 +2,7 @@
 
 use App\Enums\CommissionCategory;
 use App\Enums\UserRole;
+use App\Models\ActivityLog;
 use App\Models\CommissionSetting;
 use App\Models\Country;
 use App\Models\NationalityGroup;
@@ -129,23 +130,23 @@ describe('Nationality groups', function () {
     });
 });
 
-describe('Price matrix tab', function () {
-    test('the trip, room and fixed route editors render the price matrix with group columns and no partner fields', function () {
+describe('Pricing tab', function () {
+    test('the trip, room and fixed route editors render the prices with a row per nationality and no partner fields', function () {
         $trip = snorkellingTrip();
         $room = Room::factory()->create();
         $route = TransferFixedRoute::factory()->create();
 
         $this->actingAs($this->admin)->get(route('admin.trips.edit', $trip))
             ->assertOk()
-            ->assertSee('Price matrix')
-            ->assertSee('Base price per nationality group')
-            ->assertSee('Nationality group')
-            ->assertSee('All groups')
+            ->assertSee('Pick a season, then set what each nationality pays.')
+            ->assertSee('Everyone')
             ->assertSee('Egyptian')
-            ->assertSee('Private 1–2 pax')
+            ->assertSee('By party size')
+            ->assertSee('Price children by age')
+            ->assertSee('Price check')
             ->assertDontSee('Partner price (optional)');
 
-        $this->actingAs($this->admin)->get(route('admin.rooms.edit', $room))->assertOk()->assertSee('Base price per nationality group')->assertSee('Per night');
+        $this->actingAs($this->admin)->get(route('admin.rooms.edit', $room))->assertOk()->assertSee('Egyptian')->assertSee('Price per night')->assertSee('Own children prices for this room');
         $this->actingAs($this->admin)->get(route('admin.transfers.routes.edit', $route))->assertOk()->assertSee('Price per vehicle')->assertDontSee('Partner price');
     });
 
@@ -155,7 +156,7 @@ describe('Price matrix tab', function () {
         $egyptian = nationalityGroup('egyptian');
         $europe = nationalityGroup('europe');
 
-        $this->actingAs($this->admin)->put(route('admin.trips.seasons.update', $trip), [
+        $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), tripForm($trip, [
             'base' => [
                 $egyptian->id => ['adult_price' => '20', 'child_price' => '10', 'tier_prices' => [$tier->id => '30']],
                 $europe->id => ['adult_price' => '', 'child_price' => ''],
@@ -164,7 +165,7 @@ describe('Price matrix tab', function () {
                 ['name' => ['en' => 'Summer'], 'nationality_group_id' => $egyptian->id, 'starts_on' => '2027-07-01', 'ends_on' => '2027-08-31', 'is_active' => '1', 'recurring_yearly' => '1', 'adult_price' => '25'],
                 ['name' => ['en' => 'Summer'], 'nationality_group_id' => '', 'starts_on' => '2027-07-01', 'ends_on' => '2027-08-31', 'is_active' => '1', 'recurring_yearly' => '0', 'adult_price' => '50'],
             ],
-        ])->assertSessionHasNoErrors()->assertRedirect(route('admin.trips.edit', $trip).'#tab-prices');
+        ]))->assertSessionHasNoErrors()->assertRedirect(route('admin.trips.edit', $trip).'#tab-pricing');
 
         $base = ProductPrice::query()->whereMorphedTo('priceable', $trip)->get();
         expect($base)->toHaveCount(1)
@@ -172,34 +173,101 @@ describe('Price matrix tab', function () {
             ->and($base[0]->tierPriceFor($tier->id))->toBe(30.0)
             ->and(SeasonPrice::query()->whereMorphedTo('priceable', $trip)->pluck('nationality_group_id')->all())->toEqualCanonicalizing([$egyptian->id, null]);
 
-        $this->actingAs($this->admin)->get(route('admin.trips.edit', $trip))->assertOk()->assertSee('value="20.00"', false);
+        $this->actingAs($this->admin)->get(route('admin.trips.edit', $trip))->assertOk()->assertSee('"adult_price":20', false);
     });
 
     test('an overlap within one group is rejected inline and nothing is saved', function () {
         $trip = snorkellingTrip();
         $europe = nationalityGroup('europe');
 
-        $this->actingAs($this->admin)->from(route('admin.trips.edit', $trip))->put(route('admin.trips.seasons.update', $trip), [
+        $this->actingAs($this->admin)->from(route('admin.trips.edit', $trip))->put(route('admin.trips.update', $trip), tripForm($trip, [
             'base' => [$europe->id => ['adult_price' => '40']],
             'seasons' => [
                 ['name' => ['en' => 'Spring'], 'nationality_group_id' => $europe->id, 'starts_on' => '2027-04-01', 'ends_on' => '2027-04-30', 'is_active' => '1', 'adult_price' => '50'],
                 ['name' => ['en' => 'Easter'], 'nationality_group_id' => $europe->id, 'starts_on' => '2027-03-28', 'ends_on' => '2027-04-12', 'is_active' => '1', 'adult_price' => '52'],
             ],
-        ])->assertRedirect(route('admin.trips.edit', $trip))
+        ], ['base_price' => 99]))->assertRedirect(route('admin.trips.edit', $trip))
             ->assertSessionHasErrors(['seasons.1.starts_on' => '“Easter” (Europe) overlaps “Spring” on 1–12 Apr 2027.']);
 
         expect(SeasonPrice::query()->count())->toBe(0)
-            ->and(ProductPrice::query()->count())->toBe(0);
+            ->and(ProductPrice::query()->count())->toBe(0)
+            ->and((float) $trip->fresh()->base_price)->toBe(25.0);
     });
 
     test('a fixed route price matrix is saved', function () {
         $route = TransferFixedRoute::factory()->create(['price' => 35]);
 
-        $this->actingAs($this->admin)->put(route('admin.transfers.routes.seasons.update', $route), [
-            'base' => [nationalityGroup('egyptian')->id => ['price' => '20']],
-            'seasons' => [],
-        ])->assertRedirect(route('admin.transfers.routes.edit', $route).'#price-matrix');
+        $this->actingAs($this->admin)->put(route('admin.transfers.routes.update', $route), [
+            ...$route->only(['transfer_hub_id', 'vehicle_type_id', 'lat', 'lng', 'match_radius_km']),
+            'destination_name' => $route->getTranslations('destination_name'),
+            'price' => 35,
+            'pricing' => json_encode(['base' => [nationalityGroup('egyptian')->id => ['price' => '20']], 'seasons' => []]),
+        ])->assertSessionHasNoErrors();
 
         expect((float) ProductPrice::query()->whereMorphedTo('priceable', $route)->value('price'))->toBe(20.0);
+    });
+
+    test('a new party size is priced, and children policy saved, in the same save', function () {
+        $trip = snorkellingTrip();
+        $egyptian = nationalityGroup('egyptian');
+        $tier = $trip->privateTiers->first();
+
+        $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), tripForm($trip, [
+            'base' => [$egyptian->id => ['tier_prices' => [$tier->id => 40, 'new-n7' => 22, 'new-gone' => 5]]],
+            'seasons' => [['name' => ['en' => 'Summer'], 'nationality_group_id' => null, 'starts_on' => '2027-07-01', 'ends_on' => '2027-08-31', 'is_active' => true, 'tier_prices' => ['new-n7' => 30]]],
+        ], [
+            'private_tiers' => [
+                ['id' => $tier->id, 'min_people' => 1, 'max_people' => 2, 'price_per_person' => 70],
+                'n7' => ['min_people' => 3, 'max_people' => 12, 'price_per_person' => 35],
+            ],
+            'adult_from_age' => 10,
+            'children_allowed' => 1,
+            'bands' => [['min_age' => 0, 'max_age' => 9, 'discount_type' => 'percent', 'discount_value' => 30]],
+        ]))->assertSessionHasNoErrors();
+
+        $new = $trip->fresh()->privateTiers->firstWhere('min_people', 3);
+        expect($trip->fresh()->privateTiers)->toHaveCount(2)
+            ->and(ProductPrice::query()->whereMorphedTo('priceable', $trip)->sole()->tier_prices)->toEqual([$tier->id => 40, $new->id => 22])
+            ->and(SeasonPrice::query()->whereMorphedTo('priceable', $trip)->sole()->tier_prices)->toEqual([$new->id => 30])
+            ->and($trip->fresh()->childPolicy->adult_from_age)->toBe(10);
+
+        // Switched off: the policy goes, children pay the child price.
+        $this->put(route('admin.trips.update', $trip), tripForm($trip, null, ['own_child_policy' => 0]))->assertSessionHasNoErrors();
+        expect($trip->fresh()->childPolicy)->toBeNull();
+    });
+
+    test('party sizes cannot overlap, and a trip without them needs the standard price', function () {
+        $trip = snorkellingTrip(['group_enabled' => false]);
+
+        $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), tripForm($trip, null, ['private_tiers' => [
+            'a' => ['min_people' => 5, 'max_people' => '', 'price_per_person' => 30],
+            'b' => ['min_people' => 1, 'max_people' => 5, 'price_per_person' => 50],
+        ]]))->assertSessionHasErrors(['private_tiers.a.min_people']);
+
+        $this->put(route('admin.trips.update', $trip), tripForm($trip, null, ['private_tiers' => [], 'base_price' => '']))->assertSessionHasErrors('base_price');
+        $this->put(route('admin.trips.update', $trip), tripForm($trip, null, ['private_tiers' => []]))->assertSessionHasNoErrors();
+        expect($trip->fresh()->priceFields())->toHaveKeys(['adult_price', 'child_price']);
+    });
+
+    test('the price check quotes what is on screen and saves nothing', function () {
+        $trip = snorkellingTrip();
+        $egyptian = nationalityGroup('egyptian');
+        $form = tripForm($trip, ['base' => [$egyptian->id => ['tier_prices' => ['new-n1' => 20]]]], [
+            'private_tiers' => ['n1' => ['min_people' => 2, 'max_people' => 6, 'price_per_person' => 80]],
+            'check' => ['nationality_group_id' => $egyptian->id, 'travel_date' => now()->addMonth()->toDateString(), 'booking_type' => 'private', 'adults' => 2, 'child_ages' => '6'],
+        ]);
+        $logs = ActivityLog::query()->count();
+
+        $this->actingAs($this->admin)->postJson(route('admin.trips.price-check', $trip), $form)
+            ->assertOk()
+            ->assertJsonPath('total', '€50.00')
+            ->assertJsonPath('source', 'All-year price for Egyptian')
+            ->assertJsonPath('problems', []);
+
+        expect($trip->fresh()->privateTiers)->toHaveCount(3)
+            ->and(ProductPrice::query()->count())->toBe(0)
+            ->and(ActivityLog::query()->count())->toBe($logs);
+
+        $this->postJson(route('admin.trips.price-check', $trip), [...$form, 'check' => [...$form['check'], 'child_ages' => 'six']])->assertJsonValidationErrors('check.child_ages');
     });
 });

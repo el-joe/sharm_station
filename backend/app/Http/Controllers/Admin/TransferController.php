@@ -9,6 +9,7 @@ use App\DTOs\Transfer\TransferQuoteRequestData;
 use App\DTOs\Transfer\VehicleTypeData;
 use App\Enums\HubType;
 use App\Enums\TransferStatus;
+use App\Http\Controllers\Concerns\SavesPricing;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TransferFixedRouteRequest;
 use App\Http\Requests\Admin\TransferHubRequest;
@@ -36,6 +37,8 @@ use Illuminate\View\View;
  */
 class TransferController extends Controller
 {
+    use SavesPricing;
+
     public function __construct(
         private readonly TransferService $transfers,
         private readonly TransferDataTables $tables,
@@ -225,7 +228,7 @@ class TransferController extends Controller
 
     public function storeRoute(TransferFixedRouteRequest $request): RedirectResponse
     {
-        $this->transfers->saveFixedRoute(null, FixedRouteData::fromRequest($request)->attributes);
+        $this->saveWithPricing($request, fn (): TransferFixedRoute => $this->transfers->saveFixedRoute(null, FixedRouteData::fromRequest($request)->attributes));
 
         return redirect()->route('admin.transfers.routes.index')->with('success', 'Fixed route created.');
     }
@@ -239,7 +242,7 @@ class TransferController extends Controller
 
     public function updateRoute(TransferFixedRouteRequest $request, TransferFixedRoute $fixedRoute): RedirectResponse
     {
-        $this->transfers->saveFixedRoute($fixedRoute, FixedRouteData::fromRequest($request)->attributes);
+        $this->saveWithPricing($request, fn (): TransferFixedRoute => $this->transfers->saveFixedRoute($fixedRoute, FixedRouteData::fromRequest($request)->attributes));
 
         return redirect()->route('admin.transfers.routes.index')->with('success', 'Fixed route saved.');
     }
@@ -283,7 +286,7 @@ class TransferController extends Controller
             'route' => $route,
             'hubs' => $this->transfers->hubOptions(),
             'vehicles' => $this->transfers->vehicleOptions(),
-            'matrix' => $route->exists ? app(PriceMatrixService::class)->editorData($route) : null,
+            'matrix' => app(PriceMatrixService::class)->editorData($route),
         ]);
     }
 }

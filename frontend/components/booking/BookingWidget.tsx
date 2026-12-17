@@ -13,6 +13,7 @@ import type { BookingType, Locale, QuoteResult, TripDetail, TripQuoteRequest } f
 import { saveDraft } from "@/lib/checkout";
 import { Price, useCurrency } from "@/lib/currency";
 import { useDebounced, useLocationSearch, useToday } from "@/lib/hooks";
+import { hotelStages } from "@/lib/hotel-stages";
 import { firstAvailableDate, isDateAvailable, seasonForDate, seasonRange, validateParty } from "@/lib/pricing";
 import { whatsappHref } from "@/lib/site";
 import { cn, parseISODate } from "@/lib/utils";
@@ -22,7 +23,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { AddonOptionCard } from "./AddonOptionCard";
 import { RoomOptionsPicker, roomOptionsPayload, type PickedRoomOption } from "./RoomOptionsPicker";
-import { StageHotelsPicker, stageHotelsPayload, useStageHotels } from "./StageHotels";
+import { stageHotelsPayload, StageHotelsSummary, useStageHotels } from "./StageHotels";
 import { lineLabel, PriceSummary } from "./PriceSummary";
 import { SeatsCheck } from "./SeatsCheck";
 import { UnitOptionCard } from "./UnitOptionCard";
@@ -52,20 +53,24 @@ function useTripBooking(trip: TripDetail) {
   });
   const [addons, setAddons] = useState<number[]>(() => trip.addons.filter((a) => a.required).map((a) => a.id));
   const [roomPicks, setRoomPicks] = useState<PickedRoomOption[]>([]);
-  // Packages pick one hotel per stage, shared with the itinerary (StageHotelsProvider); other trips pick rooms.
-  const stageHotelsCtx = useStageHotels();
-  const stageHotels = trip.type === "package" ? stageHotelsCtx : null;
-  const setParty = stageHotels?.setParty;
-  useEffect(() => setParty?.({ adults, childAges }), [setParty, adults, childAges]);
-  const roomOptions = stageHotels
-    ? stageHotelsPayload(stageHotels.picks, trip.room_options, adults, childAges)
-    : roomOptionsPayload(roomPicks, trip.room_options, adults, childAges);
+  // Hotel rooms are chosen in the page's hotels section (DestinationHotels); Nile trips pick cabins here.
+  const { stays, setParty } = useStageHotels();
+  const roomOptions = [
+    ...stageHotelsPayload(stays),
+    ...roomOptionsPayload(roomPicks, trip.room_options, adults, childAges).map((r) => {
+      const o = trip.room_options.find((x) => x.id === r.room_option_id);
+      return { ...r, name: o?.name ?? "" };
+    }),
+  ];
 
   // Date defaults to the first open day once the browser clock is known (never during prerender).
   const now = today ? parseISODate(today) : null;
   const urlDate = search.get("date");
   const travelDate = dateState ?? (now ? (urlDate && isDateAvailable(trip, bookingType, urlDate, now) ? urlDate : firstAvailableDate(trip, bookingType, now)) : "");
   const dateOk = travelDate && now ? isDateAvailable(trip, bookingType, travelDate, now) : false;
+  useEffect(() => {
+    if (today) setParty({ adults, childAges, date: dateOk ? travelDate : "" });
+  }, [setParty, today, adults, childAges, dateOk, travelDate]);
 
   const setChildren = (n: number) => {
     setChildrenCount(n);
@@ -82,7 +87,7 @@ function useTripBooking(trip: TripDetail) {
       .filter(([, q]) => q > 0)
       .map(([id, quantity]) => ({ unit_option_id: Number(id), quantity })),
     addons: addons.map((id) => ({ addon_id: id, quantity: 1 })),
-    ...(roomOptions.length ? { room_options: roomOptions } : {}),
+    ...(roomOptions.length ? { room_options: roomOptions.map((r) => ({ ...r, name: undefined })) } : {}),
   };
 
   const validation = validateParty(trip, { ...request, child_ages: childAges.map((a) => (a == null ? NaN : a)) });
@@ -109,7 +114,7 @@ function useTripBooking(trip: TripDetail) {
     setAddons,
     roomPicks,
     setRoomPicks,
-    stageHotels: Boolean(stageHotels),
+    roomOptions,
     request,
     validation,
   };
@@ -180,10 +185,7 @@ export function BookingWidget({ trip }: { trip: TripDetail }) {
       child_ages: state.request.child_ages,
       units: state.request.units.map((u) => ({ ...u, name: trip.unit_options.find((o) => o.id === u.unit_option_id)?.name ?? "" })),
       addons: state.request.addons.map((a) => ({ ...a, name: trip.addons.find((x) => x.id === a.addon_id)?.name ?? "" })),
-      room_options: state.request.room_options?.map((r) => {
-        const o = trip.room_options.find((x) => x.id === r.room_option_id);
-        return { ...r, name: [o?.name, o?.room_name].filter(Boolean).join(" · ") };
-      }),
+      room_options: state.roomOptions,
       quote: quote.data,
       season_note: quote.data.season?.name ?? null,
       created_at: Date.now(),
@@ -201,6 +203,11 @@ export function BookingWidget({ trip }: { trip: TripDetail }) {
       showErrors={attempted}
       serverErrors={serverErrors}
       onReserve={reserve}
+      onChooseHotel={(position) => {
+        setSheetOpen(false);
+        // After the sheet has closed: an open dialog keeps the page inert.
+        requestAnimationFrame(() => document.getElementById(`hotels-${position}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+      }}
       reserveDisabled={(blocked && attempted) || serverErrors.length > 0}
     />
   );
@@ -270,6 +277,7 @@ function WidgetBody({
   showErrors,
   serverErrors,
   onReserve,
+  onChooseHotel,
   reserveDisabled,
 }: {
   prefix: string;
@@ -280,6 +288,7 @@ function WidgetBody({
   showErrors: boolean;
   serverErrors: string[];
   onReserve: () => void;
+  onChooseHotel: (position: number) => void;
   reserveDisabled: boolean;
 }) {
   const t = useTranslations("booking");
@@ -301,6 +310,8 @@ function WidgetBody({
   const persons = state.adults + state.children;
   const maxReached = trip.pricing_mode === "per_person" && persons > trip.max_persons;
   const unitLabel = trip.unit_label || t("unit");
+  const { noHotels } = useStageHotels();
+  const hotels = hotelStages(trip).filter((s) => !noHotels[s.position]);
   const visibleAddons = trip.addons.filter((a) => a.booking_types.includes(state.bookingType));
   const childAgeMissing = state.childAges.some((a) => a == null);
 
@@ -442,14 +453,17 @@ function WidgetBody({
         )}
       </div>
 
+      {hotels.length > 0 && (
+        <section className="flex flex-col gap-3" aria-labelledby={id("hotels-title")}>
+          <h3 id={id("hotels-title")} className="text-[22px] font-semibold leading-[30px] text-ink-900">{th("title", { count: hotels.length })}</h3>
+          <StageHotelsSummary stages={hotels} onChoose={onChooseHotel} />
+        </section>
+      )}
+
       {trip.room_options.length > 0 && (
         <section className="flex flex-col gap-3" aria-labelledby={id("rooms-title")}>
-          <h3 id={id("rooms-title")} className="text-[22px] font-semibold leading-[30px] text-ink-900">{state.stageHotels ? th("title") : tr("title")}</h3>
-          {state.stageHotels ? (
-            <StageHotelsPicker options={trip.room_options} stageNames={Object.fromEntries((trip.stages ?? []).map((s, i) => [s.position ?? i + 1, s.destination]))} />
-          ) : (
-            <RoomOptionsPicker options={trip.room_options} adults={state.adults} childAges={state.childAges} value={state.roomPicks} onChange={state.setRoomPicks} idPrefix={id("ro")} />
-          )}
+          <h3 id={id("rooms-title")} className="text-[22px] font-semibold leading-[30px] text-ink-900">{tr("title")}</h3>
+          <RoomOptionsPicker options={trip.room_options} adults={state.adults} childAges={state.childAges} value={state.roomPicks} onChange={state.setRoomPicks} idPrefix={id("ro")} />
         </section>
       )}
 

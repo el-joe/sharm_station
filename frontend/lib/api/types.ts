@@ -233,13 +233,15 @@ export interface TripSummary {
 }
 
 export interface PackageStage {
-  /** 1-based stage position (matches RoomOption.stage_position). */
+  /** 1-based stage position (room_options[].stage_position of its hotel rooms). */
   position?: number;
   destination: string;
   days: number;
   nights: number;
   description: string;
-  accommodation?: string | null;
+  destination_slug?: string;
+  /** 1-based day of the package on which the stage starts. */
+  start_day?: number | null;
 }
 
 export interface VesselInfo {
@@ -320,7 +322,7 @@ export interface TripDetail extends TripSummary {
   stages?: PackageStage[] | null;
   transfers_included: boolean;
   seo?: { title?: string; description?: string } | null;
-  /** B2.3 optional rooms (empty for single-day trips). Packages: `stage_position` is the stage. */
+  /** B2.3 optional cabins of a Nile trip. Hotel rooms of other trips and packages come from GET /buildings. */
   room_options: RoomOption[];
 }
 
@@ -674,16 +676,19 @@ export interface RoomOption {
   nights: number;
   capacity: { max_adults: number; max_children: number; max_total: number };
   max_quantity: number;
-  /** Package stage hotels (accommodation rooms): the room type, and the hotel's page slug. */
-  room_name?: string | null;
-  building_slug?: string | null;
 }
 
-/** room_options[] item of a trip / package quote or booking. */
+/** room_options[] item of a trip / package quote or booking: a Nile cabin, or a hotel room of the destination. */
 export interface RoomOptionSelection {
-  room_option_id: number;
+  room_option_id?: number;
+  room_id?: number;
+  /** Package stage of the hotel room (0 for trips). */
+  stage_position?: number;
   adults: number;
   children_ages: number[];
+  extra_beds?: number;
+  cots?: number;
+  meal_plan_id?: number | null;
 }
 
 export interface GoogleReview {

@@ -18,7 +18,7 @@ export function BottomSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  title: string;
+  title: ReactNode;
   closeLabel: string;
   children: ReactNode;
   footer?: ReactNode;

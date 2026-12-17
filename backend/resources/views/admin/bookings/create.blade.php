@@ -76,8 +76,8 @@
                         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" data-addon-list></div>
                     </div>
                     <div class="md:col-span-6" data-room-options hidden>
-                        <p class="form-label">Optional rooms</p>
-                        <p class="form-hint mb-2">Optional. When used, every guest must be in a room (per package stage).</p>
+                        <p class="form-label">Hotel rooms or cabins</p>
+                        <p class="form-hint mb-2">Optional: hotels of the trip or stage destination, or the cabins of a Nile trip. When used, every guest must be in a room (per package stage) and the rooms of a stay must be in the same hotel.</p>
                         <div class="space-y-2" data-rows="room_options"></div>
                         <button type="button" class="btn-ghost mt-2" data-add-row="room_options">Add room</button>
                     </div>

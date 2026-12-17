@@ -484,99 +484,126 @@ div.dt-container .dt-processing > div:last-child > div {
     outline-offset: 2px;
 }
 
-/* ---------- Price matrix ---------- */
-[data-season-editor] input[type='number'] {
-    -moz-appearance: textfield;
+/* ---------- Prices (partials/price-matrix) ---------- */
+.price-grid input[type='number'] {
+    appearance: textfield;
 }
 
-[data-season-editor] input[type='number']::-webkit-inner-spin-button,
-[data-season-editor] input[type='number']::-webkit-outer-spin-button {
+.price-grid input[type='number']::-webkit-inner-spin-button,
+.price-grid input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
-.price-table thead th {
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+.price-grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 0.8125rem;
 }
 
-/* Phones: one block per nationality group, two price fields per line (Figma Price matrix/Mobile). */
-@media (max-width: 639px) {
-    .price-table,
-    .price-table tbody,
-    .price-table tr {
-        display: block;
-        border: 0;
+.price-grid tbody tr[data-who='all'] > * {
+    background: var(--color-sand-50);
+}
+
+.price-grid small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--color-ink-500);
+}
+
+.price-check-fields label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+    color: rgb(255 255 255 / 0.75);
+}
+
+@media (min-width: 640px) {
+    .price-grid th,
+    .price-grid td {
+        padding: 8px 6px;
+        vertical-align: top;
+        min-width: 112px;
     }
 
-    .price-table thead {
-        display: none;
+    /* The nationality stays in view while the prices scroll. */
+    .price-grid tr > :first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 200px;
+        padding-left: 10px;
+        background: #fff;
     }
 
-    .price-table tbody tr {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px 8px;
-        padding: 14px 0;
+    .price-grid tbody tr + tr > * {
         border-top: 1px solid var(--color-ink-100);
     }
 
-    .price-table tbody tr:first-child {
-        border-top: 0;
-        padding-top: 0;
+    .price-grid [data-grid-sections] span {
+        display: block;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-weight: 600;
     }
 
-    .admin-table.price-table tbody th,
-    .admin-table.price-table tbody td {
-        grid-column: auto;
-        border: 0;
-        padding: 0;
+    .price-grid .is-children {
+        padding-top: 12px;
+        line-height: 1.5;
+    }
+}
+
+/* Phones: one block per nationality, two prices per line; Save stays in reach. */
+@media (max-width: 639px) {
+    body:has([data-pricing]) button[type='submit'].btn-cta[form] {
+        position: fixed;
+        inset: auto 16px 16px;
+        z-index: 20;
+        box-shadow: 0 8px 24px rgb(6 6 53 / 0.25);
     }
 
-    .admin-table.price-table tbody th {
+    body:has([data-pricing]) main {
+        padding-bottom: 96px;
+    }
+
+    .price-grid,
+    .price-grid tbody {
+        display: block;
+    }
+
+    .price-grid thead {
+        display: none;
+    }
+
+    .price-grid tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 12px;
+        border: 1px solid var(--color-ink-300);
+        border-radius: 14px;
+        padding: 14px;
+    }
+
+    .price-grid tbody tr[data-who='all'] {
+        background: var(--color-sand-50);
+    }
+
+    .price-grid tbody th {
         grid-column: 1 / -1;
     }
 
-    .admin-table.price-table tbody td::before {
+    .price-grid tbody td::before {
         content: attr(data-label);
         display: block;
         margin-bottom: 6px;
         font-size: 0.75rem;
         font-weight: 500;
         color: var(--color-ink-700);
-    }
-
-    .price-table .min-w-28 {
-        min-width: 0;
-    }
-}
-
-@media (min-width: 1024px) {
-    .season-grid {
-        grid-template-columns:
-            minmax(140px, 1.6fr) minmax(120px, 1.2fr) minmax(112px, 1fr) minmax(112px, 1fr)
-            repeat(var(--season-price-cols, 2), minmax(100px, 1fr)) 104px 72px;
-        gap: 12px;
-        min-width: calc(700px + var(--season-price-cols, 2) * 104px);
-    }
-
-    .season-grid:not(.is-wide) .season-prices {
-        display: contents;
-    }
-
-    .season-grid.is-wide {
-        grid-template-columns: minmax(140px, 1.6fr) minmax(120px, 1.2fr) minmax(112px, 1fr) minmax(112px, 1fr) 104px 72px;
-        min-width: 0;
-    }
-
-    .season-grid.is-wide .season-prices {
-        grid-column: 1 / -1;
-        order: 10;
-        grid-template-columns: repeat(var(--season-price-cols), minmax(0, 1fr));
-    }
-
-    .season-row:first-child {
-        border-top: 0;
     }
 }
 

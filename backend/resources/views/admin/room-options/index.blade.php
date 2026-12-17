@@ -1,6 +1,6 @@
 @php
     $section = $owner->type === \App\Enums\TripType::Nile ? 'Nile trips' : 'Trips';
-    $title = 'Optional rooms';
+    $title = 'Cabins';
 @endphp
 <x-admin.layout :title="$title.' · '.$owner->title">
     <x-admin.page-header :title="$title" :subtitle="(string) $owner->title"
@@ -9,11 +9,11 @@
     </x-admin.page-header>
 
     @unless ($supported)
-        <x-admin.card><p class="text-sm text-ink-700">Optional rooms are available only on multi-day products with at least one night (SRS 7.1). Set the trip's nights first.</p></x-admin.card>
+        <x-admin.card><p class="text-sm text-ink-700">Cabins are only for Nile trips with at least one night. Multi-day trips offer the hotels of their destination automatically (Accommodation → Buildings / Rooms).</p></x-admin.card>
     @else
-        <x-admin.card title="Rooms offered" subtitle="Optional for the customer: every guest is allocated to one room of the booking (no shared rooms). No availability calendar.">
+        <x-admin.card title="Cabins offered" subtitle="Optional for the customer: every guest is allocated to one room of the booking (no shared rooms). No availability calendar.">
             @if ($options->isEmpty())
-                <p class="text-sm text-ink-500">No room yet. Add the first one below.</p>
+                <p class="text-sm text-ink-500">No cabin yet. Add the first one below.</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="admin-table">
@@ -43,9 +43,9 @@
 
         <form method="POST" action="{{ $storeUrl }}" novalidate class="mt-4 space-y-4">
             @csrf
-            <h2 class="font-display text-xl text-ink-900">Add a room</h2>
+            <h2 class="font-display text-xl text-ink-900">Add a cabin</h2>
             @include('admin.room-options._fields', ['option' => $blank, 'owner' => $owner])
-            <button type="submit" class="btn-cta">Add room</button>
+            <button type="submit" class="btn-cta">Add cabin</button>
         </form>
     @endunless
 </x-admin.layout>

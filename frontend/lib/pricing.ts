@@ -112,10 +112,9 @@ export function quoteTrip(trip: TripDetail, req: TripQuoteRequest): QuoteResult 
   } else {
     let adultPrice: number;
     let childPrice: number;
-    if (req.booking_type === "private" && trip.private_tiers.length) {
-      const tier =
-        trip.private_tiers.find((t) => persons >= t.min_people && persons <= t.max_people) ??
-        trip.private_tiers[trip.private_tiers.length - 1];
+    // A private party size without its own price pays the standard price, as on the server.
+    const tier = req.booking_type === "private" ? trip.private_tiers.find((t) => persons >= t.min_people && persons <= t.max_people) : undefined;
+    if (tier) {
       adultPrice = season?.tier_prices?.[String(tier.id)] ?? tier.price_per_person;
       childPrice = adultPrice;
     } else {

@@ -94,7 +94,7 @@ class PartnerProductDetails
         }
 
         $perPerson = $product->pricing_mode === PricingMode::PerPerson;
-        $adult = $perPerson && $product->supportsBookingType(BookingType::Group) ? $resolved->adult() : null;
+        $adult = $product instanceof Package || $product->hasStandardPrice() ? $resolved->adult() : null;
         $policy = $this->policyOf($product->childPolicy, $product);
 
         return [

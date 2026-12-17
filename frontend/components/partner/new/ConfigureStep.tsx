@@ -7,7 +7,7 @@ import { MultiRoomPlanner } from "@/components/accommodation/MultiRoomPlanner";
 import { splitRoomErrors, useMultiRoomStay, useRoomCombinations } from "@/components/accommodation/useMultiRoomStay";
 import { RoomOptionsPicker, roomOptionsPayload, type PickedRoomOption } from "@/components/booking/RoomOptionsPicker";
 import { SeatsCheck } from "@/components/booking/SeatsCheck";
-import { StageHotelsPicker, stageHotelsPayload, StageHotelsProvider, useStageHotels, type StageHotelPicks } from "@/components/booking/StageHotels";
+import { DestinationHotels, stageHotelsPayload, StageHotelsProvider, useStageHotels } from "@/components/booking/StageHotels";
 import { UnitOptionCard } from "@/components/booking/UnitOptionCard";
 import { NationalityCombobox } from "@/components/nationality/NationalityCombobox";
 import { AppImage } from "@/components/ui/AppImage";
@@ -20,6 +20,7 @@ import type { BookingType, Locale, PartnerCatalogueItem, PartnerQuote, PartnerQu
 import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
 import { useDebounced, useToday } from "@/lib/hooks";
+import { hotelStages } from "@/lib/hotel-stages";
 import { useNationality } from "@/lib/nationality";
 import { firstAvailableDate, isDateAvailable, seasonForDate, validateParty } from "@/lib/pricing";
 import { addDays, cn, nightsBetween, parseISODate, round2, toISODate } from "@/lib/utils";
@@ -150,7 +151,7 @@ export function ConfigureStep({
         <div className="h-80 animate-pulse rounded-card bg-ink-100" aria-busy="true" />
       </Layout>
     ) : detail.data ? (
-      <StageHotelsProvider key={item.slug} initial={stagePicks(detail.data, initial)}>
+      <StageHotelsProvider key={item.slug}>
         <TripConfig trip={detail.data} {...common} head={nationalityCard} />
       </StageHotelsProvider>
     ) : (
@@ -165,18 +166,6 @@ export function ConfigureStep({
   ) : (
     <TransferConfig item={item} nationality={nationality} serviceLabel={serviceLabel} initial={initial} onContinue={onContinue} onBack={onBack} nationalityCard={nationalityCard} />
   );
-}
-
-/** Back from the client step: one hotel per package stage, rebuilt from the saved rooms. */
-function stagePicks(trip: TripDetail, initial?: Configured | null): StageHotelPicks {
-  const picks: StageHotelPicks = {};
-  if (trip.type !== "package") return picks;
-  for (const r of initial?.request.room_options ?? []) {
-    const stage = trip.room_options.find((o) => o.id === r.room_option_id)?.stage_position;
-    if (stage == null) continue;
-    picks[stage] = { option_id: r.room_option_id, rooms: (picks[stage]?.rooms ?? 0) + 1 };
-  }
-  return picks;
 }
 
 /** Every price of the product on a date (party sizes, child ages, meal plans), at partner price. */
@@ -329,22 +318,24 @@ function TripConfig({
   const [addons, setAddons] = useState<number[]>(() => init?.addons?.map((a) => a.addon_id) ?? trip.addons.filter((a) => a.required).map((a) => a.id));
   // Optional rooms (B2.3): back from the client step, rebuild who sleeps where (children matched by age).
   const [roomPicks, setRoomPicks] = useState<PickedRoomOption[]>(() =>
-    (trip.type === "package" ? [] : (init?.room_options ?? [])).map((r, i) => {
+    (init?.room_options ?? []).flatMap((r, i) => {
+      if (!r.room_option_id) return [];
       const ages = initial?.childAges ?? [];
       const free = ages.map((_, j) => j);
       const children = r.children_ages.flatMap((age) => {
         const k = free.findIndex((j) => ages[j] === age);
         return k >= 0 ? free.splice(k, 1) : [];
       });
-      return { key: `init-${i}`, option_id: r.room_option_id, adults: r.adults, children };
+      return [{ key: `init-${i}`, option_id: r.room_option_id, adults: r.adults, children }];
     }),
   );
-  // Packages pick one hotel per stage, as on the website; other trips add rooms.
-  const stageHotels = useStageHotels();
-  const isPackage = trip.type === "package";
-  const setStageParty = stageHotels?.setParty;
-  useEffect(() => setStageParty?.({ adults, childAges }), [setStageParty, adults, childAges]);
-  const roomOptions = isPackage ? stageHotelsPayload(stageHotels?.picks ?? {}, trip.room_options, adults, childAges) : roomOptionsPayload(roomPicks, trip.room_options, adults, childAges);
+  // Hotel rooms of the destination(s), as on the website; Nile trips add cabins.
+  const { stays, setParty } = useStageHotels();
+  const hotels = hotelStages(trip);
+  const roomOptions = [
+    ...stageHotelsPayload(stays),
+    ...roomOptionsPayload(roomPicks, trip.room_options, adults, childAges).map((r) => ({ ...r, name: trip.room_options.find((o) => o.id === r.room_option_id)?.name ?? "" })),
+  ];
   const perUnit = trip.pricing_mode === "per_unit";
 
   const now = today ? parseISODate(today) : null;
@@ -354,6 +345,9 @@ function TripConfig({
   const minDate = now ? toISODate(addDays(now, Math.max(1, release))) : undefined;
   const tooSoon = Boolean(release && minDate && travelDate && travelDate < minDate);
   const dateOk = Boolean(now && travelDate && !tooSoon && isDateAvailable(trip, bookingType, travelDate, now));
+  useEffect(() => {
+    if (today) setParty({ adults, childAges, date: dateOk ? travelDate : "" });
+  }, [setParty, today, adults, childAges, dateOk, travelDate]);
   const allAges = childAges.every((a) => a != null);
   const unitList = Object.entries(units)
     .filter(([, q]) => q > 0)
@@ -371,15 +365,15 @@ function TripConfig({
           child_ages: childAges as number[],
           ...(perUnit && item.product_type === "trip" ? { units: unitList } : {}),
           addons: addons.filter((id) => visibleAddons.some((a) => a.id === id)).map((id) => ({ addon_id: id, quantity: 1 })),
-          ...(roomOptions.length ? { room_options: roomOptions } : {}),
+          ...(roomOptions.length ? { room_options: roomOptions.map((r) => ({ ...r, name: undefined })) } : {}),
         }
       : null;
   const live = useLiveQuote(request, nationality);
   const prices = useProductPrices(item, nationality, travelDate);
   const validation = validateParty(trip, { adults, children: childAges.length, child_ages: childAges.map((a) => a ?? NaN), units: unitList });
   // Cabins / rooms of a trip that seat everybody: the customer list is then grouped by room.
-  const seated = !isPackage && roomOptions.length > 0 && roomOptions.reduce((n, r) => n + r.adults, 0) === adults && roomOptions.reduce((n, r) => n + r.children_ages.length, 0) === childAges.length;
-  const tripRooms = seated ? roomOptions.map((r) => ({ name: trip.room_options.find((o) => o.id === r.room_option_id)?.name ?? "", meal_plan: null, adults: r.adults, childAges: r.children_ages })) : undefined;
+  const seated = trip.type !== "package" && roomOptions.length > 0 && roomOptions.reduce((n, r) => n + r.adults, 0) === adults && roomOptions.reduce((n, r) => n + r.children_ages.length, 0) === childAges.length;
+  const tripRooms = seated ? roomOptions.map((r) => ({ name: r.name, meal_plan: null, adults: r.adults, childAges: r.children_ages })) : undefined;
   const partyErrors = validation.errors.filter((e) => ["maxPersons", "minPersons"].includes(e.key));
   const persons = adults + childAges.length;
   const weekdays = (trip.availability.group?.weekdays ?? []).map((wd) => format.dateTime(new Date(2023, 0, 1 + wd), { weekday: "short" })); // 2023-01-01 was a Sunday
@@ -410,7 +404,7 @@ function TripConfig({
             {trip.booking_types.map((bt) => {
               const active = bt === bookingType;
               // Prices of the chosen date once loaded, else the base prices.
-              const dated = bt === "private" ? (prices?.tiers.length ? Math.min(...prices.tiers.map((p) => p.customer)) : null) : (prices?.adult?.customer ?? null);
+              const dated = bt === "private" && prices?.tiers.length ? Math.min(...prices.tiers.map((p) => p.customer)) : (prices?.adult?.customer ?? null);
               const from = dated ?? (bt === "private" && trip.private_tiers.length ? Math.min(...trip.private_tiers.map((p) => p.price_per_person)) : trip.price_from);
               return (
                 <button
@@ -517,10 +511,15 @@ function TripConfig({
         </Card>
       )}
 
+      {hotels.length > 0 && (
+        <Card title={th("title", { count: hotels.length })} text={t("packageRoomsText")}>
+          <DestinationHotels stages={hotels} tone="partner" nationality={nationality} initial={init?.room_options} />
+        </Card>
+      )}
+
       {trip.room_options.length > 0 && (
-        <Card title={isPackage ? th("title") : tr("title")} text={isPackage ? t("packageRoomsText") : pct > 0 ? t("roomsCommission", { percent: pct }) : undefined}>
-          {isPackage ? <StageHotelsPicker options={trip.room_options} stageNames={Object.fromEntries((trip.stages ?? []).map((s, i) => [s.position ?? i + 1, s.destination]))} tone="partner" /> :
-          <RoomOptionsPicker options={trip.room_options} adults={adults} childAges={childAges} value={roomPicks} onChange={setRoomPicks} tone="partner" idPrefix="cfg-ro" partnerOf={partnerOf} />}
+        <Card title={tr("title")} text={pct > 0 ? t("roomsCommission", { percent: pct }) : undefined}>
+          <RoomOptionsPicker options={trip.room_options} adults={adults} childAges={childAges} value={roomPicks} onChange={setRoomPicks} tone="partner" idPrefix="cfg-ro" partnerOf={partnerOf} />
         </Card>
       )}
 

@@ -46,7 +46,8 @@ class TripQuoteRequest extends FormRequest
     }
 
     /**
-     * Optional rooms of multi-day trips, Nile trips and packages (SRS 7.1), each with its guests.
+     * Rooms added to a trip or package (SRS 7.1), each with its guests: a Nile cabin (room_option_id), or a hotel
+     * room (room_id) of the trip's destination or of a package stage (stage_position).
      *
      * @return array<string, mixed>
      */
@@ -54,7 +55,12 @@ class TripQuoteRequest extends FormRequest
     {
         return [
             'room_options' => ['nullable', 'array', 'max:30'],
-            'room_options.*.room_option_id' => ['required', 'integer'],
+            'room_options.*.room_option_id' => ['required_without:room_options.*.room_id', 'nullable', 'integer'],
+            'room_options.*.room_id' => ['nullable', 'integer', 'prohibits:room_options.*.room_option_id'],
+            'room_options.*.stage_position' => ['nullable', 'integer', 'min:0', 'max:60'],
+            'room_options.*.extra_beds' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'room_options.*.cots' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'room_options.*.meal_plan_id' => ['nullable', 'integer'],
             'room_options.*.adults' => ['required', 'integer', 'min:0', 'max:20'],
             'room_options.*.children_ages' => ['nullable', 'array', 'max:20'],
             'room_options.*.children_ages.*' => ['integer', 'min:0', 'max:17'],

@@ -79,7 +79,7 @@ class BookingEditorController extends Controller
         $isStay = $booking->service_type === ServiceType::Accommodation;
         $buildingId = $isStay ? $booking->rooms->first()?->room?->building_id : null;
         $product = ! $isStay && $booking->bookable !== null
-            ? rescue(fn () => $this->admin->productOptions($booking->service_type === ServiceType::Package ? 'package' : 'trip', (string) $booking->bookable->slug), null, false)
+            ? rescue(fn () => $this->admin->productOptions($booking->service_type === ServiceType::Package ? 'package' : 'trip', (string) $booking->bookable->slug, $booking->rooms->contains(fn ($room): bool => $room->room_option_id !== null)), null, false)
             : null;
 
         return view('admin.bookings.edit', [

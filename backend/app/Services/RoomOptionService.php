@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\DTOs\Room\RoomOptionData;
 use App\Enums\ActivityAction;
-use App\Enums\TripType;
 use App\Models\RoomOption;
 use App\Models\Trip;
 use App\Repositories\Contracts\RoomOptionRepositoryInterface;
@@ -12,8 +11,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Admin management of the optional rooms of multi-day trips and Nile trips (SRS 7.1). Package stage hotels
- * come from the accommodation catalogue (PackageStageRoom).
+ * Admin management of the cabins of Nile trips (SRS 7.1). Multi-day trips and package stages offer the
+ * hotels of their destination (accommodation catalogue) instead.
  */
 class RoomOptionService
 {
@@ -31,11 +30,11 @@ class RoomOptionService
     }
 
     /**
-     * Rooms are only offered on multi-day products (a single-day trip has no night).
+     * Only Nile trips with a night sell their own cabins.
      */
     public function supports(Trip $owner): bool
     {
-        return $owner->type !== TripType::SingleDay && $owner->nights > 0;
+        return $owner->offersCabins();
     }
 
     public function create(Trip $owner, RoomOptionData $data): RoomOption

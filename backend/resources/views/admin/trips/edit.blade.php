@@ -10,12 +10,13 @@
     $indexUrl = route('admin.trips.index', $isNile ? ['type' => 'nile'] : []);
     $title = $trip->exists ? (string) $trip->title : ($isNile ? 'New Nile trip' : 'New trip');
 
-    $unitRows = old('unit_options') !== null ? array_values(old('unit_options')) : $trip->unitOptions->map(fn ($option) => [
+    $unitRows = old('unit_options') ?? $trip->unitOptions->map(fn ($option) => [
         'id' => $option->id, 'name' => $option->getTranslations('name'), 'seats' => $option->seats, 'price' => $option->price,
         'max_quantity' => $option->max_quantity, 'children_allowed' => $option->children_allowed, 'sort' => $option->sort,
     ])->all();
-    $tierRows = old('private_tiers') !== null ? array_values(old('private_tiers')) : $trip->privateTiers->map(fn ($tier) => $tier->only(['id', 'min_people', 'max_people', 'price_per_person', 'child_prices']))->all();
-    $childBands = $trip->childPolicy?->bands ?? collect();
+    $tierRows = old('private_tiers') ?? $trip->privateTiers->map(fn ($tier) => $tier->only(['id', 'min_people', 'max_people', 'price_per_person', 'child_prices']))->all();
+    $currency = old('price_currency', $trip->price_currency ?? 'EUR');
+    $childPolicy = $trip->childPolicy?->load('bands');
     $dayRows = old('itinerary') !== null ? array_values(old('itinerary')) : $trip->tripDays->map(fn ($day) => [
         'title' => $day->getTranslations('title'), 'description' => $day->getTranslations('description'), 'overnight' => $day->overnight,
         'items' => $day->items->map(fn ($item) => [
@@ -32,8 +33,6 @@
     $tabs = array_filter([
         'tab-basics' => 'Basics',
         'tab-pricing' => 'Pricing',
-        'tab-prices' => 'Price matrix',
-        'tab-children' => 'Children',
         'tab-availability' => 'Availability',
         'tab-itinerary' => $isNile || $trip->type === TripType::MultiDay ? 'Itinerary' : 'Timeline',
         'tab-addons' => 'Add-ons',
@@ -43,10 +42,10 @@
 @endphp
 <x-admin.layout :title="$title">
     <x-admin.page-header :title="$title" :breadcrumbs="['Catalogue' => null, $section => $indexUrl, $title => null]"
-                         :subtitle="$trip->exists ? $trip->type->label().' · '.($trip->destination?->name ?? '').' · '.$trip->status->label() : 'Fill in the basics, then pricing. The price list is available after the first save.'">
+                         :subtitle="$trip->exists ? $trip->type->label().' · '.($trip->destination?->name ?? '').' · '.$trip->status->label() : 'Fill in the basics, then pricing.'">
         <x-slot:actions>
-            @if ($trip->exists && $trip->type !== \App\Enums\TripType::SingleDay)
-                @can('manage-prices')<a href="{{ route('admin.trips.room-options', $trip) }}" class="btn-ghost">{{ $trip->type === \App\Enums\TripType::Nile ? 'Cabins' : 'Rooms' }}</a>@endcan
+            @if ($trip->exists && $isNile)
+                @can('manage-prices')<a href="{{ route('admin.trips.room-options', $trip) }}" class="btn-ghost">Cabins</a>@endcan
             @endif
             @if ($trip->exists)
                 <form method="POST" action="{{ route('admin.trips.destroy', $trip) }}" data-confirm="Delete “{{ $title }}”? This cannot be undone.">
@@ -169,9 +168,7 @@
                     </div>
                 </x-admin.form-section>
 
-                <x-admin.form-section title="Booking types and visibility">
-                    <x-admin.switch name="private_enabled" label="Private bookings" description="Own date, private tiers per person" :checked="$trip->private_enabled" span="md:col-span-2" />
-                    <x-admin.switch name="group_enabled" label="Group bookings" description="Scheduled departures, adult/child prices" :checked="$trip->group_enabled" span="md:col-span-2" />
+                <x-admin.form-section title="Visibility">
                     <x-admin.switch name="featured" label="Featured" description="Shown on the home page" :checked="$trip->featured" span="md:col-span-2" />
                 </x-admin.form-section>
 
@@ -184,69 +181,98 @@
                 </x-admin.form-section>
             </div>
 
-            {{-- Pricing --}}
+            {{-- Pricing: prices, private party sizes, children and booking rules, saved with the trip (SavesPricing) --}}
             <div role="tabpanel" id="tab-pricing" aria-labelledby="tab-pricing-tab" class="space-y-4" hidden>
                 @if ($canPrice)
-                    <x-admin.form-section title="Pricing mode" description="How customers are charged for this trip (SRS 3.4.1).">
-                        <x-admin.segmented name="pricing_mode" :selected="$trip->pricing_mode ?? PricingMode::PerPerson" :options="[
-                            'per_person' => ['Per person', 'Same price per traveller, with a max persons limit'],
-                            'per_unit' => ['Per unit', 'Customers book units, e.g. Single or Double buggy'],
-                        ]" />
-                        <x-admin.input name="min_persons" label="Minimum persons" type="number" min="1" :value="$trip->min_persons ?? 1" span="md:col-span-2" />
-                        <x-admin.input name="max_persons" label="Maximum persons per booking" type="number" min="1" :value="$trip->max_persons" hint="Applies to the whole booking" span="md:col-span-2" />
-                        <x-admin.input name="deposit_percent" label="Deposit" type="number" step="0.01" min="0" max="100" suffix="%" :value="$trip->deposit_percent" span="md:col-span-2" />
-                        <x-admin.input name="release_days" label="Partner release (days)" type="number" min="0" max="365" :value="$trip->release_days" hint="Partners must book at least this many days before the travel date. Empty = no limit." span="md:col-span-2" />
-                        <x-admin.select name="price_currency" label="Prices entered in" :options="\App\Enums\Currency::productPriceOptions()" :selected="$trip->price_currency ?? 'EUR'" :select2="false" hint="Prices of this product are entered in this currency. Clients see them converted at the current rate (Settings → Currencies); a USD price is shown to USD clients exactly as entered." span="md:col-span-2" />
-                    </x-admin.form-section>
+                    <input type="hidden" name="base_price" value="{{ old('base_price', $trip->base_price) }}" data-price-field="adult_price" data-label="Adult" data-section="standard" @error('base_price') data-invalid @enderror>
+                    <input type="hidden" name="base_child_price" value="{{ old('base_child_price', $trip->base_child_price) }}" data-price-field="child_price" data-label="Child" data-section="standard">
+                    @include('admin.partials.price-matrix', ['checkUrl' => $trip->exists ? route('admin.trips.price-check', $trip) : null])
 
                     <div data-show-when="[name=pricing_mode]=per_unit">
-                        <x-admin.card title="Unit options" subtitle="Each unit has its own seats and product base price. Prices per nationality group and season are set in the Price matrix tab.">
-                            <div data-repeater data-sortable>
-                                <div class="hidden grid-cols-[24px_minmax(0,2.2fr)_70px_minmax(0,1fr)_80px_64px_40px] gap-2 rounded-control bg-sand-50 px-0 py-2.5 text-xs font-semibold text-ink-700 md:grid">
-                                    <span></span><span>Option name (EN / IT)</span><span>Seats</span><span>Base price (EUR)</span><span>Max qty</span><span class="text-center">Children</span><span></span>
+                        <section class="card p-4 sm:p-6">
+                            <x-admin.section-head icon="car" tone="orange" title="Units" text="What customers book, e.g. Single or Double buggy. Each one is a column in Prices." />
+                            <div data-repeater data-sortable class="mt-5">
+                                <div class="hidden grid-cols-[24px_minmax(0,1fr)_80px_90px_64px_40px] gap-2 py-2 text-xs font-semibold text-ink-700 md:grid">
+                                    <span></span><span>Name (English / Italian)</span><span>Seats</span><span>Max quantity</span><span class="text-center">Children</span><span></span>
                                 </div>
                                 <div data-repeater-list>
                                     @foreach ($unitRows as $index => $row)
                                         @include('admin.trips.partials.unit-option-row', ['index' => (string) $index, 'row' => $row])
                                     @endforeach
                                 </div>
-                                <p data-repeater-empty class="py-4 text-sm text-ink-500" @if ($unitRows !== []) hidden @endif>No unit options yet.</p>
+                                <p data-repeater-empty class="py-4 text-sm text-ink-500" @if ($unitRows !== []) hidden @endif>No units yet.</p>
                                 @error('unit_options')<p class="form-error">{{ $message }}</p>@enderror
                                 <template data-repeater-template>
                                     @include('admin.trips.partials.unit-option-row', ['index' => '__INDEX__', 'row' => []])
                                 </template>
-                                <button type="button" data-repeater-add class="btn-primary mt-4"><x-admin.icon name="plus" size="18" /> Add unit option</button>
+                                <button type="button" data-repeater-add class="btn-link mt-3 min-h-9"><x-admin.icon name="plus" size="18" /> Add unit</button>
                             </div>
-                        </x-admin.card>
+                        </section>
                     </div>
-
-                    <div data-show-when="[name=pricing_mode]=per_person" class="space-y-4">
-                        <x-admin.card title="Private tiers" subtitle="From–to party size, the adult price per person and a price per child age range (ranges come from the Children tab). An empty child price keeps the children policy rule on the adult price.">
-                            <div data-repeater>
-                                <div data-repeater-list>
-                                    @foreach ($tierRows as $index => $row)
-                                        @include('admin.trips.partials.tier-row', ['index' => (string) $index, 'row' => $row, 'bands' => $childBands, 'currency' => $trip->price_currency ?? 'EUR'])
-                                    @endforeach
-                                </div>
-                                <p data-repeater-empty class="py-4 text-sm text-ink-500" @if ($tierRows !== []) hidden @endif>No private tiers.</p>
-                                @error('private_tiers')<p class="form-error">{{ $message }}</p>@enderror
-                                <template data-repeater-template>
-                                    @include('admin.trips.partials.tier-row', ['index' => '__INDEX__', 'row' => [], 'bands' => $childBands, 'currency' => $trip->price_currency ?? 'EUR'])
-                                </template>
-                                <button type="button" data-repeater-add class="btn-primary mt-4"><x-admin.icon name="plus" size="18" /> Add tier</button>
-                            </div>
-                        </x-admin.card>
-
-                        <x-admin.form-section title="Group prices" description="Product base price, used when neither a season nor the nationality group's base price (Price matrix tab) is set. Child age bands come from the children policy.">
-                            <x-admin.money name="base_price" label="Adult price" :currency="$trip->price_currency ?? 'EUR'" :value="$trip->base_price" span="md:col-span-2" />
-                            <x-admin.money name="base_child_price" label="Child price" :currency="$trip->price_currency ?? 'EUR'" :value="$trip->base_child_price" span="md:col-span-2" />
-                        </x-admin.form-section>
-                    </div>
-                @else
-                    <x-admin.card>
-                        <p class="text-sm text-ink-700">Prices are managed by agents and super admins. Current mode: <strong>{{ ($trip->pricing_mode ?? PricingMode::PerPerson)->label() }}</strong>.</p>
-                    </x-admin.card>
                 @endif
+
+                <div class="grid items-start gap-4 xl:grid-cols-2">
+                    @if ($canPrice)
+                        <div data-show-when="[name=pricing_mode]=per_person">
+                            <section class="card p-4 sm:p-6" data-private-sizes>
+                                <x-admin.section-head icon="lock" tone="orange" title="Private bookings" text="Bigger private parties can pay less per person." />
+                                <div class="mt-5">
+                                    <x-admin.segmented name="private_pricing" :selected="$tierRows === [] ? 'same' : 'sizes'" :options="[
+                                        'same' => ['Same as group', 'One price for everyone'],
+                                        'sizes' => ['By party size', 'A price per number of people'],
+                                    ]" />
+                                </div>
+                                <fieldset data-sizes class="mt-5 min-w-0 space-y-4" @if ($tierRows === []) hidden disabled @endif>
+                                    <legend class="sr-only">Party sizes</legend>
+                                    <div data-size-ruler aria-hidden="true"></div>
+                                    <div data-repeater>
+                                        <div data-repeater-list class="space-y-3">
+                                            @foreach ($tierRows as $index => $row)
+                                                @include('admin.trips.partials.tier-row', ['index' => (string) $index, 'row' => $row])
+                                            @endforeach
+                                        </div>
+                                        @error('private_tiers')<p class="form-error">{{ $message }}</p>@enderror
+                                        <template data-repeater-template>
+                                            @include('admin.trips.partials.tier-row', ['index' => '__INDEX__', 'row' => []])
+                                        </template>
+                                        <button type="button" data-repeater-add class="btn-link mt-3 min-h-9"><x-admin.icon name="plus" size="18" /> Add party size</button>
+                                    </div>
+                                    <p data-size-note class="flex items-start gap-2 rounded-control px-4 py-3 text-sm" hidden></p>
+                                </fieldset>
+                            </section>
+                        </div>
+                        @include('admin.partials.child-policy', ['policy' => $childPolicy, 'toggle' => ['Price children by age', 'Switch off to charge every child the same', $childPolicy !== null || ! $trip->exists]])
+                    @endif
+
+                    <section class="card p-4 sm:p-6">
+                        <x-admin.section-head icon="overview" title="Booking rules" text="How this trip is sold." />
+                        <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            @if ($canPrice)
+                                <div class="sm:col-span-2">
+                                    <x-admin.segmented name="pricing_mode" :selected="$trip->pricing_mode ?? PricingMode::PerPerson" :options="[
+                                        'per_person' => ['Per person', 'A price per traveller'],
+                                        'per_unit' => ['Per unit', 'A price per buggy, quad or boat'],
+                                    ]" />
+                                </div>
+                            @endif
+                            <x-admin.switch name="private_enabled" label="Private bookings" description="The customer's own date" :checked="$trip->private_enabled" span="" />
+                            <x-admin.switch name="group_enabled" label="Group bookings" description="Scheduled departures" :checked="$trip->group_enabled" span="" />
+                            @if ($canPrice)
+                                <x-admin.input name="min_persons" label="Minimum people" type="number" min="1" :value="$trip->min_persons ?? 1" span="" />
+                                <x-admin.input name="max_persons" label="Maximum people" type="number" min="1" :value="$trip->max_persons" placeholder="No limit" span="" />
+                                <x-admin.input name="deposit_percent" label="Deposit" type="number" step="0.01" min="0" max="100" suffix="%" :value="$trip->deposit_percent" span="" />
+                                <x-admin.select name="price_currency" label="Prices entered in" :options="\App\Enums\Currency::productPriceOptions()" :selected="$currency" :select2="false" hint="Clients see other currencies at the current rate" span="" />
+                                <x-admin.input name="release_days" label="Partner release (days)" type="number" min="0" max="365" :value="$trip->release_days" placeholder="No limit" hint="Partners book at least this many days ahead" span="" />
+                            @endif
+                        </div>
+                    </section>
+
+                    @if ($canPrice && $trip->exists)
+                        @include('admin.partials.price-check', ['checkUrl' => route('admin.trips.price-check', $trip), 'units' => true])
+                    @elseif (! $canPrice)
+                        <x-admin.card><p class="text-sm text-ink-700">Prices are managed by agents and super admins.</p></x-admin.card>
+                    @endif
+                </div>
             </div>
 
             {{-- Availability --}}
@@ -325,29 +351,5 @@
                 </x-admin.form-section>
             </div>
         </form>
-
-        {{-- Price matrix: separate form (PriceMatrixService) --}}
-        <div role="tabpanel" id="tab-prices" aria-labelledby="tab-prices-tab" hidden>
-            @if (! $trip->exists)
-                <x-admin.card><p class="text-sm text-ink-700">Save the trip first, then set its prices per nationality group and season.</p></x-admin.card>
-            @elseif (! $canPrice)
-                <x-admin.card><p class="text-sm text-ink-700">The price matrix is managed by agents and super admins.</p></x-admin.card>
-            @elseif ($matrix === null || $matrix['fields'] === [])
-                <x-admin.card><p class="text-sm text-ink-700">Add {{ $trip->pricing_mode === PricingMode::PerUnit ? 'unit options' : 'private tiers or enable group bookings' }} in the Pricing tab and save, then set the price matrix here.</p></x-admin.card>
-            @else
-                @include('admin.partials.price-matrix', ['action' => route('admin.trips.seasons.update', $trip), 'matrix' => $matrix])
-            @endif
-        </div>
-
-        {{-- Children policy: separate form (ChildPolicyController) --}}
-        <div role="tabpanel" id="tab-children" aria-labelledby="tab-children-tab" hidden>
-            @if (! $trip->exists)
-                <x-admin.card><p class="text-sm text-ink-700">Save the trip first, then set its children policy.</p></x-admin.card>
-            @elseif (! $canPrice)
-                <x-admin.card><p class="text-sm text-ink-700">The children policy is managed by agents and super admins.</p></x-admin.card>
-            @else
-                @include('admin.partials.child-policy', ['action' => route('admin.trips.child-policy.update', $trip), 'policy' => $trip->childPolicy?->load('bands'), 'currency' => $trip->price_currency ?? 'EUR'])
-            @endif
-        </div>
     </div>
 </x-admin.layout>

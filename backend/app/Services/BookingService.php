@@ -7,6 +7,7 @@ use App\DTOs\Booking\CreateBookingData;
 use App\DTOs\Booking\TravelerData;
 use App\DTOs\Coupon\CouponCheckData;
 use App\DTOs\Pricing\QuoteLineData;
+use App\DTOs\Pricing\QuoteRequestData;
 use App\DTOs\Pricing\QuoteResultData;
 use App\Enums\ActivityAction;
 use App\Enums\BookingStatus;
@@ -255,6 +256,19 @@ class BookingService
         return self::REFERENCE_PREFIX.max(($last ?? 0) + 1, self::FIRST_REFERENCE_NUMBER);
     }
 
+    /**
+     * Locks the hotel rooms added to a trip or package, so their nights cannot be booked twice while it is created.
+     */
+    private function lockHotelRooms(QuoteRequestData $request): void
+    {
+        if ($request->hotelRoomIds() !== []) {
+            $this->rooms->lockManyForBooking($request->hotelRoomIds());
+        }
+    }
+
+    /**
+     * Trip booking; the hotel rooms added to a multi-day trip hold their nights in the room calendars like a stay.
+     */
     private function createTripBooking(CreateBookingData $data): Booking
     {
         $trip = $data->tripSlug !== null ? $this->trips->findPublishedBySlug($data->tripSlug) : null;
@@ -263,10 +277,11 @@ class BookingService
             throw DomainValidationException::withErrors(['trip_slug' => ['This trip is not available.']]);
         }
 
-        $quote = $this->tripPricing->quote($trip, $data->tripQuote);
-        $this->ensureBookable($quote, $data, $data->tripQuote->adults, $data->tripQuote->children);
+        return DB::transaction(function () use ($data, $trip): Booking {
+            $this->lockHotelRooms($data->tripQuote);
+            $quote = $this->tripPricing->quote($trip, $data->tripQuote);
+            $this->ensureBookable($quote, $data, $data->tripQuote->adults, $data->tripQuote->children);
 
-        return DB::transaction(function () use ($data, $trip, $quote): Booking {
             $booking = $this->createBookingRecord($data, $quote, [
                 'service_type' => $trip->type->serviceType(),
                 'booking_type' => $data->tripQuote->bookingType,
@@ -282,6 +297,7 @@ class BookingService
             $this->storeUnits($booking, $quote);
             $this->storeAddons($booking, $quote);
             $this->roomWriter->storeRoomOptions($booking, $quote, $this->storeTravelers($booking, $data->travelers));
+            $this->roomWriter->blockNights($booking, $quote, RoomAvailabilityStatus::Held, $booking->payment_due_at);
 
             return $booking;
         });
@@ -299,10 +315,11 @@ class BookingService
             throw DomainValidationException::withErrors(['package_slug' => ['This package is not available.']]);
         }
 
-        $quote = $this->packagePricing->quote($package, $data->tripQuote);
-        $this->ensureBookable($quote, $data, $data->tripQuote->adults, $data->tripQuote->children);
+        return DB::transaction(function () use ($data, $package): Booking {
+            $this->lockHotelRooms($data->tripQuote);
+            $quote = $this->packagePricing->quote($package, $data->tripQuote);
+            $this->ensureBookable($quote, $data, $data->tripQuote->adults, $data->tripQuote->children);
 
-        return DB::transaction(function () use ($data, $package, $quote): Booking {
             $booking = $this->createBookingRecord($data, $quote, [
                 'service_type' => ServiceType::Package,
                 'booking_type' => $data->tripQuote->bookingType,

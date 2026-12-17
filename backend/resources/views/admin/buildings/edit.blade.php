@@ -94,10 +94,11 @@
         </aside>
     </div>
     @if ($building->exists && $canPrice)
-        <section id="children-policy" class="mt-6 space-y-4" aria-labelledby="children-policy-title">
-            <h2 id="children-policy-title" class="font-display text-xl font-semibold text-ink-900">Children policy</h2>
-            <p class="text-sm text-ink-700">Applies to every room of this accommodation (and to its rooms inside multi-day trips and packages), unless a room has its own policy.</p>
-            @include('admin.partials.child-policy', ['action' => route('admin.buildings.child-policy.update', $building), 'policy' => $building->childPolicy?->load('bands'), 'currency' => $building->price_currency ?? 'EUR'])
-        </section>
+        <form method="POST" action="{{ route('admin.buildings.child-policy.update', $building) }}" class="mt-6" novalidate>
+            @csrf @method('PUT')
+            <p class="mb-3 text-sm text-ink-700">These children prices apply to every room of this accommodation, unless a room has its own.</p>
+            @include('admin.partials.child-policy', ['policy' => $building->childPolicy?->load('bands'), 'currency' => $building->price_currency ?? 'EUR'])
+            <div class="mt-4 flex justify-end"><button type="submit" class="btn-primary">Save children prices</button></div>
+        </form>
     @endif
 </x-admin.layout>

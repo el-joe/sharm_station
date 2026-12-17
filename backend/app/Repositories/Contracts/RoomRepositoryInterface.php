@@ -63,11 +63,12 @@ interface RoomRepositoryInterface extends BaseRepositoryInterface
     public function freeInBuilding(int $buildingId, CarbonInterface $checkIn, CarbonInterface $checkOut): Collection;
 
     /**
-     * Every bookable room with its building and destination, by building then room order (package stage hotels).
+     * Bookable rooms of the destinations' hotels, by building then room order (hotels of trips and package stages).
      *
+     * @param  list<int>  $destinationIds
      * @return Collection<int, Room>
      */
-    public function bookableWithBuilding(): Collection;
+    public function bookableInDestinations(array $destinationIds): Collection;
 
     /**
      * Bookable rooms by id with what the stay pricing needs.

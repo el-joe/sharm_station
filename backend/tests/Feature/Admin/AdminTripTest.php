@@ -166,12 +166,12 @@ test('the price list rejects overlapping seasons with the exact message on the o
 
     $response = $this->actingAs($this->admin)
         ->from(route('admin.trips.edit', $trip))
-        ->put(route('admin.trips.seasons.update', $trip), ['seasons' => [
+        ->put(route('admin.trips.update', $trip), tripForm($trip, ['seasons' => [
             'n1' => ['name' => ['en' => 'High season'], 'starts_on' => '2026-11-01', 'ends_on' => '2026-12-19', 'is_active' => '1', 'recurring_yearly' => '0',
                 'unit_prices' => [$option->id => 40]],
             'n2' => ['name' => ['en' => 'Christmas & New Year'], 'starts_on' => '2026-12-15', 'ends_on' => '2027-01-06', 'is_active' => '1', 'recurring_yearly' => '0',
                 'unit_prices' => [$option->id => 45]],
-        ]]);
+        ]]));
 
     $response->assertRedirect(route('admin.trips.edit', $trip))
         ->assertSessionHasErrors(['seasons.1.starts_on' => '“Christmas & New Year” overlaps “High season” on 15–19 Dec 2026.']);
@@ -187,12 +187,12 @@ test('the price list saves, updates and deletes seasons and refreshes the from p
     $old = SeasonPrice::factory()->for($trip, 'priceable')->between('2027-01-07', '2027-03-31', 'Low season')->create();
     $removed = SeasonPrice::factory()->for($trip, 'priceable')->between('2027-04-01', '2027-06-30', 'Spring')->create();
 
-    $this->actingAs($this->admin)->put(route('admin.trips.seasons.update', $trip), ['seasons' => [
+    $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), tripForm($trip, ['seasons' => [
         ['id' => $old->id, 'name' => ['en' => 'Low season', 'it' => 'Bassa stagione'], 'starts_on' => '2027-01-07', 'ends_on' => '2027-03-31', 'is_active' => '1', 'recurring_yearly' => '1',
             'unit_prices' => [$option->id => 25]],
         ['name' => ['en' => 'Christmas'], 'starts_on' => '2026-12-20', 'ends_on' => '2027-01-06', 'is_active' => '1', 'recurring_yearly' => '0',
             'unit_prices' => [$option->id => 45]],
-    ]])->assertSessionHasNoErrors()->assertRedirect(route('admin.trips.edit', $trip).'#tab-prices');
+    ]]))->assertSessionHasNoErrors()->assertRedirect(route('admin.trips.edit', $trip).'#tab-pricing');
 
     $seasons = SeasonPrice::query()->orderBy('starts_on')->get();
     expect($seasons)->toHaveCount(2)
@@ -207,21 +207,16 @@ test('the price list saves, updates and deletes seasons and refreshes the from p
         ->properties->toMatchArray(['seasons' => 2]);
 });
 
-test('a season can be copied to the next year', function () {
-    $trip = buggyTrip(['destination_id' => $this->destination->id]);
-    $season = SeasonPrice::factory()->for($trip, 'priceable')->between('2026-11-01', '2026-12-19', 'High season')->create();
-
-    $this->actingAs($this->admin)->post(route('admin.seasons.copy-next-year', $season))
-        ->assertRedirect(route('admin.trips.edit', $trip).'#tab-prices')
-        ->assertSessionHas('success');
-
-    expect(SeasonPrice::query()->where('starts_on', '2027-11-01')->exists())->toBeTrue();
-});
-
 test('editors cannot change the price list', function () {
     $trip = buggyTrip(['destination_id' => $this->destination->id]);
 
-    $this->actingAs(staffUser(UserRole::Editor))->put(route('admin.trips.seasons.update', $trip), ['seasons' => []])->assertForbidden();
+    $season = SeasonPrice::factory()->for($trip, 'priceable')->create();
+
+    $this->actingAs(staffUser(UserRole::Editor))->put(route('admin.trips.update', $trip), tripForm($trip, ['seasons' => []], ['adult_from_age' => 9]))->assertSessionHasNoErrors();
+    $this->postJson(route('admin.trips.price-check', $trip), [])->assertForbidden();
+
+    expect(SeasonPrice::query()->find($season->id))->not->toBeNull()
+        ->and($trip->fresh()->childPolicy?->adult_from_age)->not->toBe(9);
 });
 
 test('a trip can be deleted', function () {

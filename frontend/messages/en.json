@@ -471,7 +471,8 @@
       "meeting": "Where we meet",
       "addons": "Make it yours",
       "policies": "Good to know",
-      "faq": "Questions"
+      "faq": "Questions",
+      "hotels": "Where you sleep"
     },
     "facts": {
       "duration": "Duration",
@@ -525,7 +526,8 @@
       "meeting": "Meeting",
       "route": "Route",
       "reviews": "Reviews",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "hotels": "Hotels"
     },
     "route": "Route",
     "routeKinds": {
@@ -535,7 +537,11 @@
     },
     "directionsToPickup": "Directions to the pick-up",
     "openRoute": "Open the route in Google Maps",
-    "routeStops": "{count, plural, one {# stop} other {# stops}}"
+    "routeStops": "{count, plural, one {# stop} other {# stops}}",
+    "hotelsIn": "Hotels in {name}",
+    "hotelsRoute": "Hotels on your route",
+    "hotelsText": "Optional. Choose a hotel and its rooms for your nights: prices, meals and conditions are the same as on the hotel page.",
+    "hotelsRouteText": "Optional. Choose a hotel and its rooms for every stop: prices, meals and conditions are the same as on the hotel page."
   },
   "nile": {
     "vessel": "Vessel",
@@ -2321,7 +2327,9 @@
     "announceApplied": "{count, plural, one {# room} other {# rooms}} selected and guests assigned.",
     "draftTitle": "{building} · {count, plural, one {# room} other {# rooms}}",
     "extraBeds": "{count, plural, one {# extra bed} other {# extra beds}}",
-    "cots": "{count, plural, one {# cot} other {# cots}}"
+    "cots": "{count, plural, one {# cot} other {# cots}}",
+    "boardFold": "Who sleeps where, extra beds and cots",
+    "boardOk": "Everyone has a bed"
   },
   "allocation": {
     "title": "Who sleeps where?",
@@ -2389,22 +2397,30 @@
     "noRooms": "No room added: the standard accommodation is included."
   },
   "stageHotels": {
-    "title": "Hotel rooms by stage (optional)",
+    "title": "{count, plural, one {Hotel (optional)} other {Hotels (optional)}}",
     "stageNights": "{name}, {nights, plural, one {# night} other {# nights}}",
-    "noRooms": "No rooms added",
-    "optional": "Optional hotel rooms",
-    "optionalText": "Add rooms for this stage, prices update in the booking card",
-    "toggle": "Hotel rooms in {name}",
-    "hotel": "Hotel",
-    "hotelStars": "{name}, {stars} stars",
-    "rooms": "Rooms",
-    "roomsNeeded": "Rooms needed",
-    "roomsAria": "Rooms in {name}",
-    "fewer": "One room fewer",
-    "more": "One room more",
-    "cannotFit": "This hotel cannot take your party. Choose another hotel or change the travellers.",
-    "priceNote": "Rooms from {price}, added to the package price",
-    "added": "Hotel added"
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "in": "Hotels in {name}",
+    "noHotel": "No hotel chosen",
+    "choose": "Choose a hotel",
+    "change": "Change",
+    "remove": "Remove",
+    "changeStay": "Change date or guests",
+    "dateFirst": "Choose a travel date to see the hotels and their prices.",
+    "loadError": "We could not load the hotels.",
+    "retry": "Try again",
+    "none": "There are no hotels to choose in {name} yet.",
+    "soldOut": "No rooms left",
+    "hotelLabel": "Hotel",
+    "searchHotel": "Search a hotel…",
+    "from": "from",
+    "rooms": "Chosen rooms",
+    "chooseRooms": "Choose rooms",
+    "changeRooms": "Change rooms",
+    "roomsChosen": "{count, plural, one {# room chosen} other {# rooms chosen}}",
+    "noRoom": "No room chosen yet",
+    "needBeds": "Not everyone has a bed yet: add a room.",
+    "done": "Done"
   },
   "bookingRooms": {
     "title": "Rooms",

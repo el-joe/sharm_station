@@ -209,18 +209,6 @@ class SeasonPriceService
         }
     }
 
-    public function copyToNextYear(SeasonPrice $season): SeasonPrice
-    {
-        $data = SeasonPriceData::fromArray([
-            ...$season->only(['nationality_group_id', 'adult_price', 'child_price', 'unit_prices', 'tier_prices', 'price_per_night', 'price', 'recurring_yearly', 'is_active']),
-            'name' => $season->getTranslations('name'),
-            'starts_on' => $season->starts_on->addYear()->toDateString(),
-            'ends_on' => $season->ends_on->addYear()->toDateString(),
-        ]);
-
-        return $this->save($season->priceable, $data);
-    }
-
     /**
      * Copies a season's dates and per-person/night prices to other products (unit and tier prices are product specific).
      *

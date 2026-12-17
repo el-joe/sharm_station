@@ -158,7 +158,7 @@ trait PresentsPrices
 
         $prices = [];
 
-        if ($priceable instanceof Package || $priceable->group_enabled) {
+        if ($priceable instanceof Package || $priceable->hasStandardPrice()) {
             $prices['adult'] = $price('adult_price');
             $prices['child'] = $price('child_price');
         }

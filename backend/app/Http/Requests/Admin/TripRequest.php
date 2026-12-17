@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * Trip / Nile trip editor (all tabs except the price list, which has its own form).
+ * Trip / Nile trip editor. The price matrix and children policy of the Pricing tab have their own requests (SavesPricing).
  * Editors cannot change prices: their pricing input is replaced by the stored values.
  */
 class TripRequest extends FormRequest
@@ -221,9 +221,9 @@ class TripRequest extends FormRequest
             'deposit_percent' => ['required', 'numeric', 'min:0', 'max:100'],
             'release_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'price_currency' => ['required', Rule::in(array_keys(Currency::productPriceOptions()))],
-            'base_price' => ['nullable', 'numeric', 'min:0', Rule::requiredIf($canPrice && ! $perUnit && $this->boolean('group_enabled'))],
+            'base_price' => ['nullable', 'numeric', 'min:0', Rule::requiredIf($canPrice && ! $perUnit && ($this->boolean('group_enabled') || $this->input('private_tiers', []) === []))],
             'base_child_price' => ['nullable', 'numeric', 'min:0'],
-            'private_tiers' => ['sometimes', 'array', Rule::requiredIf($canPrice && ! $perUnit && $this->boolean('private_enabled'))],
+            'private_tiers' => ['sometimes', 'array', 'max:20'],
             'private_tiers.*.id' => ['nullable', 'integer'],
             'private_tiers.*.min_people' => ['required', 'integer', 'min:1'],
             'private_tiers.*.max_people' => ['nullable', 'integer', 'gte:private_tiers.*.min_people'],
@@ -294,6 +294,16 @@ class TripRequest extends FormRequest
                 if (! $this->boolean('private_enabled') && ! $this->boolean('group_enabled')) {
                     $validator->errors()->add('private_enabled', 'Enable at least one booking type (private or group).');
                 }
+
+                $end = 0;
+
+                foreach (collect($this->input('private_tiers', []))->map(fn (array $tier): array => [(int) ($tier['min_people'] ?? 0), (int) (($tier['max_people'] ?? null) ?: PHP_INT_MAX)])->sort() as $index => [$from, $to]) {
+                    if ($from > 0 && $from <= $end) {
+                        $validator->errors()->add("private_tiers.{$index}.min_people", "A party of {$from} is in two party sizes. Change the sizes so that they do not overlap.");
+                    }
+
+                    $end = max($end, $to);
+                }
             },
         ];
     }
@@ -305,8 +315,9 @@ class TripRequest extends FormRequest
     {
         return [
             'unit_options.required' => 'Add at least one unit option for a per-unit trip.',
-            'private_tiers.required' => 'Add at least one private price tier, or disable private bookings.',
-            'base_price.required' => 'Enter the group adult price, or disable group bookings.',
+            'private_tiers.*.price_per_person.required' => 'Enter the all-year price of every private party size.',
+            'unit_options.*.price.required' => 'Enter the all-year price of every unit.',
+            'base_price.required' => 'Enter the all-year adult price for everyone.',
             'max_persons.gte' => 'The maximum persons must be at least the minimum.',
             'card_features.max' => 'Choose at most '.TripCardFeature::CARD_LIMIT.' card features.',
         ];
@@ -319,6 +330,8 @@ class TripRequest extends FormRequest
     {
         return [
             'title.en' => 'title (English)',
+            'private_tiers.*.min_people' => 'from',
+            'private_tiers.*.max_people' => 'to',
             'unit_options.*.name.en' => 'option name',
             'unit_options.*.seats' => 'seats',
             'unit_options.*.price' => 'retail price',

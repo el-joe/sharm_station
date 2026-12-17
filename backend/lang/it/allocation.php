@@ -27,6 +27,7 @@ return [
     'check_in_past' => 'Il check-in non può essere nel passato.',
     'too_many_rooms' => 'Scegli al massimo :max camere.',
     'option_unavailable' => "L'opzione camera #:id non è disponibile per questo :product.",
+    'hotel_unavailable' => 'Questo hotel non è disponibile per questo prodotto.',
     'option_quantity' => 'Puoi aggiungere al massimo :max × :name.',
     'option_stage' => 'Tappa :stage: ogni ospite deve essere assegnato a una camera.',
     'option_cannot_fit' => 'Tappa :stage: queste camere non possono ospitare :count persone, aggiungi una camera.',

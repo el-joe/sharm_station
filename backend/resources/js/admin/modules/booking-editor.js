@@ -113,7 +113,7 @@ class BookingEditor {
             if (key === 'building') {
                 this.roomList = data.rooms;
                 this.form.querySelectorAll('[data-rows="rooms"] [data-field-name="room_id"]').forEach((select) => {
-                    this.fillSelect(select, this.roomList, 'room');
+                    this.fillSelect(select, this.roomList);
                     this.fillMealPlans(select.closest('[data-row]'));
                 });
             } else {
@@ -138,10 +138,10 @@ class BookingEditor {
         });
     }
 
-    fillSelect(select, items, kind) {
+    fillSelect(select, items) {
         const current = select.value;
         select.innerHTML = '<option value="">Choose a room</option>' + items.map((item) => {
-            const capacity = kind === 'room'
+            const capacity = item.room_type
                 ? `${item.room_type} · ${item.max_adults} ad. / ${item.max_children} ch. / max ${item.max_total}${item.max_extra_beds ? ` +${item.max_extra_beds} extra bed` : ''}`
                 : `${item.max_adults} ad. / ${item.max_children} ch. / max ${item.max_total}`;
 
@@ -150,8 +150,15 @@ class BookingEditor {
         select.value = current;
     }
 
+    /**
+     * Rooms a row can choose: the building's rooms, or the hotel rooms / cabins of a trip or package.
+     */
+    choices(type) {
+        return type === 'rooms' ? this.roomList : this.optionList;
+    }
+
     addRow(type, values = {}) {
-        const template = this.form.querySelector(`template[data-template="${type}"]`);
+        const template = this.form.querySelector('template[data-template="room"]');
         const container = this.form.querySelector(`[data-rows="${type}"]`);
 
         if (!template || !container) {
@@ -161,7 +168,7 @@ class BookingEditor {
         const row = template.content.firstElementChild.cloneNode(true);
         container.append(row);
         const select = row.querySelector('select');
-        this.fillSelect(select, type === 'rooms' ? this.roomList : this.optionList, type === 'rooms' ? 'room' : 'option');
+        this.fillSelect(select, this.choices(type));
 
         Object.entries(values).forEach(([name, raw]) => {
             const field = row.querySelector(`[data-field-name="${name}"]`);
@@ -186,7 +193,7 @@ class BookingEditor {
 
         const select = holder.querySelector('select');
         const current = String(chosen ?? select.value ?? '');
-        const plans = this.roomList.find((room) => String(room.id) === row.querySelector('[data-field-name="room_id"]').value)?.meal_plans ?? [];
+        const plans = this.choices(row.closest('[data-rows]').dataset.rows).find((room) => String(room.id) === row.querySelector('[data-field-name="room_id"]').value)?.meal_plans ?? [];
         holder.hidden = plans.length === 0;
         select.innerHTML = plans.map((plan) => `<option value="${plan.id}">${escapeHtml(plan.name)}${plan.included ? ' (included)' : ` (+${money.format(plan.adult_price)} per adult / night)`}</option>`).join('');
         select.value = plans.some((plan) => String(plan.id) === current) ? current : String(plans[0]?.id ?? '');
@@ -227,10 +234,18 @@ class BookingEditor {
         return [...this.form.querySelectorAll(`[data-rows="${type}"] [data-row]`)].map((row) => {
             const field = (name) => row.querySelector(`[data-field-name="${name}"]`)?.value ?? '';
             const base = { adults: Number(field('adults') || 0), children_ages: parseAges(field('children_ages')) };
+            const extras = { extra_beds: Number(field('extra_beds') || 0), cots: Number(field('cots') || 0), meal_plan_id: Number(field('meal_plan_id') || 0) || null };
 
-            return type === 'rooms'
-                ? { room_id: Number(field('room_id') || 0), ...base, extra_beds: Number(field('extra_beds') || 0), cots: Number(field('cots') || 0), meal_plan_id: Number(field('meal_plan_id') || 0) || null }
-                : { room_option_id: Number(field('room_option_id') || 0), ...base };
+            if (type === 'rooms') {
+                return { room_id: Number(field('room_id') || 0), ...base, ...extras };
+            }
+
+            // "option-5" is a cabin, "room-12-2" hotel room 12 for stage 2 (AdminBookingService::roomChoices).
+            const [kind, id, stage] = field('room_id').split('-');
+
+            return kind === 'option'
+                ? { room_option_id: Number(id), ...base }
+                : { room_id: Number(id || 0), stage_position: Number(stage || 0), ...base, ...extras };
         });
     }
 

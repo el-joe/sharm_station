@@ -13,8 +13,8 @@ final readonly class QuoteRequestData
      * @param  list<int>  $childAges
      * @param  list<UnitSelectionData>  $units
      * @param  list<AddonSelectionData>  $addons
-     * @param  list<RoomOptionSelectionData>  $roomOptions  optional rooms (SRS 7.1): trip room options, or for
-     *                                                      packages the stage hotel rooms (package_stage_rooms ids)
+     * @param  list<RoomOptionSelectionData>  $roomOptions  optional rooms (SRS 7.1): Nile cabins, or hotel rooms
+     *                                                      of the destination (trips) or of the stages (packages)
      * @param  int|null  $ignoreBookingId  booking whose own held/booked room nights do not count (modifications)
      */
     public function __construct(
@@ -59,6 +59,16 @@ final readonly class QuoteRequestData
     public static function fromRequest(FormRequest $request, ?Partner $partner = null, string $currency = 'EUR', ?string $nationalityCode = null, ?int $nationalityGroupId = null): self
     {
         return self::fromArray($request->validated(), $partner, $currency, $nationalityCode, $nationalityGroupId);
+    }
+
+    /**
+     * Accommodation rooms of the request, to lock before booking them.
+     *
+     * @return list<int>
+     */
+    public function hotelRoomIds(): array
+    {
+        return array_values(array_unique(array_filter(array_map(fn (RoomOptionSelectionData $room): ?int => $room->roomId, $this->roomOptions))));
     }
 
     public function persons(): int

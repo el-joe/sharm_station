@@ -131,7 +131,7 @@ export interface RawTripDetail extends RawTripCard {
   route_stops?: RouteStop[];
   guest_reviews?: GuestReviews | null;
   deposit_percent: number | null;
-  group_prices: { adult: RawMoney; child: RawMoney } | null;
+  group_prices: { adult: RawMoney; child: RawMoney | null } | null;
   private_tiers: { id: number; label: string; min_people: number; max_people: number; price_per_person: RawMoney }[];
   unit_options: { id: number; name: string; seats: number; price: RawMoney; max_quantity: number; children_allowed: boolean }[];
   price_list: RawSeason[];
@@ -176,9 +176,6 @@ export interface RawRoomOption {
   nights: number | null;
   capacity: { max_adults: number; max_children: number; max_total: number };
   max_quantity: number | null;
-  /** Package stage hotels: the accommodation room type and its hotel page. */
-  room_name?: string | null;
-  building_slug?: string | null;
 }
 
 export function mapRoomOption(r: RawRoomOption): RoomOption {
@@ -195,8 +192,6 @@ export function mapRoomOption(r: RawRoomOption): RoomOption {
     nights: r.nights ?? 0,
     capacity: r.capacity,
     max_quantity: Math.max(1, r.max_quantity ?? 10),
-    room_name: r.room_name ?? null,
-    building_slug: r.building_slug ?? null,
   };
 }
 
@@ -676,10 +671,9 @@ export interface RawPackageDetail extends Omit<RawPackageCard, "stages"> {
   included: string[] | null;
   excluded: string[] | null;
   deposit_percent: number | null;
-  group_prices: { adult: RawMoney; child: RawMoney } | null;
-  stages: { position: number; destination: { name: string; slug: string } | null; days: number; nights: number; accommodation: string | null; trips: { day_number: number; trip: { title: string } | null }[]; room_options?: RawRoomOption[] | null }[];
-  room_options?: RawRoomOption[] | null;
-  itinerary: { day_number: number; destination: string | null; accommodation: string | null; items: { type: string; time: string | null; title: string; transfer_included?: boolean }[] }[];
+  group_prices: { adult: RawMoney; child: RawMoney | null } | null;
+  stages: { position: number; destination: { name: string; slug: string } | null; days: number; nights: number; start_day: number | null; trips: { day_number: number; trip: { title: string } | null }[] }[];
+  itinerary: { day_number: number; destination: string | null; items: { type: string; time: string | null; title: string; transfer_included?: boolean }[] }[];
   price_list: RawTripDetail["price_list"];
   child_policy: RawTripDetail["child_policy"];
   addons: RawTripDetail["addons"];
@@ -714,7 +708,7 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
     itinerary: (raw.itinerary ?? []).map((d) => ({
       day_number: d.day_number,
       title: d.destination,
-      description: d.accommodation,
+      description: null,
       items: d.items.map((i) => ({ time_from: i.time, time_to: null, title: i.title, description: null, place: null })),
     })),
     media: raw.media ?? [],
@@ -738,7 +732,8 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
       days: s.days,
       nights: s.nights,
       description: s.trips.map((t) => t.trip?.title).filter(Boolean).join(" · "),
-      accommodation: s.accommodation,
+      destination_slug: s.destination?.slug,
+      start_day: s.start_day,
     })),
     transfers_included: true,
     faq: raw.faq ?? [],
@@ -746,18 +741,7 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
     guide_languages: (raw.guide_languages ?? []).map((l) => l.label),
     policies: raw.cancellation_policy ? { ...detail.policies, cancellation: raw.cancellation_policy } : detail.policies,
     guest_reviews: raw.guest_reviews ?? null,
-    room_options: packageRoomOptions(raw),
   };
-}
-
-/** Package rooms come top-level with `stage_position` (or per stage): one list, deduplicated by id. */
-function packageRoomOptions(raw: RawPackageDetail): RoomOption[] {
-  const all = [
-    ...(raw.room_options ?? []),
-    ...raw.stages.flatMap((s) => (s.room_options ?? []).map((r) => ({ ...r, stage_position: r.stage_position ?? s.position }))),
-  ];
-  const seen = new Set<number>();
-  return all.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true))).map(mapRoomOption);
 }
 
 /** "Single buggy", "Double buggy" -> "buggy" (the API has no unit label yet). */
@@ -812,7 +796,7 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
     min_persons: raw.min_persons ?? 1,
     max_persons: raw.max_persons ?? 99,
     base_price: raw.group_prices ? eur(raw.group_prices.adult) : card.price_from,
-    base_child_price: raw.group_prices ? eur(raw.group_prices.child) : card.price_from,
+    base_child_price: raw.group_prices ? eur(raw.group_prices.child, eur(raw.group_prices.adult)) : card.price_from,
     private_tiers: (raw.private_tiers ?? []).map((t) => ({ id: t.id, min_people: t.min_people, max_people: t.max_people, price_per_person: eur(t.price_per_person) })),
     unit_options: (raw.unit_options ?? []).map((u) => ({ id: u.id, name: u.name, seats: u.seats, price: eur(u.price), max_quantity: u.max_quantity, children_allowed: u.children_allowed })),
     price_list: groupSeasons(raw.price_list ?? []).map((s) => season(s, mode)),

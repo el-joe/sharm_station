@@ -5,9 +5,9 @@ import { SelectMenu } from "@/components/ui/SelectMenu";
 import { ApiError } from "@/lib/api/client";
 import { useCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import { BedDouble, CheckCircle2, Sparkles, Users } from "lucide-react";
+import { AlertCircle, BedDouble, CheckCircle2, ChevronDown, Sparkles, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { RoomAllocationBoard } from "./RoomAllocationBoard";
 import type { MultiRoomStay, RoomCombinationsState } from "./useMultiRoomStay";
 
@@ -27,6 +27,7 @@ export function MultiRoomPlanner({
   idPrefix,
   roomPicker,
   showCombinations = true,
+  foldBoard,
 }: {
   stay: MultiRoomStay;
   combos: RoomCombinationsState;
@@ -40,11 +41,29 @@ export function MultiRoomPlanner({
   roomPicker?: ReactNode;
   /** Off for parties larger than the combinations search takes. */
   showCombinations?: boolean;
+  /** "Who sleeps where" starts closed and opens by itself when a guest has no valid bed (hotels of a trip). */
+  foldBoard?: boolean;
 }) {
   const t = useTranslations("multiRoom");
   const { format: money } = useCurrency();
   const { query, current } = combos;
   const partner = tone === "partner";
+  const [boardOpen, setBoardOpen] = useState(false);
+  const valid = stay.clientErrors.length === 0;
+  const board = (
+    <RoomAllocationBoard
+      rooms={stay.boardRooms}
+      travellers={stay.travellers}
+      assignment={stay.assignment}
+      errors={stay.clientErrors}
+      serverRoomErrors={serverRoomErrors}
+      serverErrors={serverErrors}
+      onAssign={stay.assign}
+      onExtras={stay.setExtras}
+      onRemoveRoom={stay.removeRoom}
+      onAutoAssign={stay.autoAssign}
+    />
+  );
 
   return (
     <>
@@ -133,20 +152,23 @@ export function MultiRoomPlanner({
       )}
 
       {stay.boardRooms.length === 0 ? (
-        <p className="rounded-image border border-dashed border-ink-300 p-6 text-center text-ink-700">{t("noRooms")}</p>
+        // The text points to the combinations above.
+        showCombinations && <p className="rounded-image border border-dashed border-ink-300 p-6 text-center text-ink-700">{t("noRooms")}</p>
+      ) : foldBoard ? (
+        <details className="group rounded-image bg-ink-100" open={boardOpen || !valid} onToggle={(e) => setBoardOpen(e.currentTarget.open)} data-testid="board-fold">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-4 text-sm font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+            <Users className={cn("size-[18px] shrink-0", partner ? "text-partner-600" : "text-primary-700")} aria-hidden />
+            <span className="flex-1">{t("boardFold")}</span>
+            <span className={cn("inline-flex items-center gap-1.5 text-[13px]", valid ? "text-success" : "text-error")}>
+              {valid ? <CheckCircle2 className="size-4 shrink-0" aria-hidden /> : <AlertCircle className="size-4 shrink-0" aria-hidden />}
+              <span className="max-sm:sr-only">{valid ? t("boardOk") : t("fixErrors")}</span>
+            </span>
+            <ChevronDown className="size-[18px] shrink-0 text-ink-500 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+          </summary>
+          <div className="p-2.5 pt-0 sm:p-3.5 sm:pt-0">{board}</div>
+        </details>
       ) : (
-        <RoomAllocationBoard
-          rooms={stay.boardRooms}
-          travellers={stay.travellers}
-          assignment={stay.assignment}
-          errors={stay.clientErrors}
-          serverRoomErrors={serverRoomErrors}
-          serverErrors={serverErrors}
-          onAssign={stay.assign}
-          onExtras={stay.setExtras}
-          onRemoveRoom={stay.removeRoom}
-          onAutoAssign={stay.autoAssign}
-        />
+        board
       )}
     </>
   );

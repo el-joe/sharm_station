@@ -87,8 +87,10 @@ class BookingModificationService
             $locked = $this->bookings->query()->lockForUpdate()->findOrFail($booking->id);
             $locked->load(['rooms.guests', 'travelers', 'units', 'addons', 'bookable']);
 
-            if ($locked->service_type === ServiceType::Accommodation) {
-                $this->rooms->lockManyForBooking($this->targetRooms($locked, $change));
+            $roomIds = $this->targetRooms($locked, $change);
+
+            if ($roomIds !== []) {
+                $this->rooms->lockManyForBooking($roomIds);
             }
 
             $quote = $this->quote($locked, $change);
@@ -303,11 +305,9 @@ class BookingModificationService
         $this->bookingService->storeAddons($booking, $quote);
         $this->roomWriter->storeRoomOptions($booking, $quote, $travelers);
 
-        if ($booking->bookable instanceof Package) {
-            $status = $this->roomWriter->statusFor($booking);
-            $this->roomWriter->releaseNights($booking);
-            $this->roomWriter->blockNights($booking, $quote, $status, $status === RoomAvailabilityStatus::Held ? $this->roomWriter->holdUntil($booking) : null);
-        }
+        $status = $this->roomWriter->statusFor($booking);
+        $this->roomWriter->releaseNights($booking);
+        $this->roomWriter->blockNights($booking, $quote, $status, $status === RoomAvailabilityStatus::Held ? $this->roomWriter->holdUntil($booking) : null);
 
         if ($booking->adults + $booking->children !== $party['adults'] + count($party['child_ages'])) {
             $booking->includedTransfers()->update(['passengers' => $party['adults'] + count($party['child_ages'])]);
@@ -379,9 +379,9 @@ class BookingModificationService
             $rows[] = ['addons', 'Add-ons', $this->describeItems($booking->addons->map(fn (BookingAddon $addon): array => [$addon->name, (int) $addon->quantity])->all()),
                 $this->describeItems(array_map(fn (QuoteLineData $line): array => [$line->label, $line->quantity], $quote->linesOfType(QuoteLineData::TYPE_ADDON)))];
             $rows[] = ['rooms', 'Rooms', $this->describeRooms($booking->rooms->map(fn (BookingRoom $room): array => [
-                'name' => $room->room_name, 'adults' => $room->adults, 'children' => count($room->child_ages ?? []), 'extra_beds' => 0, 'cots' => 0,
+                'name' => $room->room_name, 'adults' => $room->adults, 'children' => count($room->child_ages ?? []), 'extra_beds' => $room->extra_beds, 'cots' => $room->cots, 'meal_plan' => $room->meal_plan_name,
             ])->all()), $this->describeRooms(array_map(fn (QuoteLineData $line): array => [
-                'name' => $line->label, 'adults' => $line->meta['adults'], 'children' => count($line->meta['children_ages']), 'extra_beds' => 0, 'cots' => 0,
+                'name' => $line->meta['room_name'] ?? $line->label, 'adults' => $line->meta['adults'], 'children' => count($line->meta['children_ages']), 'extra_beds' => $line->meta['extra_beds'] ?? 0, 'cots' => $line->meta['cots'] ?? 0, 'meal_plan' => $line->meta['meal_plan']['name'] ?? null,
             ], $quote->linesOfType(QuoteLineData::TYPE_ROOM)))];
         }
 
@@ -547,22 +547,17 @@ class BookingModificationService
      */
     private function currentRoomOptions(Booking $booking): array
     {
-        if ($booking->bookable instanceof Package) {
-            // Package stage hotels are kept by stage and accommodation room (stage links are rewritten on save).
-            $package = $booking->bookable->loadMissing('stages.stageRooms.room.building');
-            $offers = $package->stageRoomOffers();
-
-            return $booking->rooms->filter(fn (BookingRoom $room): bool => $room->room_id !== null && $room->stage_position !== null)
-                ->map(function (BookingRoom $room) use ($offers): ?RoomOptionSelectionData {
-                    $offer = $offers->first(fn ($offer): bool => $offer->room_id === $room->room_id && (int) $offer->stage->position === $room->stage_position);
-
-                    return $offer === null ? null : new RoomOptionSelectionData($offer->id, $room->adults, $room->child_ages ?? []);
-                })
-                ->filter()->values()->all();
-        }
-
-        return $booking->rooms->filter(fn (BookingRoom $room): bool => $room->room_option_id !== null)
-            ->map(fn (BookingRoom $room): RoomOptionSelectionData => new RoomOptionSelectionData((int) $room->room_option_id, $room->adults, $room->child_ages ?? []))
+        return $booking->rooms->filter(fn (BookingRoom $room): bool => $room->room_id !== null || $room->room_option_id !== null)
+            ->map(fn (BookingRoom $room): RoomOptionSelectionData => new RoomOptionSelectionData(
+                roomOptionId: $room->room_id === null ? $room->room_option_id : null,
+                adults: $room->adults,
+                childAges: $room->child_ages ?? [],
+                roomId: $room->room_id,
+                stagePosition: (int) $room->stage_position,
+                extraBeds: $room->extra_beds,
+                cots: $room->cots,
+                mealPlanId: $room->meal_plan_id,
+            ))
             ->values()->all();
     }
 
@@ -571,7 +566,11 @@ class BookingModificationService
      */
     private function targetRooms(Booking $booking, BookingChangeData $change): array
     {
-        return array_values(array_unique(array_map(fn (RoomAllocationData $room): int => $room->roomId, $change->rooms ?? $this->currentAllocations($booking))));
+        $rooms = $booking->service_type === ServiceType::Accommodation
+            ? $change->rooms ?? $this->currentAllocations($booking)
+            : $change->roomOptions ?? $this->currentRoomOptions($booking);
+
+        return array_values(array_unique(array_filter(array_map(fn (RoomAllocationData|RoomOptionSelectionData $room): ?int => $room->roomId, $rooms))));
     }
 
     /**

@@ -24,6 +24,8 @@ interface ParsedOption {
   value: string;
   label: string;
   disabled: boolean;
+  /** Placeholder: shown in the trigger, not in the menu. */
+  hidden: boolean;
 }
 
 /** Read <option> children (strings or numbers as labels) into plain data. */
@@ -31,9 +33,9 @@ function parseOptions(children: ReactNode): ParsedOption[] {
   const out: ParsedOption[] = [];
   Children.forEach(children, (child) => {
     if (!isValidElement(child) || child.type !== "option") return;
-    const props = (child as ReactElement<{ value?: string | number; children?: ReactNode; disabled?: boolean }>).props;
+    const props = (child as ReactElement<{ value?: string | number; children?: ReactNode; disabled?: boolean; hidden?: boolean }>).props;
     const label = Children.toArray(props.children).join("");
-    out.push({ value: props.value === undefined ? label : String(props.value), label, disabled: Boolean(props.disabled) });
+    out.push({ value: props.value === undefined ? label : String(props.value), label, disabled: Boolean(props.disabled), hidden: Boolean(props.hidden) });
   });
   return out;
 }
@@ -55,6 +57,8 @@ export type SelectMenuProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "siz
   renderValue?: (option: { value: string; label: string }) => ReactNode;
   /** Content shown before each option label in the menu (code badge, symbol...). */
   renderOptionPrefix?: (option: { value: string; label: string }) => ReactNode;
+  /** Rich row in the menu instead of the plain label (photo, details, price); the label stays what the filter searches. */
+  renderOption?: (option: { value: string; label: string }) => ReactNode;
   /** Optional element before the label (icon, flag). */
   leading?: ReactNode;
   /** Show a filter box in the panel; defaults to on when there are more than 8 options. */
@@ -86,6 +90,7 @@ export const SelectMenu = forwardRef<HTMLSelectElement, SelectMenuProps>(functio
     menuMinWidth,
     renderValue,
     renderOptionPrefix,
+    renderOption,
     disabled,
     value,
     defaultValue,
@@ -126,7 +131,7 @@ export const SelectMenu = forwardRef<HTMLSelectElement, SelectMenuProps>(functio
   const showSearch = searchable ?? options.length > 8;
   const visible = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
+    return options.filter((o) => !o.hidden && o.label.toLowerCase().includes(q));
   }, [options, filter]);
   const selected = options.find((o) => o.value === current);
 
@@ -140,7 +145,7 @@ export const SelectMenu = forwardRef<HTMLSelectElement, SelectMenuProps>(functio
   const openMenu = () => {
     if (disabled) return;
     setOpen(true);
-    setActive(Math.max(0, options.findIndex((o) => o.value === current)));
+    setActive(Math.max(0, visible.findIndex((o) => o.value === current)));
   };
 
   useEffect(() => {
@@ -336,7 +341,7 @@ export const SelectMenu = forwardRef<HTMLSelectElement, SelectMenuProps>(functio
                   )}
                 >
                   {renderOptionPrefix && <span className="shrink-0">{renderOptionPrefix(option)}</span>}
-                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  {renderOption ? <span className="min-w-0 flex-1 py-2">{renderOption(option)}</span> : <span className="min-w-0 flex-1 truncate">{option.label}</span>}
                   {isSelected && <Check className="size-4 shrink-0 text-primary-700" aria-hidden />}
                 </li>
               );

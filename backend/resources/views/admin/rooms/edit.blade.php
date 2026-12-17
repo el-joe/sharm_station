@@ -19,10 +19,6 @@
         <div role="tablist" aria-label="Room editor sections" class="mb-5 flex overflow-x-auto overflow-y-hidden border-b border-ink-300/60">
             <button type="button" role="tab" id="tab-details-tab" aria-controls="tab-details" aria-selected="true" class="tab-link">Details</button>
             <button type="button" role="tab" id="tab-pricing-tab" aria-controls="tab-pricing" aria-selected="false" class="tab-link">Pricing</button>
-            <button type="button" role="tab" id="tab-prices-tab" aria-controls="tab-prices" aria-selected="false" class="tab-link">Price matrix</button>
-            @if ($room->exists && $canPrice)
-                <button type="button" role="tab" id="tab-children-tab" aria-controls="tab-children" aria-selected="false" class="tab-link">Children</button>
-            @endif
             @if ($room->exists)
                 <button type="button" role="tab" id="tab-ical-tab" aria-controls="tab-ical" aria-selected="false" class="tab-link">Calendar sync</button>
             @endif
@@ -31,6 +27,7 @@
         <form id="room-form" method="POST" enctype="multipart/form-data" action="{{ $room->exists ? route('admin.rooms.update', $room) : route('admin.rooms.store') }}" novalidate>
             @csrf
             @if ($room->exists) @method('PUT') @endif
+            <input type="hidden" name="_tab" value="tab-details">
 
             <div role="tabpanel" id="tab-details" aria-labelledby="tab-details-tab" class="space-y-4">
                 <x-admin.form-section title="Room">
@@ -62,15 +59,29 @@
 
             <div role="tabpanel" id="tab-pricing" aria-labelledby="tab-pricing-tab" class="space-y-4" hidden>
                 @if ($canPrice)
-                    <x-admin.form-section title="Base price per night" description="Product base price, used when neither a season nor the nationality group's base price (Price matrix tab) is set. Partners pay the customer price (no commission on accommodation). Tax-inclusive when the building's Taxes included flag is on.">
-                        <x-admin.segmented name="pricing_mode" :selected="$room->pricing_mode ?? RoomPricingMode::PerRoom" :options="[
-                            'per_room' => ['Per room', 'One price per night for the room'],
-                            'per_person' => ['Per person', 'Price per guest per night'],
-                        ]" />
-                        <x-admin.money name="base_price" label="Base price" :currency="$room->building?->priceCurrency() ?? 'EUR'" :value="$room->base_price" span="md:col-span-2" />
-                        <x-admin.input name="min_nights" label="Minimum nights" type="number" min="1" :value="$room->min_nights" span="md:col-span-2" />
-                        <x-admin.input name="max_nights" label="Maximum nights" type="number" min="1" :value="$room->max_nights" span="md:col-span-2" />
-                    </x-admin.form-section>
+                    @php
+                        $currency = $room->building?->priceCurrency() ?? 'EUR';
+                        $ownPolicy = $room->childPolicy?->load('bands');
+                        $hotelPolicy = $room->building?->childPolicy?->load('bands');
+                    @endphp
+                    <input type="hidden" name="base_price" value="{{ old('base_price', $room->base_price) }}" data-price-field="price_per_night" data-label="Price per night" @error('base_price') data-invalid @enderror>
+                    @include('admin.partials.price-matrix', ['commission' => false])
+                    <div class="grid items-start gap-4 xl:grid-cols-2">
+                        @include('admin.partials.child-policy', ['policy' => $ownPolicy ?? $hotelPolicy, 'inherited' => true, 'toggle' => ['Own children prices for this room', 'Off: the prices of '.($room->building?->name ?? 'its accommodation').' apply', $ownPolicy !== null]])
+                        <section class="card p-4 sm:p-6">
+                            <x-admin.section-head icon="overview" title="Stay rules" text="How this room is sold." />
+                            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                <div class="sm:col-span-2">
+                                    <x-admin.segmented name="pricing_mode" :selected="$room->pricing_mode ?? RoomPricingMode::PerRoom" :options="[
+                                        'per_room' => ['Per room', 'One price per night for the room'],
+                                        'per_person' => ['Per person', 'A price per guest per night'],
+                                    ]" />
+                                </div>
+                                <x-admin.input name="min_nights" label="Minimum nights" type="number" min="1" :value="$room->min_nights" span="" />
+                                <x-admin.input name="max_nights" label="Maximum nights" type="number" min="1" :value="$room->max_nights" placeholder="No limit" span="" />
+                            </div>
+                        </section>
+                    </div>
                     <x-admin.form-section title="Extra beds and cots" description="Charged per night and per bed or cot, added to the stay quote (SRS 6.2, 7.3). Each extra bed adds one guest to the room's maximum total; cots do not change the capacity. 0 = not available.">
                         <x-admin.input name="max_extra_beds" label="Max extra beds" type="number" min="0" max="5" :value="$room->max_extra_beds ?? 0" span="md:col-span-2" />
                         <x-admin.money name="extra_bed_price" label="Extra bed per night" :currency="$room->building?->priceCurrency() ?? 'EUR'" :value="$room->extra_bed_price" span="md:col-span-2" />
@@ -126,30 +137,7 @@
             </div>
         </form>
 
-        <div role="tabpanel" id="tab-prices" aria-labelledby="tab-prices-tab" hidden>
-            @if (! $room->exists)
-                <x-admin.card><p class="text-sm text-ink-700">Save the room first, then set its prices per nationality group and season.</p></x-admin.card>
-            @elseif (! $canPrice)
-                <x-admin.card><p class="text-sm text-ink-700">The price matrix is managed by agents and super admins.</p></x-admin.card>
-            @else
-                @include('admin.partials.price-matrix', ['action' => route('admin.rooms.seasons.update', $room), 'matrix' => $matrix])
-            @endif
-        </div>
-
         @if ($room->exists)
-            @if ($room->exists && $canPrice)
-                <div role="tabpanel" id="tab-children" aria-labelledby="tab-children-tab" hidden>
-                    <div id="children-policy">
-                        @include('admin.partials.child-policy', [
-                            'action' => route('admin.rooms.child-policy.update', $room),
-                            'removeAction' => route('admin.rooms.child-policy.destroy', $room),
-                            'policy' => $room->childPolicy?->load('bands'),
-                            'currency' => $room->building?->priceCurrency() ?? 'EUR',
-                            'fallbackNote' => 'This room uses the children policy of '.($room->building?->name ?? 'its accommodation').'. Save a policy here to give this room its own age ranges and prices.',
-                        ])
-                    </div>
-                </div>
-            @endif
             <div role="tabpanel" id="tab-ical" aria-labelledby="tab-ical-tab" class="space-y-4" hidden>
                 <x-admin.card title="Export (iCal)">
                     <p class="mb-3 text-sm text-ink-700">Paste this link in Booking.com, Airbnb or any channel manager: it lists the nights booked, held or closed here (nights imported from other calendars are not sent back). Keep it private.</p>

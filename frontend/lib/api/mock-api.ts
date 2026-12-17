@@ -147,12 +147,13 @@ function tripDetail(t: MockTrip, locale: Locale): TripDetail {
           cabins: t.vessel.cabins.map((c) => ({ type: pick(c.type, locale), stars: c.stars, description: pick(c.description, locale) })),
         }
       : null,
-    stages: t.stages?.map((s) => ({
+    stages: t.stages?.map((s, i, all) => ({
       destination: pick(s.destination, locale),
       days: s.days,
       nights: s.nights,
       description: pick(s.description, locale),
-      accommodation: s.accommodation ? pick(s.accommodation, locale) : null,
+      destination_slug: s.destination.en.toLowerCase().replaceAll(" ", "-"),
+      start_day: 1 + all.slice(0, i).reduce((days, p) => days + p.days, 0),
     })) ?? null,
     transfers_included: t.transfers_included,
     seo: null,

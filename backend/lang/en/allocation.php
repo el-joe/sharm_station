@@ -32,6 +32,7 @@ return [
     'check_in_past' => 'Check-in cannot be in the past.',
     'too_many_rooms' => 'Choose at most :max rooms.',
     'option_unavailable' => 'Room option #:id is not available for this :product.',
+    'hotel_unavailable' => 'This hotel is not available for this :product.',
     'option_quantity' => 'You can add at most :max × :name.',
     'option_stage' => 'Stage :stage: every guest must be in a room.',
     'option_cannot_fit' => 'Stage :stage: these rooms cannot fit :count guests, add a room.',

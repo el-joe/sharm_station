@@ -2,10 +2,8 @@
 
 use App\Enums\PackagePriceMode;
 use App\Enums\UserRole;
-use App\Models\Building;
 use App\Models\Destination;
 use App\Models\Package;
-use App\Models\Room;
 use App\Models\SeasonPrice;
 use App\Models\Trip;
 use Illuminate\Http\UploadedFile;
@@ -54,7 +52,7 @@ test('the package list and builder render', function () {
 
     $this->actingAs($this->admin)->get(route('admin.packages.index'))->assertOk()->assertSee('New package');
     $this->actingAs($this->admin)->get(route('admin.packages.create'))->assertOk()->assertSee('Included transfers');
-    $this->actingAs($this->admin)->get(route('admin.packages.edit', $package))->assertOk()->assertSee('Price matrix');
+    $this->actingAs($this->admin)->get(route('admin.packages.edit', $package))->assertOk()->assertSee('Pick a season, then set what each nationality pays.');
     $this->actingAs($this->admin)->getJson(route('admin.packages.data', ['draw' => 1, 'start' => 0, 'length' => 10]))
         ->assertOk()->assertJsonStructure(['draw', 'recordsTotal', 'recordsFiltered', 'data']);
 });
@@ -71,22 +69,6 @@ test('a package is created with stages, trips per day, included transfers and a 
         ->and($package->includedTransfers)->toHaveCount(2)
         ->and($package->includedTransfers[1]->package_stage_id)->toBe($package->stages[1]->id)
         ->and((float) $package->from_price)->toBe(990.0);
-});
-
-test('a stage offers accommodation rooms of its own destination as hotels', function () {
-    $luxorRoom = Room::factory()->for(Building::factory()->create(['destination_id' => $this->luxor->id]))->create();
-    $cairoRoom = Room::factory()->for(Building::factory()->create(['destination_id' => $this->cairo->id]))->create();
-    $payload = packagePayload();
-
-    $payload['stages'][1]['room_ids'] = [$cairoRoom->id];
-    $this->actingAs($this->admin)->post(route('admin.packages.store'), $payload)->assertSessionHasErrors('stages.1.room_ids.0');
-
-    $payload['stages'][1]['room_ids'] = [$luxorRoom->id];
-    $this->actingAs($this->admin)->post(route('admin.packages.store'), $payload)->assertSessionHasNoErrors();
-
-    $package = Package::query()->where('slug', 'classic-egypt')->sole();
-    expect($package->stages[1]->stageRooms->pluck('room_id')->all())->toBe([$luxorRoom->id])
-        ->and($package->stages[0]->stageRooms)->toHaveCount(0);
 });
 
 test('stage days must add up to the package duration and trips must fit their stage', function () {
@@ -112,10 +94,15 @@ test('a package is updated, priced from its trips and gets a season price list',
         ->and($package->includedTransfers)->toHaveCount(0)
         ->and((float) $package->from_price)->toBe(90.0);
 
-    $package->update(['price_mode' => PackagePriceMode::Fixed, 'base_price' => 990]);
-    $this->actingAs($this->admin)->put(route('admin.packages.seasons.update', $package), ['seasons' => [
+    $form = packagePayload(['_tab' => 'tab-pricing', 'pricing' => json_encode(['base' => [], 'seasons' => [
         ['name' => ['en' => 'Summer'], 'starts_on' => '2027-06-01', 'ends_on' => '2027-08-31', 'is_active' => 1, 'adult_price' => 900, 'child_price' => 600],
-    ]])->assertRedirect(route('admin.packages.edit', $package).'#tab-prices');
+    ]])]);
+    $check = ['nationality_group_id' => nationalityGroup('europe')->id, 'travel_date' => '2027-07-10', 'booking_type' => 'group', 'adults' => 2, 'child_ages' => ''];
+
+    $this->postJson(route('admin.packages.price-check', $package), [...$form, 'check' => $check])->assertOk()->assertJsonPath('total', '€1,800.00')->assertJsonPath('source', 'Summer');
+    expect(SeasonPrice::query()->count())->toBe(0);
+
+    $this->actingAs($this->admin)->put(route('admin.packages.update', $package), $form)->assertRedirect(route('admin.packages.edit', $package).'#tab-pricing');
 
     expect(SeasonPrice::query()->where('priceable_type', 'package')->count())->toBe(1);
 });

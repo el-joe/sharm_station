@@ -203,7 +203,7 @@ export interface MockTrip {
     meal_type: L;
     cabins: { type: L; stars: number; description: L }[];
   };
-  stages?: { destination: L; days: number; nights: number; description: L; accommodation?: L }[];
+  stages?: { destination: L; days: number; nights: number; description: L }[];
   transfers_included: boolean;
 }
 
@@ -696,9 +696,9 @@ export const MOCK_PACKAGES: MockTrip[] = [
       { name: l("Aswan", "Assuan"), days: 3 },
     ],
     stages: [
-      { destination: l("Cairo", "Il Cairo"), days: 3, nights: 3, description: l("Pyramids, Sphinx and the Egyptian Museum.", "Piramidi, Sfinge e Museo Egizio."), accommodation: l("4-star hotel in Giza", "Hotel 4 stelle a Giza") },
-      { destination: l("Luxor", "Luxor"), days: 2, nights: 2, description: l("Karnak and the Valley of the Kings.", "Karnak e la Valle dei Re."), accommodation: l("Hotel Nile View", "Hotel Nile View") },
-      { destination: l("Aswan", "Assuan"), days: 3, nights: 2, description: l("Philae, Nile sunsets and Abu Simbel.", "Philae, tramonti sul Nilo e Abu Simbel."), accommodation: l("Nile-front hotel", "Hotel sul Nilo") },
+      { destination: l("Cairo", "Il Cairo"), days: 3, nights: 3, description: l("Pyramids, Sphinx and the Egyptian Museum.", "Piramidi, Sfinge e Museo Egizio.") },
+      { destination: l("Luxor", "Luxor"), days: 2, nights: 2, description: l("Karnak and the Valley of the Kings.", "Karnak e la Valle dei Re.") },
+      { destination: l("Aswan", "Assuan"), days: 3, nights: 2, description: l("Philae, Nile sunsets and Abu Simbel.", "Philae, tramonti sul Nilo e Abu Simbel.") },
     ],
     timeline: [
       { day_number: 1, title: l("Arrival in Cairo", "Arrivo al Cairo"), items: [{ title: l("Airport pick-up", "Prelievo in aeroporto"), description: l("Meet and greet in the arrivals hall, transfer to your hotel.", "Accoglienza agli arrivi e trasferimento in hotel."), transfer_included: true }] },

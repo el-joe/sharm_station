@@ -124,7 +124,7 @@ test('"Sync now" explains when the building has no Place ID', function () {
 test('rooms are created and get a price list per night', function () {
     $building = Building::factory()->create();
 
-    $this->actingAs($this->admin)->post(route('admin.rooms.store'), [
+    $form = [
         'building_id' => $building->id,
         'name' => ['en' => 'Deluxe Nile view'],
         'room_type' => 'double',
@@ -136,14 +136,15 @@ test('rooms are created and get a price list per night', function () {
         'base_price' => 85,
         'min_nights' => 2,
         'amenities' => ['wifi'],
-    ])->assertSessionHasNoErrors();
+    ];
+    $this->actingAs($this->admin)->post(route('admin.rooms.store'), $form)->assertSessionHasNoErrors();
 
     $room = Room::query()->latest('id')->firstOrFail();
     expect((float) $room->base_price)->toBe(85.0)->and($room->min_nights)->toBe(2);
 
-    $this->actingAs($this->admin)->put(route('admin.rooms.seasons.update', $room), ['seasons' => [
+    $this->actingAs($this->admin)->put(route('admin.rooms.update', $room), [...$form, 'pricing' => json_encode(['base' => [], 'seasons' => [
         ['name' => ['en' => 'Winter'], 'starts_on' => now()->addMonth()->toDateString(), 'ends_on' => now()->addMonths(2)->toDateString(), 'is_active' => '1', 'price_per_night' => 60],
-    ]])->assertSessionHasNoErrors();
+    ]])])->assertSessionHasNoErrors();
 
     expect(SeasonPrice::query()->whereMorphedTo('priceable', $room)->value('price_per_night'))->toEqual('60.00')
         ->and((float) $room->fresh()->from_price)->toBe(60.0);

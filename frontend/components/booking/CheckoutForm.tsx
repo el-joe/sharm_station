@@ -168,7 +168,7 @@ function CheckoutWithDraft({ draft }: { draft: CheckoutDraft }) {
       extra_beds: draft.extra_beds || undefined,
       cots: draft.cots || undefined,
       meal_plan_id: draft.meal_plan_id ?? undefined,
-      room_options: draft.room_options?.map(({ room_option_id, adults, children_ages }) => ({ room_option_id, adults, children_ages })),
+      room_options: draft.room_options?.map((r) => ({ ...r, name: undefined })),
     };
     try {
       // Signed-in customers go through /api/proxy (session cookie) so the booking is linked to their account (My bookings).

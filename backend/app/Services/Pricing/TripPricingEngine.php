@@ -9,11 +9,11 @@ use App\DTOs\Pricing\ResolvedPriceData;
 use App\DTOs\Pricing\UnitSelectionData;
 use App\Enums\BookingType;
 use App\Enums\PricingMode;
-use App\Enums\TripType;
 use App\Models\ChildAgeBand;
 use App\Models\Trip;
 use App\Models\TripPrivateTier;
 use App\Models\TripUnitOption;
+use App\Repositories\Contracts\RoomRepositoryInterface;
 use App\Services\AvailabilityService;
 use App\Services\CurrencyService;
 use App\Services\NationalityService;
@@ -32,6 +32,8 @@ class TripPricingEngine
         private readonly CommissionResolver $commissions,
         private readonly NationalityService $nationalities,
         private readonly CurrencyService $currencies,
+        private readonly RoomPricingEngine $roomPricing,
+        private readonly RoomRepositoryInterface $rooms,
     ) {}
 
     public function quote(Trip $trip, QuoteRequestData $request): QuoteResultData
@@ -59,10 +61,14 @@ class TripPricingEngine
         $unitCount = array_sum(array_map(fn (QuoteLineData $line): int => $line->quantity, array_filter($lines, fn (QuoteLineData $line): bool => $line->type === QuoteLineData::TYPE_UNIT)));
 
         $lines = [...$lines, ...$this->productAddonLines($trip->addons, $request, $persons, $unitCount)];
-        $stages = $trip->type !== TripType::SingleDay && $trip->nights > 0
-            ? [0 => ['start' => $request->travelDate, 'nights' => (int) $trip->nights, 'label' => null]]
-            : [];
-        $lines = [...$lines, ...$this->roomOptionLines($trip->roomOptions, $request, $stages, $trip->childPolicy, 'trip')];
+        $stay = [0 => ['start' => $request->travelDate, 'nights' => (int) $trip->nights, 'label' => null, 'destination_id' => $trip->destination_id]];
+        // Hand-made rooms of multi-day trips are no longer sold, but bookings made with them can still be changed.
+        $optionStay = $trip->offersCabins() || ($request->ignoreBookingId !== null && $trip->offersHotels()) ? $stay : [];
+        $lines = [
+            ...$lines,
+            ...$this->roomOptionLines($trip->roomOptions, $request, $optionStay, $trip->childPolicy, 'trip'),
+            ...$this->hotelRoomLines($request, $trip->offersHotels() ? $stay : [], 'trip'),
+        ];
 
         return $this->buildResult(
             serviceType: $trip->type->serviceType(),
@@ -108,7 +114,7 @@ class TripPricingEngine
     }
 
     /**
-     * Per-person pricing: private party-size tier or group adult/child price, children discounted by age band.
+     * Per-person pricing: the private price of the party size, else the standard adult/child price; children discounted by age band.
      *
      * @return list<QuoteLineData>
      */
@@ -116,26 +122,27 @@ class TripPricingEngine
     {
         $persons = $request->persons();
 
-        if ($request->bookingType === BookingType::Private) {
-            $tier = $trip->privateTiers->first(fn (TripPrivateTier $tier): bool => $tier->covers($persons));
+        $tier = $request->bookingType === BookingType::Private
+            ? $trip->privateTiers->first(fn (TripPrivateTier $tier): bool => $tier->covers($persons))
+            : null;
 
-            if ($tier === null) {
-                $this->addError('adults', "No private price is available for a party of {$persons}.");
+        if ($tier === null && $request->bookingType === BookingType::Private && ! $trip->hasStandardPrice()) {
+            $this->addError('adults', "No private price is available for a party of {$persons}.");
 
-                return [];
-            }
+            return [];
+        }
 
+        if ($tier !== null) {
             $field = "tier_prices.{$tier->id}";
             $adultPrice = (float) $prices->price($field);
             $childPrice = $adultPrice;
             $adultLabel = __('pricing.private_party', ['size' => $tier->label()]);
         } else {
-            $tier = null;
             $field = 'adult_price';
             $adultPrice = $prices->adult();
 
             if ($adultPrice === null) {
-                $this->addError('booking_type', 'No group price is set for this trip.');
+                $this->addError('booking_type', $request->bookingType === BookingType::Private ? 'No price is set for this trip.' : 'No group price is set for this trip.');
 
                 return [];
             }

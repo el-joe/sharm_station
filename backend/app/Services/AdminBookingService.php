@@ -17,7 +17,7 @@ use App\Enums\UserRole;
 use App\Exceptions\DomainValidationException;
 use App\Models\Booking;
 use App\Models\Package;
-use App\Models\PackageStageRoom;
+use App\Models\PackageStage;
 use App\Models\Partner;
 use App\Models\Room;
 use App\Models\RoomMealPlan;
@@ -159,26 +159,17 @@ class AdminBookingService
     }
 
     /**
-     * What the form needs to configure a product: booking types, unit options, add-ons and optional rooms of a trip
-     * or package, or the bookable rooms of a building.
+     * What the form needs to configure a product: booking types, unit options, add-ons and rooms of a trip or package
+     * (cabins of a Nile trip, else the hotel rooms of its destinations), or the bookable rooms of a building.
      *
+     * @param  bool  $withRetiredRooms  also the hand-made rooms multi-day trips had before their hotels came from the destination
      * @return array<string, mixed>
      */
-    public function productOptions(string $type, string $key): array
+    public function productOptions(string $type, string $key, bool $withRetiredRooms = false): array
     {
         if ($type === 'building') {
             return ['rooms' => $this->rooms->query()->bookable()->where('building_id', (int) $key)->with('mealPlans')->orderBy('sort')->orderBy('id')->get()
-                ->map(fn (Room $room): array => [
-                    'id' => $room->id,
-                    'name' => (string) $room->name.($room->unitNumber() ? ' #'.$room->unitNumber() : ''),
-                    'room_type' => $room->room_type->label(),
-                    'max_adults' => $room->max_adults,
-                    'max_children' => $room->max_children,
-                    'max_total' => $room->max_total,
-                    'max_extra_beds' => $room->max_extra_beds,
-                    'max_cots' => $room->max_cots,
-                    'meal_plans' => $room->mealPlans->map(fn (RoomMealPlan $plan): array => ['id' => $plan->meal_plan_id, 'name' => (string) $plan->mealPlan->name, 'included' => $plan->is_default, 'adult_price' => $plan->adultSupplement()])->values()->all(),
-                ])->all()];
+                ->map(fn (Room $room): array => $this->roomFormOption($room))->all()];
         }
 
         $product = $type === 'package' ? $this->packages->findPublishedBySlug($key) : $this->trips->findPublishedBySlug($key);
@@ -195,22 +186,61 @@ class AdminBookingService
             'addons' => $product->addons->where('is_active', true)->map(fn ($addon): array => ['id' => $addon->id, 'name' => (string) $addon->name, 'required' => (bool) $addon->required, 'pricing_basis' => $addon->pricing_basis->value, 'max_quantity' => $addon->max_quantity])->values()->all(),
             'min_persons' => $product->min_persons,
             'max_persons' => $product->max_persons,
-            'room_options' => $product instanceof Package
-                ? $product->stageRoomOffers()->map(fn (PackageStageRoom $offer): array => [
-                    'id' => $offer->id,
-                    'name' => $offer->label().' · stage '.$offer->stage->position,
-                    'max_adults' => $offer->room->max_adults,
-                    'max_children' => $offer->room->max_children,
-                    'max_total' => $offer->room->max_total,
-                ])->values()->all()
-                : $product->roomOptions->map(fn (RoomOption $option): array => [
-                    'id' => $option->id,
-                    'name' => $option->label(),
-                    'max_adults' => $option->max_adults,
-                    'max_children' => $option->max_children,
-                    'max_total' => $option->max_total,
-                ])->values()->all(),
+            'room_options' => $this->roomChoices($product, $withRetiredRooms),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function roomFormOption(Room $room): array
+    {
+        return [
+            'id' => $room->id,
+            'name' => (string) $room->name.($room->unitNumber() ? ' #'.$room->unitNumber() : ''),
+            'room_type' => $room->room_type->label(),
+            'max_adults' => $room->max_adults,
+            'max_children' => $room->max_children,
+            'max_total' => $room->max_total,
+            'max_extra_beds' => $room->max_extra_beds,
+            'max_cots' => $room->max_cots,
+            'meal_plans' => $room->mealPlans->map(fn (RoomMealPlan $plan): array => ['id' => $plan->meal_plan_id, 'name' => (string) $plan->mealPlan->name, 'included' => $plan->is_default, 'adult_price' => $plan->adultSupplement()])->values()->all(),
+        ];
+    }
+
+    /**
+     * Rooms staff can add to a trip or package; ids tell the kind: "option-5" (cabin) or "room-12-2" (hotel room 12
+     * for stage 2, 0 for trips).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function roomChoices(Trip|Package $product, bool $withRetiredRooms): array
+    {
+        $cabins = $product instanceof Trip && ($withRetiredRooms || $product->offersCabins())
+            ? $product->roomOptions->map(fn (RoomOption $option): array => [
+                'id' => 'option-'.$option->id,
+                'name' => $option->label(),
+                'max_adults' => $option->max_adults,
+                'max_children' => $option->max_children,
+                'max_total' => $option->max_total,
+            ])->values()->all()
+            : [];
+        $stages = match (true) {
+            $product instanceof Package => $product->stages->filter(fn (PackageStage $stage): bool => $stage->nights > 0)->pluck('destination_id', 'position')->all(),
+            $product->offersHotels() => [0 => $product->destination_id],
+            default => [],
+        };
+        $rooms = $stages === [] ? collect() : $this->rooms->bookableInDestinations(array_values(array_filter($stages)));
+        $hotels = [];
+
+        foreach ($stages as $position => $destinationId) {
+            foreach ($rooms->filter(fn (Room $room): bool => $room->building->destination_id === $destinationId) as $room) {
+                $option = $this->roomFormOption($room);
+                $hotels[] = [...$option, 'id' => "room-{$room->id}-{$position}", 'name' => ($position > 0 ? "Stage {$position} · " : '').$room->building->name.' · '.$option['name']];
+            }
+        }
+
+        return [...$cabins, ...$hotels];
     }
 
     /**

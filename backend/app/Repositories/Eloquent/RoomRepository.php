@@ -155,11 +155,12 @@ class RoomRepository extends BaseRepository implements RoomRepositoryInterface
             ->get();
     }
 
-    public function bookableWithBuilding(): Collection
+    public function bookableInDestinations(array $destinationIds): Collection
     {
         return $this->query()
             ->bookable()
-            ->with('building.destination')
+            ->whereHas('building', fn (Builder $building) => $building->whereIn('destination_id', $destinationIds))
+            ->with(['building', 'mealPlans'])
             ->get()
             ->sortBy(fn (Room $room): string => $room->building->name.'|'.str_pad((string) $room->sort, 5, '0', STR_PAD_LEFT))
             ->values();

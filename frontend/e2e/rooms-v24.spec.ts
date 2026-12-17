@@ -7,13 +7,12 @@ import { apiContext, authFile, isoDate, money, setNationality } from "./helpers"
 /**
  * v2.4 phase 2 (F1–F3): unavailable rooms in the property listing, rooms grouped by property, the availability table
  * and the multi-room booking with the
- * RoomAllocationBoard (combinations, tap allocation, validation, extra beds), optional rooms on trips (customer
+ * RoomAllocationBoard (combinations, tap allocation, validation, extra beds), hotel rooms on trips (customer
  * and partner panel).
  */
 
 const BUILDING = { slug: "hotel-nile-view", name: "Hotel Nile View" };
 const MULTI_DAY = "luxor-valley-of-the-kings-3-days";
-const OPTION = "Standard double";
 
 /** A stay far enough ahead and different on every run (bookings hold their rooms' nights). */
 function stay(nights: number) {
@@ -274,55 +273,65 @@ test("allocation board: rooms added by hand, drag and drop, empty-room rule", as
   await expect(section.getByTestId("multi-room-reserve")).toBeEnabled();
 });
 
-test("trip with an optional room: the room line is quoted and booked", async ({ page }) => {
+/** Hotels section of a trip / package page: picks BUILDING in the dropdown of a stage (0 = trip) and its first free double in the modal. */
+async function addHotelRoom(page: Page, stage: number) {
+  const section = page.getByTestId(`stage-hotels-${stage}`);
+  await section.getByRole("combobox").click();
+  await section.getByRole("option", { name: BUILDING.name }).click();
+  const modal = page.getByRole("dialog", { name: BUILDING.name });
+  await modal.getByRole("button", { name: "Add room: Standard double room" }).click();
+  await expect(modal.getByText("Everyone has a bed")).toBeVisible();
+  await modal.getByRole("button", { name: "Done" }).click();
+  await expect(section.getByTestId("chosen-room")).toHaveCount(1);
+}
+
+type HotelRoom = { room_id: number; stage_position: number; adults: number };
+
+test("trip: the hotels of the destination are listed with their rooms, quoted and booked", async ({ page }) => {
   await page.goto(`/en/trips/${MULTI_DAY}`);
   const widget = page.getByRole("complementary", { name: "Booking" });
-  const rooms = widget.getByTestId("room-options").filter({ visible: true });
-  await expect(rooms).toBeVisible();
   await expect.poll(() => totalOf(widget)).toBeGreaterThan(0);
   const before = await totalOf(widget);
-  await rooms.getByRole("button", { name: `Add ${OPTION}` }).click();
-  // Two adults go into the new room automatically.
-  await expect(rooms.getByTestId("picked-room")).toHaveCount(1);
-  await expect(rooms.getByText("Every traveller is in a room.")).toBeVisible();
-  await expect(widget.getByRole("listitem").filter({ hasText: OPTION }).filter({ visible: true }).first()).toBeVisible();
+  await addHotelRoom(page, 0);
+  await expect(widget.getByTestId("stage-hotels-summary").filter({ visible: true })).toContainText(BUILDING.name);
   await expect.poll(() => totalOf(widget)).toBeGreaterThan(before);
 
   await widget.getByRole("button", { name: "Reserve now" }).click();
   await expect(page).toHaveURL(/\/en\/checkout/);
   await fillCheckout(page);
   const { body, booking } = await submitCheckout(page);
-  const options = body.room_options as { room_option_id: number; adults: number }[];
-  expect(options).toHaveLength(1);
-  expect(options[0].adults).toBe(2);
-  const booked = booking.rooms as { room_option_id: number | null }[];
-  expect(booked.some((r) => r.room_option_id === options[0].room_option_id)).toBe(true);
+  const rooms = body.room_options as HotelRoom[];
+  expect(rooms).toHaveLength(1);
+  expect(rooms[0]).toMatchObject({ stage_position: 0, adults: 2 });
+  expect((booking.rooms as { room_id: number | null }[]).some((r) => r.room_id === rooms[0].room_id)).toBe(true);
 });
 
-test("package: a hotel switched on in the itinerary shows in the booking card, is quoted from the accommodation room and booked", async ({ page }) => {
+test("package: a hotel chosen for a stage shows in the booking card, is quoted, removed and booked", async ({ page }) => {
   await page.goto("/en/packages/classic-egypt-8-days");
   const widget = page.getByRole("complementary", { name: "Booking" });
+  const summary = widget.getByTestId("stage-hotels-summary").filter({ visible: true });
   await expect.poll(() => totalOf(widget)).toBeGreaterThan(0);
   const before = await totalOf(widget);
-  await page.locator("#stages").getByRole("switch", { name: "Hotel rooms in Luxor" }).click();
-  await expect(page.locator("#stages").getByText("Hotel added")).toBeVisible();
-  await expect(widget.getByRole("switch", { name: "Hotel rooms in Luxor" }).filter({ visible: true })).toHaveAttribute("aria-checked", "true");
+  // Stage 2 is Luxor.
+  await addHotelRoom(page, 2);
+  await expect(summary).toContainText(BUILDING.name);
   await expect.poll(() => totalOf(widget)).toBeGreaterThan(before);
-  // A second room splits the two adults: one room line each.
-  await widget.getByRole("button", { name: "One room more" }).filter({ visible: true }).click();
-  await expect(widget.getByRole("listitem").filter({ hasText: BUILDING.name }).filter({ visible: true })).toHaveCount(2);
+  await summary.getByRole("button", { name: `Remove: ${BUILDING.name}` }).click();
+  await expect.poll(() => totalOf(widget)).toBe(before);
 
+  await addHotelRoom(page, 2);
+  await expect.poll(() => totalOf(widget)).toBeGreaterThan(before);
   await widget.getByRole("button", { name: "Reserve now" }).click();
   await expect(page).toHaveURL(/\/en\/checkout/);
   await fillCheckout(page);
   const { body } = await submitCheckout(page);
-  expect((body.room_options as { adults: number }[]).map((r) => r.adults)).toEqual([1, 1]);
+  expect((body.room_options as HotelRoom[]).map((r) => [r.stage_position, r.adults])).toEqual([[2, 2]]);
 });
 
 test.describe("partner panel", () => {
   test.use({ storageState: authFile("partner") });
 
-  test("configure step with an optional room", async ({ page }) => {
+  test("configure step with a hotel room of the destination", async ({ page }) => {
     const api = await apiContext();
     const trip = (await (await api.get(`trips/${MULTI_DAY}`)).json()).data as { title: string };
     await api.dispose();
@@ -336,15 +345,14 @@ test.describe("partner panel", () => {
     const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: trip.title }) });
     await card.getByRole("button", { name: `Select ${trip.title}` }).click();
 
-    const roomsCard = page.getByRole("region", { name: "Rooms (optional)" });
+    const roomsCard = page.getByRole("region", { name: "Hotel (optional)" });
     await expect(roomsCard).toBeVisible();
     const summary = page.getByRole("region", { name: "Price summary" });
     await expect(summary.getByRole("button", { name: "Continue" })).toBeEnabled();
     const quoted = page.waitForResponse((r) => /\/partner\/quotes/.test(r.url()) && r.request().method() === "POST" && Boolean(r.request().postDataJSON()?.room_options));
-    await roomsCard.getByRole("button", { name: `Add ${OPTION}` }).click();
-    await expect(roomsCard.getByText("Every traveller is in a room.")).toBeVisible();
+    await addHotelRoom(page, 0);
     const res = await quoted;
-    await expect(summary.getByRole("listitem").filter({ hasText: OPTION })).toBeVisible();
+    await expect(summary.getByRole("listitem").filter({ hasText: BUILDING.name })).toBeVisible();
     expect(res.status()).toBe(200);
     const quote = (await res.json()).data as { lines: { type: string; partner_total: number; total: number }[] };
     const line = quote.lines.find((l) => l.type === "room");

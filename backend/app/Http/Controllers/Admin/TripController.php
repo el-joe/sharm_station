@@ -6,6 +6,7 @@ use App\DataTables\TripDataTable;
 use App\DTOs\Trip\TripAdminFilterData;
 use App\DTOs\Trip\TripData;
 use App\Enums\TripType;
+use App\Http\Controllers\Concerns\SavesPricing;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TripFilterRequest;
 use App\Http\Requests\Admin\TripRequest;
@@ -14,6 +15,7 @@ use App\Repositories\Contracts\AddonRepositoryInterface;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
 use App\Services\MediaService;
 use App\Services\PriceMatrixService;
+use App\Services\Pricing\TripPricingEngine;
 use App\Services\SeasonPriceService;
 use App\Services\SettingsService;
 use App\Services\TripService;
@@ -28,6 +30,8 @@ use Illuminate\View\View;
  */
 class TripController extends Controller
 {
+    use SavesPricing;
+
     public function __construct(
         private readonly TripService $trips,
         private readonly SeasonPriceService $seasons,
@@ -67,10 +71,10 @@ class TripController extends Controller
 
     public function store(TripRequest $request): RedirectResponse
     {
-        $trip = $this->trips->create(TripData::fromArray($request->tripPayload()));
+        $trip = $this->saveWithPricing($request, fn (): Trip => $this->trips->create(TripData::fromArray($request->tripPayload())));
         $this->syncMedia($request, $trip);
 
-        return redirect()->route('admin.trips.edit', $trip)->with('success', 'Trip created. You can now add its price list.');
+        return redirect()->route('admin.trips.edit', $trip)->with('success', 'Trip created.');
     }
 
     public function edit(Trip $trip): View
@@ -80,11 +84,16 @@ class TripController extends Controller
 
     public function update(TripRequest $request, Trip $trip): RedirectResponse
     {
-        $this->trips->update($trip, TripData::fromArray($request->tripPayload()));
+        $this->saveWithPricing($request, fn (): Trip => $this->trips->update($trip, TripData::fromArray($request->tripPayload())));
         $this->syncMedia($request, $trip);
 
         return redirect()->to(route('admin.trips.edit', $trip).($request->input('_tab') ? '#'.$request->input('_tab') : ''))
             ->with('success', 'Trip saved.');
+    }
+
+    public function priceCheck(TripRequest $request, Trip $trip, TripPricingEngine $engine): JsonResponse
+    {
+        return $this->checkPrice($request, fn (): Trip => $this->trips->update($trip, TripData::fromArray($request->tripPayload())), $engine->quote(...));
     }
 
     public function destroy(Trip $trip): RedirectResponse
@@ -110,7 +119,7 @@ class TripController extends Controller
             'trip' => $trip,
             'destinations' => $this->destinations->selectOptions(),
             'addons' => $this->addons->selectOptions(),
-            'matrix' => $trip->exists ? $this->matrix->editorData($trip) : null,
+            'matrix' => $this->matrix->editorData($trip),
             'canPrice' => Gate::allows('manage-prices'),
             'commission' => $this->settings->previewCommission(),
         ];

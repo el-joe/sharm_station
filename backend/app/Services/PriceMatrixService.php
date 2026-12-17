@@ -28,10 +28,10 @@ class PriceMatrixService
     ) {}
 
     /**
-     * Everything the price matrix tab renders.
+     * Everything the Prices card renders.
      *
      * @param  Priceable&Model  $priceable
-     * @return array{fields: array<string, string>, groups: list<NationalityGroup>, base: array<int, array<string, float|null>>, product_base: array<string, float|null>, seasons: Collection<int, SeasonPrice>}
+     * @return array{fields: array<string, string>, groups: list<NationalityGroup>, countries: array<int, int>, base: array<int, array<string, float|null>>, product_base: array<string, float|null>, seasons: Collection<int, SeasonPrice>}
      */
     public function editorData(Priceable $priceable): array
     {
@@ -51,6 +51,7 @@ class PriceMatrixService
         return [
             'fields' => $fields,
             'groups' => $this->nationalities->groups()->all(),
+            'countries' => array_count_values(array_column(array_column($this->nationalities->countryList(), 'group'), 'id')),
             'base' => $base,
             'product_base' => array_map(fn (string $field): ?float => $priceable->basePriceFor($field), array_combine(array_keys($fields), array_keys($fields)) ?: []),
             'seasons' => $this->seasons->allFor($priceable),

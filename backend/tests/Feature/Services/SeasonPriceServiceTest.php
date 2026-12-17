@@ -118,12 +118,3 @@ test('the price list shows current and upcoming seasons in date order with the c
         ->and($list[0]['is_current'])->toBeTrue()
         ->and($list[1]['starts_on']->toDateString())->toBe('2027-01-07');
 });
-
-test('copy to next year shifts the dates by one year', function () {
-    $high = seasonFor($this->trip, 'High season', '2026-11-01', '2026-12-19');
-
-    $copy = $this->service->copyToNextYear($high);
-
-    expect($copy->starts_on->toDateString())->toBe('2027-11-01')
-        ->and($copy->ends_on->toDateString())->toBe('2027-12-19');
-});

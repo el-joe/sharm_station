@@ -4,25 +4,137 @@ namespace App\Services\Pricing;
 
 use App\DTOs\Pricing\QuoteLineData;
 use App\DTOs\Pricing\QuoteRequestData;
+use App\DTOs\Pricing\QuoteResultData;
 use App\DTOs\Pricing\RoomOptionSelectionData;
+use App\DTOs\Pricing\RoomQuoteRequestData;
 use App\Enums\RoomPricePeriod;
 use App\Enums\RoomPricingMode;
 use App\Models\ChildPolicy;
+use App\Models\Room;
 use App\Models\RoomOption;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * Optional rooms of multi-day trips and Nile trips (SRS 7.1): priced add-ons with the allocation rules of SRS 7.2
- * (every guest in exactly one room, capacity, no child alone, no empty room). The occupancy and allocation checks
- * are shared with the package stage hotels (accommodation rooms, PackagePricingEngine).
- * The customer price comes from the PriceResolver (nationality group + season of the stay's first night);
- * lines are commissionable, so partner quotes get the trip/package commission.
+ * Rooms added to a trip or package (SRS 7.1), with the allocation rules of SRS 7.2 (every guest in exactly one room,
+ * capacity, no child alone, no empty room):
+ * - hotel rooms of the destination (hotelRoomLines): accommodation stays, priced and checked by RoomPricingEngine
+ *   (seasons, policies, meal plans, extras, taxes, free units). Not commissionable, like accommodation (CR-11);
+ * - cabins of Nile trips (roomOptionLines): priced from the PriceResolver (nationality group + season of the first
+ *   night), with the trip commission.
  *
- * Requires $prices (PriceResolver) and the BuildsQuotes trait on the using class.
+ * Requires $prices (PriceResolver), $roomPricing (RoomPricingEngine), $rooms (RoomRepositoryInterface) and the
+ * BuildsQuotes trait on the using class.
  */
 trait PricesRoomOptions
 {
+    /**
+     * One line per hotel room of the request, the rooms of each stay priced together as one accommodation booking.
+     *
+     * @param  array<int, array{start: CarbonImmutable, nights: int, label: string|null, destination_id: int|null}>  $stays  stage position (0 for trips) => stay
+     * @return list<QuoteLineData>
+     */
+    private function hotelRoomLines(QuoteRequestData $request, array $stays, string $product): array
+    {
+        $byStay = [];
+
+        foreach ($request->roomOptions as $index => $selection) {
+            if ($selection->isHotelRoom()) {
+                $byStay[$selection->stagePosition][$index] = $selection;
+            }
+        }
+
+        if ($byStay === []) {
+            return [];
+        }
+
+        $bookable = $this->rooms->findBookableMany($request->hotelRoomIds());
+        $lines = [];
+
+        foreach ($byStay as $position => $selections) {
+            $stay = $stays[$position] ?? null;
+
+            if ($stay === null) {
+                foreach (array_keys($selections) as $index) {
+                    $this->addError("room_options.{$index}.room_id", __('allocation.hotel_unavailable', ['product' => $product]));
+                }
+
+                continue;
+            }
+
+            // A booking being changed keeps its hotel even when its building was moved to another destination.
+            $rooms = $request->ignoreBookingId !== null ? $bookable : $bookable->filter(fn (Room $room): bool => $stay['destination_id'] !== null && $room->building->destination_id === $stay['destination_id']);
+            $quote = $this->roomPricing->quoteRooms($rooms, new RoomQuoteRequestData(
+                checkIn: $stay['start'],
+                checkOut: $stay['start']->addDays($stay['nights']),
+                adults: $request->adults,
+                children: $request->children,
+                childAges: $request->childAges,
+                partner: $request->partner,
+                currency: $request->currency,
+                nationalityCode: $request->nationalityCode,
+                nationalityGroupId: $request->nationalityGroupId,
+                rooms: array_values(array_map(fn (RoomOptionSelectionData $selection) => $selection->allocation(), $selections)),
+                multiRoom: true,
+                partyGiven: true,
+                ignoreBookingId: $request->ignoreBookingId,
+            ));
+            $indexes = array_keys($selections);
+
+            // The trip or package quote already reports missing children ages.
+            foreach (array_diff_key($quote->errors, ['child_ages' => true]) as $field => $messages) {
+                $target = preg_match('/^rooms\.(\d+)\.(.+)$/', $field, $match) === 1 ? "room_options.{$indexes[(int) $match[1]]}.{$match[2]}" : 'room_options';
+
+                foreach ($messages as $message) {
+                    $this->addError($target, $stay['label'] !== null ? $stay['label'].': '.$message : $message);
+                }
+            }
+
+            foreach ($quote->context['rooms'] as $room) {
+                $lines[] = $this->hotelRoomLine($rooms->firstWhere('id', $room['room_id']), $room, $position, $stay, $quote);
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param  array<string, mixed>  $room  room summary of the stay quote
+     * @param  array{start: CarbonImmutable, nights: int, label: string|null, destination_id: int|null}  $stay
+     */
+    private function hotelRoomLine(Room $model, array $room, int $position, array $stay, QuoteResultData $quote): QuoteLineData
+    {
+        $roomName = $model->building->name.' · '.$room['name'];
+        $name = implode(' · ', array_filter([$roomName, $stay['label']]));
+        $occupants = $room['adults'].' ad.'.($room['children_ages'] !== [] ? ' + '.count($room['children_ages']).' ch.' : '');
+        $nights = array_values(array_filter($quote->linesOfType(QuoteLineData::TYPE_NIGHT), fn (QuoteLineData $line): bool => $line->meta['room_index'] === $room['index']));
+        $taxes = $room['nights'] * (float) $quote->context['tax_per_night'];
+
+        return $this->line(QuoteLineData::TYPE_ROOM, $name.' ('.$occupants.')'.($room['meal_plan'] !== null ? ' · '.$room['meal_plan']['name'] : ''), 1, $room['total'] + $taxes, [
+            'room_id' => $room['room_id'],
+            'room_name' => $roomName,
+            'room_number' => $room['number'],
+            'stage_position' => $position > 0 ? $position : null,
+            'building_id' => $model->building_id,
+            'building_slug' => $model->building->slug,
+            'stars' => $model->building->stars,
+            'pricing_mode' => $room['pricing_mode'],
+            'price' => round($room['room_total'] / max(1, $room['nights']), 2),
+            'nights' => $room['nights'],
+            'start_date' => $stay['start']->toDateString(),
+            'dates' => array_map(fn (QuoteLineData $line): string => $line->meta['date'], $nights),
+            'seasons' => array_values(array_unique(array_filter(array_map(fn (QuoteLineData $line): ?string => $line->meta['season'], $nights)))),
+            'adults' => $room['adults'],
+            'children_ages' => $room['children_ages'],
+            'extra_beds' => $room['extra_beds'],
+            'cots' => $room['cots'],
+            'meal_plan' => $room['meal_plan'],
+            'extras_total' => $room['extras_total'],
+            'taxes' => round($taxes, 2),
+            'guests' => $room['guests'],
+        ], commissionable: false);
+    }
+
     /**
      * @param  Collection<int, RoomOption>  $options
      * @param  array<int, array{start: CarbonImmutable, nights: int, label: string|null}>  $stages  stage position (0 for trips) => stay
@@ -30,7 +142,9 @@ trait PricesRoomOptions
      */
     private function roomOptionLines(Collection $options, QuoteRequestData $request, array $stages, ?ChildPolicy $policy, string $product): array
     {
-        if ($request->roomOptions === []) {
+        $selections = array_filter($request->roomOptions, fn (RoomOptionSelectionData $selection): bool => ! $selection->isHotelRoom());
+
+        if ($selections === []) {
             return [];
         }
 
@@ -45,7 +159,7 @@ trait PricesRoomOptions
         $byStage = [];
         $quantities = [];
 
-        foreach ($request->roomOptions as $index => $selection) {
+        foreach ($selections as $index => $selection) {
             /** @var RoomOption|null $option */
             $option = $available->get($selection->roomOptionId);
             $stageKey = 0;

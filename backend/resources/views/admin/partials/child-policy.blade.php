@@ -1,60 +1,53 @@
 {{--
-    Children policy editor (own form): who counts as a child and the price per child age range.
-    Used by trips, Nile trips, packages, accommodations and rooms (ChildPolicyController).
-    @param string                        $action        PUT endpoint
+    Children card: who counts as a child and what each age pays (ChildPolicyRequest). Part of the product's form, or of
+    the accommodation's own children form.
     @param \App\Models\ChildPolicy|null  $policy
-    @param string                        $currency      product price currency (EUR/USD)
-    @param string|null                   $fallbackNote  shown when the product has no policy of its own (rooms)
-    @param string|null                   $removeAction  DELETE endpoint to drop an own policy (rooms)
+    @param string                        $currency  product price currency (EUR/USD)
+    @param array|null                    $toggle    [label, description, on] of the switch that turns the policy on
+    @param bool                          $inherited show the fields read only while the switch is off (rooms)
 --}}
 @php
-    $bandRows = old('bands') !== null ? array_values(old('bands')) : ($policy?->bands->map(fn ($band) => [
+    $bandRows = old('bands') ?? ($policy?->bands->map(fn ($band) => [
         'child_position' => $band->child_position, 'min_age' => $band->min_age, 'max_age' => $band->max_age, 'discount_type' => $band->discount_type->value, 'discount_value' => $band->discount_value,
     ])->all() ?? []);
-    $notes = $policy?->getTranslations('notes') ?? [];
 @endphp
-<form method="POST" action="{{ $action }}" id="child-policy-form" class="space-y-4" novalidate>
-    @csrf
-    @method('PUT')
+<section class="card p-4 sm:p-6" data-child-policy id="children-policy">
+    <x-admin.section-head icon="child" tone="green" title="Children" text="What each age pays, worked out from the adult price." />
 
-    @if (! $policy && ($fallbackNote ?? null))
-        <x-admin.card><p class="text-sm text-ink-700">{{ $fallbackNote }}</p></x-admin.card>
+    @if ($toggle ?? null)
+        <div class="mt-5"><x-admin.switch name="own_child_policy" :label="$toggle[0]" :description="$toggle[1]" :checked="$toggle[2]" data-enables="#child-policy-fields" /></div>
     @endif
 
-    <x-admin.form-section title="Who is a child" description="Children are priced by the age ranges below. From the “adult from” age they pay the adult price. Ages are worked out from each child's date of birth on the travel date.">
-        <x-admin.switch name="children_allowed" label="Children allowed" :checked="$policy?->children_allowed ?? true" span="md:col-span-2" />
-        <x-admin.input name="adult_from_age" label="Pays as adult from age" type="number" min="1" max="18" :value="$policy?->adult_from_age ?? 12" span="md:col-span-2" />
-        <x-admin.input name="min_child_age" label="Minimum child age" type="number" min="0" max="17" :value="$policy?->min_child_age" hint="Leave empty for no minimum" span="md:col-span-1" />
-        <x-admin.input name="max_discounted_children" label="Max children at child price" type="number" min="0" max="20" :value="$policy?->max_discounted_children" hint="Extra children pay the adult price. Empty = no limit" span="md:col-span-1" />
-    </x-admin.form-section>
+    <div @if (($toggle ?? null) && ! ($inherited ?? false)) data-show-when="[name=own_child_policy]=true" @endif>
+        <fieldset id="child-policy-fields" class="mt-5 min-w-0 space-y-5 disabled:opacity-60">
+            <legend class="sr-only">Children prices</legend>
+            <div data-age-ruler aria-hidden="true"></div>
 
-    <x-admin.card title="Price per age range" subtitle="Example: 0–3 free, 4–8 fixed price 20, 9–11 50% off. Hotel contracts: 1st child 0–11 free, 2nd child 6–11 50% off (children are numbered from the oldest). Ages without a range pay the product's child price.">
-        <div data-repeater>
-            <div data-repeater-list>
-                @foreach ($bandRows as $index => $row)
-                    @include('admin.partials.child-policy-band-row', ['index' => (string) $index, 'row' => $row, 'currency' => $currency])
-                @endforeach
+            <div data-repeater>
+                <div data-repeater-list class="space-y-3">
+                    @foreach ($bandRows as $index => $row)
+                        @include('admin.partials.child-policy-band-row', ['index' => (string) $index, 'row' => $row, 'currency' => $currency])
+                    @endforeach
+                </div>
+                <p data-repeater-empty class="text-sm text-ink-500" @if ($bandRows !== []) hidden @endif>No age ranges yet. Every child pays the child price, or the adult price when there is none.</p>
+                @error('bands')<p class="form-error">{{ $message }}</p>@enderror
+                <template data-repeater-template>
+                    @include('admin.partials.child-policy-band-row', ['index' => '__INDEX__', 'row' => [], 'currency' => $currency])
+                </template>
+                <button type="button" data-repeater-add class="btn-link mt-3 min-h-9"><x-admin.icon name="plus" size="18" /> Add age range</button>
             </div>
-            <p data-repeater-empty class="py-4 text-sm text-ink-500" @if ($bandRows !== []) hidden @endif>No age ranges: every child pays the child price.</p>
-            @error('bands')<p class="form-error">{{ $message }}</p>@enderror
-            <template data-repeater-template>
-                @include('admin.partials.child-policy-band-row', ['index' => '__INDEX__', 'row' => [], 'currency' => $currency])
-            </template>
-            <button type="button" data-repeater-add class="btn-primary mt-4"><x-admin.icon name="plus" size="18" /> Add age range</button>
-        </div>
-    </x-admin.card>
 
-    <x-admin.form-section title="Notes for clients" description="Optional, shown with the policy (e.g. “Cots on request”).">
-        <x-admin.translatable name="notes" label="Notes" type="textarea" :rows="2" :value="$notes" />
-    </x-admin.form-section>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <x-admin.input name="adult_from_age" label="Adult from age" type="number" min="1" max="18" :value="$policy?->adult_from_age ?? 12" span="" />
+                <x-admin.input name="min_child_age" label="Youngest allowed" type="number" min="0" max="17" :value="$policy?->min_child_age" placeholder="Any age" span="" />
+                <x-admin.input name="max_discounted_children" label="Max at these prices" type="number" min="0" max="20" :value="$policy?->max_discounted_children" placeholder="No limit" span="" />
+            </div>
+            <x-admin.switch name="children_allowed" label="Children can come" :checked="$policy?->children_allowed ?? true" span="" />
 
-    <div class="flex flex-wrap justify-end gap-2">
-        @if ($policy && ($removeAction ?? null))
-            <button type="submit" form="child-policy-remove-form" class="btn-ghost">Use the accommodation's policy</button>
-        @endif
-        <button type="submit" class="btn-primary">Save children policy</button>
+            <details class="rounded-control border border-ink-100 px-4 py-3" @if (array_filter($policy?->getTranslations('notes') ?? [])) open @endif>
+                <summary class="cursor-pointer text-sm font-semibold text-primary-700">Note for clients</summary>
+                <div class="pt-3"><x-admin.translatable name="notes" label="Shown with the policy" type="textarea" :rows="2" :value="$policy?->getTranslations('notes') ?? []" /></div>
+            </details>
+        </fieldset>
     </div>
-</form>
-@if ($policy && ($removeAction ?? null))
-    <form method="POST" action="{{ $removeAction }}" id="child-policy-remove-form" data-confirm="Remove this room's own children policy?">@csrf @method('DELETE')</form>
-@endif
+</section>

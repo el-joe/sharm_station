@@ -134,44 +134,33 @@ test.describe("super admin", () => {
     await expect(page.getByRole("listitem", { name: "Germany (DE)" })).toBeVisible();
   });
 
-  test("trip editor → Price matrix saves, and an overlapping season of the same group is rejected", async ({ page }) => {
+  test("trip editor → Pricing saves, and an overlapping season is rejected", async ({ page }) => {
     const trip = (await (await (await apiContext()).get(`trips/${BUGGY.slug}`)).json()).data;
-    await page.goto(admin(`trips/${trip.id}/edit`));
-    await page.getByRole("tab", { name: "Price matrix" }).click();
-    const panel = page.getByRole("tabpanel", { name: "Price matrix" });
-    await expect(panel.getByRole("spinbutton", { name: "Egyptian Single buggy (EUR)" })).toHaveValue(/\d/);
-    const seasonsBefore = await panel.getByRole("textbox", { name: "Season name", exact: true }).count();
+    await page.goto(admin(`trips/${trip.id}/edit#tab-pricing`));
+    const panel = page.getByRole("tabpanel", { name: "Pricing" });
+    const seasons = panel.getByRole("group", { name: "Season" }).getByRole("button");
+    await expect(panel.getByRole("spinbutton", { name: "Egyptian, Single buggy" })).toHaveValue(/\d/);
+    const seasonsBefore = await seasons.count();
 
     // Save unchanged.
-    await panel.getByRole("button", { name: "Save price matrix" }).click();
+    await page.getByRole("button", { name: "Save changes" }).click();
     await flashOk(page);
 
     // Add an Egyptian season inside the Egyptian high season (1 Nov – 19 Dec).
-    await page.getByRole("tab", { name: "Price matrix" }).click();
     await panel.getByRole("button", { name: "Add season" }).click();
-    const rows = panel.locator("[data-repeater-list] > *");
-    const row = rows.last();
-    await row.getByRole("textbox", { name: "Season name", exact: true }).fill("E2E overlap");
-    await row.getByRole("combobox", { name: "Nationality group" }).selectOption({ label: "Egyptian" });
-    for (const [selector, value] of [["[data-season-from]", "2026-12-01"], ["[data-season-to]", "2026-12-10"]] as const) {
-      await row.locator(selector).evaluate((el, v) => {
-        const fp = (el as HTMLInputElement & { _flatpickr?: { setDate: (d: string, t: boolean) => void } })._flatpickr;
-        if (fp) fp.setDate(v, true);
-        else (el as HTMLInputElement).value = v;
-      }, value);
+    await panel.getByRole("textbox", { name: "Name (English)" }).fill("E2E overlap");
+    for (const [selector, value] of [["[data-season-input=from]", "2026-12-01"], ["[data-season-input=to]", "2026-12-10"]] as const) {
+      await panel.locator(selector).evaluate((el, v) => (el as HTMLInputElement & { _flatpickr: { setDate: (d: string, t: boolean) => void } })._flatpickr.setDate(v, true), value);
     }
-    for (const field of await row.getByRole("spinbutton").all()) await field.fill("1");
-    await panel.getByRole("button", { name: "Save price matrix" }).click();
-
-    await page.getByRole("tab", { name: "Price matrix" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: /overlaps/i }).first()).toBeVisible();
+    await panel.getByRole("spinbutton", { name: "Egyptian, Single buggy" }).fill("1");
+    await expect(panel.getByRole("alert").filter({ hasText: /overlaps/i })).toBeVisible();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(panel.getByRole("alert").filter({ hasText: /overlaps/i }).first()).toBeVisible();
 
     // Nothing was saved: reload without the old input.
-    await page.goto(admin(`trips/${trip.id}/edit`));
-    await page.getByRole("tab", { name: "Price matrix" }).click();
-    await expect(panel.getByRole("textbox", { name: "Season name", exact: true })).toHaveCount(seasonsBefore);
-    const names = await panel.getByRole("textbox", { name: "Season name", exact: true }).evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
-    expect(names).not.toContain("E2E overlap");
+    await page.goto(admin(`trips/${trip.id}/edit#tab-pricing`));
+    await expect(seasons).toHaveCount(seasonsBefore);
+    await expect(panel.getByRole("button", { name: /E2E overlap/ })).toHaveCount(0);
   });
 
   test("AI suggestions inbox loads", async ({ page }) => {

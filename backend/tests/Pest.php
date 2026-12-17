@@ -87,6 +87,33 @@ function snorkellingTrip(array $attributes = []): Trip
 }
 
 /**
+ * The trip editor's form as it is filled for a saved trip, with the Pricing tab's JSON field.
+ *
+ * @param  array<string, mixed>|null  $pricing  ['base' => ..., 'seasons' => ...]
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function tripForm(Trip $trip, ?array $pricing = null, array $overrides = []): array
+{
+    $trip->load(['privateTiers', 'unitOptions']);
+
+    return [
+        ...$trip->only(['destination_id', 'slug', 'days', 'nights', 'min_persons', 'max_persons', 'deposit_percent', 'base_price', 'base_child_price', 'price_currency']),
+        'type' => $trip->type->value,
+        'status' => $trip->status->value,
+        'pricing_mode' => $trip->pricing_mode->value,
+        'title' => $trip->getTranslations('title'),
+        'private_enabled' => (int) $trip->private_enabled,
+        'group_enabled' => (int) $trip->group_enabled,
+        'private_tiers' => $trip->privateTiers->map->only(['id', 'min_people', 'max_people', 'price_per_person'])->all(),
+        'unit_options' => $trip->unitOptions->map(fn ($option): array => [...$option->only(['id', 'seats', 'price', 'max_quantity', 'sort']), 'name' => $option->getTranslations('name')])->all(),
+        '_tab' => 'tab-pricing',
+        ...($pricing !== null ? ['pricing' => json_encode(['base' => [], 'seasons' => [], ...$pricing])] : []),
+        ...$overrides,
+    ];
+}
+
+/**
  * @param  array<string, mixed>  $overrides
  */
 function quoteRequest(array $overrides = [], mixed $partner = null, string $currency = 'EUR', ?string $nationality = null): QuoteRequestData

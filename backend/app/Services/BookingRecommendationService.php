@@ -8,6 +8,7 @@ use App\Enums\BookingStatus;
 use App\Enums\TripType;
 use App\Models\Booking;
 use App\Models\BookingRoom;
+use App\Models\Building;
 use App\Models\Destination;
 use App\Models\Package;
 use App\Models\PackageStage;
@@ -114,6 +115,7 @@ class BookingRecommendationService
             $anchor['point'] = $building?->lat !== null ? ['name' => $building->name, 'lat' => (float) $building->lat, 'lng' => (float) $building->lng] : null;
         } elseif ($bookable instanceof Trip) {
             $bookable->loadMissing('destination');
+            $this->excludeHotels($booking, $anchor);
             $cruise = $bookable->type === TripType::Nile && (int) $bookable->nights > 0;
             $anchor['kind'] = $cruise ? 'cruise' : 'trip';
             $anchor['destinations'] = array_values(array_unique(array_filter([
@@ -125,11 +127,12 @@ class BookingRecommendationService
                 $anchor['point'] = ['name' => (string) ($bookable->meeting_point ?: $bookable->title), 'lat' => (float) $bookable->lat, 'lng' => (float) $bookable->lng];
             }
         } elseif ($bookable instanceof Package) {
-            $bookable->loadMissing(['stages.destination', 'stages.stageTrips', 'stages.stageRooms.room']);
+            $bookable->loadMissing(['stages.destination', 'stages.stageTrips']);
             $anchor['kind'] = 'package';
+            // Nights after the package are suggested in another hotel than the ones already booked.
+            $anchor['building_ids'] = $this->hotels($booking)->pluck('id')->all();
             $anchor['destinations'] = $bookable->stages->map(fn (PackageStage $stage): ?Destination => $stage->destination)->filter()->unique('id')->values()->all();
             $anchor['trip_ids'] = $bookable->stages->toBase()->flatMap(fn (PackageStage $stage) => $stage->stageTrips->pluck('trip_id'))->unique()->values()->all();
-            $anchor['building_ids'] = $bookable->stages->toBase()->flatMap(fn (PackageStage $stage) => $stage->stageRooms->map(fn ($stageRoom) => $stageRoom->room?->building_id))->filter()->unique()->values()->all();
             $anchor['has_transfer'] = $bookable->includedTransfers()->exists() || $booking->includedTransfers()->exists();
         } elseif ($bookable instanceof TransferHub) {
             $bookable->loadMissing('destination');
@@ -159,6 +162,7 @@ class BookingRecommendationService
             $bookable = $other->bookable;
             if ($bookable instanceof Trip) {
                 $anchor['trip_ids'][] = $bookable->id;
+                $this->excludeHotels($other, $anchor);
             } elseif ($bookable instanceof Room) {
                 $bookable->loadMissing('building');
                 $anchor['building_ids'] = [...$anchor['building_ids'], ...$other->rooms->toBase()->map(fn (BookingRoom $room): ?int => $room->room?->building_id)->filter()->all(), $bookable->building_id];
@@ -166,6 +170,29 @@ class BookingRecommendationService
             } elseif ($bookable instanceof TransferHub) {
                 $anchor['has_transfer'] = true;
             }
+        }
+    }
+
+    /**
+     * Hotels of the accommodation rooms in a booking.
+     *
+     * @return Collection<int, Building>
+     */
+    private function hotels(Booking $booking): Collection
+    {
+        return $booking->loadMissing('rooms.room.building')->rooms->toBase()->map(fn (BookingRoom $room): ?Building => $room->room?->building)->filter()->unique('id')->values();
+    }
+
+    /**
+     * The customer already sleeps in the hotels added to a trip: no other hotel there.
+     *
+     * @param  array<string, mixed>  $anchor
+     */
+    private function excludeHotels(Booking $booking, array &$anchor): void
+    {
+        foreach ($this->hotels($booking) as $hotel) {
+            $anchor['building_ids'][] = $hotel->id;
+            $anchor['stay_destination_ids'][] = $hotel->destination_id;
         }
     }
 

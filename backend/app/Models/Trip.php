@@ -180,6 +180,14 @@ class Trip extends Model implements Priceable
         return $value !== null ? (float) $value : null;
     }
 
+    /**
+     * Adult/child price per person: group bookings, and private bookings without a price per party size.
+     */
+    public function hasStandardPrice(): bool
+    {
+        return $this->pricing_mode === PricingMode::PerPerson && ($this->group_enabled || $this->privateTiers->isEmpty());
+    }
+
     public function priceFields(): array
     {
         if ($this->pricing_mode === PricingMode::PerUnit) {
@@ -188,15 +196,14 @@ class Trip extends Model implements Priceable
 
         $fields = [];
 
-        if ($this->group_enabled) {
+        if ($this->hasStandardPrice()) {
             $fields['adult_price'] = 'Adult';
             $fields['child_price'] = 'Child';
         }
 
         if ($this->private_enabled) {
             foreach ($this->privateTiers as $tier) {
-                $range = $tier->min_people.($tier->max_people ? '–'.$tier->max_people : '+');
-                $fields["tier_prices.{$tier->id}"] = "Private {$range} pax";
+                $fields["tier_prices.{$tier->id}"] = 'Private, '.str_replace('-', '–', $tier->label()).($tier->max_people === 1 ? ' person' : ' people');
             }
         }
 
@@ -211,6 +218,22 @@ class Trip extends Model implements Priceable
     public function roomOptions(): MorphMany
     {
         return $this->morphMany(RoomOption::class, 'owner')->orderBy('sort')->orderBy('id');
+    }
+
+    /**
+     * Multi-day trips offer the hotels of their destination (accommodation rooms) for their nights.
+     */
+    public function offersHotels(): bool
+    {
+        return $this->type === TripType::MultiDay && (int) $this->nights > 0;
+    }
+
+    /**
+     * Nile trips sell their own cabins: guests sleep on board.
+     */
+    public function offersCabins(): bool
+    {
+        return $this->type === TripType::Nile && (int) $this->nights > 0;
     }
 
     public function priceCurrency(): string

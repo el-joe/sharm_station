@@ -41,7 +41,6 @@ use App\Http\Controllers\Admin\RoomAvailabilityController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\RoomIcalController;
 use App\Http\Controllers\Admin\RoomOptionController;
-use App\Http\Controllers\Admin\SeasonPriceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffUserController;
 use App\Http\Controllers\Admin\TransferController;
@@ -113,21 +112,11 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
     Route::post('calendar/block', [CalendarController::class, 'block'])->name('calendar.block');
 
-    // Price lists (seasons)
+    // Prices are saved with their product (SavesPricing); these only calculate or cover whole accommodations.
     Route::middleware('can:manage-prices')->group(function (): void {
-        Route::put('trips/{trip}/seasons', [SeasonPriceController::class, 'updateTrip'])->name('trips.seasons.update');
-        Route::put('rooms/{room}/seasons', [SeasonPriceController::class, 'updateRoom'])->name('rooms.seasons.update');
-        Route::put('packages/{package}/seasons', [SeasonPriceController::class, 'updatePackage'])->name('packages.seasons.update');
-        Route::put('transfers/routes/{fixedRoute}/seasons', [SeasonPriceController::class, 'updateFixedRoute'])->name('transfers.routes.seasons.update');
-        Route::post('seasons/{season}/copy-next-year', [SeasonPriceController::class, 'copyToNextYear'])->name('seasons.copy-next-year');
-        Route::put('room-options/{roomOption}/seasons', [SeasonPriceController::class, 'updateRoomOption'])->name('room-options.seasons.update');
-
-        // Children policy: price per child age range (trips, packages, accommodations, rooms)
-        Route::put('trips/{trip}/child-policy', [ChildPolicyController::class, 'updateTrip'])->name('trips.child-policy.update');
-        Route::put('packages/{package}/child-policy', [ChildPolicyController::class, 'updatePackage'])->name('packages.child-policy.update');
+        Route::post('trips/{trip}/price-check', [TripController::class, 'priceCheck'])->name('trips.price-check');
+        Route::post('packages/{package}/price-check', [PackageController::class, 'priceCheck'])->name('packages.price-check');
         Route::put('buildings/{building}/child-policy', [ChildPolicyController::class, 'updateBuilding'])->name('buildings.child-policy.update');
-        Route::put('rooms/{room}/child-policy', [ChildPolicyController::class, 'updateRoom'])->name('rooms.child-policy.update');
-        Route::delete('rooms/{room}/child-policy', [ChildPolicyController::class, 'destroyRoom'])->name('rooms.child-policy.destroy');
 
         // Optional rooms of multi-day trips, Nile trips and package stages (SRS 7.1)
         Route::get('trips/{trip}/room-options', [RoomOptionController::class, 'trip'])->name('trips.room-options');

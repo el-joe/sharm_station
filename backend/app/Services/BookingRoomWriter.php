@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Writes the rooms of a booking from its quote (SRS 6.4, 7.1, 7.2): accommodation rooms with their guests, extra
- * beds and cots, optional trip/package rooms per stage, and the nights held or booked in the room calendars.
+ * beds and cots, Nile cabins and trip/package hotel rooms per stage, and the nights held or booked in the calendars.
  * Runs inside the caller's booking transaction.
  */
 class BookingRoomWriter
@@ -62,8 +62,8 @@ class BookingRoomWriter
     }
 
     /**
-     * Optional rooms of a trip, or hotel rooms of package stages (quote lines of type "room"); travellers are
-     * allocated per stage. Package stage rooms keep the accommodation room (room_id) for its calendar.
+     * Cabins or hotel rooms of a trip, or hotel rooms of package stages (quote lines of type "room"); travellers are
+     * allocated per stage. Hotel rooms keep the accommodation room (room_id) for its calendar.
      *
      * @param  list<BookingTraveler>  $travelers
      */
@@ -83,17 +83,23 @@ class BookingRoomWriter
                     'room_id' => $line->meta['room_id'] ?? null,
                     'room_option_id' => $line->meta['room_option_id'] ?? null,
                     'stage_position' => $line->meta['stage_position'],
-                    'room_name' => $line->label,
+                    'room_name' => $line->meta['room_name'] ?? $line->label,
+                    'room_number' => $line->meta['room_number'] ?? null,
                     'pricing_method' => $line->meta['pricing_mode'],
                     'adults' => $line->meta['adults'],
                     'child_ages' => $line->meta['children_ages'],
+                    'extra_beds' => $line->meta['extra_beds'] ?? 0,
+                    'cots' => $line->meta['cots'] ?? 0,
+                    'meal_plan_id' => $line->meta['meal_plan']['id'] ?? null,
+                    'meal_plan_name' => $line->meta['meal_plan']['name'] ?? null,
                     'nights' => $line->meta['nights'],
-                    'price' => $line->unitPrice,
+                    'price' => isset($line->meta['room_id']) ? $line->meta['price'] : $line->unitPrice,
                     'total' => $line->total,
+                    'extras_total' => $line->meta['extras_total'] ?? 0,
                     'partner_total' => $line->partnerTotal,
                 ]);
 
-                $this->attachGuests($bookingRoom, $allocations[$position] ?? [], []);
+                $this->attachGuests($bookingRoom, $allocations[$position] ?? [], isset($line->meta['room_id']) ? $line->meta['guests'] : []);
             }
         }
     }
@@ -128,7 +134,7 @@ class BookingRoomWriter
 
     /**
      * Every accommodation room night of a quote, one entry per unit: stay nights, and the nights of the hotel
-     * rooms of package stages.
+     * rooms of trips and package stages.
      *
      * @return list<array{0: int, 1: string}>
      */

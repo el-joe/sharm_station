@@ -100,10 +100,6 @@ class PackageService
             foreach ($stageData->trips as $sort => $trip) {
                 $stage->stageTrips()->create(['trip_id' => $trip['trip_id'], 'day_number' => $trip['day_number'], 'sort' => $sort]);
             }
-
-            foreach ($stageData->roomIds as $sort => $roomId) {
-                $stage->stageRooms()->create(['room_id' => $roomId, 'sort' => $sort]);
-            }
         }
 
         $package->unsetRelation('stages');

@@ -471,7 +471,8 @@
       "meeting": "Dove ci incontriamo",
       "addons": "Personalizza",
       "policies": "Da sapere",
-      "faq": "Domande"
+      "faq": "Domande",
+      "hotels": "Dove dormi"
     },
     "facts": {
       "duration": "Durata",
@@ -525,7 +526,8 @@
       "meeting": "Incontro",
       "route": "Percorso",
       "reviews": "Recensioni",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "hotels": "Hotel"
     },
     "route": "Itinerario",
     "routeKinds": {
@@ -535,7 +537,11 @@
     },
     "directionsToPickup": "Indicazioni per il punto di ritrovo",
     "openRoute": "Apri il percorso su Google Maps",
-    "routeStops": "{count, plural, one {# tappa} other {# tappe}}"
+    "routeStops": "{count, plural, one {# tappa} other {# tappe}}",
+    "hotelsIn": "Hotel a {name}",
+    "hotelsRoute": "Hotel lungo il percorso",
+    "hotelsText": "Facoltativo. Scegli un hotel e le camere per le tue notti: prezzi, pasti e condizioni sono gli stessi della pagina dell'hotel.",
+    "hotelsRouteText": "Facoltativo. Scegli un hotel e le camere per ogni tappa: prezzi, pasti e condizioni sono gli stessi della pagina dell'hotel."
   },
   "nile": {
     "vessel": "Nave",
@@ -2321,7 +2327,9 @@
     "announceApplied": "{count, plural, one {# camera selezionata} other {# camere selezionate}} e ospiti assegnati.",
     "draftTitle": "{building} · {count, plural, one {# camera} other {# camere}}",
     "extraBeds": "{count, plural, one {# letto aggiuntivo} other {# letti aggiuntivi}}",
-    "cots": "{count, plural, one {# culla} other {# culle}}"
+    "cots": "{count, plural, one {# culla} other {# culle}}",
+    "boardFold": "Chi dorme dove, letti aggiuntivi e culle",
+    "boardOk": "Tutti hanno un letto"
   },
   "allocation": {
     "title": "Chi dorme dove?",
@@ -2389,22 +2397,30 @@
     "noRooms": "Nessuna camera aggiunta: è inclusa la sistemazione standard."
   },
   "stageHotels": {
-    "title": "Camere d'hotel per tappa (facoltative)",
+    "title": "{count, plural, one {Hotel (facoltativo)} other {Hotel (facoltativi)}}",
     "stageNights": "{name}, {nights, plural, one {# notte} other {# notti}}",
-    "noRooms": "Nessuna camera aggiunta",
-    "optional": "Camere d'hotel facoltative",
-    "optionalText": "Aggiungi camere per questa tappa, i prezzi si aggiornano nel riquadro di prenotazione",
-    "toggle": "Camere d'hotel a {name}",
-    "hotel": "Hotel",
-    "hotelStars": "{name}, {stars} stelle",
-    "rooms": "Camere",
-    "roomsNeeded": "Camere necessarie",
-    "roomsAria": "Camere a {name}",
-    "fewer": "Una camera in meno",
-    "more": "Una camera in più",
-    "cannotFit": "Questo hotel non può ospitare il gruppo. Scegli un altro hotel o modifica i viaggiatori.",
-    "priceNote": "Camere da {price}, aggiunte al prezzo del pacchetto",
-    "added": "Hotel aggiunto"
+    "nights": "{count, plural, one {# notte} other {# notti}}",
+    "in": "Hotel a {name}",
+    "noHotel": "Nessun hotel scelto",
+    "choose": "Scegli un hotel",
+    "change": "Cambia",
+    "remove": "Rimuovi",
+    "changeStay": "Cambia data o ospiti",
+    "dateFirst": "Scegli la data del viaggio per vedere gli hotel e i prezzi.",
+    "loadError": "Non siamo riusciti a caricare gli hotel.",
+    "retry": "Riprova",
+    "none": "Non ci sono ancora hotel da scegliere a {name}.",
+    "soldOut": "Nessuna camera libera",
+    "hotelLabel": "Hotel",
+    "searchHotel": "Cerca un hotel…",
+    "from": "da",
+    "rooms": "Camere scelte",
+    "chooseRooms": "Scegli le camere",
+    "changeRooms": "Cambia camere",
+    "roomsChosen": "{count, plural, one {# camera scelta} other {# camere scelte}}",
+    "noRoom": "Nessuna camera scelta",
+    "needBeds": "Non tutti hanno un letto: aggiungi una camera.",
+    "done": "Fatto"
   },
   "bookingRooms": {
     "title": "Camere",

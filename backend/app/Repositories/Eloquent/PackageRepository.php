@@ -81,7 +81,6 @@ class PackageRepository extends BaseRepository implements PackageRepositoryInter
                 'seasonPrices' => fn ($query) => $query->where('is_active', true),
                 'childPolicy.bands',
                 'addons' => fn ($query) => $query->where('is_active', true),
-                'stages.stageRooms.room' => fn ($query) => $query->with(['building', 'productPrices']),
             ])
             ->first();
     }
@@ -98,7 +97,7 @@ class PackageRepository extends BaseRepository implements PackageRepositoryInter
     public function findForEditor(int $id): Package
     {
         return $this->query()
-            ->with(['destination', 'stages.stageTrips', 'stages.stageRooms', 'includedTransfers', 'addons'])
+            ->with(['destination', 'stages.stageTrips', 'includedTransfers', 'addons'])
             ->findOrFail($id);
     }
 
@@ -141,7 +140,7 @@ class PackageRepository extends BaseRepository implements PackageRepositoryInter
     public function findForMcp(int $id): ?Package
     {
         return $this->query()
-            ->with(['destination', 'stages.destination', 'stages.stageTrips.trip:id,title,slug,type', 'stages.stageRooms.room.building', 'includedTransfers', 'seasonPrices', 'productPrices'])
+            ->with(['destination', 'stages.destination', 'stages.stageTrips.trip:id,title,slug,type', 'includedTransfers', 'seasonPrices', 'productPrices'])
             ->find($id);
     }
 }

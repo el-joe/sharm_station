@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Collection;
 
 #[Fillable([
     'destination_id', 'title', 'slug', 'summary', 'description', 'days', 'nights', 'private_enabled', 'group_enabled',
@@ -158,21 +157,6 @@ class Package extends Model implements Priceable
     public function priceFields(): array
     {
         return ['adult_price' => 'Adult', 'child_price' => 'Child'];
-    }
-
-    /**
-     * Accommodation rooms the customer can add, every stage in order (each with its stage set), bookable ones only.
-     * Needs stages.stageRooms.room.building loaded.
-     *
-     * @return Collection<int, PackageStageRoom>
-     */
-    public function stageRoomOffers(): Collection
-    {
-        return $this->stages
-            ->flatMap(fn (PackageStage $stage) => $stage->stageRooms->each(fn (PackageStageRoom $offer) => $offer->setRelation('stage', $stage)))
-            ->filter(fn (PackageStageRoom $offer): bool => $offer->isBookable())
-            ->values()
-            ->toBase();
     }
 
     public function priceCurrency(): string

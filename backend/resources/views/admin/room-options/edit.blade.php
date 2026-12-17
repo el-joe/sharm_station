@@ -13,9 +13,6 @@
     <form id="room-option-form" method="POST" action="{{ route('admin.room-options.update', $option) }}" novalidate class="space-y-4">
         @csrf
         @method('PUT')
-        @include('admin.room-options._fields', ['option' => $option, 'owner' => $owner])
+        @include('admin.room-options._fields', ['option' => $option, 'owner' => $owner, 'matrix' => $matrix])
     </form>
-
-    <h2 class="mt-8 mb-3 font-display text-xl text-ink-900">Price matrix</h2>
-    @include('admin.partials.price-matrix', ['action' => route('admin.room-options.seasons.update', $option), 'matrix' => $matrix])
 </x-admin.layout>

@@ -86,10 +86,16 @@ describe('per person', function () {
             ->and($quote->lines[0]->label)->toBe('Private, party of 3-4 (per person)');
     });
 
-    test('a private party with no matching tier is rejected', function () {
-        $quote = $this->engine->quote(snorkellingTrip(), quoteRequest(['booking_type' => 'private', 'adults' => 10]));
+    test('a private party size without its own price pays the group price, or is rejected when there is none', function () {
+        $party = quoteRequest(['booking_type' => 'private', 'adults' => 10]);
 
-        expect($quote->errors['adults'])->toContain('No private price is available for a party of 10.');
+        expect($this->engine->quote(snorkellingTrip(), $party))->isValid()->toBeTrue()->retailTotal->toBe(250.0);
+
+        $privateOnly = snorkellingTrip(['slug' => 'private-only', 'group_enabled' => false]);
+        expect($this->engine->quote($privateOnly, $party)->errors['adults'])->toContain('No private price is available for a party of 10.');
+
+        $privateOnly->privateTiers()->delete();
+        expect($this->engine->quote($privateOnly->fresh(), $party))->isValid()->toBeTrue()->retailTotal->toBe(250.0);
     });
 
     test('the season of the travel date overrides the base prices', function () {

@@ -2,7 +2,7 @@
     $title = 'Change '.$booking->reference;
     $currentRooms = $isStay
         ? $booking->rooms->map(fn ($room) => ['room_id' => $room->room_id, 'adults' => $room->occupants() > 0 ? $room->adults : $booking->adults, 'children_ages' => $room->occupants() > 0 ? ($room->child_ages ?? []) : $booking->travelers->where('type', \App\Enums\TravelerType::Child)->pluck('age')->filter()->values()->all(), 'extra_beds' => $room->extra_beds, 'cots' => $room->cots, 'meal_plan_id' => $room->meal_plan_id])->values()
-        : $booking->rooms->whereNotNull('room_option_id')->map(fn ($room) => ['room_option_id' => $room->room_option_id, 'adults' => $room->adults, 'children_ages' => $room->child_ages ?? []])->values();
+        : $booking->rooms->filter(fn ($room) => $room->room_id !== null || $room->room_option_id !== null)->map(fn ($room) => ['room_id' => $room->room_id !== null ? 'room-'.$room->room_id.'-'.(int) $room->stage_position : 'option-'.$room->room_option_id, 'adults' => $room->adults, 'children_ages' => $room->child_ages ?? [], 'extra_beds' => $room->extra_beds, 'cots' => $room->cots, 'meal_plan_id' => $room->meal_plan_id])->values();
     $childAges = $booking->travelers->where('type', \App\Enums\TravelerType::Child)->pluck('age')->filter(fn ($age) => $age !== null)->implode(', ');
     $unitQuantities = $booking->units->pluck('quantity', 'trip_unit_option_id');
     $addonQuantities = $booking->addons->pluck('quantity', 'addon_id');
@@ -68,7 +68,7 @@
                     @endif
                     @if ($roomOptions !== [])
                         <div class="md:col-span-6" data-room-options>
-                            <p class="form-label">Optional rooms</p>
+                            <p class="form-label">Hotel rooms or cabins</p>
                             <p class="form-hint mb-2">When rooms are used, every traveller must be in a room (per package stage): update them when the party changes.</p>
                             <div class="space-y-2" data-rows="room_options"></div>
                             <button type="button" class="btn-ghost mt-2" data-add-row="room_options">Add room</button>

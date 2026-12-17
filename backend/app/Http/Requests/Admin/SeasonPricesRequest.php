@@ -19,7 +19,13 @@ class SeasonPricesRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['seasons' => array_values($this->input('seasons', []))]);
+        // The Pricing tab posts the matrix as one JSON field: no limit on the number of inputs.
+        if (is_string($this->input('pricing'))) {
+            $pricing = json_decode($this->input('pricing'), true);
+            $this->merge(['base' => $pricing['base'] ?? [], 'seasons' => $pricing['seasons'] ?? null]);
+        }
+
+        $this->merge(['seasons' => is_array($this->input('seasons', [])) ? array_values($this->input('seasons', [])) : null]);
     }
 
     /**
@@ -74,14 +80,15 @@ class SeasonPricesRequest extends FormRequest
     }
 
     /**
+     * @param  array<string, int>  $newIds  keys of tiers and units created by the same save => their ids
      * @return list<array{id: int|null, data: SeasonPriceData}>
      */
-    public function rows(): array
+    public function rows(array $newIds = []): array
     {
         return array_map(fn (array $row): array => [
             'id' => isset($row['id']) ? (int) $row['id'] : null,
             'data' => SeasonPriceData::fromArray([
-                ...$row,
+                ...$this->withIds($row, $newIds),
                 'name' => array_filter($row['name'], fn ($value): bool => filled($value)),
                 'recurring_yearly' => (bool) ($row['recurring_yearly'] ?? false),
                 'is_active' => (bool) ($row['is_active'] ?? false),
@@ -92,10 +99,28 @@ class SeasonPricesRequest extends FormRequest
     /**
      * Base prices keyed by nationality group id.
      *
+     * @param  array<string, int>  $newIds
      * @return array<int, array<string, mixed>>
      */
-    public function baseRows(): array
+    public function baseRows(array $newIds = []): array
     {
-        return $this->validated('base') ?? [];
+        return array_map(fn (array $row): array => $this->withIds($row, $newIds), $this->validated('base') ?? []);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, int>  $newIds
+     * @return array<string, mixed>
+     */
+    private function withIds(array $row, array $newIds): array
+    {
+        foreach (array_intersect(['tier_prices', 'unit_prices'], array_keys($row)) as $field) {
+            $row[$field] = collect($row[$field])
+                ->mapWithKeys(fn ($price, $key): array => [$newIds[$key] ?? $key => $price])
+                ->filter(fn ($price, $key): bool => is_int($key))
+                ->all();
+        }
+
+        return $row;
     }
 }

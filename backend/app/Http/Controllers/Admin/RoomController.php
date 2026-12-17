@@ -7,6 +7,7 @@ use App\DTOs\Room\RoomData;
 use App\Enums\RoomPricingMode;
 use App\Enums\RoomStatus;
 use App\Enums\RoomType;
+use App\Http\Controllers\Concerns\SavesPricing;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoomRequest;
 use App\Models\Amenity;
@@ -26,6 +27,8 @@ use Illuminate\View\View;
 
 class RoomController extends Controller
 {
+    use SavesPricing;
+
     public function __construct(
         private readonly RoomService $rooms,
         private readonly BuildingService $buildings,
@@ -66,12 +69,12 @@ class RoomController extends Controller
 
     public function store(RoomRequest $request): RedirectResponse
     {
-        $room = $this->rooms->create(RoomData::fromArray($request->payload()));
+        $room = $this->saveWithPricing($request, fn (): Room => $this->rooms->create(RoomData::fromArray($request->payload())));
         $this->syncMealPlans($request, $room);
         $this->media->syncImage($request, $room, 'cover_image', "rooms/{$room->id}");
         $this->media->syncGallery($request, $room, "rooms/{$room->id}");
 
-        return redirect()->route('admin.rooms.edit', $room)->with('success', 'Room created. You can now add its price list.');
+        return redirect()->route('admin.rooms.edit', $room)->with('success', 'Room created.');
     }
 
     public function edit(Room $room): View
@@ -81,12 +84,12 @@ class RoomController extends Controller
 
     public function update(RoomRequest $request, Room $room): RedirectResponse
     {
-        $this->rooms->update($room, RoomData::fromArray($request->payload()));
+        $this->saveWithPricing($request, fn (): Room => $this->rooms->update($room, RoomData::fromArray($request->payload())));
         $this->syncMealPlans($request, $room);
         $this->media->syncImage($request, $room, 'cover_image', "rooms/{$room->id}");
         $this->media->syncGallery($request, $room, "rooms/{$room->id}");
 
-        return redirect()->route('admin.rooms.edit', $room)->with('success', 'Room saved.');
+        return redirect()->to(route('admin.rooms.edit', $room).($request->input('_tab') ? '#'.$request->input('_tab') : ''))->with('success', 'Room saved.');
     }
 
     public function destroy(Room $room): RedirectResponse
@@ -117,7 +120,7 @@ class RoomController extends Controller
             'buildings' => $this->buildings->options(),
             'amenities' => Amenity::options(),
             'mealPlans' => $this->rooms->mealPlanEditorRows($room),
-            'matrix' => $room->exists ? $this->matrix->editorData($room) : null,
+            'matrix' => $this->matrix->editorData($room),
             'canPrice' => Gate::allows('manage-prices'),
             'commission' => $this->settings->previewCommission(),
             'icalUrl' => $room->exists ? $this->ical->exportUrl($room) : null,

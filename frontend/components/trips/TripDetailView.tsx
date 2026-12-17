@@ -1,11 +1,12 @@
 import { BookingWidget } from "@/components/booking/BookingWidget";
-import { StageHotelsProvider } from "@/components/booking/StageHotels";
+import { DestinationHotels, StageHotelsProvider } from "@/components/booking/StageHotels";
 import { AddonOptionCard } from "@/components/booking/AddonOptionCard";
 import { SeasonPriceTable } from "@/components/booking/SeasonPriceTable";
 import { GoogleReviewsSection } from "@/components/reviews/GoogleReviewsSection";
 import { GuestReviewsSection } from "@/components/reviews/GuestReviewsSection";
 import { getGoogleReviews, getTrips, getPackages } from "@/lib/api/server";
 import type { Locale, TripDetail } from "@/lib/api/types";
+import { hotelStages } from "@/lib/hotel-stages";
 import { SITE_URL } from "@/lib/site";
 import { Clock, CreditCard, MapPin, Star, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -56,8 +57,10 @@ export async function TripDetailView({ trip: product, locale, nationality }: { t
 
   // Packages from the API have no single meeting point (transfers are included).
   const hasMeeting = Boolean(trip.meeting_point.text || trip.meeting_point.lat || trip.route_stops?.length);
+  const hotels = hotelStages(trip);
   const sections = [
     { id: "overview", key: "overview" },
+    ...(hotels.length ? [{ id: "hotels", key: "hotels" }] : []),
     { id: "gallery", key: "gallery" },
     { id: "highlights", key: "highlights" },
     { id: "itinerary", key: "itinerary" },
@@ -128,7 +131,14 @@ export async function TripDetailView({ trip: product, locale, nationality }: { t
 
           {trip.stages && trip.stages.length > 0 && (
             <DetailSection id="stages" eyebrow={t("eyebrows.stages")} title={t("stages")}>
-              <PackageStages stages={trip.stages} roomOptions={trip.room_options} />
+              <PackageStages stages={trip.stages} />
+            </DetailSection>
+          )}
+
+          {hotels.length > 0 && (
+            <DetailSection id="hotels" eyebrow={t("eyebrows.hotels")} title={trip.type === "package" ? t("hotelsRoute") : t("hotelsIn", { name: trip.destination.name })}>
+              <p className="-mt-3 mb-5 text-ink-700">{trip.type === "package" ? t("hotelsRouteText") : t("hotelsText")}</p>
+              <DestinationHotels stages={hotels} />
             </DetailSection>
           )}
 

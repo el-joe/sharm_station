@@ -47,7 +47,7 @@ test('every admin screen renders for a super admin', function () {
     }
 
     $this->actingAs($this->admin)->get(route('admin.trips.edit', $nile))->assertSee('Vessel name')->assertDontSee('Cabin deck');
-    $this->actingAs($this->admin)->get(route('admin.trips.edit', $trip))->assertDontSee('Vessel name')->assertSee('Private 1–2 pax');
+    $this->actingAs($this->admin)->get(route('admin.trips.edit', $trip))->assertDontSee('Vessel name')->assertSee('By party size');
 });
 
 test('every DataTables endpoint answers with the DataTables JSON shape', function () {
