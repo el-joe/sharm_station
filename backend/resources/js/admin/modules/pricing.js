@@ -85,7 +85,9 @@ export function readBands(root = document) {
     const youngest = number(policy.querySelector('[name="min_child_age"]').value) ?? 0;
     const bands = [...policy.querySelectorAll('[data-band]')].map((row, index) => {
         const min = number(row.querySelector('[data-band-min]').value);
-        const max = number(row.querySelector('[data-band-max]').value);
+        // The field shows "3.99" (up to the day before the 4th birthday); the range itself is whole years.
+        const rawMax = number(row.querySelector('[data-band-max]').value);
+        const max = rawMax === null ? null : Math.floor(rawMax);
         const position = row.querySelector('[data-band-position]').value;
 
         return {

@@ -108,7 +108,7 @@ test('age ranges may overlap when they are for different child numbers', functio
     ]])))->assertSessionHasErrors('bands.1.min_age');
 });
 
-test('an age typed as 3.99 is saved as the whole years it covers', function () {
+test('an age typed as 3.99 is saved as the whole years it covers and shown back as 3.99', function () {
     $trip = snorkellingTrip();
     $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), tripForm($trip, null, childPolicyPayload(['bands' => [
         ['min_age' => 0, 'max_age' => '3.99', 'discount_type' => 'free'],
@@ -116,4 +116,6 @@ test('an age typed as 3.99 is saved as the whole years it covers', function () {
     ]])))->assertSessionHasNoErrors();
 
     expect($trip->fresh()->childPolicy->bands->map(fn ($band) => [$band->min_age, $band->max_age])->all())->toBe([[0, 3], [4, 11]]);
+
+    $this->actingAs($this->admin)->get(route('admin.trips.edit', $trip))->assertOk()->assertSee('value="3.99"', false)->assertSee('value="11.99"', false);
 });
