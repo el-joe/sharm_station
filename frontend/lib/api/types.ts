@@ -218,6 +218,8 @@ export interface TripSummary {
   badges: TripBadge[];
   /** Trips only (packages have none). */
   card_badge?: TripCardBadge | null;
+  /** Own ribbon wording from the admin; replaces the label of card_badge. */
+  card_badge_text?: string | null;
   /** Up to two feature chips; trips only. */
   card_features?: CardFeature[];
   featured: boolean;
@@ -322,6 +324,8 @@ export interface TripDetail extends TripSummary {
   stages?: PackageStage[] | null;
   transfers_included: boolean;
   seo?: { title?: string; description?: string } | null;
+  /** Slug of this product's page per language (Italian pages can have their own). */
+  slugs?: Record<string, string> | null;
   /** B2.3 optional cabins of a Nile trip. Hotel rooms of other trips and packages come from GET /buildings. */
   room_options: RoomOption[];
 }
@@ -1181,6 +1185,8 @@ export interface PartnerPriceRow {
   commission: { percent: number; source: CommissionSource };
   nationality_group: NationalityGroup | null;
   release_days: number | null;
+  /** Trips release by the hour; release_days is the same period in whole days. */
+  release_hours?: number | null;
   unit_label: string | null;
   details: PartnerPrices | null;
 }
@@ -1278,6 +1284,8 @@ export interface PartnerCatalogueItem {
   free_cancellation_hours: number | null;
   /** Partners book at least this many days before the service. */
   release_days: number | null;
+  /** Trips release by the hour; release_days is the same period in whole days. */
+  release_hours?: number | null;
   deposit_percent: number | null;
   room: PartnerRoomFacts | null;
   /** Only when one product is asked for (`id`). */

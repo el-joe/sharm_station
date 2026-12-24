@@ -411,3 +411,13 @@ describe('private tier child prices', function () {
             ->and($quote->retailTotal)->toBe(190.0);
     });
 });
+
+test('partners cannot book a trip inside its release hours; customers can', function () {
+    $trip = snorkellingTrip(['release_hours' => 20, 'private_enabled' => true]);
+    $partner = Partner::factory()->create();
+    $tomorrow = ['booking_type' => 'private', 'travel_date' => '2026-11-14'];
+
+    expect($this->engine->quote($trip, quoteRequest($tomorrow, $partner))->errors['travel_date'][0])->toContain('20 hours')
+        ->and($this->engine->quote($trip, quoteRequest([...$tomorrow, 'travel_date' => '2026-11-15'], $partner))->errors)->not->toHaveKey('travel_date')
+        ->and($this->engine->quote($trip, quoteRequest($tomorrow))->errors)->not->toHaveKey('travel_date');
+});

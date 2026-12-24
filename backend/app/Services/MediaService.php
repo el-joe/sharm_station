@@ -44,6 +44,8 @@ class MediaService
             'gallery.*.key' => ['required', 'integer'],
             'gallery.*.alt' => ['nullable', 'array'],
             'gallery.*.alt.*' => ['nullable', 'string', 'max:160'],
+            'gallery_new' => ['nullable', 'array'],
+            'gallery_new.*.alt.*' => ['nullable', 'string', 'max:160'],
             'gallery_files' => ['nullable', 'array', 'max:20'],
             'gallery_files.*' => ['image', 'mimes:jpeg,png,webp', 'max:5120'],
         ];
@@ -56,7 +58,7 @@ class MediaService
      */
     public static function galleryKeys(): array
     {
-        return ['gallery_present', 'gallery', 'gallery_files'];
+        return ['gallery_present', 'gallery', 'gallery_new', 'gallery_files'];
     }
 
     /**
@@ -118,8 +120,8 @@ class MediaService
             $sort = (int) $trip->media()->max('sort');
         }
 
-        foreach ($this->uploads($request) as $file) {
-            $trip->media()->create(['path' => $this->store($file, "trips/{$trip->id}"), 'sort' => ++$sort]);
+        foreach ($this->uploads($request) as $index => $file) {
+            $trip->media()->create(['path' => $this->store($file, "trips/{$trip->id}"), 'alt' => $this->altText($request->input("gallery_new.{$index}.alt")), 'sort' => ++$sort]);
         }
     }
 
@@ -143,8 +145,8 @@ class MediaService
             return;
         }
 
-        foreach ($this->uploads($request) as $file) {
-            $gallery[] = ['path' => $this->store($file, $directory), 'alt' => null];
+        foreach ($this->uploads($request) as $index => $file) {
+            $gallery[] = ['path' => $this->store($file, $directory), 'alt' => $this->altText($request->input("gallery_new.{$index}.alt"))];
         }
 
         $model->forceFill(['gallery' => $gallery ?: null])->save();
@@ -200,19 +202,30 @@ class MediaService
         $rows = [];
 
         foreach ((array) $request->input('gallery', []) as $row) {
-            $alt = array_filter((array) ($row['alt'] ?? []), fn ($text): bool => filled($text));
-            $rows[(int) $row['key']] = $alt === [] ? null : $alt;
+            $rows[(int) $row['key']] = $this->altText($row['alt'] ?? null);
         }
 
         return $rows;
     }
 
     /**
-     * @return list<UploadedFile>
+     * Alt translations as stored: empty languages dropped, null when none is left.
+     *
+     * @return array<string, string>|null
+     */
+    private function altText(mixed $alt): ?array
+    {
+        return array_filter((array) $alt, fn ($text): bool => filled($text)) ?: null;
+    }
+
+    /**
+     * New files by their position in the file input, which is also the key of their alt text in "gallery_new".
+     *
+     * @return array<int, UploadedFile>
      */
     private function uploads(Request $request): array
     {
-        return array_values(array_filter((array) $request->file('gallery_files', []), fn ($file): bool => $file instanceof UploadedFile));
+        return array_filter((array) $request->file('gallery_files', []), fn ($file): bool => $file instanceof UploadedFile);
     }
 
     public function store(UploadedFile $file, string $directory): string

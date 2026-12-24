@@ -61,7 +61,7 @@ class RoomPricingEngine
 
         $this->validateDates($request, $nights);
         $this->validateParty($rooms, $request);
-        $this->checkPartnerRelease($rooms->first()?->building?->release_days, $request->checkIn, 'check_in');
+        $this->checkPartnerRelease(24 * (int) $rooms->first()?->building?->release_days, $request->checkIn, 'check_in');
 
         $lines = [];
         $seasonNames = [];

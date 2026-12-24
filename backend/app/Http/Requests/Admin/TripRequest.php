@@ -7,6 +7,7 @@ use App\Enums\PricingMode;
 use App\Enums\PublishStatus;
 use App\Enums\TripCardBadge;
 use App\Enums\TripType;
+use App\Http\Requests\Concerns\ConvertsDurations;
 use App\Models\Trip;
 use App\Models\TripCardFeature;
 use App\Services\MediaService;
@@ -21,12 +22,14 @@ use Illuminate\Validation\Validator;
  */
 class TripRequest extends FormRequest
 {
+    use ConvertsDurations;
+
     /**
      * Fields only super admins and agents may change.
      *
      * @var list<string>
      */
-    public const PRICE_FIELDS = ['pricing_mode', 'min_persons', 'max_persons', 'base_price', 'base_child_price', 'deposit_percent', 'price_currency', 'release_days'];
+    public const PRICE_FIELDS = ['pricing_mode', 'min_persons', 'max_persons', 'base_price', 'base_child_price', 'deposit_percent', 'price_currency', 'release_hours'];
 
     public function authorize(): bool
     {
@@ -36,15 +39,29 @@ class TripRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $title = (array) $this->input('title', []);
+        $this->mergeHours('free_cancellation_hours', 'release_hours');
 
         $this->merge([
             'days' => $this->input('days', 1),
             'nights' => $this->input('nights', 0),
             'slug' => Str::slug((string) ($this->input('slug') ?: ($title['en'] ?? ''))),
+            'slug_it' => Str::slug((string) $this->input('slug_it')) ?: null,
             'type' => $this->input('type') ?: ($this->trip()?->type?->value ?? TripType::SingleDay->value),
             'price_currency' => $this->input('price_currency') ?: ($this->trip()?->price_currency ?? Currency::Eur->value),
             'cancellation_from_page' => $this->boolean('cancellation_from_page'),
         ]);
+
+        // New rows post temporary keys; the form shows errors by position.
+        if ($this->has('route_stops')) {
+            $this->merge(['route_stops' => array_values((array) $this->input('route_stops'))]);
+        }
+
+        if ($this->has('itinerary')) {
+            $this->merge(['itinerary' => array_values(array_map(fn ($day): array => [
+                ...(array) $day,
+                'items' => array_values((array) (((array) $day)['items'] ?? [])),
+            ], (array) $this->input('itinerary')))]);
+        }
 
         $this->normaliseContentFields();
 
@@ -158,7 +175,8 @@ class TripRequest extends FormRequest
             'title' => ['required', 'array'],
             'title.en' => ['required', 'string', 'max:160'],
             'title.it' => ['nullable', 'string', 'max:160'],
-            'slug' => ['required', 'string', 'max:180', Rule::unique('trips', 'slug')->ignore($trip?->id)],
+            'slug' => ['required', 'string', 'max:180', Rule::unique('trips', 'slug')->ignore($trip?->id), Rule::unique('trips', 'slug_it')->ignore($trip?->id)],
+            'slug_it' => ['nullable', 'string', 'max:180', Rule::unique('trips', 'slug_it')->ignore($trip?->id), Rule::unique('trips', 'slug')->ignore($trip?->id)],
             'summary' => ['nullable', 'array'],
             'summary.*' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'array'],
@@ -172,6 +190,8 @@ class TripRequest extends FormRequest
             'nights' => ['required', 'integer', 'min:0', 'max:60'],
             'free_cancellation_hours' => ['nullable', 'integer', 'min:0', 'max:8760'],
             'card_badge' => ['nullable', Rule::enum(TripCardBadge::class)],
+            'card_badge_text' => ['nullable', 'array'],
+            'card_badge_text.*' => ['nullable', 'string', 'max:24'],
             'card_features' => ['nullable', 'array', 'max:'.TripCardFeature::CARD_LIMIT],
             'card_features.*' => [Rule::exists('trip_card_features', 'code')],
 
@@ -219,7 +239,7 @@ class TripRequest extends FormRequest
             'min_persons' => ['required', 'integer', 'min:1', 'max:999'],
             'max_persons' => ['nullable', 'integer', 'min:1', 'max:999', 'gte:min_persons'],
             'deposit_percent' => ['required', 'numeric', 'min:0', 'max:100'],
-            'release_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'release_hours' => ['nullable', 'integer', 'min:0', 'max:8760'],
             'price_currency' => ['required', Rule::in(array_keys(Currency::productPriceOptions()))],
             'base_price' => ['nullable', 'numeric', 'min:0', Rule::requiredIf($canPrice && ! $perUnit && ($this->boolean('group_enabled') || $this->input('private_tiers', []) === []))],
             'base_child_price' => ['nullable', 'numeric', 'min:0'],
@@ -281,6 +301,8 @@ class TripRequest extends FormRequest
             'seo' => ['nullable', 'array'],
             'seo.title' => ['nullable', 'string', 'max:70'],
             'seo.description' => ['nullable', 'string', 'max:170'],
+            'seo.locales.it.meta_title' => ['nullable', 'string', 'max:70'],
+            'seo.locales.it.meta_description' => ['nullable', 'string', 'max:170'],
         ];
     }
 
@@ -330,6 +352,7 @@ class TripRequest extends FormRequest
     {
         return [
             'title.en' => 'title (English)',
+            'slug_it' => 'Italian slug',
             'private_tiers.*.min_people' => 'from',
             'private_tiers.*.max_people' => 'to',
             'unit_options.*.name.en' => 'option name',
@@ -337,10 +360,13 @@ class TripRequest extends FormRequest
             'unit_options.*.price' => 'retail price',
             'availability.*.lead_time_hours' => 'booking lead time (hours)',
             'availability.*.blackout_dates' => 'blackout dates',
+            'free_cancellation_hours' => 'free cancellation',
+            'release_hours' => 'partner release',
             'availability.group.weekdays' => 'departure weekdays',
             'availability.group.dates' => 'departure dates',
             'itinerary.*.title.en' => 'day title',
             'itinerary.*.items.*.title.en' => 'timeline item title',
+            'route_stops.*.name.en' => 'stop name',
         ];
     }
 

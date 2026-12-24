@@ -135,7 +135,7 @@ function PriceRow({ row: r, open, onToggle, range }: { row: PartnerPriceRow; ope
         <th scope="row" className="px-2 py-3 md:px-4 text-start">
           <span className="block font-semibold text-ink-900">{r.title}</span>
           <span className="text-xs font-normal text-ink-500">{SERVICES.includes(r.service as never) ? ts(r.service as "packages") : r.service}</span>
-          {r.release_days != null && <span className="mt-1 block text-xs font-semibold text-[#7a5600]">{tc("releaseDays", { count: r.release_days })}</span>}
+          {r.release_days != null && <span className="mt-1 block text-xs font-semibold text-[#7a5600]">{r.release_hours && r.release_hours % 24 ? tc("releaseHours", { count: r.release_hours }) : tc("releaseDays", { count: r.release_days })}</span>}
         </th>
         <td className="px-2 py-3 md:px-4 text-ink-700">
           {r.row_type === "season" ? (

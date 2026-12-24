@@ -72,19 +72,22 @@ trait BuildsQuotes
     }
 
     /**
-     * Release period (supplier contracts): partners book at least this many days before arrival; later requests go
-     * through the agency.
+     * Release period (supplier contracts): partners book at least this many hours before the day of arrival; later
+     * requests go through the agency. Whole days count from today, as hotel contracts do.
      */
-    private function checkPartnerRelease(?int $releaseDays, CarbonInterface $start, string $field): void
+    private function checkPartnerRelease(?int $releaseHours, CarbonInterface $start, string $field): void
     {
-        if (! $this->partnerQuote || ! $releaseDays) {
+        if (! $this->partnerQuote || ! $releaseHours) {
             return;
         }
 
-        if (CarbonImmutable::today()->diffInDays($start, false) < $releaseDays) {
+        $wholeDays = $releaseHours % 24 === 0;
+
+        if (($wholeDays ? CarbonImmutable::today() : CarbonImmutable::now())->diffInHours($start, false) < $releaseHours) {
             $settings = app(SettingsService::class);
-            $this->addError($field, __('allocation.partner_release', [
-                'days' => $releaseDays,
+            $this->addError($field, __($wholeDays ? 'allocation.partner_release' : 'allocation.partner_release_hours', [
+                'days' => intdiv($releaseHours, 24),
+                'hours' => $releaseHours,
                 'email' => (string) $settings->get('site.email', config('mail.from.address')),
                 'whatsapp' => (string) $settings->get('site.whatsapp', ''),
             ]));

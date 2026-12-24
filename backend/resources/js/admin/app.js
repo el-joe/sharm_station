@@ -13,7 +13,7 @@ import { initItinerary } from './modules/itinerary.js';
 import { initDependentFields } from './modules/dependent-fields.js';
 import { initRoomCalendar } from './modules/room-calendar.js';
 import { initAjaxToggles, initAjaxActions } from './modules/ajax-actions.js';
-import { initClipboard, initDialogs, initCharCounters } from './modules/clipboard.js';
+import { initClipboard, initDialogs, initCharCounters, initGalleryPreviews } from './modules/clipboard.js';
 import { initRichEditors } from './modules/rich-editor.js';
 import { initOccupancyCalendar } from './modules/occupancy-calendar.js';
 import { initUnsavedGuard } from './modules/unsaved.js';
@@ -59,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initClipboard();
     initDialogs();
     initCharCounters();
+    initGalleryPreviews();
     initRichEditors();
     initOccupancyCalendar();
     initTemplatePreview();

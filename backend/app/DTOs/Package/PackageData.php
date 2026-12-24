@@ -42,6 +42,7 @@ final readonly class PackageData
             attributes: [
                 'title' => $translated('title'),
                 'slug' => $data['slug'],
+                ...(array_key_exists('slug_it', $data) ? ['slug_it' => $data['slug_it']] : []),
                 'summary' => $translated('summary'),
                 'description' => $translated('description'),
                 'cancellation_policy' => $translated('cancellation_policy'),

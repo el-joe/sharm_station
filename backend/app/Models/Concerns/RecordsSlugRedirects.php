@@ -13,9 +13,30 @@ trait RecordsSlugRedirects
     public static function bootRecordsSlugRedirects(): void
     {
         static::updated(function (Model $model): void {
-            if ($model->wasChanged('slug')) {
-                app(SlugRedirectService::class)->record($model, (string) $model->getOriginal('slug'), (string) $model->getAttribute('slug'));
+            // A former Italian slug redirects too; the first one replaced the English slug in Italian URLs.
+            foreach (['slug', 'slug_it'] as $column) {
+                if ($model->wasChanged($column) && filled($model->getOriginal($column))) {
+                    app(SlugRedirectService::class)->record($model, (string) $model->getOriginal($column), $model->localizedSlug($column === 'slug' ? 'en' : 'it'));
+                }
             }
         });
+    }
+
+    /**
+     * Slug of the product's URL in a language: the Italian slug when there is one, else the English slug.
+     */
+    public function localizedSlug(?string $locale = null): string
+    {
+        $own = ($locale ?? app()->getLocale()) === 'it' ? $this->getAttribute('slug_it') : null;
+
+        return (string) ($own ?: $this->getAttribute('slug'));
+    }
+
+    /**
+     * @return array{en: string, it: string}
+     */
+    public function slugs(): array
+    {
+        return ['en' => $this->localizedSlug('en'), 'it' => $this->localizedSlug('it')];
     }
 }

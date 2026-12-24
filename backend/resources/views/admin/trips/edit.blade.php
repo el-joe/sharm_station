@@ -74,8 +74,9 @@
             {{-- Basics --}}
             <div role="tabpanel" id="tab-basics" aria-labelledby="tab-basics-tab" class="space-y-4">
                 <x-admin.form-section title="Basics" description="Title, summary and description in English and Italian.">
-                    <x-admin.translatable name="title" label="Title" :value="$trip->getTranslations('title')" span="md:col-span-4" required-locale="en" />
-                    <x-admin.input name="slug" label="Slug" :value="$trip->slug" hint="Leave empty to generate from the English title." span="md:col-span-2" />
+                    <x-admin.translatable name="title" label="Title" :value="$trip->getTranslations('title')" required-locale="en" />
+                    <x-admin.input name="slug" label="Slug (English)" :value="$trip->slug" hint="The end of the page address. Leave empty to generate from the English title." span="md:col-span-3" />
+                    <x-admin.input name="slug_it" label="Slug (Italiano)" :value="$trip->slug_it" hint="Address of the Italian page. Leave empty to use the English slug." lang="it" span="md:col-span-3" />
                     <x-admin.translatable name="summary" label="Summary" type="textarea" :rows="2" :value="$trip->getTranslations('summary')" />
                     <x-admin.translatable name="description" label="Description" type="textarea" :rows="6" :value="$trip->getTranslations('description')" />
                 </x-admin.form-section>
@@ -105,8 +106,8 @@
                     <x-admin.input name="category" label="Category" :value="$trip->category" hint="e.g. snorkelling, desert, culture" span="md:col-span-2" />
                     <x-admin.input name="days" label="Days" type="number" min="1" :value="$trip->days ?? 1" span="md:col-span-1" />
                     <x-admin.input name="nights" label="Nights" type="number" min="0" :value="$trip->nights ?? 0" span="md:col-span-1" />
-                    <x-admin.input name="duration_hours" label="Duration (hours)" type="number" step="0.5" min="0" :value="$trip->duration_hours" span="md:col-span-1" />
-                    <x-admin.input name="free_cancellation_hours" label="Free cancellation (h)" type="number" min="0" :value="$trip->free_cancellation_hours" span="md:col-span-1" />
+                    <x-admin.input name="duration_hours" label="Duration (hours)" type="number" step="0.5" min="0" :value="$trip->duration_hours" span="md:col-span-2" />
+                    <x-admin.duration name="free_cancellation_hours" label="Free cancellation until" :value="$trip->free_cancellation_hours" :units="['Hours' => 1, 'Days' => 24, 'Months' => 720]" placeholder="None" hint="Before the trip starts. A month counts as 30 days." span="md:col-span-2" />
                 </x-admin.form-section>
 
                 @php
@@ -174,7 +175,8 @@
 
                 <x-admin.form-section title="Trip card" description="What the trip card shows in listings and on the home page.">
                     <x-admin.select name="card_badge" label="Photo badge" :options="TripCardBadge::options()" :selected="$trip->card_badge" placeholder="None" :select2="false" span="md:col-span-2" />
-                    <div data-field class="md:col-span-4">
+                    <x-admin.translatable name="card_badge_text" label="Photo badge: your own text (optional, replaces Best seller / Popular)" :value="$trip->getTranslations('card_badge_text')" span="md:col-span-4" />
+                    <div data-field class="md:col-span-6">
                         <input type="hidden" name="card_features_present" value="1">
                         <x-admin.select name="card_features[]" :label="'Card features — what\'s included (up to '.\App\Models\TripCardFeature::CARD_LIMIT.')'" :options="\App\Models\TripCardFeature::options()" :selected="old('card_features', $trip->card_features ?? [])" multiple placeholder="Choose features" span="" />
                     </div>
@@ -262,7 +264,7 @@
                                 <x-admin.input name="max_persons" label="Maximum people" type="number" min="1" :value="$trip->max_persons" placeholder="No limit" span="" />
                                 <x-admin.input name="deposit_percent" label="Deposit" type="number" step="0.01" min="0" max="100" suffix="%" :value="$trip->deposit_percent" span="" />
                                 <x-admin.select name="price_currency" label="Prices entered in" :options="\App\Enums\Currency::productPriceOptions()" :selected="$currency" :select2="false" hint="Clients see other currencies at the current rate" span="" />
-                                <x-admin.input name="release_days" label="Partner release (days)" type="number" min="0" max="365" :value="$trip->release_days" placeholder="No limit" hint="Partners book at least this many days ahead" span="" />
+                                <x-admin.duration name="release_hours" label="Partner release" :value="$trip->release_hours" placeholder="No limit" hint="Partners book at least this long before the day of the trip" span="" />
                             @endif
                         </div>
                     </section>
@@ -345,10 +347,7 @@
 
             {{-- SEO --}}
             <div role="tabpanel" id="tab-seo" aria-labelledby="tab-seo-tab" hidden>
-                <x-admin.form-section title="SEO" description="Search result title and description. Defaults to the trip title and summary.">
-                    <x-admin.input name="seo[title]" label="Meta title" :value="$trip->seo['title'] ?? null" maxlength="70" span="md:col-span-6" />
-                    <x-admin.textarea name="seo[description]" label="Meta description" :value="$trip->seo['description'] ?? null" :rows="3" maxlength="170" />
-                </x-admin.form-section>
+                @include('admin.partials.product-seo', ['seo' => $trip->seo, 'description' => 'Search result title and description. Defaults to the trip title and summary.'])
             </div>
         </form>
     </div>

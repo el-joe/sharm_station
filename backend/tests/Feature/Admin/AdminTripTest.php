@@ -286,14 +286,15 @@ test('trip photos, highlights and included lists are managed from the editor and
     $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [
         'slug' => $trip->slug, 'remove_cover_image' => '1',
         'gallery_present' => '1', 'gallery' => [['key' => $second->id, 'alt' => ['en' => 'Camp at dusk']]],
-        'gallery_files' => [UploadedFile::fake()->image('c.jpg')],
+        'gallery_files' => [UploadedFile::fake()->image('c.jpg')], 'gallery_new' => [['alt' => ['en' => 'Night sky', 'it' => '']]],
     ]))->assertSessionHasNoErrors();
 
     $media = $trip->media()->get();
     expect($trip->fresh()->cover_image)->toBeNull()
         ->and($media->pluck('id')->first())->toBe($second->id)
         ->and($media)->toHaveCount(2)
-        ->and($media->first()->getTranslations('alt'))->toBe(['en' => 'Camp at dusk']);
+        ->and($media->first()->getTranslations('alt'))->toBe(['en' => 'Camp at dusk'])
+        ->and($media->last()->getTranslations('alt'))->toBe(['en' => 'Night sky']);
     Storage::disk('public')->assertMissing(substr($first->path, strlen('/storage/')));
 
     $this->actingAs($this->admin)->post(route('admin.trips.update', $trip), [...perUnitTripPayload($this->destination), '_method' => 'PUT', 'gallery_files' => [UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')]])
@@ -373,4 +374,72 @@ test('a trip can show the Cancellation policy page instead of its own text', fun
     $this->getJson("/api/v1/trips/{$trip->slug}")
         ->assertJsonPath('data.cancellation_policy', "Free cancellation up to 24 hours.\nNo refund after.")
         ->assertJsonPath('data.cancellation_policy_page', true);
+});
+
+test('errors on newly added itinerary rows and route stops show next to their fields', function (): void {
+    $trip = snorkellingTrip();
+    $this->actingAs(staffUser(UserRole::SuperAdmin));
+
+    $this->followingRedirects()->from(route('admin.trips.edit', $trip))->put(route('admin.trips.update', $trip), tripForm($trip, null, [
+        'itinerary_present' => 1,
+        'itinerary' => ['n17' => ['title' => ['en' => 'Day one'], 'items' => ['n18' => ['title' => ['en' => '']]]]],
+        'route_stops' => ['n19' => ['name' => ['en' => ''], 'kind' => 'stop']],
+    ]))
+        ->assertSee('The timeline item title field is required.')
+        ->assertSee('The stop name field is required.');
+});
+
+test('the meta title and description are edited per language and served in the visitor language', function (): void {
+    $trip = snorkellingTrip(['seo' => ['title' => 'Old', 'locales' => ['it' => ['keywords' => ['snorkeling']]]]]);
+
+    $this->actingAs(staffUser(UserRole::SuperAdmin))->put(route('admin.trips.update', $trip), tripForm($trip, null, [
+        'seo' => ['title' => 'Snorkelling trip', 'description' => 'By boat.', 'locales' => ['it' => ['meta_title' => 'Gita snorkeling', 'meta_description' => '']]],
+    ]))->assertSessionHasNoErrors();
+
+    expect($trip->fresh()->seo['locales']['it'])->toBe(['keywords' => ['snorkeling'], 'meta_title' => 'Gita snorkeling', 'meta_description' => null]);
+
+    $this->getJson("/api/v1/trips/{$trip->slug}", ['Accept-Language' => 'it'])
+        ->assertJsonPath('data.seo', ['title' => 'Gita snorkeling', 'description' => 'By boat.']);
+    $this->getJson("/api/v1/trips/{$trip->slug}")->assertJsonPath('data.seo.title', 'Snorkelling trip');
+});
+
+test('free cancellation and partner release are typed in hours, days or months and stored in hours', function (): void {
+    $trip = snorkellingTrip();
+
+    $this->actingAs(staffUser(UserRole::SuperAdmin))->put(route('admin.trips.update', $trip), tripForm($trip, null, [
+        'free_cancellation_hours' => 2, 'free_cancellation_hours_unit' => 24, 'release_hours' => 6, 'release_hours_unit' => 1,
+    ]))->assertSessionHasNoErrors();
+
+    expect($trip->fresh()->free_cancellation_hours)->toBe(48)->and($trip->fresh()->release_hours)->toBe(6);
+    // Shown again in the largest unit that fits: 48 hours reads "2 days".
+    expect($this->get(route('admin.trips.edit', $trip))->getContent())->toMatch('/name="free_cancellation_hours"[^>]*value="2"/');
+});
+
+test('a trip card shows the own badge text of the visitor language', function (): void {
+    $trip = snorkellingTrip();
+
+    $this->actingAs(staffUser(UserRole::SuperAdmin))->put(route('admin.trips.update', $trip), tripForm($trip, null, [
+        'card_badge_text' => ['en' => 'Family favourite', 'it' => 'Per famiglie'],
+    ]))->assertSessionHasNoErrors();
+
+    $this->getJson("/api/v1/trips/{$trip->slug}?locale=it")->assertJsonPath('data.card_badge_text', 'Per famiglie');
+    $this->getJson("/api/v1/trips/{$trip->slug}")->assertJsonPath('data.card_badge_text', 'Family favourite');
+});
+
+test('a trip has its own Italian slug: both slugs open it and each language links to its own', function (): void {
+    $trip = snorkellingTrip();
+    $other = snorkellingTrip(['slug' => 'quad-safari']);
+    $admin = staffUser(UserRole::SuperAdmin);
+
+    $this->actingAs($admin)->put(route('admin.trips.update', $trip), tripForm($trip, null, ['slug_it' => 'Snorkeling a Ras Mohammed']))->assertSessionHasNoErrors();
+
+    $this->getJson('/api/v1/trips/snorkeling-a-ras-mohammed?locale=it')->assertOk()
+        ->assertJsonPath('data.slug', 'snorkeling-a-ras-mohammed')
+        ->assertJsonPath('data.slugs', ['en' => $trip->slug, 'it' => 'snorkeling-a-ras-mohammed']);
+    $this->getJson("/api/v1/trips/{$trip->slug}?locale=it")->assertOk()->assertJsonPath('data.slug', 'snorkeling-a-ras-mohammed');
+    $this->getJson('/api/v1/trips/snorkeling-a-ras-mohammed')->assertOk()->assertJsonPath('data.slug', $trip->slug);
+
+    // A slug of one language cannot be the slug of another trip in either language.
+    $this->actingAs($admin)->put(route('admin.trips.update', $other), tripForm($other, null, ['slug_it' => $trip->slug]))->assertSessionHasErrors('slug_it');
+    $this->actingAs($admin)->put(route('admin.trips.update', $other), tripForm($other, null, ['slug' => 'snorkeling-a-ras-mohammed']))->assertSessionHasErrors('slug');
 });

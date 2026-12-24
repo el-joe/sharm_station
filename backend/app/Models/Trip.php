@@ -28,12 +28,12 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
-    'type', 'destination_id', 'category', 'title', 'slug', 'summary', 'description', 'duration_hours', 'days', 'nights',
+    'type', 'destination_id', 'category', 'title', 'slug', 'slug_it', 'summary', 'description', 'duration_hours', 'days', 'nights',
     'private_enabled', 'group_enabled', 'pricing_mode', 'min_persons', 'max_persons', 'base_price', 'base_child_price',
-    'from_price', 'deposit_percent', 'release_days', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
+    'from_price', 'deposit_percent', 'release_hours', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
     'meeting_point', 'route_stops', 'lat', 'lng', 'vessel_name', 'itinerary_from', 'itinerary_to', 'vessel_facilities', 'meal_type',
     'cover_image', 'status', 'seo', 'featured', 'sort', 'unit_label', 'faq', 'what_to_bring', 'guide_languages',
-    'cancellation_policy', 'cancellation_from_page', 'cabins', 'card_badge', 'card_features', 'price_currency',
+    'cancellation_policy', 'cancellation_from_page', 'cabins', 'card_badge', 'card_badge_text', 'card_features', 'price_currency',
 ])]
 class Trip extends Model implements Priceable
 {
@@ -43,7 +43,7 @@ class Trip extends Model implements Priceable
     /**
      * @var list<string>
      */
-    protected array $translatable = ['title', 'summary', 'description', 'highlights', 'included', 'excluded', 'meeting_point', 'unit_label', 'faq', 'what_to_bring', 'cancellation_policy'];
+    protected array $translatable = ['title', 'summary', 'description', 'highlights', 'included', 'excluded', 'meeting_point', 'unit_label', 'faq', 'what_to_bring', 'cancellation_policy', 'card_badge_text'];
 
     /**
      * @return array<string, string>

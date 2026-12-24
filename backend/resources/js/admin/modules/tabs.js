@@ -74,7 +74,7 @@ export function initTabs() {
         });
 
         const fromHash = useHash && location.hash ? tabs.find((tab) => `#${tab.getAttribute('aria-controls')}` === location.hash) : null;
-        const withError = tabs.find((tab) => document.getElementById(tab.getAttribute('aria-controls'))?.querySelector('.form-error, .is-invalid'));
+        const withError = tabs.find((tab) => document.getElementById(tab.getAttribute('aria-controls'))?.querySelector('.form-error:not([hidden]), .is-invalid'));
         activate(withError ?? fromHash ?? tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]);
 
         if (fromHash) {

@@ -20,7 +20,7 @@ beforeEach(function () {
 });
 
 test('the catalogue carries the trip facts and, for one product, every partner price', function () {
-    $trip = snorkellingTrip(['base_price' => 40, 'release_days' => 3]);
+    $trip = snorkellingTrip(['base_price' => 40, 'release_hours' => 72]);
     $trip->childPolicy()->delete();
     $policy = $trip->childPolicy()->create(['children_allowed' => true, 'adult_from_age' => 12]);
     $policy->bands()->create(['min_age' => 0, 'max_age' => 3, 'discount_type' => DiscountType::Free]);

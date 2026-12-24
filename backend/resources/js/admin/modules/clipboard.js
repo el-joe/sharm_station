@@ -51,3 +51,24 @@ export function initCharCounters(root = document) {
         update();
     });
 }
+
+/**
+ * Gallery uploads: <ul data-gallery-new="file-input-id"> followed by a <template> row (uses __INDEX__) shows the
+ * chosen files with their alt text inputs before the form is saved.
+ */
+export function initGalleryPreviews(root = document) {
+    root.querySelectorAll('[data-gallery-new]').forEach((list) => {
+        const input = document.getElementById(list.dataset.galleryNew);
+        const template = list.nextElementSibling;
+
+        input?.addEventListener('change', () => {
+            list.querySelectorAll('img').forEach((image) => URL.revokeObjectURL(image.src));
+            list.replaceChildren(...[...input.files].map((file, index) => {
+                const row = document.createRange().createContextualFragment(template.innerHTML.replaceAll('__INDEX__', index)).firstElementChild;
+                row.querySelector('img').src = URL.createObjectURL(file);
+
+                return row;
+            }));
+        });
+    });
+}

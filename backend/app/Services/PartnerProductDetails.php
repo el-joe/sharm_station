@@ -67,7 +67,13 @@ class PartnerProductDetails
             'route' => $product instanceof Package ? $product->stages->map(fn (PackageStage $stage): ?string => $stage->destination?->name)->filter()->unique()->values()->all() : [],
             'free_cancellation_hours' => $owner?->getAttribute('free_cancellation_hours'),
             // Partners book at least this many days before the service (supplier contract).
-            'release_days' => $owner instanceof Trip || $owner instanceof Building ? $owner->release_days : null,
+            // Trips release by the hour; release_days is that period in whole days, for the date pickers.
+            'release_days' => match (true) {
+                $owner instanceof Building => $owner->release_days,
+                $owner instanceof Trip && $owner->release_hours !== null => (int) ceil($owner->release_hours / 24),
+                default => null,
+            },
+            'release_hours' => $owner instanceof Trip ? $owner->release_hours : null,
             'deposit_percent' => $owner?->getAttribute('deposit_percent') !== null ? (float) $owner->getAttribute('deposit_percent') : null,
             'room' => $product instanceof Room ? $this->roomFacts($product) : null,
         ];

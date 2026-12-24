@@ -36,7 +36,7 @@ function useNileFacts(trip: TripSummary) {
 function NileOverlays({ trip, large }: { trip: TripSummary; large?: boolean }) {
   const t = useTranslations("card");
   const stars = trip.cruise?.stars;
-  const highlight = trip.card_badge ?? (trip.badges.includes("best_seller") ? "best_seller" : null);
+  const highlight = trip.card_badge ?? (trip.badges.includes("best_seller") || trip.card_badge_text ? "best_seller" : null);
   const HighlightIcon = highlight === "popular" ? Flame : Crown;
   const pill = cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 font-semibold shadow-sm", large ? "h-8 text-[13px]" : "h-7 text-xs");
   return (
@@ -48,7 +48,7 @@ function NileOverlays({ trip, large }: { trip: TripSummary; large?: boolean }) {
       {highlight && (
         <span className="absolute bottom-3 start-3 z-10 inline-flex h-7 items-center gap-1.5 rounded-pill bg-gold-500 px-3 text-xs font-bold uppercase tracking-wide text-white shadow-sm">
           <HighlightIcon className="size-4" aria-hidden />
-          {t(highlight === "popular" ? "popular" : "bestSeller")}
+          {trip.card_badge_text || t(highlight === "popular" ? "popular" : "bestSeller")}
         </span>
       )}
       <FavouriteButton kind="trip" item={trip} className={large ? "md:end-4 md:top-4" : undefined} />

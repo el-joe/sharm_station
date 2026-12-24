@@ -184,7 +184,7 @@ function byProperty(items: PartnerCatalogueItem[]): PartnerCatalogueItem[][] {
 }
 
 /** Free cancellation and the partner release period: the conditions of a product or property. */
-export function ConditionChips({ item }: { item: Pick<PartnerCatalogueItem, "free_cancellation_hours" | "release_days"> }) {
+export function ConditionChips({ item }: { item: Pick<PartnerCatalogueItem, "free_cancellation_hours" | "release_days" | "release_hours"> }) {
   const t = useTranslations("partnerPanel.newBooking.catalogue");
   return (
     <>
@@ -195,7 +195,7 @@ export function ConditionChips({ item }: { item: Pick<PartnerCatalogueItem, "fre
       )}
       {item.release_days != null && (
         <Chip icon={<CalendarClock aria-hidden />} tone="warning">
-          {t("releaseDays", { count: item.release_days })}
+          {item.release_hours && item.release_hours % 24 ? t("releaseHours", { count: item.release_hours }) : t("releaseDays", { count: item.release_days })}
         </Chip>
       )}
     </>

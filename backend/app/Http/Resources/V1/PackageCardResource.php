@@ -26,7 +26,7 @@ class PackageCardResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'slug' => $this->slug,
+            'slug' => $this->localizedSlug(),
             'title' => $this->title,
             'summary' => $this->summary,
             'cover_image' => $this->cover_image,

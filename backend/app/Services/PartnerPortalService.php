@@ -258,6 +258,7 @@ class PartnerPortalService
                     'commission' => ['percent' => $commission->percent, 'source' => $commission->source->value],
                     'nationality_group' => $groupSummary,
                     'release_days' => $facts['release_days'],
+                    'release_hours' => $facts['release_hours'],
                     'unit_label' => $facts['unit_label'],
                     'details' => $resolved !== null ? $this->details->prices($product, $resolved, $commission) : null,
                 ];

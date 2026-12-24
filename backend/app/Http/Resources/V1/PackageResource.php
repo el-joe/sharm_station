@@ -13,6 +13,7 @@ use App\Models\PackageStage;
 use App\Models\PackageStageTrip;
 use App\Services\MediaService;
 use App\Services\ReviewService;
+use App\Services\SeoService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -108,7 +109,8 @@ class PackageResource extends JsonResource
             ])->all(),
             ...$this->practicalInfo($this->resource),
             'media' => MediaService::present($this->gallery),
-            'seo' => $this->seo,
+            'seo' => SeoService::present($this->seo),
+            'slugs' => $this->slugs(),
         ];
     }
 
@@ -121,7 +123,7 @@ class PackageResource extends JsonResource
 
         return [
             'id' => $trip->id,
-            'slug' => $trip->slug,
+            'slug' => $trip->localizedSlug(),
             'type' => $trip->type->value,
             'title' => $trip->title,
             'summary' => $trip->summary,
@@ -160,7 +162,7 @@ class PackageResource extends JsonResource
                         'type' => 'trip',
                         'time' => null,
                         'title' => $stageTrip->trip->title,
-                        'trip_slug' => $stageTrip->trip->slug,
+                        'trip_slug' => $stageTrip->trip->localizedSlug(),
                         'transfer_included' => false,
                     ];
                 }

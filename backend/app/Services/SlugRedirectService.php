@@ -49,15 +49,18 @@ class SlugRedirectService
         $redirect = $this->redirects->findByOldSlug($type, $slug);
         $subject = $redirect?->subject;
 
-        if ($subject === null || ! $this->isPublic($subject) || $subject->getAttribute('slug') === $slug) {
+        // Trips and packages have a slug per language.
+        $current = $subject !== null && method_exists($subject, 'localizedSlug') ? $subject->localizedSlug($locale) : (string) $subject?->getAttribute('slug');
+
+        if ($subject === null || ! $this->isPublic($subject) || $current === $slug) {
             return null;
         }
 
         return [
             'type' => $type,
             'old_slug' => $slug,
-            'slug' => (string) $subject->getAttribute('slug'),
-            'path' => '/'.$locale.'/'.$this->segment($subject).'/'.$subject->getAttribute('slug'),
+            'slug' => $current,
+            'path' => '/'.$locale.'/'.$this->segment($subject).'/'.$current,
             'status' => 301,
         ];
     }

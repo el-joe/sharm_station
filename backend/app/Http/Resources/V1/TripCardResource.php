@@ -26,7 +26,7 @@ class TripCardResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'slug' => $this->slug,
+            'slug' => $this->localizedSlug(),
             'type' => $this->type->value,
             'category' => $this->category,
             'title' => $this->title,
@@ -48,6 +48,8 @@ class TripCardResource extends JsonResource
             'free_cancellation_hours' => $this->free_cancellation_hours,
             'featured' => $this->featured,
             'card_badge' => $this->card_badge?->value,
+            // Own ribbon wording; without it the website writes the label of card_badge.
+            'card_badge_text' => filled($this->card_badge_text) ? (string) $this->card_badge_text : null,
             'card_features' => TripCardFeature::present($this->card_features),
             'unit_label' => $this->unit_label,
             'media' => $this->whenLoaded('media', fn () => $this->media->map(fn (TripMedia $media): array => ['path' => $media->path, 'alt' => $media->alt])->values()),

@@ -34,6 +34,7 @@ return [
     'options_multi_day_only' => 'Le camere si possono aggiungere solo ai prodotti di più giorni.',
     'trip_every_guest' => 'Ogni ospite deve essere assegnato a una camera.',
     'trip_cannot_fit' => 'Queste camere non possono ospitare :count persone, aggiungi una camera.',
+    'partner_release_hours' => 'Questo prodotto va prenotato almeno :hours ore prima del giorno del servizio (release). Per date successive contattateci via e-mail (:email) o WhatsApp (:whatsapp).',
     'partner_release' => 'Questo prodotto va prenotato almeno :days giorni prima dell\'arrivo (release). Per date successive contattateci via e-mail (:email) o WhatsApp (:whatsapp).',
     'partner_max_rooms' => 'I partner possono prenotare al massimo :max camere per prenotazione. Per gruppi più numerosi contattateci via e-mail (:email) o WhatsApp (:whatsapp).',
 ];

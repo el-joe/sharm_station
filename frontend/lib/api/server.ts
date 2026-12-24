@@ -98,7 +98,21 @@ export async function getCatalogueKeys() {
     api.packages({ per_page: 48 }, { locale: "en" }),
     api.rooms({}, { locale: "en" }),
   ]);
+  // Italian slugs by English slug, for the sitemap (most products share one slug).
+  const italian = await Promise.all([
+    api.trips({ type: "single_day", per_page: 48 }, { locale: "it" }),
+    api.trips({ type: "multi_day", per_page: 48 }, { locale: "it" }),
+    api.trips({ type: "nile", per_page: 48 }, { locale: "it" }),
+    api.packages({ per_page: 48 }, { locale: "it" }),
+  ]).catch(() => []);
+  const english = [single, multi, nile, packages];
+  const it: Record<string, string> = {};
+  italian.forEach((list, i) => list.data.forEach((t) => {
+    const en = english[i].data.find((e) => e.id === t.id);
+    if (en && en.slug !== t.slug) it[en.slug] = t.slug;
+  }));
   const keys = {
+    it,
     trips: [...single.data, ...multi.data].map((t) => t.slug),
     nile: nile.data.map((t) => t.slug),
     packages: packages.data.map((t) => t.slug),
@@ -158,4 +172,14 @@ export async function notFoundOrMoved(segment: RedirectSegment, slug: string, lo
   const moved = await getMovedPath(segment, slug, locale);
   if (moved) permanentRedirect(moved);
   notFound();
+}
+
+/** Pathname per locale of a product page ("/trips/gita-in-barca" in Italian), for canonical and hreflang. */
+export function localizedPaths(segment: RedirectSegment, slugs: Record<string, string> | null | undefined) {
+  return slugs ? Object.fromEntries(Object.entries(slugs).map(([l, s]) => [l, `/${segment}/${s}`])) : null;
+}
+
+/** A product opened with the slug of another language moves to its own address (one URL per language). */
+export function redirectToOwnSlug(segment: RedirectSegment, slug: string, own: string, locale: Locale) {
+  if (own !== decodeURIComponent(slug)) permanentRedirect(`/${locale}/${segment}/${own}`);
 }

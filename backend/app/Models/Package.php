@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'destination_id', 'title', 'slug', 'summary', 'description', 'days', 'nights', 'private_enabled', 'group_enabled',
+    'destination_id', 'title', 'slug', 'slug_it', 'summary', 'description', 'days', 'nights', 'private_enabled', 'group_enabled',
     'pricing_mode', 'min_persons', 'max_persons', 'price_mode', 'base_price', 'base_child_price',
     'discount_percent', 'from_price', 'deposit_percent', 'free_cancellation_hours', 'highlights', 'included', 'excluded',
     'cover_image', 'gallery', 'status', 'seo', 'featured', 'sort', 'transfers_included', 'faq', 'what_to_bring', 'guide_languages',

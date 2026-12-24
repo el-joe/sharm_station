@@ -88,6 +88,7 @@ export interface RawTripCard {
   rating?: number | null;
   reviews_count?: number | null;
   card_badge?: TripCardBadge | null;
+  card_badge_text?: string | null;
   card_features?: CardFeature[] | null;
   media?: { path: string; alt: string | null }[] | null;
   recent_bookings?: number | null;
@@ -155,6 +156,7 @@ export interface RawTripDetail extends RawTripCard {
     cabins?: { label: string; stars: number | null }[] | null;
   } | null;
   seo: { title?: string; description?: string } | null;
+  slugs?: Record<string, string> | null;
   room_options?: RawRoomOption[] | null;
   faq?: { question: string; answer: string }[] | null;
   what_to_bring?: string[] | null;
@@ -602,6 +604,7 @@ export function mapTripCard(raw: RawTripCard): TripSummary {
     free_cancellation: free,
     badges: free ? ["free_cancellation"] : [],
     card_badge: raw.card_badge ?? null,
+    card_badge_text: raw.card_badge_text ?? null,
     card_features: raw.card_features ?? [],
     featured: raw.featured,
     created_at: "",
@@ -684,6 +687,7 @@ export interface RawPackageDetail extends Omit<RawPackageCard, "stages"> {
   guest_reviews?: GuestReviews | null;
   cancellation_policy?: string | null;
   seo: { title?: string; description?: string } | null;
+  slugs?: Record<string, string> | null;
   media?: RawTripDetail["media"] | null;
 }
 
@@ -736,6 +740,8 @@ export function mapPackageDetail(raw: RawPackageDetail, locale: Locale): TripDet
       start_day: s.start_day,
     })),
     transfers_included: true,
+    seo: raw.seo,
+    slugs: raw.slugs ?? null,
     faq: raw.faq ?? [],
     what_to_bring: raw.what_to_bring ?? [],
     guide_languages: (raw.guide_languages ?? []).map((l) => l.label),
@@ -844,6 +850,7 @@ export function mapTripDetail(raw: RawTripDetail, locale: Locale): TripDetail {
     stages: null,
     transfers_included: false,
     seo: raw.seo,
+    slugs: raw.slugs ?? null,
     room_options: (raw.room_options ?? []).map(mapRoomOption),
   };
 }

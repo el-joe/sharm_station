@@ -445,7 +445,7 @@ function TripConfig({
           </Field>
           <div id="cfg-date-rule" className="-mt-2 flex flex-col gap-1 text-xs text-ink-500">
             <p>{bookingType === "private" ? tb("privateRule", { hours: trip.availability.private?.lead_time_hours ?? 24 }) : weekdays.length >= 7 ? tb("groupDaily") : weekdays.length ? tb("groupRule", { days: format.list(weekdays, { type: "conjunction" }) }) : ""}</p>
-            {release > 0 && <p className="font-semibold text-[#7a5600]">{t("releaseRule", { count: release })}</p>}
+            {release > 0 && <p className="font-semibold text-[#7a5600]">{item.release_hours && item.release_hours % 24 ? t("releaseRuleHours", { count: item.release_hours }) : t("releaseRule", { count: release })}</p>}
             {travelDate && !dateOk && now && (
               <p className="text-sm text-error" role="alert">
                 {tooSoon ? t("tooSoon", { count: release }) : bookingType === "private" ? te("privateDate") : te("groupDate")}

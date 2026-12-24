@@ -66,7 +66,7 @@ class SearchSuggestService
             ? []
             : $this->trips->suggest($query->tokens, $types, $query->limit)->map(fn (Trip $trip): array => [
                 'type' => 'trip',
-                'value' => $trip->slug,
+                'value' => $trip->localizedSlug(),
                 'label' => $trip->title,
                 'location' => $this->location([$trip->destination?->name]),
                 'meta' => ['trip_type' => $trip->type->value],
@@ -87,7 +87,7 @@ class SearchSuggestService
             ? []
             : $this->packages->suggest($query->tokens, $query->limit)->map(fn (Package $package): array => [
                 'type' => 'package',
-                'value' => $package->slug,
+                'value' => $package->localizedSlug(),
                 'label' => $package->title,
                 'location' => $this->location([$package->destination?->name]),
                 'meta' => [],

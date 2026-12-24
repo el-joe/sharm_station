@@ -56,8 +56,9 @@
             {{-- Basics --}}
             <div role="tabpanel" id="tab-basics" aria-labelledby="tab-basics-tab" class="space-y-4">
                 <x-admin.form-section title="Basics" description="Title, summary and description in English and Italian.">
-                    <x-admin.translatable name="title" label="Title" :value="$package->getTranslations('title')" span="md:col-span-4" required-locale="en" />
-                    <x-admin.input name="slug" label="Slug" :value="$package->slug" hint="Leave empty to generate from the English title." span="md:col-span-2" />
+                    <x-admin.translatable name="title" label="Title" :value="$package->getTranslations('title')" required-locale="en" />
+                    <x-admin.input name="slug" label="Slug (English)" :value="$package->slug" hint="The end of the page address. Leave empty to generate from the English title." span="md:col-span-3" />
+                    <x-admin.input name="slug_it" label="Slug (Italiano)" :value="$package->slug_it" hint="Address of the Italian page. Leave empty to use the English slug." lang="it" span="md:col-span-3" />
                     <x-admin.translatable name="summary" label="Summary" type="textarea" :rows="2" :value="$package->getTranslations('summary')" />
                     <x-admin.translatable name="description" label="Description" type="textarea" :rows="5" :value="$package->getTranslations('description')" />
                 </x-admin.form-section>
@@ -67,7 +68,7 @@
                     <x-admin.input name="days" label="Days" type="number" min="1" :value="$package->days" span="md:col-span-1" required />
                     <x-admin.input name="nights" label="Nights" type="number" min="0" :value="$package->nights" span="md:col-span-1" />
                     <x-admin.select name="status" label="Status" :options="PublishStatus::options()" :selected="$package->status ?? PublishStatus::Draft" :select2="false" span="md:col-span-2" />
-                    <x-admin.input name="free_cancellation_hours" label="Free cancellation (h)" type="number" min="0" :value="$package->free_cancellation_hours" span="md:col-span-2" />
+                    <x-admin.duration name="free_cancellation_hours" label="Free cancellation until" :value="$package->free_cancellation_hours" :units="['Hours' => 1, 'Days' => 24, 'Months' => 720]" placeholder="None" hint="Before the package starts. A month counts as 30 days." span="md:col-span-2" />
                     <x-admin.switch name="featured" label="Featured" description="Shown on the home page" :checked="$package->featured" span="md:col-span-2" />
                 </x-admin.form-section>
 
@@ -84,10 +85,7 @@
                     <x-admin.translatable name="cancellation_policy" label="Cancellation policy (own text)" type="textarea" :rows="2" :value="$package->getTranslations('cancellation_policy')" />
                 </x-admin.form-section>
 
-                <x-admin.form-section title="SEO" description="Search result title and description. Defaults to the package title and summary.">
-                    <x-admin.input name="seo[title]" label="Meta title" :value="$package->seo['title'] ?? null" maxlength="70" span="md:col-span-6" />
-                    <x-admin.textarea name="seo[description]" label="Meta description" :value="$package->seo['description'] ?? null" :rows="3" maxlength="170" />
-                </x-admin.form-section>
+                @include('admin.partials.product-seo', ['seo' => $package->seo, 'description' => 'Search result title and description. Defaults to the package title and summary.'])
             </div>
 
             {{-- Stages --}}

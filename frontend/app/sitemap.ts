@@ -35,12 +35,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...posts.map((p) => `/blog/${p.slug}`),
   ];
   // One entry per locale, each listing every language version (hreflang).
+  // Trips and packages can have an Italian slug: "/trips/boat-trip" is "/trips/gita-in-barca" in Italian.
+  const own = (locale: string, path: string) => {
+    const [, segment, slug] = path.split("/");
+    return locale === "it" && slug && keys.it[slug] && ["trips", "nile", "packages"].includes(segment) ? `/${segment}/${keys.it[slug]}` : path;
+  };
   return paths.flatMap((path) =>
     routing.locales.map((locale) => ({
-      url: `${SITE_URL}/${locale}${path}`,
+      url: `${SITE_URL}/${locale}${own(locale, path)}`,
       changeFrequency: path === "" ? ("daily" as const) : ("weekly" as const),
       priority: path === "" ? 1 : path.split("/").length > 2 ? 0.7 : 0.8,
-      alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`])) },
+      alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `${SITE_URL}/${l}${own(l, path)}`])) },
     })),
   );
 }

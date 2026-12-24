@@ -72,7 +72,7 @@ class PackageRepository extends BaseRepository implements PackageRepositoryInter
     {
         return $this->query()
             ->published()
-            ->where('slug', $slug)
+            ->where(fn ($query) => $query->where('slug', $slug)->orWhere('slug_it', $slug))
             ->with([
                 'destination',
                 'stages.destination',

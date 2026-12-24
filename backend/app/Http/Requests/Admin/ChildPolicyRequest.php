@@ -23,7 +23,11 @@ class ChildPolicyRequest extends FormRequest
     {
         $this->merge([
             'children_allowed' => $this->boolean('children_allowed'),
-            'bands' => array_values($this->input('bands', [])),
+            // Contracts write "0 to 3.99": a child is 3 until the fourth birthday, so the whole years are what counts.
+            'bands' => array_map(fn ($band): array => [
+                ...(array) $band,
+                ...array_map(fn ($age) => is_numeric($age) ? (int) floor((float) $age) : $age, array_intersect_key((array) $band, ['min_age' => 0, 'max_age' => 0])),
+            ], array_values($this->input('bands', []))),
         ]);
     }
 

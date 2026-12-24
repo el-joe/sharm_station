@@ -35,7 +35,7 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
     <Badge tone="neutral" icon={BadgeIcons.deposit}>{t("depositOnly")}</Badge>
   ) : null;
   // Bottom-left: highlight ribbon set in the admin "Trip card" section.
-  const highlight = trip.card_badge ?? (trip.badges.includes("best_seller") ? "best_seller" : null);
+  const highlight = trip.card_badge ?? (trip.badges.includes("best_seller") || trip.card_badge_text ? "best_seller" : null);
   const HighlightIcon = highlight === "popular" ? Flame : Crown;
 
   const tourType = multiDay
@@ -64,7 +64,7 @@ export function TripCard({ trip, className, priority = false }: { trip: TripSumm
         {highlight && (
           <span className="absolute bottom-3 start-3 inline-flex h-7 items-center gap-1.5 rounded-pill bg-gold-500 px-3 text-xs font-bold uppercase tracking-wide text-white shadow-sm">
             <HighlightIcon className="size-4" aria-hidden />
-            {t(highlight === "popular" ? "popular" : "bestSeller")}
+            {trip.card_badge_text || t(highlight === "popular" ? "popular" : "bestSeller")}
           </span>
         )}
         <FavouriteButton kind="trip" item={trip} />

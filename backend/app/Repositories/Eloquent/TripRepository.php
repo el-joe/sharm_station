@@ -86,7 +86,7 @@ class TripRepository extends BaseRepository implements TripRepositoryInterface
     {
         return $this->withRecentBookings($this->query())
             ->published()
-            ->where('slug', $slug)
+            ->where(fn ($query) => $query->where('slug', $slug)->orWhere('slug_it', $slug))
             ->with([
                 'destination',
                 'unitOptions',

@@ -112,7 +112,23 @@ class SeoService
             return $stored;
         }
 
-        return self::syncLegacyKeys(array_replace($stored ?? [], $incoming), fromLocales: false);
+        return self::syncLegacyKeys(array_replace_recursive($stored ?? [], $incoming), fromLocales: false);
+    }
+
+    /**
+     * Meta title and description the website shows in the request locale (English when the locale has none).
+     *
+     * @param  array<string, mixed>|null  $seo
+     * @return array{title: string|null, description: string|null}
+     */
+    public static function present(?array $seo): array
+    {
+        $own = (array) ($seo['locales'][app()->getLocale()] ?? []);
+
+        return [
+            'title' => ($own['meta_title'] ?? null) ?: ($seo['title'] ?? null),
+            'description' => ($own['meta_description'] ?? null) ?: ($seo['description'] ?? null),
+        ];
     }
 
     /**

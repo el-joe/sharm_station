@@ -6,6 +6,7 @@ use App\Enums\Currency;
 use App\Enums\PackagePriceMode;
 use App\Enums\PublishStatus;
 use App\Enums\VehicleType;
+use App\Http\Requests\Concerns\ConvertsDurations;
 use App\Models\Package;
 use App\Services\MediaService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -18,6 +19,8 @@ use Illuminate\Validation\Validator;
  */
 class PackageRequest extends FormRequest
 {
+    use ConvertsDurations;
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->can('manage-prices');
@@ -26,10 +29,12 @@ class PackageRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $title = (array) $this->input('title', []);
+        $this->mergeHours('free_cancellation_hours');
 
         $this->merge([
             'cancellation_from_page' => $this->boolean('cancellation_from_page'),
             'slug' => Str::slug((string) ($this->input('slug') ?: ($title['en'] ?? ''))),
+            'slug_it' => Str::slug((string) $this->input('slug_it')) ?: null,
             'stages' => array_values(array_map(fn ($stage): array => [
                 ...(array) $stage,
                 'trips' => array_values(array_filter((array) (((array) $stage)['trips'] ?? []), fn ($trip): bool => filled(((array) $trip)['trip_id'] ?? null))),
@@ -54,7 +59,8 @@ class PackageRequest extends FormRequest
             'title' => ['required', 'array'],
             'title.en' => ['required', 'string', 'max:180'],
             'title.it' => ['nullable', 'string', 'max:180'],
-            'slug' => ['required', 'string', 'max:180', Rule::unique('packages', 'slug')->ignore($package?->id)],
+            'slug' => ['required', 'string', 'max:180', Rule::unique('packages', 'slug')->ignore($package?->id), Rule::unique('packages', 'slug_it')->ignore($package?->id)],
+            'slug_it' => ['nullable', 'string', 'max:180', Rule::unique('packages', 'slug_it')->ignore($package?->id), Rule::unique('packages', 'slug')->ignore($package?->id)],
             'summary' => ['nullable', 'array'],
             'summary.*' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'array'],
@@ -74,6 +80,8 @@ class PackageRequest extends FormRequest
             'seo' => ['nullable', 'array'],
             'seo.title' => ['nullable', 'string', 'max:70'],
             'seo.description' => ['nullable', 'string', 'max:170'],
+            'seo.locales.it.meta_title' => ['nullable', 'string', 'max:70'],
+            'seo.locales.it.meta_description' => ['nullable', 'string', 'max:170'],
             'days' => ['required', 'integer', 'min:1', 'max:60'],
             'nights' => ['required', 'integer', 'min:0', 'max:60'],
             'status' => ['required', Rule::enum(PublishStatus::class)],

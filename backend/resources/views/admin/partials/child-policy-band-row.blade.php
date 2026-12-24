@@ -3,7 +3,8 @@
     <span data-band-dot class="size-3 shrink-0 rounded-full bg-ink-300" aria-hidden="true"></span>
     <input type="number" min="0" max="17" name="bands[{{ $index }}][min_age]" data-band-min value="{{ $row['min_age'] ?? '' }}" aria-label="From age" @class(['form-control w-14! px-2 text-center', 'is-invalid' => $err('min_age')])>
     <span>to</span>
-    <input type="number" min="0" max="17" name="bands[{{ $index }}][max_age]" data-band-max value="{{ $row['max_age'] ?? '' }}" aria-label="To age" @class(['form-control w-14! px-2 text-center', 'is-invalid' => $err('max_age')])>
+    <input type="number" min="0" max="17" name="bands[{{ $index }}][max_age]" data-band-max value="{{ $row['max_age'] ?? '' }}" aria-label="To age (up to the day before the next birthday)" @class(['form-control w-14! px-2 text-center', 'is-invalid' => $err('max_age')])>
+    <span class="-ml-1 text-ink-500" title="Up to the day before the next birthday">.99</span>
     <select name="bands[{{ $index }}][discount_type]" data-band-type aria-label="Child pays" class="form-control w-auto! min-w-32 flex-1">
         @foreach (['free' => 'Free', 'percent' => '% off adult', 'fixed_price' => 'Fixed price', 'fixed_amount' => 'Amount off adult'] as $value => $label)
             <option value="{{ $value }}" @selected(($row['discount_type'] ?? 'percent') === $value)>{{ $label }}</option>

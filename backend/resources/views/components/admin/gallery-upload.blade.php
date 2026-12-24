@@ -33,9 +33,23 @@
     <input id="f-gallery-files" name="gallery_files[]" type="file" multiple accept="image/jpeg,image/png,image/webp"
            @if ($error) aria-invalid="true" aria-describedby="f-gallery-files-error" @else aria-describedby="f-gallery-files-hint" @endif
            @class(['form-control', 'is-invalid' => $error])>
+    {{-- Photos chosen above, before the save: preview and alt text per language (gallery.js). --}}
+    <ul data-gallery-new="f-gallery-files" class="mt-3 grid grid-cols-1 gap-3 empty:hidden sm:grid-cols-2 lg:grid-cols-3"></ul>
+    <template>
+        <li class="rounded-control border border-dashed border-primary-500 bg-white p-2">
+            <div class="relative">
+                <img src="" alt="" class="aspect-[4/3] w-full rounded-image object-cover">
+                <span class="absolute top-2 left-2 rounded-pill bg-primary-700 px-2 py-0.5 text-xs font-semibold text-white">New</span>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                <input type="text" name="gallery_new[__INDEX__][alt][en]" maxlength="160" lang="en" placeholder="Alt text (EN)" aria-label="New photo alt text (English)" class="form-control">
+                <input type="text" name="gallery_new[__INDEX__][alt][it]" maxlength="160" lang="it" placeholder="Alt text (IT)" aria-label="New photo alt text (Italiano)" class="form-control">
+            </div>
+        </li>
+    </template>
     @if ($error)
         <p id="f-gallery-files-error" class="form-error">{{ $error }}</p>
     @else
-        <p id="f-gallery-files-hint" class="form-hint">Drag photos to change their order. Add photos by selecting several files at once: JPG, PNG or WebP, max 5 MB each, up to 20 per save. Changes apply when you save.</p>
+        <p id="f-gallery-files-hint" class="form-hint">Drag photos to change their order. Add photos by selecting several files at once and write their alt text below: JPG, PNG or WebP, max 5 MB each, up to 20 per save. Changes apply when you save.</p>
     @endif
 </div>

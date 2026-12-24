@@ -44,7 +44,7 @@ class TripPricingEngine
         $persons = $request->persons();
 
         $this->validateParty($trip, $request);
-        $this->checkPartnerRelease($trip->release_days, $request->travelDate, 'travel_date');
+        $this->checkPartnerRelease($trip->release_hours, $request->travelDate, 'travel_date');
 
         $availabilityError = $this->availability->check($trip, $request->bookingType, $request->travelDate);
 
