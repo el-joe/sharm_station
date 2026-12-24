@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffUserController;
 use App\Http\Controllers\Admin\TransferController;
 use App\Http\Controllers\Admin\TripCardFeatureController;
+use App\Http\Controllers\Admin\TripCategoryController;
 use App\Http\Controllers\Admin\TripController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use Illuminate\Support\Facades\Route;
@@ -101,6 +102,10 @@ Route::middleware(['auth', 'staff', 'two-factor'])->group(function (): void {
     Route::post('trip-card-features', [TripCardFeatureController::class, 'store'])->name('trip-card-features.store');
     Route::put('trip-card-features/{tripCardFeature}', [TripCardFeatureController::class, 'update'])->name('trip-card-features.update');
     Route::delete('trip-card-features/{tripCardFeature}', [TripCardFeatureController::class, 'destroy'])->name('trip-card-features.destroy');
+    Route::get('trip-categories', [TripCategoryController::class, 'index'])->name('trip-categories.index');
+    Route::post('trip-categories', [TripCategoryController::class, 'store'])->name('trip-categories.store');
+    Route::put('trip-categories/{tripCategory}', [TripCategoryController::class, 'update'])->name('trip-categories.update');
+    Route::delete('trip-categories/{tripCategory}', [TripCategoryController::class, 'destroy'])->name('trip-categories.destroy');
     Route::get('amenities', [AmenityController::class, 'index'])->name('amenities.index');
     Route::post('amenities', [AmenityController::class, 'store'])->name('amenities.store');
     Route::put('amenities/{amenity}', [AmenityController::class, 'update'])->name('amenities.update');

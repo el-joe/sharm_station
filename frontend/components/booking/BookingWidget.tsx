@@ -215,7 +215,7 @@ export function BookingWidget({ trip }: { trip: TripDetail }) {
   return (
     <>
       <div id="book" className="hidden rounded-card border border-ink-100 bg-white p-6 shadow-card lg:block">
-        <WidgetHeader trip={trip} />
+        <WidgetHeader trip={trip} livePrice={quote.isError ? null : (quote.data?.per_person_price ?? null)} />
         {body("d")}
       </div>
 
@@ -250,13 +250,14 @@ export function BookingWidget({ trip }: { trip: TripDetail }) {
   );
 }
 
-function WidgetHeader({ trip }: { trip: TripDetail }) {
+// livePrice: the per-person price of the current quote, so the header follows the Private/Group choice and the date.
+function WidgetHeader({ trip, livePrice }: { trip: TripDetail; livePrice: number | null }) {
   const t = useTranslations("booking");
   return (
     <div className="mb-6 border-b border-ink-100 pb-5">
       <p className="flex items-baseline gap-2">
-        <span className="text-sm text-ink-500">{t("from")}</span>
-        <Price amount={trip.price_from} className="text-[32px] font-bold leading-9 text-ink-900" />
+        {livePrice == null && <span className="text-sm text-ink-500">{t("from")}</span>}
+        <Price amount={livePrice ?? trip.price_from} className="text-[32px] font-bold leading-9 text-ink-900" />
         <span className="text-sm text-ink-500">{trip.pricing_mode === "per_unit" ? t("perUnit", { unit: trip.unit_label ?? "" }) : t("perPerson")}</span>
       </p>
       {trip.free_cancellation && (

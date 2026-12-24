@@ -103,7 +103,7 @@
                         <x-admin.select name="type" label="Type" :options="collect(TripType::options())->except('nile')->all()" :selected="$trip->type" :select2="false" span="md:col-span-2" />
                     @endif
                     <x-admin.select name="status" label="Status" :options="PublishStatus::options()" :selected="$trip->status ?? PublishStatus::Draft" :select2="false" span="md:col-span-2" />
-                    <x-admin.input name="category" label="Category" :value="$trip->category" hint="e.g. snorkelling, desert, culture" span="md:col-span-2" />
+                    <x-admin.select name="category" label="Category" :options="$categories" :selected="$trip->category" placeholder="None" hint="Managed under Catalogue → Trip categories." :select2="false" span="md:col-span-2" />
                     <x-admin.input name="days" label="Days" type="number" min="1" :value="$trip->days ?? 1" span="md:col-span-1" />
                     <x-admin.input name="nights" label="Nights" type="number" min="0" :value="$trip->nights ?? 0" span="md:col-span-1" />
                     <x-admin.input name="duration_hours" label="Duration (hours)" type="number" step="0.5" min="0" :value="$trip->duration_hours" span="md:col-span-2" />

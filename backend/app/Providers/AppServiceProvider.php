@@ -34,6 +34,7 @@ use App\Models\TransferFixedRoute;
 use App\Models\TransferHub;
 use App\Models\Trip;
 use App\Models\TripCardFeature;
+use App\Models\TripCategory;
 use App\Models\User;
 use App\Models\VehicleType;
 use App\Services\CurrencyService;
@@ -109,6 +110,7 @@ class AppServiceProvider extends ServiceProvider
             'nationality_group' => NationalityGroup::class,
             'amenity' => Amenity::class,
             'trip_card_feature' => TripCardFeature::class,
+            'trip_category' => TripCategory::class,
             'review' => Review::class,
             'meal_plan' => MealPlan::class,
             'currency' => Currency::class,

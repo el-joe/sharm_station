@@ -19,6 +19,7 @@
             ['label' => 'Nile trips', 'url' => route('admin.trips.index', ['type' => 'nile']), 'active' => $isNile],
             ['label' => 'Packages', 'url' => route('admin.packages.index'), 'active' => request()->routeIs('admin.packages.*')],
             ['label' => 'Add-ons', 'url' => route('admin.addons.index'), 'active' => request()->routeIs('admin.addons.*')],
+            ['label' => 'Trip categories', 'url' => route('admin.trip-categories.index'), 'active' => request()->routeIs('admin.trip-categories.*')],
             ['label' => 'Card features', 'url' => route('admin.trip-card-features.index'), 'active' => request()->routeIs('admin.trip-card-features.*')],
             ['label' => 'Destinations', 'url' => route('admin.destinations.index'), 'active' => request()->routeIs('admin.destinations.*')],
             $finance ? ['label' => 'Nationality groups', 'url' => route('admin.nationality-groups.index'), 'active' => request()->routeIs('admin.nationality-groups.*')] : null,

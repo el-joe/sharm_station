@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TripFilterRequest;
 use App\Http\Requests\Admin\TripRequest;
 use App\Models\Trip;
+use App\Models\TripCategory;
 use App\Repositories\Contracts\AddonRepositoryInterface;
 use App\Repositories\Contracts\DestinationRepositoryInterface;
 use App\Services\MediaService;
@@ -119,6 +120,8 @@ class TripController extends Controller
             'trip' => $trip,
             'destinations' => $this->destinations->selectOptions(),
             'addons' => $this->addons->selectOptions(),
+            // A hidden or deleted category stays selectable on the trip that already has it.
+            'categories' => TripCategory::options() + array_filter([(string) $trip->category => (string) $trip->category]),
             'matrix' => $this->matrix->editorData($trip),
             'canPrice' => Gate::allows('manage-prices'),
             'commission' => $this->settings->previewCommission(),
