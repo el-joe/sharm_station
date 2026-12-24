@@ -6,6 +6,8 @@
 <div @class([$span])>
     <p class="form-label">{{ $label }}</p>
     <input type="hidden" name="gallery_present" value="1">
+    {{-- Outside the rows: a removed row is deleted because its key stays here, photos this page never showed are kept. --}}
+    @foreach ($rows as $row)<input type="hidden" name="gallery_known[]" value="{{ $row['key'] }}">@endforeach
     <div data-repeater data-sortable>
         <ul data-repeater-list class="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($rows as $row)

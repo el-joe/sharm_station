@@ -281,11 +281,15 @@ test('trip photos, highlights and included lists are managed from the editor and
     $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, ['slug' => $trip->slug]))->assertSessionHasNoErrors();
     expect($trip->media()->count())->toBe(2);
 
-    // Posted rows set order and alt text; a row left out is deleted with its file.
+    // A page opened before the photos were added (an old tab) shows no rows: saving it keeps them.
+    $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, ['slug' => $trip->slug, 'gallery_present' => '1']))->assertSessionHasNoErrors();
+    expect($trip->media()->count())->toBe(2);
+
+    // Posted rows set order and alt text; a row the page showed and left out is deleted with its file.
     [$first, $second] = $trip->media->all();
     $this->actingAs($this->admin)->put(route('admin.trips.update', $trip), perUnitTripPayload($this->destination, [
         'slug' => $trip->slug, 'remove_cover_image' => '1',
-        'gallery_present' => '1', 'gallery' => [['key' => $second->id, 'alt' => ['en' => 'Camp at dusk']]],
+        'gallery_present' => '1', 'gallery_known' => [$first->id, $second->id], 'gallery' => [['key' => $second->id, 'alt' => ['en' => 'Camp at dusk']]],
         'gallery_files' => [UploadedFile::fake()->image('c.jpg')], 'gallery_new' => [['alt' => ['en' => 'Night sky', 'it' => '']]],
     ]))->assertSessionHasNoErrors();
 

@@ -41,6 +41,8 @@ class MediaService
         return [
             'gallery_present' => ['nullable', 'boolean'],
             'gallery' => ['nullable', 'array'],
+            'gallery_known' => ['nullable', 'array'],
+            'gallery_known.*' => ['integer'],
             'gallery.*.key' => ['required', 'integer'],
             'gallery.*.alt' => ['nullable', 'array'],
             'gallery.*.alt.*' => ['nullable', 'string', 'max:160'],
@@ -58,7 +60,7 @@ class MediaService
      */
     public static function galleryKeys(): array
     {
-        return ['gallery_present', 'gallery', 'gallery_new', 'gallery_files'];
+        return ['gallery_present', 'gallery_known', 'gallery', 'gallery_new', 'gallery_files'];
     }
 
     /**
@@ -106,8 +108,10 @@ class MediaService
         if ($request->boolean('gallery_present')) {
             $posted = $this->postedRows($request);
 
+            $known = $this->knownKeys($request);
+
             foreach ($trip->media()->get() as $media) {
-                if (! isset($posted[$media->id])) {
+                if (in_array($media->id, $known, true) && ! isset($posted[$media->id])) {
                     $this->delete($media->path);
                     $media->delete();
                 }
@@ -141,6 +145,12 @@ class MediaService
             }
         }
 
+        // Photos the submitted page never showed (added after it was opened) are kept, after the ones it ordered.
+        $unknown = $request->boolean('gallery_present') ? array_diff_key($current, array_flip($this->knownKeys($request))) : [];
+        foreach ($unknown as $item) {
+            $gallery[] = $item;
+        }
+
         if (! $request->boolean('gallery_present') && $this->uploads($request) === []) {
             return;
         }
@@ -152,7 +162,7 @@ class MediaService
         $model->forceFill(['gallery' => $gallery ?: null])->save();
 
         foreach ($current as $index => $item) {
-            if (! isset($posted[$index])) {
+            if (! isset($posted[$index]) && ! isset($unknown[$index])) {
                 $this->delete($item['path'] ?? null);
             }
         }
@@ -190,6 +200,17 @@ class MediaService
             'path' => $item['path'],
             'alt' => ($item['alt'][$locale] ?? null) ?: ($item['alt']['en'] ?? null),
         ], $gallery ?? []));
+    }
+
+    /**
+     * Photos the submitted page showed. Only these can be removed by leaving them out, so a page opened before photos
+     * were added (an old tab, the browser's back button) cannot delete them.
+     *
+     * @return list<int>
+     */
+    private function knownKeys(Request $request): array
+    {
+        return array_map(intval(...), (array) $request->input('gallery_known', []));
     }
 
     /**

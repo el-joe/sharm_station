@@ -202,7 +202,7 @@ test('a building gallery is uploaded, reordered with alt text and served by the 
     [$pool, $lobby] = $building->gallery;
     $this->actingAs($this->admin)->put(route('admin.buildings.update', $building), buildingPayload($this->destination, [
         'slug' => $building->slug, 'status' => 'published', 'gallery_present' => '1',
-        'gallery' => [['key' => 1, 'alt' => ['en' => 'Lobby', 'it' => 'Atrio']]],
+        'gallery_known' => [0, 1], 'gallery' => [['key' => 1, 'alt' => ['en' => 'Lobby', 'it' => 'Atrio']]],
     ]))->assertSessionHasNoErrors();
 
     expect($building->fresh()->gallery)->toEqual([['path' => $lobby['path'], 'alt' => ['en' => 'Lobby', 'it' => 'Atrio']]]);
